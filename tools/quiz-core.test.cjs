@@ -1,0 +1,224 @@
+/* Unit tests for public/js/quiz-core.js: node tools/quiz-core.test.cjs
+ * Runs against the shipped bank and the real public/js/ebk-daily.js (fake clock and storage, no browser). */
+"use strict";
+const test = require("node:test"), assert = require("node:assert/strict"), fs = require("fs"), path = require("path"), vm = require("vm");
+const PUB = path.join(__dirname, "..", "public"), Q = require("../public/js/quiz-core.js");
+const bank = JSON.parse(fs.readFileSync(path.join(PUB, "data/quiz-bank.json"), "utf8"));
+const myst = JSON.parse(fs.readFileSync(path.join(PUB, "data/mystery.json"), "utf8"));
+Q.useBank(bank).useMystery(myst);
+
+function store(init) {
+  const m = new Map(Object.entries(init || {}));
+  return { get length() { return m.size; }, key: (i) => [...m.keys()][i] ?? null, getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => void m.set(k, String(v)), removeItem: (k) => void m.delete(k), keys: () => [...m.keys()] };
+}
+// the site's own EBKDaily, at a chosen instant
+function dailyAt(iso, s) {
+  const now = Date.parse(iso);
+  class D extends Date { constructor(...a) { if (a.length) super(...a); else super(now); } static now() { return now; } }
+  const w = { localStorage: s || store() };
+  vm.runInNewContext(fs.readFileSync(path.join(PUB, "js/ebk-daily.js"), "utf8"),
+    { window: w, Date: D, Intl, document: { readyState: "loading", addEventListener() {} } });
+  return w.EBKDaily;
+}
+const flat = (q) => (q.type === "team" ? [q.player[0]] : q.opts.map((o) => o[0]));
+const days = (from, n) => Array.from({ length: n }, (_, i) => Q.addDays(from, i));
+
+test("bank: 600 questions, 100 a sport, ten higher/lower at each level", () => {
+  assert.equal(bank.questions.length, 600);
+  for (const s of Q.SPORTS) for (const d of [1, 2, 3, 4, 5])
+    assert.equal(bank.questions.filter((q) => q.sport === s && q.type === "hl" && q.d === d).length, 10);
+  assert.ok(fs.statSync(path.join(PUB, "data/quiz-bank.json")).size < 250000);
+});
+
+test("ET date rolls over at midnight in New York, winter and summer", () => {
+  assert.equal(Q.etDate(0, "2026-12-23T04:59:59Z"), "2026-12-22");
+  assert.equal(Q.etDate(0, "2026-12-23T05:00:00Z"), "2026-12-23");
+  assert.equal(Q.etDate(0, "2026-07-05T03:59:59Z"), "2026-07-04");
+  assert.equal(Q.etDate(0, "2026-07-05T04:00:00Z"), "2026-07-05");
+  assert.equal(Q.etDate(1, "2026-12-31T12:00:00Z"), "2027-01-01");
+  assert.equal(Q.etDate(-1, "2028-03-01T12:00:00Z"), "2028-02-29");
+});
+
+test("the slate changes exactly at ET midnight", () => {
+  const ids = (t) => Q.buildSlate(Q.etDate(0, t)).questions.map((q) => q.id).join();
+  assert.equal(ids("2026-12-22T05:00:00Z"), ids("2026-12-23T04:59:59Z"));
+  assert.notEqual(ids("2026-12-23T04:59:59Z"), ids("2026-12-23T05:00:00Z"));
+});
+
+test("countdown is right on both clock-change days", () => {
+  const h = (iso) => Q.msToReset(iso) / 36e5;
+  assert.equal(h("2026-03-08T05:00:00Z"), 23);         // spring forward: a 23 hour day
+  assert.equal(h("2026-11-01T04:00:00Z"), 25);         // fall back: a 25 hour day
+  assert.equal(h("2026-06-10T04:00:00Z"), 24);
+  assert.equal(h("2026-11-01T05:30:00Z"), 23.5);       // 1:30 the first time
+  assert.equal(h("2026-11-01T06:30:00Z"), 22.5);       // 1:30 again
+  assert.equal(Q.resetText("2026-12-23T04:30:30Z"), "0h 30m");
+  for (const d of days("2026-01-01", 730)) {           // each midnight is that date, one ms earlier the day before
+    assert.equal(Q.etDate(0, Q.etMidnight(d)), d);
+    assert.equal(Q.etDate(0, Q.etMidnight(d) - 1), Q.addDays(d, -1));
+  }
+});
+
+test("dates and the rotation sport agree with ebk-daily.js", () => {
+  for (const iso of ["2026-03-08T04:30:00Z", "2026-03-08T07:30:00Z", "2026-11-01T03:59:00Z", "2026-11-01T06:30:00Z", "2026-12-23T04:59:00Z", "2027-01-01T05:00:00Z"]) {
+    const E = dailyAt(iso);
+    for (const o of [-14, -1, 0, 1, 7]) assert.equal(Q.etDate(o, iso), E.etDate(o));
+    for (const d of days(E.etDate(), 7)) assert.equal(Q.buildSlate(d).grid.sport, E.sportOn(d));
+  }
+});
+
+test("buildRating: ten questions, all six sports, rising levels, nobody twice, same seed same test", () => {
+  const orders = new Set();
+  for (let i = 0; i < 2000; i++) {
+    const r = Q.buildRating("s" + i), qs = r.questions;
+    assert.deepEqual(qs.map((q) => q.d), [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
+    assert.equal(new Set(qs.map((q) => q.sport)).size, 6);
+    assert.ok(Q.SPORTS.every((s) => qs.filter((q) => q.sport === s).length <= 2));
+    assert.equal(new Set(qs.map((q) => q.id)).size, 10);
+    const who = qs.flatMap((q) => flat(q).map((p) => q.sport + p));
+    assert.equal(new Set(who).size, who.length);
+    assert.ok(["hl", "leader", "line", "team"].every((t) => qs.some((q) => q.type === t)));
+    orders.add(qs.map((q) => q.id).join());
+  }
+  assert.equal(orders.size, 2000);
+  assert.deepEqual(Q.buildRating("abc"), Q.buildRating("abc"));
+  assert.equal(Q.buildRating("abc").seconds, 12);
+  // pinned: a change here changes every shared challenge link
+  assert.equal(Q.rng("ebk")().toFixed(9), "0.577269835");
+});
+
+const run = (mask) => Q.buildRating("score").questions.map((q, i) => Q.grade(q, (mask >> i) & 1 ? q.ans : null));
+test("scoreRating: weights, bounds, same answers same rating, a right answer never hurts", () => {
+  assert.equal(Q.scoreRating(run(0)).rating, 0);
+  assert.equal(Q.scoreRating(run(1023)).rating, 100);
+  assert.equal(Q.scoreRating(run(1023)).weakest, null);
+  assert.equal(Q.scoreRating([]).rating, 0);
+  for (let m = 0; m < 1024; m++) {
+    const a = Q.scoreRating(run(m));
+    assert.deepEqual(a, Q.scoreRating(run(m)));
+    assert.equal(a.rating, Q.scoreRating(run(m).reverse()).rating);
+    let w = 0; for (let i = 0; i < 10; i++) if ((m >> i) & 1) w += [1, 1, 2, 2, 3, 3, 4, 4, 5, 5][i];
+    assert.equal(a.rating, Math.round((100 * w) / 30));
+    for (let i = 0; i < 10; i++) if (!((m >> i) & 1)) assert.ok(Q.scoreRating(run(m | (1 << i))).rating > a.rating);
+  }
+});
+
+test("tiers and points to the next one", () => {
+  const t = (r) => [Q.tierOf(r).name, Q.tierOf(r).next, Q.tierOf(r).toNext];
+  assert.deepEqual(t(0), ["Rookie", "Starter", 40]);
+  assert.deepEqual(t(39), ["Rookie", "Starter", 1]);
+  assert.deepEqual(t(40), ["Starter", "All-Star", 20]);
+  assert.deepEqual(t(60), ["All-Star", "Elite", 20]);
+  assert.deepEqual(t(80), ["Elite", "Ball Knower", 15]);
+  assert.deepEqual(t(94), ["Elite", "Ball Knower", 1]);
+  assert.deepEqual(t(95), ["Ball Knower", null, 0]);
+  assert.deepEqual(t(100), ["Ball Knower", null, 0]);
+});
+
+test("weakest sport: lowest share, then most points dropped", () => {
+  const a = (sport, d, ok) => ({ sport, d, ok });
+  assert.equal(Q.scoreRating([a("nfl", 1, false), a("nba", 5, true), a("nba", 5, false)]).weakest.sport, "nfl");
+  assert.equal(Q.scoreRating([a("nfl", 1, false), a("nhl", 4, false), a("nba", 5, true)]).weakest.sport, "nhl");
+  assert.equal(Q.scoreRating([a("soccer", 3, false), a("mlb", 3, false)]).weakest.sport, "mlb");
+});
+
+test("the 12 second clock", () => {
+  const q = Q.buildRating("clock").questions[0];
+  assert.equal(Q.grade(q, q.ans, 12000).ok, true);
+  assert.equal(Q.grade(q, q.ans, 12001).ok, false);
+  assert.equal(Q.grade(q, null, 3000).late, true);
+  assert.equal(Q.grade(q, (q.ans + 1) % q.opts.length, 10).ok, false);
+});
+
+test("buildSlate: five sports, levels 1 to 5, no question back within 55 days, any date works", () => {
+  const lastSeen = {};
+  let gap = 1e9;
+  days("2025-12-01", 900).forEach((d, i) => {
+    const s = Q.buildSlate(d);
+    assert.deepEqual(s.questions.map((q) => q.d), [1, 2, 3, 4, 5]);
+    assert.ok(s.questions.every((q) => q.type === "hl"));
+    assert.equal(new Set(s.questions.map((q) => q.sport)).size, 5);
+    for (const q of s.questions) { if (q.id in lastSeen) gap = Math.min(gap, i - lastSeen[q.id]); lastSeen[q.id] = i; }
+  });
+  assert.ok(gap >= 55, "gap " + gap);
+  assert.equal(Object.keys(lastSeen).length, 300);
+  assert.deepEqual(Q.buildSlate("2026-12-22"), Q.buildSlate("2026-12-22"));
+});
+
+test("slate score reads Deep Cut and the grid through the real EBKDaily", () => {
+  const iso = "2026-12-22T17:00:00Z", day = "2026-12-22";         // a Tuesday: the rotation says NHL
+  const slate = Q.buildSlate(day), right = slate.questions.map((q) => q.ans);
+  const legs = (o) => Q.readLegs(day, dailyAt(iso, store(o)));
+  assert.equal(slate.grid.sport, "nhl");
+  const dc = (n, win) => ({ ["ebk_dcut_" + day]: JSON.stringify({ g: Array(n).fill("x"), done: true, win }) });
+  assert.deepEqual([1, 2, 3].map((n) => legs(dc(n, true)).deepCut.points), [30, 20, 10]);
+  assert.equal(legs(dc(3, false)).deepCut.points, 0);
+  const grid = (sp, n, done) => ({ [`ebk_daily_${sp}_${day}`]: JSON.stringify({ score: n, done }) });
+  assert.equal(legs(grid("nhl", 9, true)).grid.points, 30);
+  assert.equal(legs(grid("nhl", 4, true)).grid.points, 13);
+  assert.equal(legs(grid("nfl", 9, true)).grid.points, 0);          // not today's counted grid
+  const all = Q.slateScore(slate, right, legs({ ...dc(1, true), ...grid("nhl", 9, true) }));
+  assert.equal(all.total, 100); assert.equal(all.done, true);
+  const none = Q.slateScore(slate, [], legs({}));
+  assert.equal(none.total, 0); assert.equal(none.done, false);
+  assert.equal(Q.slateScore(slate, right, null).total, 40);
+  assert.equal(Q.slateScore(slate, right.map((a, i) => (i ? a : 1 - a)), null).hl, 32);
+  assert.equal(Q.readLegs("2026-12-21", dailyAt(iso)), null);       // EBKDaily only knows today
+  assert.equal(Q.readStreak(dailyAt(iso, store(grid("nhl", 5, true)))).days, 1);
+});
+
+test("storage: only our keys, saved legs survive midnight, old days are pruned", () => {
+  const s = store({ ebk_daily_nfl_2020: "keep", "ebk_slate_2020-01-01": "{}", "ebk_mystery_2020-01-01": "{}", ebk_best: "1" });
+  const slate = Q.buildSlate(Q.etDate()), right = slate.questions.map((q) => q.ans);
+  const legs = { deepCut: { state: "done", points: 20 }, grid: { state: "done", points: 10 } };
+  assert.equal(Q.saveSlate(slate, right, legs, s).total, 70);
+  assert.equal(Q.saveSlate(slate, right, null, s).total, 70);
+  assert.deepEqual(Q.loadSlate(slate.date, s).picks, right);
+  const r = Q.scoreRating(run(1023)), r0 = Q.scoreRating(run(3));
+  assert.equal(Q.saveRate(r0, "a", null, s).isBest, true);
+  assert.equal(Q.saveRate(r, "b", null, s).best, 100);
+  assert.equal(Q.saveRate(r0, "c", null, s).isBest, false);
+  for (let i = 0; i < 30; i++) Q.saveRate(r0, i, null, s);
+  assert.equal(Q.loadRate(s).runs.length, 20); assert.equal(Q.loadRate(s).n, 33);
+  const t = Q.pickMystery(slate.date);
+  Q.saveMystery(slate.date, t, [t.id], s);
+  assert.equal(Q.loadMystery(slate.date, s).games[t.sport].win, true);
+  assert.deepEqual(s.keys().sort(), ["ebk_best", "ebk_daily_nfl_2020", "ebk_mystery_" + slate.date, "ebk_rate", "ebk_slate_" + slate.date].sort());
+  const broken = store({ ebk_rate: "{not json" });
+  assert.equal(Q.loadRate(broken).n, 0);
+  assert.doesNotThrow(() => Q.saveRate(r, "x", null, { getItem() { throw 1; }, setItem() { throw 1; } }));
+});
+
+test("mystery: deterministic, famous answers only, long gaps, fair clues", () => {
+  assert.equal(Q.pickMystery("2026-12-22"), Q.pickMystery("2026-12-22"));
+  const gapOf = (ids) => { const at = {}; let g = 1e9; ids.forEach((x, i) => { if (x in at) g = Math.min(g, i - at[x]); at[x] = i; }); return g; };
+  for (const sp of Q.SPORTS) {
+    const ids = days("2026-01-01", 700).map((d) => { const p = Q.pickMystery(d, sp); assert.ok(p.ok && p.tier <= 1); return p.id; });
+    assert.ok(gapOf(ids) >= 60, `${sp} daily gap ${gapOf(ids)}`);
+    const featured = days("2026-01-01", 1800).filter((d) => Q.mysterySport(d) === sp).map((d) => Q.pickMystery(d).id);
+    assert.ok(gapOf(featured) >= 60, `${sp} featured gap ${gapOf(featured)}`);
+  }
+  const f = (n) => Q.searchMystery("nfl", n)[0], clue = (r, k) => r.clues.find((c) => c.key === k);
+  const brady = f("tom brady"), burrow = f("burrow"), moss = f("randy moss");
+  const same = Q.compareMystery(brady, brady);
+  assert.ok(same.correct && same.clues.every((c) => c.match === "hit" && !c.dir));
+  const r = Q.compareMystery(burrow, brady);
+  assert.equal(clue(r, "pos").match, "hit"); assert.equal(clue(r, "team").match, "miss");
+  assert.equal(clue(r, "val").dir, "up"); assert.equal(clue(r, "val").match, "near"); assert.equal(clue(r, "first").dir, "down");
+  assert.equal(clue(r, "college").text, "LSU");
+  const m = Q.compareMystery(moss, brady);
+  assert.equal(clue(m, "team").match, "near"); assert.equal(clue(m, "pos").match, "near"); assert.equal(clue(m, "val").dir, null);
+  assert.equal(Q.searchMystery("soccer", "odegaard")[0].n, "Martin Ødegaard");
+  assert.equal(Q.mysteryState(brady, Array(8).fill("x")).done, true);
+});
+
+test("view gives every question its words, numbers and source", () => {
+  for (const q of bank.questions) {
+    const v = Q.view(q);
+    assert.ok(v.prompt && v.sportName && v.source.file && v.source.id && v.source.season);
+    assert.ok(v.options.every((o) => o.label && (q.type === "team" || (o.value && !/NaN|undefined/.test(o.value) && o.season))), q.id);
+    if (q.type === "line") assert.ok(v.line.every((x) => x.label && x.value));
+    if (q.type === "hl") assert.equal(Q.asHigherLower(q).answer, q.opts[1][3] > q.opts[0][3] ? "higher" : "lower");
+  }
+});

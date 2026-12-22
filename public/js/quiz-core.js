@@ -1,0 +1,396 @@
+/* EBK · quiz core: the logic behind Ball Knowledge Rating, the Daily Slate and Mystery Player.
+ *
+ * No DOM and no page imports: works in the browser (window.EBKQuiz) and in node (require). Data comes from
+ * /data/quiz-bank.json and /data/mystery.json (tools/build_quiz_bank.py); hand them over once with
+ * EBKQuiz.useBank(json) and EBKQuiz.useMystery(json), then every call below is synchronous.
+ * The same seed or date always gives the same questions while the data files stay the same.
+ *
+ * localStorage: only ebk_rate, ebk_slate_<date> and ebk_mystery_<date>. (ebk_daily_* belongs to the grids and
+ * is pruned by ebk-daily.js.) Tests: node tools/quiz-core.test.cjs, node tools/verify_quiz_bank.cjs.
+ */
+(function (root, factory) {
+  "use strict";
+  if (typeof module === "object" && module.exports) module.exports = factory(typeof globalThis !== "undefined" ? globalThis : root);
+  else root.EBKQuiz = factory(root);
+})(typeof self !== "undefined" ? self : this, function (root) {
+  "use strict";
+
+  var SPORTS = ["nfl", "nba", "mlb", "nhl", "cfb", "soccer"];
+  var SPORT_NAME = { nfl: "NFL", nba: "NBA", mlb: "MLB", nhl: "NHL", cfb: "College football", soccer: "Premier League" };
+  var LABELED = { nba: 1, nhl: 1, soccer: 1 };            // seasons written 2018-19, stored as the end year
+  var SECONDS = 12;
+  var bank = null, mystery = null;
+
+  /* ---- seeded random -------------------------------------------------- */
+
+  // xmur3 hash into mulberry32: small, fast, the same in every browser
+  function rng(seed) {
+    var s = String(seed), h = 1779033703 ^ s.length;
+    for (var i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+    h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h = (h ^ (h >>> 16)) >>> 0;
+    return function () {
+      h = (h + 0x6d2b79f5) | 0;
+      var t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffle(list, rnd) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; }
+    return a;
+  }
+  // a short seed for a fresh rating run; put it in a link to let a friend play the same ten
+  function newSeed() { return Math.floor(Math.random() * 2176782336).toString(36); }
+
+  /* ---- Eastern time ---------------------------------------------------- */
+
+  // Same rule as EBKDaily.etDate: the New York calendar date, shifted on the calendar, so it never drifts at DST.
+  var FD = null, FT = null;
+  function etDate(offsetDays, now) {
+    FD = FD || new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" });
+    return addDays(FD.format(now == null ? new Date() : new Date(now)), offsetDays || 0);
+  }
+  function utc(date) { var p = date.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+  function addDays(date, n) { return n ? new Date(utc(date) + n * 864e5).toISOString().slice(0, 10) : date; }
+  function dayNumber(date) { return Math.round((utc(date) - Date.UTC(2026, 0, 1)) / 864e5); }
+  // the instant an ET date begins: 05:00 UTC in winter, 04:00 UTC in summer
+  function etMidnight(date) {
+    FT = FT || new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hourCycle: "h23", hour: "2-digit" });
+    var winter = utc(date) + 5 * 36e5;
+    return winter - (parseInt(FT.format(new Date(winter)), 10) % 24) * 36e5;
+  }
+  function msToReset(now) { var n = now == null ? Date.now() : +new Date(now); return etMidnight(etDate(1, n)) - n; }
+  function resetText(now) { var m = Math.ceil(msToReset(now) / 6e4); return Math.floor(m / 60) + "h " + (m % 60) + "m"; }
+  function mod(a, n) { return ((a % n) + n) % n; }
+
+  /* ---- reading the bank ------------------------------------------------ */
+
+  function useBank(json) {
+    bank = { raw: json, byId: {}, decks: {} };
+    json.questions.forEach(function (q) {
+      bank.byId[q.id] = q;
+      var k = q.sport + "|" + q.d;
+      (bank.decks[k] = bank.decks[k] || []).push(q);
+    });
+    return api;
+  }
+  function needBank() { if (!bank) throw new Error("EBKQuiz: call useBank(json) first"); return bank; }
+  function question(id) { return needBank().byId[id] || null; }
+  function seasonLabel(sport, y) { return LABELED[sport] ? (y - 1) + "-" + ("0" + (y % 100)).slice(-2) : String(y); }
+  function fmt(stat, v, decimals) {
+    var d = (decimals || {})[stat] || 0, s = Number(v).toFixed(d);
+    if (stat === "avg") return s.replace(/^0/, "");
+    if (d) return s;
+    return s.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function headshot(list, code) {
+    if (!code) return null;
+    var i = code.indexOf("|");
+    return list[+code.slice(0, i)].replace("*", code.slice(i + 1));
+  }
+
+  /* Everything a page needs to draw one question, already as words. `value` is the number to keep hidden until
+     the answer is in. `team` is null when he was traded that year or the team had another name then. */
+  function view(q) {
+    var raw = needBank().raw, sp = q.sport, people = raw.people[sp], labels = raw.labels[sp], names = raw.teams[sp];
+    var who = function (id) { var p = people[id]; return { id: id, name: p[0], pos: p[2], headshot: headshot(raw.hs[sp], p[3]) }; };
+    var out = {
+      id: q.id, sport: sp, sportName: SPORT_NAME[sp], type: q.type, difficulty: q.d, prompt: q.prompt, answer: q.ans,
+      stat: q.stat ? { key: q.stat, label: labels[q.stat] } : null, line: null, player: null,
+      source: { file: raw.sources[sp], id: q.src.slice(0, q.src.lastIndexOf("@")), season: +q.src.slice(q.src.lastIndexOf("@") + 1) },
+    };
+    if (q.type === "team") {
+      out.player = who(q.player[0]);
+      out.player.season = seasonLabel(sp, q.player[1]);
+      out.options = q.opts.map(function (k) { return { label: names[k], teamKey: k }; });
+    } else {
+      out.options = q.opts.map(function (o) {
+        var p = who(o[0]);
+        p.label = p.name; p.season = seasonLabel(sp, o[1]); p.teamKey = o[2] || null; p.team = o[2] ? names[o[2]] : null;
+        p.value = fmt(q.stat, o[3], raw.decimals); p.raw = o[3];
+        return p;
+      });
+    }
+    if (q.line) out.line = q.line.map(function (x) { return { key: x[0], label: labels[x[0]], value: fmt(x[0], x[1], raw.decimals) }; });
+    return out;
+  }
+  // a two-option question as Higher/Lower: the first season's number is shown, is the second one higher?
+  function asHigherLower(q) {
+    var v = view(q);
+    return { id: q.id, sport: q.sport, stat: v.stat, anchor: v.options[0], challenger: v.options[1], answer: q.ans === 1 ? "higher" : "lower" };
+  }
+  // pick = option index, or null when the clock ran out
+  function grade(q, pick, ms) {
+    var late = pick == null || pick < 0 || (ms != null && ms > SECONDS * 1000);
+    return { id: q.id, sport: q.sport, d: q.d, ok: !late && pick === q.ans, late: late };
+  }
+
+  /* ---- Ball Knowledge Rating ------------------------------------------- */
+
+  var LADDER = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5];
+  var TIERS = [{ name: "Rookie", min: 0 }, { name: "Starter", min: 40 }, { name: "All-Star", min: 60 },
+               { name: "Elite", min: 80 }, { name: "Ball Knower", min: 95 }];
+
+  function playersOf(q) { return q.type === "team" ? [q.sport + q.player[0]] : q.opts.map(function (o) { return q.sport + o[0]; }); }
+
+  /* Ten questions, two at each level from easy to hard, every sport at least once and at most twice, four
+     higher/lower and two of each other type, nobody appearing twice. */
+  function buildRating(seed) {
+    var b = needBank(), rnd = rng("rate|" + b.raw.v + "|" + seed);
+    var sports = shuffle(SPORTS, rnd);
+    sports = shuffle(sports.concat(shuffle(SPORTS, rnd).slice(0, 4)), rnd);
+    // level 1 only has higher/lower and team questions, so those two open the test
+    var types = shuffle(["hl", "team"], rnd).concat(shuffle(["hl", "hl", "hl", "leader", "leader", "line", "line", "team"], rnd));
+    var seen = {};
+    var fresh = function (q) { return playersOf(q).every(function (p) { return !seen[p]; }); };
+    var qs = LADDER.map(function (d, i) {
+      var deck = b.decks[sports[i] + "|" + d].filter(fresh);
+      var typed = deck.filter(function (q) { return q.type === types[i]; });
+      var from = typed.length ? typed : deck;
+      var q = from[Math.floor(rnd() * from.length)];
+      playersOf(q).forEach(function (p) { seen[p] = 1; });
+      return q;
+    });
+    return { seed: String(seed), seconds: SECONDS, questions: qs };
+  }
+
+  function tierOf(rating) {
+    var i = 0;
+    TIERS.forEach(function (t, k) { if (rating >= t.min) i = k; });
+    var next = TIERS[i + 1] || null;
+    return { name: TIERS[i].name, index: i, min: TIERS[i].min, next: next ? next.name : null, toNext: next ? next.min - rating : 0 };
+  }
+
+  /* answers = grade() results. A right answer is worth its level (1 to 5), so the ten are worth 30.
+     rating = points won out of points asked, 0 to 100. Speed is not scored: same answers, same rating. */
+  function scoreRating(answers) {
+    var won = 0, asked = 0, right = 0, by = {};
+    answers.forEach(function (a) {
+      var s = by[a.sport] = by[a.sport] || { sport: a.sport, name: SPORT_NAME[a.sport], won: 0, asked: 0, right: 0, of: 0 };
+      asked += a.d; s.asked += a.d; s.of++;
+      if (a.ok) { won += a.d; s.won += a.d; right++; s.right++; }
+    });
+    var rating = asked ? Math.round(100 * won / asked) : 0;
+    // weakest: lowest share won, then most points dropped, then the fixed sport order; null after a perfect run
+    var weak = null;
+    var sports = SPORTS.filter(function (k) { return by[k]; }).map(function (k) { return by[k]; });
+    sports.forEach(function (s) {
+      if (s.won === s.asked) return;
+      var c = weak ? s.won * weak.asked - weak.won * s.asked : -1;
+      if (c < 0 || (c === 0 && s.asked - s.won > weak.asked - weak.won)) weak = s;
+    });
+    return { rating: rating, tier: tierOf(rating), right: right, of: answers.length, won: won, asked: asked,
+             weakest: weak ? { sport: weak.sport, name: weak.name, right: weak.right, of: weak.of } : null, bySport: sports };
+  }
+
+  /* ---- Daily Slate ------------------------------------------------------ */
+
+  var SLATE = { hlEach: 8, hl: 40, deepCut: 30, grid: 30, deepCutBy: [30, 20, 10], total: 100 };
+  var FALLBACK_ROTATION = ["nfl", "nba", "nhl", "mlb", "nfl", "soccer", "soccer"];       // same as ebk-daily.js
+
+  function rotationSport(date, daily) {
+    var d = daily || root.EBKDaily;
+    return d && d.sportOn ? d.sportOn(date) : FALLBACK_ROTATION[new Date(utc(date)).getUTCDay()];
+  }
+
+  /* Five higher/lower questions, one at each level, five different sports. Every six days each sport visits each
+     level once, and each deck is dealt in full before it starts again, so a question rests for 55 days or more. */
+  function buildSlate(date, daily) {
+    var b = needBank(), n = dayNumber(date), block = Math.floor(n / 6), r = mod(n, 6);
+    var order = shuffle(SPORTS, rng("slate-order|" + block));
+    var qs = [1, 2, 3, 4, 5].map(function (level, k) {
+      var sp = order[(r + k) % 6];
+      var deck = b.decks[sp + "|" + level].filter(function (q) { return q.type === "hl"; });
+      return shuffle(deck, rng("slate-deck|" + sp + "|" + level))[mod(block, deck.length)];
+    });
+    var g = rotationSport(date, daily);
+    return { date: date, questions: qs, points: SLATE,
+             deepCut: { href: "/deep-cut" }, grid: { sport: g, sportName: SPORT_NAME[g], href: "/" + g + "/player-grid" } };
+  }
+
+  function deepCutPoints(win, guesses) { return win ? SLATE.deepCutBy[guesses - 1] || 0 : 0; }
+  function gridPoints(squares) { return Math.round(SLATE.grid * Math.max(0, Math.min(9, squares || 0)) / 9); }
+
+  /* Today's Deep Cut and rotation grid as EBKDaily sees them. EBKDaily only knows today, so for any other date
+     both legs come back null and slateScore falls back to what was saved that day. */
+  function readLegs(date, daily) {
+    var d = daily || root.EBKDaily;
+    if (!d || d.etDate() !== date) return null;
+    var t = d.today(), dc = t["deep-cut"] || { state: "none" }, sp = rotationSport(date, d), g = t[sp] || { state: "none" };
+    return {
+      deepCut: { state: dc.state, win: !!dc.win, guesses: dc.n || 0, points: dc.state === "done" ? deepCutPoints(dc.win, dc.n) : 0 },
+      grid: { sport: sp, state: g.state, squares: g.score || 0, points: gridPoints(g.score) },
+    };
+  }
+  function readStreak(daily) { var d = daily || root.EBKDaily; return d ? d.streak() : null; }
+
+  // picks = one option index (or null) per higher/lower question answered so far; legs = readLegs() or a saved copy
+  function slateScore(slate, picks, legs) {
+    var right = 0;
+    slate.questions.forEach(function (q, i) { if (picks && picks[i] != null && picks[i] === q.ans) right++; });
+    var hlDone = !!picks && picks.length >= slate.questions.length;
+    var dc = legs ? legs.deepCut : null, g = legs ? legs.grid : null;
+    var s = { hl: right * SLATE.hlEach, hlRight: right, deepCut: dc ? dc.points : 0, grid: g ? g.points : 0, of: SLATE.total };
+    s.total = s.hl + s.deepCut + s.grid;
+    s.legs = { hl: hlDone, deepCut: !!dc && dc.state === "done", grid: !!g && g.state === "done" };
+    s.done = s.legs.hl && s.legs.deepCut && s.legs.grid;
+    return s;
+  }
+
+  /* ---- Mystery Player --------------------------------------------------- */
+
+  var MYSTERY_GUESSES = 8, CLOSE_YEARS = 2, CLOSE_SHARE = .1;
+  var MYSTERY_ORDER = ["nfl", "nba", "soccer", "mlb", "cfb", "nhl"];
+  var FAMILY = {
+    nfl: { QB: "o", RB: "o", WR: "o", TE: "o", DL: "d", LB: "d", DB: "d" }, cfb: { QB: "o", RB: "o", WR: "o", TE: "o", DL: "d", LB: "d", DB: "d" },
+    mlb: { "1B": "i", "2B": "i", "3B": "i", SS: "i" }, nhl: { C: "f", L: "f", R: "f" }, nba: {}, soccer: {},
+  };
+
+  function useMystery(json) {
+    mystery = { raw: json, list: {}, byId: {} };
+    SPORTS.forEach(function (sp) {
+      var cols = json.cols[sp], by = mystery.byId[sp] = {};
+      mystery.list[sp] = json.players[sp].map(function (row) {
+        var p = { sport: sp };
+        cols.forEach(function (c, i) { p[c] = row[i]; });
+        p.name = p.n; p.headshot = headshot(json.hs[sp], p.hs);
+        by[p.id] = p;
+        return p;
+      });
+    });
+    return api;
+  }
+  function needMystery() { if (!mystery) throw new Error("EBKQuiz: call useMystery(json) first"); return mystery; }
+  function mysterySport(date) { return MYSTERY_ORDER[mod(dayNumber(date), 6)]; }
+  /* One player a day per sport; without a sport, the day's featured sport (each sport every sixth day). The index
+     moves one step per six-day block plus a sixth of the list per day, so neither following the featured sport nor
+     playing one sport daily meets the same player again until nearly the whole list has been used. */
+  function pickMystery(date, sport) {
+    var sp = sport || mysterySport(date);
+    var c = shuffle(needMystery().list[sp].filter(function (p) { return p.ok; }), rng("mystery|" + sp));
+    var n = dayNumber(date);
+    return c[mod(Math.floor(n / 6) + mod(n, 6) * Math.ceil(c.length / 6), c.length)];
+  }
+  function mysteryPlayer(sport, id) { return needMystery().byId[sport][id] || null; }
+  function plain(s) {
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").replace(/đ/g, "d")
+      .replace(/ø/g, "o").replace(/[^a-z0-9 ]+/g, "").trim();
+  }
+  // names to offer while typing: starts-with first, then the more famous
+  function searchMystery(sport, text, max) {
+    var t = plain(text);
+    if (!t) return [];
+    return needMystery().list[sport].map(function (p, i) {
+      var n = plain(p.n), at = n.indexOf(t);
+      return at < 0 ? null : { p: p, k: (at === 0 || n.charAt(at - 1) === " " ? 0 : 1) * 1e4 + i };
+    }).filter(Boolean).sort(function (a, b) { return a.k - b.k; }).slice(0, max || 8).map(function (x) { return x.p; });
+  }
+
+  function clueText(p, key) {
+    var raw = needMystery().raw, v = p[key];
+    if (key === "team") return v ? raw.teams[p.sport][v] : "Several that year";
+    if (key === "college") return v ? v.split("; ")[0] : "None listed";
+    if (key === "draft") return v ? String(v) : "Undrafted";
+    if (key === "first" || key === "last" || key === "peak") return v ? seasonLabel(p.sport, v) : "None";
+    if (key === "val") return fmt(p.stat, v, raw.decimals) + " " + raw.labels[p.sport][p.stat].toLowerCase();
+    return String(v || "None");
+  }
+  /* One clue per field: match "hit", "near" or "miss"; dir "up" / "down" says where the answer lies (later year,
+     bigger number). near = same side of the ball or line, any team or college both played for, within 2 years,
+     within 10 %. Best totals only compare when both players are measured in the same stat. */
+  function compareMystery(guess, target) {
+    var sp = target.sport, raw = needMystery().raw;
+    var clues = raw.fields[sp].map(function (f) {
+      var key = f[0], a = guess[key], b = target[key], m = a === b ? "hit" : "miss", dir = null;
+      if (key === "pos") { var fam = FAMILY[sp]; if (m === "miss" && fam[a] && fam[a] === fam[b]) m = "near"; }
+      else if (key === "team") { if (m === "miss" && guess.clubs.some(function (c) { return target.clubs.indexOf(c) >= 0; })) m = "near"; }
+      else if (key === "college") {
+        var x = a ? a.split("; ") : [], y = b ? b.split("; ") : [];
+        m = x[0] && x[0] === y[0] ? "hit" : x.some(function (c) { return y.indexOf(c) >= 0; }) ? "near" : "miss";
+      } else if (key === "val") {
+        if (guess.stat !== target.stat) m = "miss";
+        else if (a !== b) { dir = b > a ? "up" : "down"; if (Math.abs(a - b) <= CLOSE_SHARE * b) m = "near"; }
+      } else if (key !== "conf" && m === "miss" && a && b) {
+        dir = b > a ? "up" : "down";
+        if (Math.abs(a - b) <= CLOSE_YEARS) m = "near";
+      }
+      return { key: key, label: f[1], text: clueText(guess, key), match: m, dir: dir };
+    });
+    return { id: guess.id, name: guess.n, correct: guess.id === target.id, clues: clues };
+  }
+  function mysteryState(target, guessIds) {
+    var win = guessIds.indexOf(target.id) >= 0;
+    return { win: win, done: win || guessIds.length >= MYSTERY_GUESSES, used: guessIds.length, left: Math.max(0, MYSTERY_GUESSES - guessIds.length) };
+  }
+
+  /* ---- storage ---------------------------------------------------------- */
+
+  var OWN = /^ebk_(rate|(slate|mystery)_\d{4}-\d{2}-\d{2})$/, KEEP_DAYS = 60, KEEP_RUNS = 20;
+  function box(store) { if (store) return store; try { return root.localStorage || null; } catch (e) { return null; } }
+  function read(key, store) {
+    if (!OWN.test(key)) throw new Error("EBKQuiz: not our key: " + key);
+    try { var s = box(store); return s ? JSON.parse(s.getItem(key)) : null; } catch (e) { return null; }
+  }
+  function write(key, value, store) {
+    if (!OWN.test(key)) throw new Error("EBKQuiz: not our key: " + key);
+    try { box(store).setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+  }
+  function prune(today, store) {
+    var s = box(store), cut = addDays(today || etDate(), -KEEP_DAYS), old = [];
+    if (!s) return 0;
+    for (var i = 0; i < s.length; i++) {
+      var k = s.key(i), m = k && /^ebk_(?:slate|mystery)_(\d{4}-\d{2}-\d{2})$/.exec(k);
+      if (m && m[1] < cut) old.push(k);
+    }
+    old.forEach(function (k) { try { s.removeItem(k); } catch (e) {} });
+    return old.length;
+  }
+
+  function loadRate(store) {
+    var r = read("ebk_rate", store);
+    return r && Array.isArray(r.runs) ? r : { v: 1, best: null, n: 0, runs: [] };
+  }
+  // result = scoreRating(); keeps the best rating, how many runs and the last 20
+  function saveRate(result, seed, date, store) {
+    var r = loadRate(store), run = { r: result.rating, date: date || etDate(), seed: String(seed), right: result.right,
+                                     weak: result.weakest ? result.weakest.sport : null };
+    var better = r.best == null || run.r > r.best;
+    if (better) r.best = run.r;
+    r.n++; r.runs.push(run); r.runs = r.runs.slice(-KEEP_RUNS);
+    write("ebk_rate", r, store);
+    return { best: r.best, isBest: better, n: r.n, runs: r.runs };
+  }
+  function loadSlate(date, store) { return read("ebk_slate_" + date, store) || { picks: [], legs: null }; }
+  /* Save after each answer and whenever the page opens: legs = readLegs(date). A missing legs value never wipes
+     the saved one, so a Slate finished before midnight keeps its score afterwards. */
+  function saveSlate(slate, picks, legs, store) {
+    var old = loadSlate(slate.date, store), rec = { v: 1, picks: picks, legs: legs || old.legs };
+    var s = slateScore(slate, picks, rec.legs);
+    rec.total = s.total; rec.done = s.done;
+    write("ebk_slate_" + slate.date, rec, store);
+    prune(null, store);
+    return s;
+  }
+  function loadMystery(date, store) { return read("ebk_mystery_" + date, store) || { games: {} }; }
+  function saveMystery(date, target, guessIds, store) {
+    var rec = loadMystery(date, store), st = mysteryState(target, guessIds);
+    rec.v = 1; rec.games = rec.games || {};
+    rec.games[target.sport] = { id: target.id, g: guessIds, done: st.done, win: st.win };
+    write("ebk_mystery_" + date, rec, store);
+    return st;
+  }
+
+  var api = {
+    SPORTS: SPORTS, SPORT_NAME: SPORT_NAME, SECONDS: SECONDS, TIERS: TIERS, SLATE: SLATE, MYSTERY_GUESSES: MYSTERY_GUESSES,
+    rng: rng, shuffle: shuffle, newSeed: newSeed,
+    etDate: etDate, addDays: addDays, dayNumber: dayNumber, etMidnight: etMidnight, msToReset: msToReset, resetText: resetText,
+    useBank: useBank, question: question, view: view, asHigherLower: asHigherLower, grade: grade, seasonLabel: seasonLabel,
+    buildRating: buildRating, scoreRating: scoreRating, tierOf: tierOf,
+    buildSlate: buildSlate, slateScore: slateScore, readLegs: readLegs, readStreak: readStreak, deepCutPoints: deepCutPoints, gridPoints: gridPoints,
+    useMystery: useMystery, mysterySport: mysterySport, pickMystery: pickMystery, mysteryPlayer: mysteryPlayer,
+    searchMystery: searchMystery, compareMystery: compareMystery, clueText: clueText, mysteryState: mysteryState,
+    loadRate: loadRate, saveRate: saveRate, loadSlate: loadSlate, saveSlate: saveSlate, loadMystery: loadMystery, saveMystery: saveMystery, prune: prune,
+  };
+  return api;
+});
