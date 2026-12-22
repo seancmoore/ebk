@@ -117,7 +117,7 @@ var HL_MIN = {};
   //       whose system asks for reduced motion
   //   ?motion=auto        forget both, follow the OS again
   (function () {
-    var KEY = "ebk_motion", V = "r1", pref = null;
+    var KEY = "ebk_motion", V = "r2", pref = null;
     var q = /[?&]motion=(on|off|auto)(?:&|#|$)/.exec(location.search);
     function get(store) { try { var v = window[store].getItem(KEY); return v === "on" || v === "off" ? v : null; } catch (e) { return null; } }
     function put(store, v) { try { if (v) window[store].setItem(KEY, v); else window[store].removeItem(KEY); } catch (e) {} }

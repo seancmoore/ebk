@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js?v=r1"></script>
-  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
+  <script src="/js/ebk-loader.js?v=r2"></script>
+  <link rel="preload" href="/js/ebk-motion.js?v=r2" as="script" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0e1c" />
+  <meta name="theme-color" content="#0c0a08" />
   <meta name="description" content="EBK — Elite Ball Knowledge. Prove your sports knowledge across NFL, NBA, MLB, NHL, College Football and Soccer games. Build streaks, climb leaderboards." />
   <title>EBK — Elite Ball Knowledge</title>
   <link rel="canonical" href="https://eliteballknowledge.web.app/" />
@@ -27,18 +27,21 @@
   <link rel="preconnect" href="https://static.www.nfl.com" crossorigin />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="preload" href="/fonts/bricolage-grotesque-var.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/css/base.css?v=r1" />
+  <link rel="preload" href="/fonts/alumni-sans-var.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/css/base.css?v=r2" />
   <link rel="stylesheet" href="/css/home.css?v=r1" />
   <link rel="stylesheet" href="/css/rack.css?v=r1" />
   <link rel="stylesheet" href="/css/home-sections.css?v=r1" />
   <link rel="stylesheet" href="/css/landing.css?v=r1" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=r2" />
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
 <body class="home">
 
-  <!-- Header: transparent and in normal flow over the hero (styled in /css/home.css).
-       ebk-ui.js appends .ebk-nav (Leaderboard, Dashboard, account) and ebk-sound.js appends #ebk-mute. -->
+  <!-- Header: painted straight on the scene, scrolls away with it (styles: /css/home-floor.css).
+       ebk-ui.js appends .ebk-nav (Leaderboard, Dashboard, account); ebk-sound.js appends #ebk-mute.
+       Phones: the burger opens #menu, the painted lane. Wired in /js/home.js. -->
   <header class="site-header">
     <a class="brand" href="/" aria-label="EBK, Elite Ball Knowledge">
       <span class="wordmark" aria-hidden="true">E<span>B</span>K</span>
@@ -49,49 +52,65 @@
       <a href="/deep-cut">Deep Cut</a>
       <a href="/deep-bag">Deep Bag</a>
     </nav>
-    <a class="pill header-cta" href="#sports" data-play-today>Play<span class="cta-long">&nbsp;today&rsquo;s grid</span></a>
+    <a class="tape header-cta" href="#sports" data-play-today>Today&rsquo;s grid</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
   </header>
 
-  <main>
-    <!-- HERO: a floodlit night stadium built from CSS. Layers, back to front:
-         scene (sky, light rigs, beams, turf) / the word / 3D balls / dust / copy.
-         Parallax and dust come from /js/ebk-motion.js (data attributes). -->
-    <section class="stage" data-parallax-root aria-labelledby="stage-h">
-      <div class="stage-scene" data-parallax="0.36" data-parallax-scale="1.03" aria-hidden="true">
-        <div class="stage-sky"></div>
-        <div class="stage-beams"></div>
-        <div class="stage-rig rig-l"></div>
-        <div class="stage-rig rig-r"></div>
-        <div class="stage-stand"></div>
-        <div class="stage-turf"><div class="turf-plane"></div></div>
-      </div>
-      <div class="stage-word" data-parallax="0.67" data-parallax-zoom="0.1" data-parallax-fade data-parallax-mouse="-16,-8" aria-hidden="true">
-        <span class="sw"><span>Prove</span> <span>it<i>.</i></span></span>
-      </div>
-      <div class="stage-ball" aria-hidden="true"></div>
-      <canvas id="hero3d" aria-hidden="true"></canvas>
-      <canvas class="stage-dust" data-dust aria-hidden="true"></canvas>
-      <div class="stage-copy band-in">
-        <h1 id="stage-h" class="stage-h">How <span class="elite-cycle" id="elite" tabindex="0" aria-label="elite"><span class="elite-base">elite</span><span class="elite-skin" aria-hidden="true">elite</span><span class="elite-skin" aria-hidden="true">elite</span></span> is your ball knowledge, <span class="hero-name" id="hero-name">guest</span>?</h1>
-        <div class="stage-side">
-          <p class="t-body">Six leagues. A quarter century of real stat lines. One counted grid a day.</p>
-          <a class="arrow-link" href="#sports">Choose your sport</a>
-        </div>
-      </div>
-    </section>
+  <div class="menu" id="menu" hidden>
+    <nav class="lane" aria-label="Menu">
+      <span class="lane-ball" aria-hidden="true"></span>
+      <a href="#sports" data-play-today>Today&rsquo;s grid</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="lane-arc"><button type="button" class="lane-sign" data-menu-sign>Sign in</button></div>
+  </div>
 
-    <!-- The claim -->
-    <section class="band band--glow-b claim" aria-labelledby="claim-h">
-      <div class="band-in">
-        <p class="t-eyebrow" data-reveal><b>EBK</b> &nbsp;/&nbsp; Elite Ball Knowledge</p>
-        <h2 class="t-display grad-head" id="claim-h" data-reveal="lines">Everybody says they know ball.</h2>
-        <p class="t-lead" data-reveal>EBK is the scoreboard that checks. Name the player, call the stat, beat the clock. <b>Right is green. Everything else is just talk.</b></p>
-        <div class="claim-links" data-reveal>
-          <a class="arrow-link" href="#sports" data-play-today>Play today&rsquo;s grid</a>
-          <a class="arrow-link" href="/leaderboard">See the leaderboard</a>
-        </div>
+  <main>
+    <!-- ONE POSSESSION: tip-off, the shot, the changeover to ice. Everything visual is drawn on
+         #floor by /js/ebk-floor.js and moved by /js/home-run.js; this markup is the copy, the
+         controls and what a screen reader gets. Scroll map at the top of home-run.js. -->
+    <div class="run" id="run">
+      <div class="pin at-tip">
+        <canvas id="floor" aria-hidden="true"></canvas>
+
+        <section class="tip" aria-labelledby="tip-h">
+          <p class="tip-paint" aria-hidden="true"><span>Prove</span> <span>it<i>.</i></span></p>
+          <div class="tip-copy">
+            <h1 id="tip-h">How elite is your ball knowledge, <span class="hero-name" id="hero-name">guest</span>?</h1>
+            <p>Six leagues. A quarter century of real stat lines. One counted grid a day.</p>
+          </div>
+          <a class="tape tape--big" href="#shot">Take the shot</a>
+        </section>
+
+        <section class="shot" aria-labelledby="shot-h">
+          <h2 class="sr" id="shot-h">Higher or lower?</h2>
+          <div class="shot-board">
+            <p><b data-a-n></b> <i data-a-m></i> <strong data-a-v></strong> <span data-stat></span></p>
+            <p><b data-b-n></b> <i data-b-m></i> <strong data-b-v>?</strong> <span data-stat></span></p>
+          </div>
+          <button class="zone zone--lo" id="shot-lo" type="button"><span>Lower</span></button>
+          <button class="zone zone--hi" id="shot-hi" type="button"><span>Higher</span></button>
+          <span class="shot-ball" id="shot-ball" aria-hidden="true"></span>
+          <p class="shot-help"><span class="help-fine">Tap a side, flick the ball up or down, or use the arrow keys.</span><span class="help-touch">Tap a side or flick the ball.</span> <a href="/nba/higher-lower">Play the full game</a></p>
+          <p class="sr">Streak <span data-streak>0</span></p>
+          <p class="sr" role="status" aria-live="polite" data-say></p>
+        </section>
+
+        <section class="talk" aria-labelledby="talk-h">
+          <h2 class="talk-h" id="talk-h">Everybody says they know ball.</h2>
+          <p>EBK is the scoreboard that checks. Name the player, call the stat, beat the clock.</p>
+          <div class="talk-links">
+            <a class="tape" href="#sports" data-play-today>Play today&rsquo;s grid</a>
+            <a class="chalk" href="/leaderboard">See the leaderboard</a>
+          </div>
+        </section>
       </div>
-    </section>
+      <span class="run-at" id="shot"></span>
+    </div>
 
     <!-- This Week's Rack: one counted Daily Grid a day, sport rotates weekly.
          Drawn by /js/ebk-rack.js from EBKDaily.rack(); stays hidden without localStorage. -->
@@ -217,30 +236,10 @@
   <script src="/js/cfb-teams.js?v=r1"></script>
   <script src="/js/soccer-teams.js?v=r1"></script>
   <script src="/js/ebk-home-sections.js?v=r1"></script>
-  <script src="/js/home.js?v=r1"></script>
-  <script src="/js/fx.js?v=r1"></script>
-  <script src="/js/ebk-sound.js?v=r1"></script>
-  <!-- decorative 3D hero: injected after first paint so the (~600KB) three.js
-       module download never blocks DOMContentLoaded / the preloader reveal -->
-  <script>
-    (function () {
-      function mount() {
-        var s = document.createElement("script");
-        s.type = "module"; s.src = "/js/hero3d.js?v=r1";
-        // no 3D (script blocked): the CSS ball takes its place in front of the word
-        s.onerror = function () { document.documentElement.classList.add("no-hero3d"); };
-        document.body.appendChild(s);
-      }
-      // phones (where cold social traffic lands): wait for the full page load
-      // so the 3D scene never competes with content; desktop: first idle
-      var mobile = window.matchMedia("(max-width: 820px)").matches ||
-                   window.matchMedia("(pointer: coarse)").matches;
-      if (mobile) {
-        if (document.readyState === "complete") setTimeout(mount, 300);
-        else window.addEventListener("load", function () { setTimeout(mount, 300); });
-      } else if ("requestIdleCallback" in window) requestIdleCallback(mount, { timeout: 1500 });
-      else setTimeout(mount, 200);
-    })();
-  </script>
+  <script src="/js/home.js?v=r2"></script>
+  <script src="/js/fx.js?v=r2"></script>
+  <script src="/js/ebk-sound.js?v=r2"></script>
+  <script src="/js/ebk-floor.js?v=r2"></script>
+  <script src="/js/home-run.js?v=r2"></script>
 </body>
 </html>

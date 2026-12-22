@@ -4,7 +4,7 @@
    [data-seg="03"]           -> filled automatically on DOMContentLoaded (EBKKit.digits(root) to redo)
    EBKKit.calm(els)          -> toggles .offscreen so looping animations pause off screen
    EBKKit.onView(els, fn)    -> runs fn(el) once when el scrolls into view (touch "play" states)
-   EBKKit.reduced()          -> true when the user prefers reduced motion
+   EBKKit.reduced()          -> true when motion is off (EBKMotion.on is false)
    EBKKit.arrow              -> the home's arrow SVG for buttons/CTAs */
 (function () {
   "use strict";
@@ -67,11 +67,9 @@
     items.forEach(function (el) { io.observe(el); });
     return io;
   }
-  // the motion switch from ebk-loader.js (?motion= and the visitor's choice beat the OS setting)
-  function reduced() {
-    if (window.EBKMotion && typeof EBKMotion.on === "boolean") return !EBKMotion.on;
-    return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }
+  // the motion switch from ebk-loader.js, and nothing else: the visitor's own choice beats the OS
+  // setting, so the raw media query must never be read here. (No loader on the page = no motion.)
+  function reduced() { return !(window.EBKMotion && EBKMotion.on); }
 
   window.EBKKit = {
     seg7: seg7, seg: seg, digits: digits, calm: calm, onView: onView, reduced: reduced,

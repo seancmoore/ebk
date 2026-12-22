@@ -57,6 +57,12 @@
        data-parallax-mouse="x,y" px offset at the pointer extremes, eased; fine
                                  pointers only
 
+   FRAME LOOP (one requestAnimationFrame for the whole page)
+     var h = EBKMotion.loop(fn, el)   fn(dt, t) every frame (seconds) while el is on
+                                      screen and the tab is visible; h.stop() ends it.
+                                      Returns null with motion off: draw a still instead.
+     Never start your own requestAnimationFrame loop on a page.
+
    FROM SCRIPT (content you add later)
      EBKMotion.refresh(scope?)   pick up new data-reveal / data-focus-list /
                                  data-dust / data-parallax-root / .arrow-link
@@ -97,6 +103,25 @@
     window.addEventListener("scroll", kick, { passive: true });
     window.addEventListener("resize", kick, { passive: true });
   }
+
+  /* ---------- the shared frame loop ---------- */
+  var loops = [], lraf = 0, lastT = 0;
+  function pump(t) {
+    lraf = 0;
+    var dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0.016; lastT = t;
+    var live = false;
+    for (var i = 0; i < loops.length; i++) if (loops[i].on) { live = true; loops[i].fn(dt, t / 1000); }
+    if (live && !document.hidden) lraf = requestAnimationFrame(pump);
+  }
+  function wake() { if (!lraf && !document.hidden) { lastT = 0; lraf = requestAnimationFrame(pump); } }
+  function loop(fn, el) {
+    if (!ON) return null;
+    var h = { fn: fn, on: !el, stop: function () { var i = loops.indexOf(h); if (i > -1) loops.splice(i, 1); if (io) io.disconnect(); } }, io = null;
+    loops.push(h);
+    if (el) { io = new IntersectionObserver(function (es) { h.on = es[es.length - 1].isIntersecting; if (h.on) wake(); }); io.observe(el); } else wake();
+    return h;
+  }
+  document.addEventListener("visibilitychange", wake);
 
   /* ---------- reveals ---------- */
   var pending = [];                              // observed, not yet shown
@@ -283,7 +308,7 @@
     var g = dot.getContext("2d"), grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
     grad.addColorStop(0, "rgba(" + rgb + ",1)"); grad.addColorStop(0.35, "rgba(" + rgb + ",.55)"); grad.addColorStop(1, "rgba(" + rgb + ",0)");
     g.fillStyle = grad; g.fillRect(0, 0, 32, 32);
-    var W = 0, Hh = 0, ps = [], run = 0, inView = false, lastT = 0;
+    var W = 0, Hh = 0, ps = [];
     function mk(anywhere) {
       var r = 0.7 + Math.pow(Math.random(), 2.2) * 2.6;
       return { x: Math.random() * W, y: anywhere ? Math.random() * Hh : Hh + 10, r: r,
@@ -300,14 +325,11 @@
       while (ps.length < want) ps.push(mk(true));
       ps.length = want;
     }
-    var skip = false;
-    function tick(t) {
-      run = 0;
-      if (!inView || document.hidden) return;
-      // dust drifts well under a pixel a frame: draw every other frame (about 30 a second)
-      skip = !skip;
-      if (skip) { run = requestAnimationFrame(tick); return; }
-      var dt = lastT ? Math.min(4, (t - lastT) / 16.67) : 2; lastT = t;
+    var acc = 0;
+    function tick(sec) {
+      // dust drifts well under a pixel a frame: about 30 draws a second is plenty
+      acc += sec; if (acc < 0.03) return;
+      var dt = Math.min(4, acc * 60); acc = 0;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, Hh);
       for (var i = 0; i < ps.length; i++) {
@@ -321,17 +343,11 @@
         var d = p.r * 4;
         ctx.drawImage(dot, p.x - d / 2, p.y - d / 2, d, d);
       }
-      run = requestAnimationFrame(tick);
-    }
-    function sync() {
-      if (inView && !document.hidden) { if (!run) { lastT = 0; run = requestAnimationFrame(tick); } }
-      else if (run) { cancelAnimationFrame(run); run = 0; }
     }
     size();
     var rz = 0;
     window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(size, 150); }, { passive: true });
-    document.addEventListener("visibilitychange", sync);
-    new IntersectionObserver(function (es) { inView = es[0].isIntersecting; sync(); }).observe(cv);
+    loop(tick, cv);
     cv.classList.add("dust-on");
   }
 
@@ -355,6 +371,7 @@
   }
   M.refresh = refresh;
   M.kick = kick;
+  M.loop = loop;
   M.ready = true;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { refresh(); });
   else refresh();

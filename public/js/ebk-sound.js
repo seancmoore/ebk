@@ -1,6 +1,7 @@
 /* EBK · sound effects. Synthesized with WebAudio (no audio files, no
    licensing, instant load). Exposes window.EBKS:
      EBKS.play("click|correct|wrong|timeout|fill|best|over")
+     EBKS.play("bounce|swish|rim|whistle|heat|horn|thunk|scrape")   the floor (fx.js, home)
      EBKS.jingle("nfl|nba|mlb|nhl|cfb|soccer")   — short league-flavored sting
      EBKS.on / EBKS.toggle()
    A floating 🔊/🔇 toggle is injected on every page; preference persists in
@@ -69,7 +70,29 @@
     });
   }
 
+  // a burst of filtered noise: nets, whistles' air, tape, skate blades
+  var nb = null;
+  function noise(o) {
+    var c = ac();
+    if (!c || !on) return;
+    if (!nb) { nb = c.createBuffer(1, c.sampleRate, c.sampleRate); var d = nb.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    var t0 = c.currentTime + (o.at || 0), s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = nb; s.loop = true; f.type = o.type || "bandpass"; f.Q.value = o.q || 1;
+    f.frequency.setValueAtTime(o.f, t0); if (o.slide) f.frequency.exponentialRampToValueAtTime(o.slide, t0 + o.dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(o.gain, t0 + (o.attack || 0.008)); g.gain.exponentialRampToValueAtTime(0.0001, t0 + o.dur);
+    s.connect(f); f.connect(g); g.connect(c.destination); s.start(t0, Math.random() * 0.8); s.stop(t0 + o.dur + 0.05);
+  }
+
   var SFX = {
+    /* the floor */
+    bounce:  function () { tone({ f: 128, slide: 58, dur: 0.13, type: "sine", gain: 0.30 }); noise({ f: 900, dur: 0.04, gain: 0.05, type: "lowpass" }); },
+    swish:   function () { noise({ f: 5200, slide: 1500, dur: 0.30, gain: 0.20, q: 0.8, attack: 0.03 }); noise({ f: 2400, slide: 700, dur: 0.16, at: 0.09, gain: 0.12, q: 1.4 }); tone({ f: 660, at: 0.05, dur: 0.16, gain: 0.07 }); tone({ f: 990, at: 0.13, dur: 0.24, gain: 0.07 }); },
+    rim:     function () { tone({ f: 415, slide: 402, dur: 0.34, type: "triangle", gain: 0.17 }); tone({ f: 1130, slide: 1090, dur: 0.20, type: "sine", gain: 0.07 }); noise({ f: 1800, dur: 0.05, gain: 0.10 }); },
+    whistle: function () { for (var i = 0; i < 9; i++) tone({ f: i % 2 ? 2380 : 2210, at: i * 0.032, dur: 0.045, type: "square", gain: 0.030 }); noise({ f: 3300, dur: 0.32, gain: 0.05, q: 5 }); },
+    heat:    function () { noise({ f: 180, slide: 1400, dur: 0.55, gain: 0.16, q: 0.6, attack: 0.3 }); seq([392, 523, 659], "sawtooth", 0.08, 0.16, 0.05); },
+    horn:    function () { [233, 294, 349].forEach(function (f) { tone({ f: f, dur: 0.95, type: "sawtooth", gain: 0.055 }); }); },
+    thunk:   function () { tone({ f: 88, slide: 48, dur: 0.12, type: "square", gain: 0.06 }); noise({ f: 2600, dur: 0.03, gain: 0.06 }); },
+    scrape:  function () { noise({ f: 3600, slide: 1700, dur: 0.34, gain: 0.10, q: 1.2, attack: 0.05 }); },
     click:   function () { tone({ f: 1500, dur: 0.04, type: "square", gain: 0.05 }); },
     fill:    function () { tone({ f: 520, slide: 880, dur: 0.12, type: "sine", gain: 0.14 }); },
     correct: function () { seq([660, 880], "sine", 0.09, 0.14, 0.16); },

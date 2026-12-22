@@ -40,34 +40,30 @@
     box.hidden = false;
   })();
 
-  // ---- "elite" skin swap: each ball wipes through the word; hover/tap = next
+  // ---- phone menu: the painted lane drops in; the ball rolls to the line you touch
   (function () {
-    var host = document.getElementById("elite"), cap = document.getElementById("elite-cap");
-    if (!host) return;
-    var layers = host.querySelectorAll(".elite-skin");
-    if (layers.length < 2) return;
-    var balls = [["basketball", "Basketball"], ["football", "Football"], ["soccer", "Soccer"], ["hockey", "Hockey"], ["baseball", "Baseball"]];
-    // motion switch from ebk-loader.js (?motion=on beats the OS setting)
-    var reduce = window.EBKMotion ? !EBKMotion.on : !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    var k = 0, front = layers[0], back = layers[1], busy = false, hovering = false;
-    function paint(el, i) { el.style.backgroundImage = 'url("/img/ball-' + balls[i][0] + '.svg")'; }
-    paint(front, 0); front.classList.add("in");
-    host.setAttribute("aria-label", "elite, wearing a " + balls[0][1].toLowerCase() + " skin");
-    function next() {
-      if (busy) return;
-      busy = true; k = (k + 1) % balls.length;
-      back.className = "elite-skin"; paint(back, k);
-      void back.offsetWidth;                       // restart the wipe
-      back.classList.add("in"); front.classList.add("out");
-      if (cap) { var name = balls[k][1]; setTimeout(function () { cap.textContent = name; }, reduce ? 0 : 260); }
-      host.setAttribute("aria-label", "elite, wearing a " + balls[k][1].toLowerCase() + " skin");
-      setTimeout(function () { front.className = "elite-skin"; var t = front; front = back; back = t; busy = false; }, reduce ? 0 : 560);
+    var b = document.querySelector(".burger"), m = document.getElementById("menu"), root = document.documentElement;
+    if (!b || !m) return;
+    var ball = m.querySelector(".lane-ball"), links = m.querySelectorAll(".lane a"), hideT = 0;
+    function roll(a) {
+      var y = a.offsetTop + a.offsetHeight / 2;
+      ball.style.transform = "translate3d(0," + y + "px,0) rotate(" + (y * 1.9).toFixed(0) + "deg)";
     }
-    host.addEventListener("pointerenter", function () { hovering = true; next(); });
-    host.addEventListener("pointerleave", function () { hovering = false; });
-    host.addEventListener("click", next);
-    host.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); } });
-    if (!reduce) setInterval(function () { if (!hovering && !document.hidden) next(); }, 3200);
+    function set(open) {
+      clearTimeout(hideT);
+      b.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) { m.hidden = false; void m.offsetWidth; roll(links[0]); }
+      else hideT = setTimeout(function () { m.hidden = true; }, 320);
+      root.classList.toggle("menu-open", open);
+    }
+    b.addEventListener("click", function () { set(!root.classList.contains("menu-open")); });
+    for (var i = 0; i < links.length; i++) ["pointerenter", "focus", "pointerdown"].forEach(function (ev) { links[i].addEventListener(ev, function () { roll(this); }); });
+    m.addEventListener("click", function (e) {
+      if (e.target.closest("[data-menu-sign]")) { set(false); if (window.EBKopenAuth) EBKopenAuth(); }
+      else if (e.target.closest("a")) set(false);
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && root.classList.contains("menu-open")) { set(false); b.focus(); } });
+    if (window.matchMedia) matchMedia("(min-width: 901px)").addEventListener("change", function (e) { if (e.matches) set(false); });
   })();
 
   // ---- all-sports marquee: each league logo leads a run of its team logos

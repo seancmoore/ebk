@@ -58,6 +58,38 @@
      data-parallax-root     see ebk-motion.js for the parallax attributes
    ============================================================ */
 
+/* ---- v2 "PAINTED ON THE FLOOR" (Dec 2026). See DESIGN.md. Pages that are rebuilt use
+   these three; the two families below serve the v1 pages until each one is rebuilt.
+     --font-display  Alumni Sans 500-900: painted lettering, heads, buttons, nav (caps)
+     --font-jersey   Alumni Sans Collegiate One: scores, streaks, player numbers only
+     --font-text     Archivo 400-800: everything you read in a sentence
+   All SIL OFL, licence in /fonts/OFL.txt. ---- */
+@font-face {
+  font-family: "Alumni Sans"; src: url("/fonts/alumni-sans-var.woff2") format("woff2");
+  font-weight: 500 900; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+@font-face {
+  font-family: "Alumni Sans"; src: url("/fonts/alumni-sans-var-ext.woff2") format("woff2");
+  font-weight: 500 900; font-style: normal; font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-024F, U+1E00-1EFF;
+}
+@font-face {
+  font-family: "Archivo"; src: url("/fonts/archivo-var.woff2") format("woff2");
+  font-weight: 400 800; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+@font-face {
+  font-family: "Archivo"; src: url("/fonts/archivo-var-ext.woff2") format("woff2");
+  font-weight: 400 800; font-style: normal; font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-024F, U+1E00-1EFF;
+}
+@font-face {
+  font-family: "Alumni Sans Collegiate One"; src: url("/fonts/alumni-collegiate.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0020-007E, U+2019;
+}
+
 /* Two files per family: latin, and latin-ext (Latin Extended-A and friends: the
    accented names in the soccer and hockey data). The browser fetches the ext
    file only on a page that shows such a letter. Arrows, check marks and stars
@@ -183,6 +215,19 @@
   --sec-y: clamp(72px, 11vw, 168px);     /* section padding, top and bottom */
   --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);   /* reveals */
   --ease-rise: cubic-bezier(0.2, 0.7, 0.2, 1);       /* hero intro */
+
+  /* ---- v2: the floor ---- */
+  --font-display: "Alumni Sans", Impact, "Arial Narrow", sans-serif;
+  --font-jersey: "Alumni Sans Collegiate One", "Alumni Sans", Impact, sans-serif;
+  --font-text: "Archivo", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --paint-ink: #0c1613;                  /* black-green floor paint: lettering, lanes, run-off */
+  --paint-cream: #f3ead6;                /* line paint and copy on ink (15.2:1) */
+  --maple: #c98f4e; --maple-dk: #7c4f27; /* lacquered hardwood, lit and in shade */
+  --ice-lit: #d3e4ec; --ice-ink: #0c2238;/* rink ice and what is painted under it */
+  --tape-red: #ff5d6c;                   /* floor tape: only ever a wrong answer */
+  --spring: cubic-bezier(0.2, 1.5, 0.4, 1);     /* lands with weight, small overshoot */
+  --slap: cubic-bezier(0.2, 0.8, 0.3, 1);       /* tape, stamps: 90-130 ms */
+  --leave: cubic-bezier(0.7, 0, 0.9, 0.4);      /* things are pulled away */
 
   /* safe areas (notches) */
   --safe-t: env(safe-area-inset-top, 0px);
