@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js"></script>
+  <script src="/js/ebk-loader.js?v=r1"></script>
+  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0a0e1c" />
   <meta name="description" content="EBK admin." />
@@ -25,30 +26,35 @@
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css" />
-  <link rel="stylesheet" href="/css/ebk-kit.css" />
-  <script src="/js/ebk-kit.js"></script>
-  <link rel="stylesheet" href="/css/home.css" />
-  <link rel="stylesheet" href="/css/pages.css" />
-  <script src="/js/ebk-analytics.js" defer></script>
+  <link rel="stylesheet" href="/css/base.css?v=r1" />
+  <link rel="stylesheet" href="/css/ebk-kit.css?v=r1" />
+  <script src="/js/ebk-kit.js?v=r1"></script>
+  <link rel="stylesheet" href="/css/home.css?v=r1" />
+  <link rel="stylesheet" href="/css/pages.css?v=r1" />
+  <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body class="pg pg-admin">
+<body class="pg pg-admin k2">
   <header class="site-header">
     <a class="brand" href="/">
       <span class="wordmark" aria-label="EBK">E<span>B</span>K</span>
       <span class="brand-sub">Elite Ball Knowledge</span>
     </a>
   </header>
-  <main class="k-wrap ad-wrap">
+  <main>
+    <section class="band band--glow-t pg-top">
+      <div class="band-in">
     <section class="k-hero">
       <span class="pg-coin ad-coin" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 6l20 7v15c0 13-8.6 23.6-20 28C20.6 51.6 12 41 12 28V13z" fill="#ff6b57"/><path d="M32 6l20 7v15c0 13-8.6 23.6-20 28z" fill="#e2503d"/><path d="M23 31l7 7 12-14" fill="none" stroke="#07101f" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <div class="k-hero-t">
         <span class="k-kick">Admin <i>Moderation</i></span>
-        <h1>Reported <em>names</em></h1>
+        <h1 data-reveal>Reported <em>names</em></h1>
         <p>Most-reported first. Rename, wipe or dismiss.</p>
       </div>
     </section>
-
+      </div>
+    </section>
+    <section class="band pg-body ad-wrap">
+      <div class="band-in">
     <div id="denied" hidden class="k-empty">
       <span class="pg-coin ad-coin" aria-hidden="true" style="--s:64px"><svg viewBox="0 0 64 64"><path d="M32 6l20 7v15c0 13-8.6 23.6-20 28C20.6 51.6 12 41 12 28V13z" fill="#5d6890"/><rect x="24" y="28" width="16" height="13" rx="3" fill="#07101f"/><path d="M27 28v-3a5 5 0 0 1 10 0v3" fill="none" stroke="#07101f" stroke-width="3"/></svg></span>
       <b>Admins only</b>
@@ -75,14 +81,16 @@
         <span id="backfill-msg" class="ad-msg"></span></div>
       </div>
     </section>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <p>EBK · Elite Ball Knowledge &nbsp;·&nbsp; stats from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD, FPL</p>
     <p class="legal-links"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Not affiliated with any league. Logos and trademarks belong to their owners.</p>
   </footer>
-  <script src="/js/ebk-ui.js"></script>
-  <script src="/js/admin.js"></script>
-  <script src="/js/ebk-sound.js"></script>
+  <script src="/js/ebk-ui.js?v=r1"></script>
+  <script src="/js/admin.js?v=r1"></script>
+  <script src="/js/ebk-sound.js?v=r1"></script>
 </body>
 </html>

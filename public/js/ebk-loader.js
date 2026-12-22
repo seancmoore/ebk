@@ -106,6 +106,48 @@ var HL_MIN = {};
 (function () {
   "use strict";
 
+  // ---------- motion switch (the ONE place that decides) ----------
+  // <html> gets .motion-on or .motion-off before first paint; all revamp CSS
+  // and /js/ebk-motion.js key off that, never off the raw media query.
+  // Order: a choice made on the site, then a link's ?motion=, then the OS.
+  //   EBKMotion.set("on" | "off" | "auto")   the visitor's own choice (the
+  //       "Animations" control in the home footer): kept in localStorage
+  //   ?motion=on | off    from a link: this browser session only (sessionStorage),
+  //       so a shared link never switches animations on for good for somebody
+  //       whose system asks for reduced motion
+  //   ?motion=auto        forget both, follow the OS again
+  (function () {
+    var KEY = "ebk_motion", V = "r1", pref = null;
+    var q = /[?&]motion=(on|off|auto)(?:&|#|$)/.exec(location.search);
+    function get(store) { try { var v = window[store].getItem(KEY); return v === "on" || v === "off" ? v : null; } catch (e) { return null; } }
+    function put(store, v) { try { if (v) window[store].setItem(KEY, v); else window[store].removeItem(KEY); } catch (e) {} }
+    if (q) {
+      if (q[1] === "auto") { put("sessionStorage", null); put("localStorage", null); }
+      else put("sessionStorage", q[1]);
+    }
+    pref = (q && q[1] !== "auto" ? q[1] : null) || get("sessionStorage") || get("localStorage");
+    var os = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var on = pref === "on" ? true : pref === "off" ? false : !os;
+    var root = document.documentElement;
+    root.classList.add(on ? "motion-on" : "motion-off");
+    window.EBKMotion = {
+      on: on, pref: pref || "auto",
+      // an explicit choice: remembered, and applied by reloading the page
+      set: function (v) {
+        put("sessionStorage", null);
+        put("localStorage", v === "on" || v === "off" ? v : null);
+        var url = location.href.replace(/([?&])motion=(on|off|auto)(&|#|$)/, function (m, a, x, c) { return c === "&" ? a : c; });
+        if (url === location.href) location.reload(); else location.replace(url);
+      },
+    };
+    // shared reveal / parallax / dust helpers, for every page
+    var s = document.createElement("script");
+    s.src = "/js/ebk-motion.js?v=" + V; s.async = true;
+    (document.head || root).appendChild(s);
+    // if that script is slow or never arrives, nothing may stay hidden
+    if (on) setTimeout(function () { if (!window.EBKMotion.ready) root.classList.add("rv-all"); }, 1500);
+  })();
+
   // ---------- per-sport accent ----------
   // Every page with <body data-sport> takes its league's accent color, so
   // game screens (timers, buttons, glows) match the sport you're playing.
@@ -173,15 +215,15 @@ var HL_MIN = {};
     'background:radial-gradient(120% 80% at 50% -20%,#121a32,#0a0e1c 60%);' +
     'opacity:1;transition:opacity .45s ease;}' +
     '#ebk-load.ebk-hide{opacity:0;pointer-events:none;}' +
-    '#ebk-load .wm{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;font-weight:900;' +
+    '#ebk-load .wm{font-family:"Bricolage Grotesque","Segoe UI",system-ui,-apple-system,Arial,sans-serif;font-weight:800;' +
     'font-size:clamp(2.6rem,9vw,4.4rem);letter-spacing:-.03em;color:#f3f6ff;line-height:1;}' +
     '#ebk-load .wm b{color:#3ddc97;}' +
     '#ebk-load .ring{width:40px;height:40px;border-radius:50%;border:3px solid rgba(255,255,255,.15);' +
     'border-top-color:#3ddc97;animation:ebkspin .8s linear infinite;}' +
-    '#ebk-load .sub{font-family:"Segoe UI",system-ui,sans-serif;color:#9aa6cc;font-size:.72rem;' +
+    '#ebk-load .sub{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;color:#9aa6cc;font-size:.72rem;' +
     'letter-spacing:.28em;text-transform:uppercase;}' +
     '@keyframes ebkspin{to{transform:rotate(360deg);}}' +
-    '@media (prefers-reduced-motion:reduce){#ebk-load .ring{animation:none;}}';
+    'html.motion-off #ebk-load .ring{animation:none;}';
 
   var st = document.createElement("style");
   st.textContent = css;

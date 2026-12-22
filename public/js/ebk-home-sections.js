@@ -21,7 +21,7 @@
   var HELPER = { nfl: "NFL", cfb: "CFB", nba: "NBA", mlb: "MLB", nhl: "NHL", soccer: "SOCCER" };
   var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduce = window.EBKMotion ? !EBKMotion.on : !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);   // switch from ebk-loader.js
   var touch = window.matchMedia && matchMedia("(hover: none)").matches;
 
   function $(s, r) { return (r || document).querySelector(s); }

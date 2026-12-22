@@ -1,65 +1,86 @@
 /* EBK · auth widget + modal (relies on base.css tokens) */
-.ebk-nav { display: flex; align-items: center; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+.ebk-nav { display: flex; align-items: center; gap: 2px 22px; margin-left: auto; flex-wrap: wrap; }
+/* quiet text links: 13.5px / 500, colour change only */
 .ebk-nav a, .ebk-nav .ebk-out {
-  display: inline-flex; align-items: center; min-height: 40px;
-  font-size: var(--fs-sm); font-weight: 700; color: var(--muted);
-  background: transparent; border: none; cursor: pointer; padding: 0 12px;
-  border-radius: 999px; text-decoration: none;
-  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  display: inline-flex; align-items: center; min-height: 38px;
+  font-size: var(--fs-nav, 13.5px); font-weight: 500; color: var(--muted);
+  background: transparent; border: none; cursor: pointer; padding: 0;
+  border-radius: 0; text-decoration: none;
+  transition: color 0.4s;
 }
-.ebk-nav a:hover, .ebk-nav .ebk-out:hover { color: var(--text); background: var(--glass); }
-.ebk-nav a[aria-current="page"] { color: var(--text); background: var(--glass); box-shadow: inset 0 0 0 1px var(--line); }
+.ebk-nav a:hover, .ebk-nav .ebk-out:hover { color: var(--text); }
+.ebk-nav a[aria-current="page"] { color: var(--text); box-shadow: inset 0 -1px 0 var(--accent); }
 .ebk-signin {
-  min-height: 40px; border: 1px solid var(--line-2); background: var(--glass); color: var(--text);
-  padding: 0 16px; border-radius: 999px; font-weight: 800; font-size: var(--fs-sm); cursor: pointer;
-  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  min-height: 38px; border: 0; box-shadow: inset 0 0 0 1px var(--line-2); background: transparent; color: var(--text);
+  padding: 0 20px; border-radius: 100px; font-weight: 500; font-size: var(--fs-nav, 13.5px); cursor: pointer;
+  transition: box-shadow 0.3s, background 0.3s;
 }
-.ebk-signin:hover { border-color: var(--accent); background: var(--glass-strong); }
+.ebk-signin:hover { box-shadow: inset 0 0 0 1px var(--accent); background: var(--glass); }
 .ebk-nav a.ebk-user {
-  gap: 8px; padding: 0 14px 0 4px;
-  border: 1px solid var(--line-2); background: var(--glass);
+  gap: 8px; padding: 0 16px 0 4px; border-radius: 100px;
+  box-shadow: inset 0 0 0 1px var(--line-2);
 }
-.ebk-nav a.ebk-user:hover { border-color: var(--accent); }
+.ebk-nav a.ebk-user:hover { box-shadow: inset 0 0 0 1px var(--accent); }
 .ebk-user .av0 {
   display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
-  background: var(--accent); color: var(--ink); font-weight: 900; font-size: .8rem;
+  background: var(--accent); color: var(--ink); font-weight: 700; font-size: .8rem;
 }
-.ebk-user .nm { color: var(--text); font-weight: 800; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ebk-user .nm { color: var(--text); font-weight: 500; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* sub-page back link in the site header ("<- NFL"): a soft pill, like the game top bars */
 .site-header a.header-tag {
-  display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px;
-  border-radius: 999px; border: 1px solid var(--line); background: var(--glass);
-  color: var(--muted); font-weight: 700; white-space: nowrap;
+  display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px;
+  border-radius: 100px; border: 1px solid var(--line-2); background: transparent;
+  color: var(--muted); font-weight: 500; white-space: nowrap;
   transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
 .site-header a.header-tag:hover { color: var(--text); border-color: var(--accent); }
-.site-header a.header-tag b { color: var(--accent); font-weight: 900; margin-left: 5px; }   /* the destination, in the page accent */
+.site-header a.header-tag b { color: var(--accent); font-weight: 600; margin-left: 5px; }   /* the destination, in the page accent */
 
 /* phones: two rows (brand + tag, then nav + mute) instead of three */
 @media (max-width: 560px) {
-  .site-header .ebk-nav { width: auto; flex: 1 1 calc(100% - 56px); margin-left: -10px; }
+  .site-header .ebk-nav { width: auto; flex: 1 1 calc(100% - 56px); margin-left: 0; gap: 2px 18px; }
   /* no header tag: widen the brand's flex basis so the nav wraps to row 2 with
      the mute button, instead of squeezing onto row 1 beside the wordmark */
   .site-header:has(.ebk-nav):not(:has(.header-tag)) .brand { flex: 1 0 60%; }
-  .ebk-nav a, .ebk-nav .ebk-out { padding: 0 10px; }
-  .ebk-signin { padding: 0 14px; }
+  .ebk-signin { padding: 0 16px; }
 }
 
 .ebk-modal-back {
-  position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.6);
+  position: fixed; inset: 0; z-index: 100; background: rgba(6, 9, 20, 0.72);
   display: flex; align-items: flex-start; justify-content: center;
   padding: 9vh 16px 16px; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
 }
 .ebk-modal-back[hidden] { display: none; }
+/* sign-in modal (revamp): a lifted navy panel with one corner glow in the page
+   accent, foundation type, hairline fields and a pill for the one action */
 .ebk-modal {
-  width: 100%; max-width: 400px; color: var(--text);
-  background: linear-gradient(180deg, #121a36, #0a0e1d);
-  border: 1px solid var(--line-2); border-radius: 24px; padding: 24px;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+  width: 100%; max-width: 420px; max-height: calc(100dvh - 9vh - 32px); overflow-y: auto; color: var(--text);
+  background:
+    radial-gradient(70% 50% at 0% 100%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 72%),
+    linear-gradient(162deg, #131b38, #0c1226);
+  border: 1px solid var(--line-2); border-radius: 14px; padding: clamp(22px, 5vw, 32px);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
 }
-.ebk-modal h3 { margin: 0 0 4px; font-size: clamp(1.4rem, 1.2rem + 1vw, 1.75rem); font-weight: 900; letter-spacing: -0.02em; }
-.ebk-modal .sub { color: var(--muted); font-size: var(--fs-sm); margin: 0 0 16px; }
+.ebk-modal h3 { margin: 0 0 8px; font-size: clamp(28px, 3.2vw, 36px); line-height: 1.05; font-weight: 600; letter-spacing: -0.02em; color: var(--ice); }
+.ebk-modal .sub { color: var(--muted); font-size: 15px; line-height: 1.5; margin: 0 0 22px; }
+.ebk-modal .ebk-x { width: 38px; height: 38px; margin: -6px -6px 0 8px; background: transparent; font-size: 1.25rem; transition: border-color 0.3s, color 0.3s, background 0.3s; }
+.ebk-modal .ebk-x:hover { border-color: var(--accent); background: var(--glass); }
+.ebk-modal .ebk-tabs { margin: 0 0 8px; background: rgba(4, 6, 14, 0.5); border-color: var(--line); }
+.ebk-modal .ebk-tab { min-height: 38px; font: inherit; font-size: var(--fs-nav); font-weight: 500; transition: color 0.3s, background 0.3s; }
+.ebk-modal .ebk-tab.active { font-weight: 600; }
+.ebk-modal .ebk-field { min-height: 50px; border-radius: 8px; background: rgba(4, 6, 14, 0.55); font-size: 16px; font-weight: 500; transition: border-color 0.3s, box-shadow 0.3s; }
+.ebk-modal .ebk-field::placeholder { font-weight: 400; }
+.ebk-modal .ebk-field:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.ebk-modal .ebk-btn { min-height: 50px; margin-top: 16px; border-radius: 100px; font: inherit; font-size: 15px; font-weight: 600; transition: background 0.3s; }
+.ebk-modal .ebk-btn:hover { filter: none; background: color-mix(in srgb, var(--accent) 80%, #04130d); }
+.ebk-modal .ebk-google, .ebk-modal .ebk-google:hover { background: transparent; }
+.ebk-modal .ebk-avail { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+.ebk-modal .ebk-consent { font-size: 14px; line-height: 1.45; }
+.ebk-modal .ebk-err { font-size: 14px; }
+.ebk-modal .ebk-forgot { margin-top: 14px; font: inherit; font-size: 14px; text-underline-offset: 3px; transition: color 0.3s; }
+.ebk-modal .ebk-forgot:hover { color: var(--ice); }
+.ebk-modal .ebk-or { font-family: var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
 .ebk-x {
   float: right; display: grid; place-items: center; width: 40px; height: 40px; margin: -8px -8px 0 0;
   border-radius: 50%; border: 1px solid var(--line-2); background: #0b0f20;

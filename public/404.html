@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <script src="/js/ebk-loader.js?v=r1"></script>
+  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0a0e1c" />
   <meta name="robots" content="noindex" />
@@ -9,21 +11,54 @@
   <title>Not Found · EBK</title>
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css" />
-  <link rel="stylesheet" href="/css/home.css" />
+  <link rel="stylesheet" href="/css/base.css?v=r1" />
+  <link rel="stylesheet" href="/css/home.css?v=r1" />
   <style>
-    .nf { min-height: 70dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: var(--sp-lg); }
-    .nf-code { font-size: var(--fs-num); font-weight: 900; color: var(--accent); margin: 0; line-height: 1; }
-    .nf h1 { font-size: var(--fs-xl); margin: var(--sp-sm) 0; }
-    .nf p { color: var(--muted); max-width: 34em; margin: 0 0 var(--sp-md); }
-    .nf-links { display: flex; flex-wrap: wrap; gap: var(--sp-sm); justify-content: center; }
-    .nf-links a {
-      display: inline-block; padding: 10px 18px; border-radius: 999px; text-decoration: none;
-      color: var(--text); background: var(--glass); border: 1px solid var(--line); font-weight: 700;
+    /* 404: "Incomplete pass." One band, the foundation type, and a throw that
+       lands short of the marker (plays once, only with html.motion-on). */
+    body { background: var(--bg); }
+    .site-header { padding-left: max(var(--gutter), calc((100% - var(--maxw)) / 2)); padding-right: max(var(--gutter), calc((100% - var(--maxw)) / 2)); }
+    .nf { min-height: calc(100dvh - 60px); display: flex; align-items: center; padding: clamp(48px, 7vw, 104px) 0; overflow: hidden; }
+    .nf .t-display { margin-top: clamp(14px, 1.6vw, 22px); font-size: clamp(46px, 9.4vw, 136px); }
+    .nf-play { position: relative; height: clamp(84px, 11vw, 150px); margin: clamp(8px, 1.5vw, 20px) 0 clamp(28px, 3.4vw, 44px); max-width: 880px; }
+    /* the turf line with yard ticks */
+    .nf-play::before {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 9px;
+      border-bottom: 1px solid var(--line-2);
+      background: repeating-linear-gradient(90deg, var(--line-2) 0 1px, transparent 1px 44px);
     }
-    .nf-links a.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    .nf-arc { position: absolute; left: 0; bottom: 4px; width: 72%; height: 100%; overflow: visible; }
+    .nf-arc path { fill: none; stroke: var(--steel); stroke-width: 1.5; stroke-dasharray: 3 7; stroke-linecap: round; opacity: .55; vector-effect: non-scaling-stroke; }
+    /* where it should have been caught */
+    .nf-x { position: absolute; right: 0; bottom: 18px; display: grid; justify-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+    .nf-x::before { content: ""; width: 26px; height: 26px; border-radius: 50%; border: 1.5px dashed var(--accent); }
+    .nf-bx { position: absolute; left: 72%; bottom: 3px; width: clamp(44px, 5.4vw, 68px); margin-left: clamp(-34px, -2.7vw, -22px); }
+    .nf-ball { display: block; width: 100%; aspect-ratio: 1; background: url("/img/balls/football.webp") center / contain no-repeat; transform: rotate(24deg); filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .5)); }
+    html.motion-on .nf-bx { animation: nf-x 1.5s cubic-bezier(.3, .5, .6, 1) .5s both; }
+    html.motion-on .nf-ball { animation: nf-y 1.5s .5s both; }
+    html.motion-on .nf-arc path { animation: nf-fade .6s ease 1.7s both; }
+    @keyframes nf-x { from { transform: translateX(calc(-1 * min(880px, 100vw - 2 * var(--gutter)) * .72)); } 78% { transform: translateX(-10px); } to { transform: none; } }
+    @keyframes nf-y {
+      0% { transform: translateY(-8px) rotate(-30deg); animation-timing-function: cubic-bezier(.2, .7, .5, 1); opacity: 0; }
+      8% { opacity: 1; }
+      40% { transform: translateY(calc(-1 * clamp(60px, 8.6vw, 120px))) rotate(40deg); animation-timing-function: cubic-bezier(.5, 0, .9, .5); }
+      78% { transform: translateY(0) rotate(130deg); animation-timing-function: cubic-bezier(.2, .7, .5, 1); }
+      88% { transform: translateY(-14px) rotate(170deg); animation-timing-function: cubic-bezier(.5, 0, .9, .5); }
+      100% { transform: translateY(0) rotate(204deg); }
+    }
+    @keyframes nf-fade { from { opacity: 0; } to { opacity: .55; } }
+    .nf-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 32px 48px; }
+    .nf-row .t-lead { max-width: 26em; }
+    .nf-links { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 22px 40px; }
+    .nf-links .arrow-link { min-width: 200px; }
+    @media (max-width: 640px) {
+      .nf { align-items: flex-start; }
+      .nf-links { grid-template-columns: minmax(0, 1fr); width: 100%; }
+      .nf-links .arrow-link { min-width: 0; }
+      .nf-x { font-size: 10px; }
+    }
   </style>
-  <script src="/js/ebk-analytics.js" defer></script>
+  <script src="/js/ebk-analytics.js?v=r1" defer></script>
   <script>
     // Self-heal transient 404s: Firebase Hosting's CDN can briefly serve the
     // 404 page for a VALID route while a new release propagates across edges.
@@ -53,17 +88,36 @@
     </a>
     <a class="header-tag" href="/">← Home</a>
   </header>
-  <main class="nf">
-    <p class="nf-code">404</p>
-    <h1>Incomplete pass.</h1>
-    <p>That page doesn't exist. But your streak is waiting — pick a game and prove it.</p>
-    <div class="nf-links">
-      <a class="primary" href="/">All games</a>
-      <a href="/nfl/higher-lower">NFL Higher / Lower</a>
-      <a href="/nfl/player-grid">Daily Grid</a>
-      <a href="/h2h">Head-to-Head</a>
-      <a href="/leaderboard">Leaderboards</a>
+  <main class="nf band band--glow-b">
+    <div class="band-in">
+      <p class="t-eyebrow" data-reveal><b>404</b> / 4th down, page not found</p>
+      <h1 class="t-display grad-head" data-reveal="lines" style="--i:1">Incomplete pass.</h1>
+      <div class="nf-play" aria-hidden="true">
+        <svg class="nf-arc" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 96 C 30 -28, 68 -28, 100 92" /></svg>
+        <span class="nf-bx"><span class="nf-ball"></span></span>
+        <span class="nf-x">Open</span>
+      </div>
+      <div class="nf-row">
+        <p class="t-lead" data-reveal>That page doesn't exist. <b>Your streak is still waiting.</b> Pick a game and prove it.</p>
+        <nav class="nf-links" aria-label="Where to go" data-reveal style="--i:1">
+          <a class="arrow-link" href="/">All games</a>
+          <a class="arrow-link" href="/nfl/player-grid" data-play-today>Today's grid</a>
+          <a class="arrow-link" href="/h2h">Head-to-Head</a>
+          <a class="arrow-link" href="/leaderboard">Leaderboards</a>
+        </nav>
+      </div>
     </div>
   </main>
+  <!-- "Today's grid" goes to the league whose grid is on today, as on the home page -->
+  <script src="/js/ebk-daily.js?v=r1"></script>
+  <script>
+    (function () {
+      try {
+        var sport = window.EBKDaily && EBKDaily.sportOn(EBKDaily.etDate());
+        var a = document.querySelector("[data-play-today]");
+        if (sport && a) a.setAttribute("href", "/" + sport + "/player-grid");
+      } catch (e) { /* the link keeps pointing at the NFL grid */ }
+    })();
+  </script>
 </body>
 </html>

@@ -10,7 +10,10 @@
    lathe body + laces, the puck's knurled edge and face stamp. */
 
 const MOUNT = document.getElementById("hero3d");
-const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// motion switch from ebk-loader.js (?motion=on beats the OS setting)
+const reduce = window.EBKMotion ? !window.EBKMotion.on : window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// no 3D: html.no-hero3d shows the CSS ball in front of the hero word instead
+const flat = () => document.documentElement.classList.add("no-hero3d");
 const CDN = "https://cdn.jsdelivr.net/npm/three@0.160.0/";
 const TEX = "/img/hero/";
 const SKINS = ["basketball", "soccer", "baseball", "football"];
@@ -35,8 +38,8 @@ if (MOUNT && webglOK()) {
     import(CDN + "build/three.module.min.js"),
     ...SKINS.flatMap(b => ["map", "bump"].map(k => loadImg(`${TEX}${b}-${k}.webp`).then(im => { imgs[`${b}-${k}`] = im; }))),
   ]).then(([THREE]) => start(THREE, imgs))
-    .catch(() => { /* CDN or textures blocked — keep the CSS fallback */ });
-}
+    .catch(flat);   // CDN or textures blocked: keep the CSS fallback
+} else if (MOUNT) flat();
 
 function start(THREE, imgs) {
   const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#3ddc97";
@@ -214,14 +217,16 @@ function start(THREE, imgs) {
   const back = new THREE.DirectionalLight(0x7f95ff, 0.9); back.position.set(-7, 3, -8); scene.add(back);
 
   const makers = { basketball, soccer, baseball, football, puck };
-  // composition: two big balls bracketing the headline, three supporting
+  // composition: the hero is a depth sandwich. The canvas sits IN FRONT of the
+  // giant word, so the basketball overlaps its letters; the rest orbit the edges
+  // and stay clear of the headline (bottom left) and the lead (bottom right).
   const defs = [
-    // m: phone layout — balls frame the headline from above and below instead of the sides
-    { k: "basketball", x: -6.2, y: 1.5, z: 0,    s: 1.75, m: [-2.3, 3.4, 0.74],  spin: [0.04, 0.12, 0.01] },
-    { k: "soccer",     x: 6.0,  y: 1.7, z: -0.8, s: 1.55, m: [2.35, 3.15, 0.66],   spin: [-0.05, 0.1, 0.02] },
-    { k: "football",   x: 4.1,  y: -2.3, z: 1.2, s: 1.3,  m: [2.15, -3.05, 0.6],   spin: [0.0, 0.0, 0.0], sway: true },
-    { k: "baseball",   x: -3.9, y: -2.4, z: 1.4, s: 1.0,  m: [-2.25, -2.95, 0.52], spin: [0.06, -0.14, 0.02] },
-    { k: "puck",       x: 8.4,  y: -0.9, z: -2.4, s: 0.95, m: [0, 0, 0],  spin: [0.0, 0.12, 0.0] },
+    // m: phone layout [x, y, scale] (portrait: one big ball over the stacked word)
+    { k: "basketball", x: 2.6, y: -1.2,  z: 1.2,  s: 1.3,  m: [1.3, -1.05, 0.7],  spin: [0.04, 0.12, 0.01] },
+    { k: "soccer",     x: 6.5,  y: 2.2,   z: -0.8, s: 0.8,  m: [1.95, 2.45, 0.46],  spin: [-0.05, 0.1, 0.02] },
+    { k: "football",   x: -5.3, y: 1.75,  z: 0.6,  s: 0.86, m: [-1.7, 2.6, 0.46],   spin: [0.0, 0.0, 0.0], sway: true },
+    { k: "baseball",   x: -3.1, y: -1.75, z: 1.4,  s: 0.52, m: [-1.85, -1.0, 0.34], spin: [0.06, -0.14, 0.02] },
+    { k: "puck",       x: 3.9,  y: 3.2,   z: -2.4, s: 0.55, m: [0, 0, 0],  spin: [0.0, 0.12, 0.0] },
   ];
   const group = new THREE.Group(); scene.add(group);
   const balls = defs.map((d, i) => {
@@ -265,7 +270,11 @@ function start(THREE, imgs) {
       else { b.userData.base.set(d.x, d.y, d.z); b.scale.setScalar(d.s); b.visible = true; }
       b.position.copy(b.userData.base);
     }
+    // setSize clears the canvas: draw again now (the loop may be holding for a
+    // scroll, and with motion off the one static frame would be lost for good)
+    if (drawn) { pose(poseT); renderer.render(scene, camera); }
   }
+  let drawn = false, poseT = 0;
   resize();
   window.addEventListener("resize", resize);
 
@@ -277,6 +286,7 @@ function start(THREE, imgs) {
   }, { passive: true });
 
   function pose(t) {
+    poseT = t;
     px += (tx - px) * 0.05; py += (ty - py) * 0.05;
     group.rotation.y = px * 0.28;
     group.rotation.x = py * 0.18;
@@ -303,7 +313,7 @@ function start(THREE, imgs) {
   }
   const ready = (renderer.compileAsync ? renderer.compileAsync(scene, camera).catch(() => {}) : Promise.resolve()).then(uploadTextures);
   ready.then(() => {
-    pose(0); renderer.render(scene, camera);
+    pose(0); renderer.render(scene, camera); drawn = true;
     MOUNT.classList.add("on");           // reveal canvas / dim CSS fallback
     if (reduce) return;                  // static frame only
 
@@ -312,11 +322,17 @@ function start(THREE, imgs) {
     // requestAnimationFrame makes the browser run a full page update, so
     // skipping frames inside a 60-120 Hz rAF loop still cost nearly as much.
     const FRAME = 1000 / 30;
-    let raf = null, wait = null, t0 = performance.now(), tOff = 0;
+    // The animation clock (tAnim) only advances by real elapsed time on frames
+    // that draw, so the balls never jump after a pause.
+    let raf = null, wait = null, last = performance.now(), tAnim = 0;
+    // While the page is being scrolled the balls hold their pose: the canvas is
+    // moving anyway, and the GPU time goes to the scroll (parallax, reveals) instead.
+    let lastScroll = -1e9;
+    window.addEventListener("scroll", () => { lastScroll = performance.now(); }, { passive: true });
     function tick(now) {
       raf = null;
-      pose(tOff + (now - t0) / 1000);
-      renderer.render(scene, camera);
+      const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
+      if (now - lastScroll >= 160) { tAnim += dt; pose(tAnim); renderer.render(scene, camera); }
       const spent = performance.now() - now;
       wait = setTimeout(() => { wait = null; raf = requestAnimationFrame(tick); }, Math.max(0, FRAME - spent - 4));
     }
@@ -327,8 +343,8 @@ function start(THREE, imgs) {
     // (it kept drawing under the sport cards: ~600ms of script per 5s)
     let inView = true;
     const sync = () => {
-      if (document.hidden || !inView) { if (running()) { stop(); tOff += (performance.now() - t0) / 1000; } }
-      else if (!running()) { t0 = performance.now(); raf = requestAnimationFrame(tick); }
+      if (document.hidden || !inView) { if (running()) stop(); }
+      else if (!running()) { last = performance.now(); raf = requestAnimationFrame(tick); }
     };
     document.addEventListener("visibilitychange", sync);
     if ("IntersectionObserver" in window)

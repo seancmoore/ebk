@@ -127,3 +127,67 @@ table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size
   .table-wrap { max-height: 68vh; }
 }
 .ts-unknown { margin-top: var(--sp-lg); }
+
+/* ============================================================
+   REVAMP (Dec 2026). The page is on the kit's revamp skin (<body class="k2">):
+   the hub's column, hairline sheets with 12/10px corners, a 600-weight ice
+   headline, mono labels and a quieter table. Restyles the rules above.
+   ============================================================ */
+.k2 .ts-main { padding-top: clamp(24px, 4vw, 56px); padding-bottom: var(--sp-xl); }
+.ts-loading { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+.ts-back span { font-weight: 500; }
+
+/* hero sheet */
+.k2 .ts-hero { padding: clamp(20px, 3vw, 40px); }
+.ts-coin { width: clamp(96px, 10vw, 132px); height: clamp(96px, 10vw, 132px); border-width: 1px; box-shadow: inset 0 -6px 14px rgba(0, 0, 0, .55), 0 0 0 6px color-mix(in srgb, var(--accent) 9%, transparent); }
+.ts-t h1 { margin-top: 12px; font-size: clamp(40px, 6.4vw, 88px); font-weight: 600; letter-spacing: -.035em; line-height: .98; color: var(--ice); text-wrap: balance; }
+.k2 .ts-t p { margin-top: clamp(12px, 1.6vw, 20px); font-size: var(--fs-lead); line-height: 1.4; max-width: 30em; }
+.ts-strip { box-shadow: 0 -1px 0 var(--hair); }
+
+/* filter sheet */
+.k2 .ts-bar { margin-top: 10px; padding: 20px 22px 22px; border-color: var(--line); }
+.ts-l { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: .14em; }
+.chip-row2 .k-chip { min-height: 42px; }
+.chip-row2 .k-chip.active { box-shadow: none; font-weight: 600; }
+.field i { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: .14em; }
+.field select, .ts-bar .search { min-height: 50px; border-radius: 10px; font-weight: 500; }
+.field select { font-weight: 600; }
+
+/* section head: number, hairline, hint + count; the headline one step down */
+.k2 .ts-head { grid-template-columns: auto minmax(20px, 1fr) auto auto; gap: clamp(14px, 1.8vw, 22px) 14px; margin-bottom: clamp(16px, 2vw, 24px); }
+.k2 .ts-head:not(:first-child) { margin-top: clamp(40px, 5.5vw, 76px); }
+.k2 .ts-head .k-shd-t { grid-area: 2 / 1 / 3 / 5; font-size: var(--fs-sub); line-height: 1.05; letter-spacing: -.02em; }
+.ts-hint { grid-area: 1 / 3; font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+.k2 .ts-head .count { grid-area: 1 / 4; font-size: 12px; padding: 3px 9px; }
+
+/* table */
+.table-wrap { border-radius: 10px; border-color: var(--line); box-shadow: none; }
+table.tbl { font-size: 13px; }
+.tbl th, .tbl td { padding: 12px 14px; box-shadow: inset 0 -1px 0 var(--hair); }
+.tbl thead th { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: .08em; background: #0b1022; }
+.tbl thead th:first-child { background: #0b1022; }
+.tbl .pname { font-weight: 600; font-size: 15px; color: var(--ice); }
+.tbl .ppos { font-size: 11px; font-weight: 500; letter-spacing: .04em; }
+.tbl tbody tr:hover td:first-child { box-shadow: inset 2px 0 0 var(--accent), inset 0 -1px 0 var(--hair); }
+
+/* motion: the page's blocks rise in once, when the data lands */
+@keyframes ts-rise { from { opacity: 0; transform: translateY(14px); } }
+html.motion-on #content:not([hidden]) > * { animation: ts-rise 0.5s var(--ease-out) backwards; }
+html.motion-on #content:not([hidden]) > :nth-child(2) { animation-delay: 70ms; }
+html.motion-on #content:not([hidden]) > :nth-child(3) { animation-delay: 140ms; }
+html.motion-on #content:not([hidden]) > :nth-child(4) { animation-delay: 210ms; }
+
+@media (max-width: 560px) {
+  .k2 .ts-main { padding-top: 16px; }
+  .k2 .ts-hero { padding: 18px 16px; }
+  .ts-coin { width: 72px; height: 72px; }
+  .ts-t h1 { font-size: clamp(30px, 9vw, 40px); margin-top: 8px; }
+  .k2 .ts-t p { font-size: 15px; }
+  .k2 .ts-bar { padding: 14px 16px 16px; margin-top: 8px; }
+  .field select, .ts-bar .search { min-height: 46px; }
+  .k2 .ts-head { grid-template-columns: auto minmax(12px, 1fr) auto; }
+  .k2 .ts-head .k-shd-t { grid-area: 2 / 1 / 3 / 4; }
+  .k2 .ts-head .count { grid-area: 1 / 3; }
+  .tbl th, .tbl td { padding: 10px 11px; }
+  .tbl .pname { font-size: 14px; }
+}

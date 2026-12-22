@@ -17,6 +17,29 @@
     tick();
   })();
 
+  // ---- "Play today's grid" links go straight to today's counted grid
+  (function () {
+    try {
+      if (!window.EBKDaily) return;
+      var sport = EBKDaily.sportOn(EBKDaily.etDate());
+      if (!sport) return;
+      var links = document.querySelectorAll("[data-play-today]");
+      for (var i = 0; i < links.length; i++) links[i].setAttribute("href", "/" + sport + "/player-grid");
+    } catch (e) { /* the links keep pointing at #sports */ }
+  })();
+
+  // ---- footer "Animations: On / Off / Auto": the visitor's own, remembered choice
+  (function () {
+    var box = document.querySelector("[data-motion-pick]"), M = window.EBKMotion;
+    if (!box || !M || !M.set) return;
+    var btns = box.querySelectorAll("button[data-v]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-v") === M.pref ? "true" : "false");
+      btns[i].addEventListener("click", function () { M.set(this.getAttribute("data-v")); });
+    }
+    box.hidden = false;
+  })();
+
   // ---- "elite" skin swap: each ball wipes through the word; hover/tap = next
   (function () {
     var host = document.getElementById("elite"), cap = document.getElementById("elite-cap");
@@ -24,7 +47,8 @@
     var layers = host.querySelectorAll(".elite-skin");
     if (layers.length < 2) return;
     var balls = [["basketball", "Basketball"], ["football", "Football"], ["soccer", "Soccer"], ["hockey", "Hockey"], ["baseball", "Baseball"]];
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // motion switch from ebk-loader.js (?motion=on beats the OS setting)
+    var reduce = window.EBKMotion ? !EBKMotion.on : !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     var k = 0, front = layers[0], back = layers[1], busy = false, hovering = false;
     function paint(el, i) { el.style.backgroundImage = 'url("/img/ball-' + balls[i][0] + '.svg")'; }
     paint(front, 0); front.classList.add("in");

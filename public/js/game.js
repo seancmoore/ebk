@@ -7,13 +7,14 @@
   const LEAGUE = window[SPORT.toUpperCase()] || window.NFL; // team logo/name helper
   const DATA_URL = EBKD.dataUrl(SPORT);
   const BEST_KEY = SPORT === "nfl" ? "ebk_best" : "ebk_" + SPORT + "_best";
-  (function () { if (!window.EBKF) { var s = document.createElement("script"); s.src = "/js/ebk-firebase.js"; document.head.appendChild(s); } })();
+  (function () { if (!window.EBKF) { var s = document.createElement("script"); s.src = "/js/ebk-firebase.js?v=r1"; document.head.appendChild(s); } })();
   const ebkRecord = (score) => { try { window.EBKF && EBKF.recordScore(SPORT, "higher-lower", score); } catch (e) {} };
   const sfx = (n) => { try { window.EBKS && EBKS.play(n); } catch (e) {} };
   const REVEAL_PAUSE = 1100;            // ms to admire the reveal before advancing
   const TIME_LIMIT = 7000;              // ms to make each higher/lower guess
   const $ = (sel, root = document) => root.querySelector(sel);
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // the site motion switch (ebk-loader.js: html.motion-on/off, ?motion=on) decides; the OS query is only the fallback
+  const reduceMotion = window.EBKMotion && typeof window.EBKMotion.on === "boolean" ? !window.EBKMotion.on : window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const A = () => (reduceMotion ? null : window.anime); // anime.js if loaded & motion allowed
 
   const state = {

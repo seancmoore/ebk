@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js"></script>
+  <script src="/js/ebk-loader.js?v=r1"></script>
+  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0a0e1c" />
   <meta name="description" content="Premier League Higher / Lower — higher or lower on a chosen stat. An EBK game." />
@@ -26,15 +27,15 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css" />
-  <link rel="stylesheet" href="/css/ebk-kit.css" />
-  <script src="/js/ebk-kit.js"></script>
-  <link rel="stylesheet" href="/css/game-common.css" />
-  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/base.css?v=r1" />
+  <link rel="stylesheet" href="/css/ebk-kit.css?v=r1" />
+  <script src="/js/ebk-kit.js?v=r1"></script>
+  <link rel="stylesheet" href="/css/game-common.css?v=r1" />
+  <link rel="stylesheet" href="/css/styles.css?v=r1" />
   <script defer src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
-  <script src="/js/ebk-analytics.js" defer></script>
+  <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body data-sport="soccer">
+<body data-sport="soccer" class="k2">
   <main id="app" data-screen="screen-start">
     <!-- TOP BAR: the same bar as every EBK game (brand, back pill, title, LED board, mute) -->
     <header class="gtop hl-bar">
@@ -53,8 +54,8 @@
           <span class="k-ball auto lift float" style="--s:96px" aria-hidden="true"></span>
           <div class="k-hero-t">
             <span class="k-kick">Premier League <i>Pick a stat</i></span>
-            <h1 class="title">Higher <em>/</em> Lower</h1>
-            <p class="tagline">Call whether the next player-season is higher or lower on your chosen stat. Premier League, 2016–17 to 2025–26.</p>
+            <h1 class="title grad-head" data-grad="ice" data-reveal>Higher <em>/</em> Lower</h1>
+            <p class="tagline t-lead" data-reveal style="--i:1">Call whether the next player-season is higher or lower on your chosen stat. Premier League, 2016–17 to 2025–26.</p>
           </div>
           <div class="k-hero-side">
             <div class="k-board" role="group" aria-label="Your record">
@@ -106,7 +107,7 @@
             <span class="k-kick" id="over-cat">Premier League <i>Higher / Lower</i></span>
             <p id="new-best" class="new-best" hidden><span class="k-tag gold">New best</span></p>
           </div>
-          <h2 class="over-title">Streak ended</h2>
+          <h2 class="over-title grad-head" data-grad="ice">Streak ended</h2>
           <div class="k-board full over-board" role="group" aria-label="Final score">
             <div class="k-cell"><span class="k-lbl">Streak</span><span class="k-led lg y" id="final-streak" data-seg="00" data-seg-label="0">0</span></div>
             <div class="k-cell"><span class="k-lbl">Best</span><span class="k-led lg" id="over-best" data-seg="00" data-seg-label="0">0</span></div>
@@ -124,8 +125,8 @@
       </div>
     </section>
   </main>
-  <script src="/js/soccer-teams.js"></script>
-  <script src="/js/game.js"></script>
-  <script src="/js/ebk-sound.js"></script>
+  <script src="/js/soccer-teams.js?v=r1"></script>
+  <script src="/js/game.js?v=r1"></script>
+  <script src="/js/ebk-sound.js?v=r1"></script>
 </body>
 </html>

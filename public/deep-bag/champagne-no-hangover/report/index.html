@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<script src="/js/ebk-loader.js?v=r1"></script>
+<link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#0a0e1c" />
 <title>Champagne, No Hangover: Technical Report · EBK Deep Bag</title>
@@ -25,12 +27,10 @@
 <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
 <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
 <meta property="og:type" content="article" />
-<link rel="stylesheet" href="/css/base.css" />
-<link rel="stylesheet" href="/css/ebk-kit.css" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="/css/base.css?v=r1" />
+<link rel="stylesheet" href="/css/ebk-kit.css?v=r1" />
+<link rel="stylesheet" href="/css/home.css?v=r1" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,400..600&amp;family=Martian+Mono:wdth,wght@75..100,400..650&amp;display=swap" />
 <style>
 .dbx-study{--bg: #080b17; --surface: rgba(255,255,255,0.035); --surface-2: rgba(255,255,255,0.06); --line: rgba(255,255,255,0.07);
     --text: #e6eaf4; --muted: #8d98b8; --faint: #5c6789;
@@ -98,17 +98,25 @@
 .dbx-study .fig-hint{display: block;}
 .dbx-study h2{font-size: 23px;}}
 </style>
-<link rel="stylesheet" href="/css/deep-bag-article.css" />
+<link rel="stylesheet" href="/css/deep-bag-article.css?v=r1" />
 <link rel="stylesheet" href="/css/deep-bag-v2.css?v=3" />
+<link rel="stylesheet" href="/css/deep-bag.css?v=r1" />
 <script>document.documentElement.classList.add('v2-js')</script>
-<script src="/js/ebk-analytics.js" defer></script>
-<script src="/js/deep-bag-article.js" defer></script>
+<script src="/js/ebk-analytics.js?v=r1" defer></script>
+<script src="/js/deep-bag-article.js?v=r1" defer></script>
 <script src="/js/deep-bag-v2.js?v=3" defer></script>
 </head>
-<body class="dbx dbv2 dbv2-rep" style="--v2-accent: #f2c45a">
+<body class="dbx dbv2 dbv2-rep db-art k2" style="--v2-accent: #f2c45a">
 <a class="dbx-skip" href="#story">Skip to the report</a>
 <div class="dbx-progress" aria-hidden="true"></div>
-<header class="v2-top is-static"><div class="v2-top-in"><a class="v2-brand" href="/" aria-label="EBK home"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span><span class="v2-brand-sub">Deep Bag</span></a><div class="v2-top-r"><span class="v2-pill v2-meta">Technical report</span><a class="v2-pill is-accent" href="/deep-bag/champagne-no-hangover">Read the story <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></header>
+<header class="site-header">
+  <a class="brand" href="/">
+    <span class="wordmark" aria-label="EBK">E<span>B</span>K</span>
+    <span class="brand-sub">Elite Ball Knowledge</span>
+  </a>
+  <a class="header-tag k-back" href="/deep-bag">&larr; <b>Deep Bag</b></a>
+  <div class="dba-top-r"><span class="dba-meta">Technical report</span><a class="pill pill--ghost dba-nerd" href="/deep-bag/champagne-no-hangover">Read the story <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+</header>
 <main class="dbx-study" id="story">
 <div class="wrap">
 <header class="head"><div>
@@ -434,7 +442,10 @@ champion &minus; controls         = &minus;0.0488 &minus; (&minus;0.0892) = +0.0
 <div class="table-wrap"><table class=""><thead><tr><th>Script</th><th>Produces</th></tr></thead><tbody><tr><td class="lbl">01_download_raw.py</td><td>data/raw/*, data/raw/manifest.csv</td></tr><tr><td class="lbl">02_build_mlb.py</td><td>data/processed/mlb_team_seasons.csv, validation_mlb_overlap.csv</td></tr><tr><td class="lbl">03_build_nfl.py</td><td>nfl_team_seasons.csv (+ playoff PF/PA, rounds_survived, elo_end), validation_nfl_overlap.csv</td></tr><tr><td class="lbl">04_build_nba.py</td><td>nba_team_seasons.csv (+ playoff PF/PA, elo_end), validation_nba_overlap.csv</td></tr><tr><td class="lbl">05_build_nhl.py</td><td>nhl_team_seasons.csv (+ playoff GF/GA, ties), validation_nhl_internal.csv</td></tr><tr><td class="lbl">06_validate_champions.py</td><td>validation_champions_wikipedia(_detail).csv (Table 3.2)</td></tr><tr><td class="lbl">07_build_panel.py</td><td>data/processed/panel.csv (short-season flags, previous played season), sample_funnel.csv</td></tr><tr><td class="lbl">08_rtm_models.py</td><td>rtm_persistence.csv, rtm_decomposition.csv, rtm_indicator_models.csv (Tables 6.1-6.3); slow step</td></tr><tr><td class="lbl">08b_depth_share.py</td><td>rtm_indicator_models_depthshare.csv, title_only_by_era.csv, playoff_formats.csv (Tables 6.4, 7.7)</td></tr><tr><td class="lbl">09_matched_analysis.py</td><td>matched_results.csv, matched_balance.csv, data/processed/matched_sets.csv (Tables 7.1-7.3, 7.5)</td></tr><tr><td class="lbl">10_dose_response.py</td><td>dose_all_playoff_teams.csv, dose_champions.csv, dose_champion_points.csv (see <a href="#s9">Dose-response</a>)</td></tr><tr><td class="lbl">11_repeat_simulation.py</td><td>repeat_rates.csv, repeat_title_model.csv, repeat_by_champion.csv, repeat_by_era.csv (see <a href="#s10">Repeat rates</a>)</td></tr><tr><td class="lbl">12_robustness.py</td><td>robustness_matched.csv, placebo_pretrend.csv, champ_vs_runnerup.csv, pooled_z(_by_league).csv, sb_loser_era.csv</td></tr><tr><td class="lbl">12b_playoff_quality.py</td><td>elo_matched.csv, elo_balance.csv, hangover_bounds.csv, hangover_bounds_summary.csv (Tables 7.4, 7.6)</td></tr><tr><td class="lbl">12c_extra_checks.py</td><td>placebo_t2.csv, pooled_z_two_season(_by_league).csv, pooled_translation.csv, close_game_check.csv (Tables 11.4b, 11.5b, 11.5c)</td></tr><tr><td class="lbl">12d_c3_checks.py</td><td>elo_coverage_check.csv, title_only_by_era_adjusted.csv, mlb_split_sensitivity.csv, worst_vs_normal_by_era.csv, chiefs_2025_close_games.csv (Tables 7.4a, 7.6c, 7.7, 7.8)</td></tr><tr><td class="lbl">13_mlb_roster.py</td><td>mlb_roster_compare.csv, mlb_roster_age_model.csv (see <a href="#s12">MLB rosters</a>)</td></tr><tr><td class="lbl">14_cases_worked_example.py</td><td>cases.csv, worked_example(_controls).csv, champion_shares.csv, hook_teams.csv, twins_example.csv, repeaters.csv, normal_drop.csv, reigning_forecast.csv</td></tr><tr><td class="lbl">15_figures.py</td><td>outputs/figures/*.png</td></tr><tr><td class="lbl">16_build_report.py</td><td>reports/report_v04.html, report_v04_text.txt</td></tr><tr><td class="lbl">17_build_article.py</td><td>reports/article_v04.html, article_v04_text.txt</td></tr><tr><td class="lbl">18_export_xlsx.py</td><td>outputs/tables/champions_hangover_results.xlsx</td></tr></tbody></table></div>
 </section></div>
 </main>
-<section class="v2-end" aria-label="After the report"><div class="v2-end-in"><a class="v2-report" href="/deep-bag/champagne-no-hangover"><div><h2>Champagne, No Hangover</h2><p>Champions get worse the year after a title, and so do the teams they most resemble. Across 352 title winners in four leagues, champions in the NBA and NHL, and probably the NFL, fell less far than equally good teams that didn’t win.</p></div><span class="v2-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><div class="v2-ctas"><a class="v2-btn" href="/">Play EBK <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="v2-btn ghost" href="/deep-bag">All Deep Bag studies</a></div></div></section>
-<footer class="dbx-foot"><p><a href="/">EBK · Elite Ball Knowledge</a> &nbsp;·&nbsp; <a href="/deep-bag">Deep Bag</a> &nbsp;·&nbsp; <a href="/deep-bag/feed.xml">RSS</a></p><p><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Not affiliated with any league. Logos and trademarks belong to their owners.</p></footer>
+<section class="band band--glow-b dba-end" aria-label="After the report"><div class="band-in dba-end-in"><a class="k-card glow dba-report" href="/deep-bag/champagne-no-hangover" data-reveal><span class="k-kick">The story <i>14 min read</i></span><h2>Champagne, No Hangover</h2><p>Champions get worse the year after a title, and so do the teams they most resemble. Across 352 title winners in four leagues, champions in the NBA and NHL, and probably the NFL, fell less far than equally good teams that didn’t win.</p><span class="k-cta">Read the story <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><div class="dba-ctas"><a class="pill" href="/">Play EBK</a><a class="pill pill--ghost" href="/deep-bag">All Deep Bag studies</a></div></div></section>
+<footer class="site-footer">
+  <p>EBK · Elite Ball Knowledge &nbsp;·&nbsp; <a href="/deep-bag">All studies</a> &nbsp;·&nbsp; <a href="/deep-bag/feed.xml">Deep Bag RSS</a></p>
+  <p class="legal-links"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Not affiliated with any league. Logos and trademarks belong to their owners.</p>
+</footer>
 </body>
 </html>

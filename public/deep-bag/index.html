@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js"></script>
+  <script src="/js/ebk-loader.js?v=r1"></script>
+  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0a0e1c" />
   <meta name="description" content="EBK Deep Bag: sports research on real data. Every study ships with its nerd version, the full technical report." />
@@ -24,16 +25,16 @@
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css" />
-  <link rel="stylesheet" href="/css/ebk-kit.css" />
-  <script src="/js/ebk-kit.js"></script>
-  <link rel="stylesheet" href="/css/home.css" />
-  <link rel="stylesheet" href="/css/pages.css" />
-  <link rel="stylesheet" href="/css/deep-bag.css" />
+  <link rel="stylesheet" href="/css/base.css?v=r1" />
+  <link rel="stylesheet" href="/css/ebk-kit.css?v=r1" />
+  <script src="/js/ebk-kit.js?v=r1"></script>
+  <link rel="stylesheet" href="/css/home.css?v=r1" />
+  <link rel="stylesheet" href="/css/pages.css?v=r1" />
+  <link rel="stylesheet" href="/css/deep-bag.css?v=r1" />
   <link rel="alternate" type="application/rss+xml" title="EBK Deep Bag" href="/deep-bag/feed.xml" />
-  <script src="/js/ebk-analytics.js" defer></script>
+  <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body class="pg pg-bag">
+<body class="pg pg-bag k2">
   <header class="site-header">
     <a class="brand" href="/">
       <span class="wordmark" aria-label="EBK">E<span>B</span>K</span>
@@ -43,13 +44,15 @@
     <a class="header-tag k-back dbl-write" href="/deep-bag/write" id="write-link" hidden>Write</a>
   </header>
 
-  <main class="k-wrap">
+  <main>
+    <section class="band band--glow-t pg-top">
+      <div class="band-in">
     <section class="k-hero dbl-hero">
       <span class="dbl-bag" aria-hidden="true"></span>
       <div class="k-hero-t">
-        <span class="k-kick">Deep Bag <i>Research on real data</i></span>
-        <h1>The Deep <em>Bag</em></h1>
-        <p>Sports myths, tested on every season we could find. Each study ships with its nerd version: the full technical report, every table and caveat.</p>
+        <span class="k-kick" data-reveal>Deep Bag <i>Research on real data</i></span>
+        <h1 data-reveal style="--i:1">The Deep <em>Bag</em></h1>
+        <p data-reveal style="--i:2">Sports myths, tested on every season we could find. Each study ships with its nerd version: the full technical report, every table and caveat.</p>
       </div>
       <div class="k-hero-side">
         <div class="k-board dbl-board">
@@ -60,7 +63,10 @@
     </section>
 
     <a class="dbl-cut" href="/deep-cut"><span class="k-kick">Deep Cut <i>Daily</i></span><b>One question. Three guesses.</b><span class="k-cta">Play <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-
+      </div>
+    </section>
+    <section class="band pg-body">
+      <div class="band-in">
     <div id="loading" class="dbl-skel" role="status" aria-live="polite">
       <span class="k-sr">Loading studies</span>
       <div class="dbl-sk dbl-sk-lead"></div>
@@ -75,7 +81,7 @@
       <section id="all-sec" hidden>
         <div class="k-shd"><span class="k-shd-n" data-seg="02" aria-hidden="true" id="all-n"></span><h2 class="k-shd-t">All studies</h2><span class="k-shd-rail" aria-hidden="true"></span><span class="k-shd-r" id="all-note"></span></div>
         <div class="k-chips dbl-filters" id="filters" role="group" aria-label="Filter by tag" hidden></div>
-        <div class="dbl-grid" id="grid"></div>
+        <div class="dbl-grid" id="grid" data-reveal="cards"></div>
       </section>
     </div>
 
@@ -85,6 +91,8 @@
       <p id="empty-p">The first studies are being checked line by line. While you wait, try today's Deep Cut.</p>
       <a class="k-btn pill dbl-empty-btn" href="/deep-cut" id="empty-btn">Play the Deep Cut</a>
     </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -92,10 +100,10 @@
     <p class="legal-links"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Not affiliated with any league. Logos and trademarks belong to their owners.</p>
   </footer>
 
-  <script src="/js/catalog.js"></script>
-  <script src="/js/ebk-ui.js"></script>
-  <script src="/js/ebk-firebase.js"></script>
-  <script src="/js/deep-bag.js"></script>
-  <script src="/js/ebk-sound.js"></script>
+  <script src="/js/catalog.js?v=r1"></script>
+  <script src="/js/ebk-ui.js?v=r1"></script>
+  <script src="/js/ebk-firebase.js?v=r1"></script>
+  <script src="/js/deep-bag.js?v=r1"></script>
+  <script src="/js/ebk-sound.js?v=r1"></script>
 </body>
 </html>

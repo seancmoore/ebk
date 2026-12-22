@@ -193,10 +193,118 @@ body.dcut {
   .dc-go.k-btn { padding: 0 16px; }
   .dc-go.k-btn svg { display: none; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .dc-card.shake { animation: none; }
-}
+/* motion off: html.motion-off is set by ebk-loader.js (OS reduce-motion, or the visitor's choice) */
+html.motion-off .dc-card.shake { animation: none; }
 
 /* top bar: brand + back pill + title, mute pinned to the right edge */
 .gtop #ebk-mute { margin-left: auto; }
 .dc-gname .k-kick { color: #d9b3ff; }
+
+/* ============================================================
+   REVAMP (Dec 2026). The page is on the kit's revamp skin (<body class="dcut k2">)
+   and the shared game tokens (game-common.css: --g-r, --g-r-in, --g-face).
+   Violet stays the page's identity (labels, tries, the Guess pill); the answer
+   itself is green, like everywhere else on the site; red only means a miss.
+   Everything below restyles the rules above: hairlines, 12/10px corners, mono
+   labels, 600-weight type, pills. Entry motion is keyed off html.motion-on.
+   ============================================================ */
+.k2 .dc-wrap { gap: clamp(18px, 2.4vw, 28px); padding-top: clamp(24px, 4vw, 48px); }
+
+/* hero: eyebrow, headline, lead; the streak board on the right */
+.k2 .dc-hero { padding: 0; gap: 20px clamp(20px, 4vw, 48px); }
+.k2 .dc-hero h1 { font-size: clamp(44px, 7vw, 84px); margin-top: 12px; }
+/* "cut" keeps the page violet inside the ice headline */
+.k2 .dc-hero h1 em { background-image: linear-gradient(100deg, var(--cut) 30%, color-mix(in srgb, var(--cut) 45%, var(--ice))); }
+.k2 .dc-hero p { margin-top: clamp(14px, 1.8vw, 22px); }
+.dc-no { font-size: 1rem; border-radius: 6px; padding: 3px 6px; box-shadow: 0 0 0 2px #0d0a1e; }
+.k2 .dc-hero .k-kick { color: #d9b3ff; }
+.k2 .dc-hero .k-kick i { color: var(--muted); }
+
+/* the question sheet */
+.dc-card {
+  border-color: color-mix(in srgb, var(--cut) 22%, var(--line));
+  border-radius: var(--g-r);
+  background:
+    radial-gradient(60% 60% at 100% 0%, color-mix(in srgb, var(--cut) 12%, transparent), transparent 70%),
+    linear-gradient(162deg, #19133a, #0d0a22);
+  box-shadow: none;
+}
+.dc-sport { min-height: 34px; border: 0; box-shadow: inset 0 0 0 1px var(--line-2); background: transparent; font-weight: 600; font-size: var(--fs-nav); color: var(--ice); }
+.dc-sport-logo { width: 22px; height: 22px; }
+.dc-level { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: .14em; }
+.dc-level i { width: 8px; height: 8px; }
+.dc-level i.on { box-shadow: none; }
+.dc-vault { border-radius: var(--g-r-in); padding: 22px 24px 24px 48px; background: repeating-linear-gradient(135deg, rgba(199, 125, 255, .04) 0 10px, transparent 10px 20px), #0b0820; border-color: #2a1f4d; }
+.dc-type { margin-bottom: 10px; font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: .12em; }
+.dc-q { font-size: clamp(21px, 1rem + 1.3vw, 30px); line-height: 1.24; font-weight: 600; letter-spacing: -.02em; color: var(--ice); }
+
+.dc-guesses li { border-radius: var(--g-r-in); border-color: var(--hair); background: var(--g-face); font-weight: 600; color: var(--ice); }
+.dc-guesses li.no { border-color: color-mix(in srgb, var(--lower) 45%, transparent); }
+.dc-guesses li.ok { border-color: color-mix(in srgb, var(--higher) 60%, transparent); background: color-mix(in srgb, var(--higher) 10%, transparent); box-shadow: none; }
+.dc-dir { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.dc-hint { border-radius: var(--g-r-in); font-size: 15px; background: color-mix(in srgb, var(--cut) 8%, #0b0820); border-color: color-mix(in srgb, var(--cut) 30%, transparent); }
+.dc-hint span { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: .12em; }
+
+/* guess row: a pill field and the violet Guess pill */
+.dc-form { gap: 8px; margin-top: 18px; }
+.dc-input.ac-input { min-height: 54px; border-radius: 100px; padding: 0 24px; font-weight: 500; border-color: #3a2c63; }
+.dc-input.ac-input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--cut) 26%, transparent); }
+.k2 .dc-go.k-btn { min-height: 54px; border-radius: 100px; padding: 0 28px; font-size: 15px; font-weight: 600; }
+.k2 .dc-go.k-btn svg { transition: transform 0.3s var(--ease-out); }
+@media (hover: hover) { .k2 .dc-go.k-btn:hover svg { transform: translateX(3px); } }
+.dc-tries i { width: 9px; height: 9px; box-shadow: none; }
+.dc-left { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+.dc-giveup { min-height: 38px; padding: 0 16px; border: 0; box-shadow: inset 0 0 0 1px var(--line-2); font-size: var(--fs-nav); font-weight: 500; transition: color 0.3s, box-shadow 0.3s; }
+.dc-giveup:hover, .dc-giveup.confirm { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lower) 60%, transparent); }
+.dc-msg { font-size: 14px; }
+
+/* result: the answer is the one green thing on the page */
+.dc-result { box-shadow: 0 -1px 0 var(--hair); margin-top: 20px; padding-top: 20px; }
+.dc-result .banner { font-size: 15px; }
+.dcut .banner.good { color: var(--higher); background: color-mix(in srgb, var(--higher) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--higher) 45%, transparent); }
+.dc-answer { gap: 8px; margin-top: 14px; padding: 20px 18px 22px; border-radius: var(--g-r-in); border-width: 1px; box-shadow: 0 0 0 2px #0d0a1e; }
+.dc-answer-k { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: .14em; }
+.dc-answer-v { font-size: var(--fs-sub); font-weight: 600; letter-spacing: -.02em; line-height: 1.05; color: var(--higher); text-shadow: none; text-wrap: balance; }
+.dc-fact { margin: 18px 0 6px; font-size: var(--fs-body); line-height: 1.5; color: #d9d3ee; text-wrap: pretty; }
+.dc-src { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.dc-stats { margin-top: 22px; }
+.dc-stats-k { margin-bottom: 12px; font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.dc-bar { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: .04em; }
+.dc-bar-t { height: 8px; box-shadow: none; background: rgba(255, 255, 255, .07); }
+.dc-bar-t span { background: var(--cut); }
+.dc-bar.miss .dc-bar-t span { background: color-mix(in srgb, var(--lower) 60%, transparent); }
+.dc-bar.me .dc-bar-t { outline: 1px solid var(--cut); outline-offset: 2px; }
+.dc-signin, .dc-next { font-size: 14px; }
+.dc-result .row-btns .gbtn { min-height: 48px; padding: 0 26px; }
+.dc-result .row-btns .gbtn.primary:hover { background: color-mix(in srgb, var(--cut) 86%, #fff); }
+
+/* yesterday + the rules line */
+.k2 .dc-yday.k-card { padding: 20px 22px; border-radius: var(--g-r); }
+.k2 .dc-yday .dc-yday-k { margin: 0 0 10px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: .14em; }
+.k2 .dc-yday .dc-yday-q { margin: 0 0 10px; font-size: var(--fs-body); line-height: 1.45; color: var(--ice); }
+.k2 .dc-yday .dc-yday-a { font-size: 15px; }
+.dc-yday-a span { font-weight: 400; }
+.dc-yday-a b { font-weight: 600; color: var(--higher); }
+.dc-how { font-size: 13px; line-height: 1.55; text-wrap: balance; }
+.dc-gname .k-kick i { color: var(--muted); }
+
+/* motion: the sheet rises in once; a miss nudges it; the result unfolds */
+html.motion-on .dc-card:not(.shake) { animation: g-rise var(--g-in) backwards; }
+html.motion-on .dc-result:not([hidden]) { animation: g-rise 0.4s var(--ease-out) backwards; }
+html.motion-on .dc-yday:not([hidden]) { animation: g-rise var(--g-in) 0.08s backwards; }
+@keyframes dcShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-2px); }
+}
+html.motion-off .dc-card.shake { animation: none; }
+
+@media (max-width: 860px) {
+  .k2 .dc-hero .k-hero-side { justify-self: stretch; }
+}
+@media (max-width: 560px) {
+  .k2 .dc-wrap { padding-top: 20px; }
+  .dc-vault { padding: 16px 16px 18px 36px; }
+  .dc-input.ac-input { padding: 0 18px; min-height: 52px; }
+  .k2 .dc-go.k-btn { min-height: 52px; padding: 0 20px; }
+  .dc-answer { padding: 16px 14px 18px; }
+}

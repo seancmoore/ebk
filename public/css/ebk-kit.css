@@ -177,7 +177,118 @@ a.k-card:focus-visible, button.k-card:focus-visible { outline: 2px solid var(--c
 /* ---------- motion hygiene ---------- */
 /* EBKKit.calm() toggles .offscreen on watched sections */
 .offscreen, .offscreen *, .offscreen *::before, .offscreen *::after { animation-play-state: paused !important; }
-@media (prefers-reduced-motion: reduce) {
-  .k-ball.float { animation: none; }
-  a.k-card, button.k-card, .k-btn { transition: none; }
+/* motion off: html.motion-off is set by ebk-loader.js (OS reduce-motion, or the visitor's choice) */
+html.motion-off .k-ball.float { animation: none; }
+html.motion-off a.k-card, html.motion-off button.k-card, html.motion-off .k-btn { transition: none; }
+
+/* ============================================================
+   REVAMP SKIN (Dec 2026): opt in with  <body class="k2">.
+   The same kit pieces drawn in the foundation's language (base.css): the type
+   scale, mono labels, hairlines, 10px corners, pill actions, and section heads
+   like the home page (LED number, hairline, mono note, then the big headline).
+   Nothing above this line changes for a page without .k2. Every hub, account,
+   legal and game page now carries the class. Pages on the skin put their
+   sections in .band / .band-in instead of one .k-wrap column.
+   ============================================================ */
+body.k2 { background: var(--bg); }
+/* the top bars share the content's left and right edges (--maxw / --gutter),
+   so the wordmark sits above the page's first column */
+body.k2 .site-header { padding-left: max(var(--gutter), calc((100% - var(--maxw)) / 2)); padding-right: max(var(--gutter), calc((100% - var(--maxw)) / 2)); }
+@media (min-width: 900px) {
+  body.k2 .gtop { padding-left: max(var(--gutter), calc((100% - var(--maxw)) / 2)); padding-right: max(var(--gutter), calc((100% - var(--maxw)) / 2)); }
+}
+.k2 .band { --sec-y: clamp(56px, 8vw, 128px); }
+.k2 .k-wrap { max-width: calc(var(--maxw) + 2 * var(--gutter)); padding: 0 var(--gutter); }
+
+/* ---- hero: mono eyebrow, page headline, lead; scoreboard on the right ---- */
+.k2 .k-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: clamp(28px, 4vw, 56px) clamp(24px, 5vw, 80px); padding: 0; }
+.k2 .k-hero-t { min-width: 0; }
+.k2 .k-hero h1 {
+  margin: clamp(14px, 1.6vw, 22px) 0 0; font-size: clamp(46px, 8.2vw, 120px); line-height: .98; letter-spacing: -.035em;
+  font-weight: 600; color: var(--ice); text-wrap: balance; overflow-wrap: anywhere;
+}
+/* the accent word: the page colour running into ice */
+.k2 .k-hero h1 em {
+  background-image: linear-gradient(100deg, var(--c) 30%, color-mix(in srgb, var(--c) 45%, var(--ice)));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+  padding: 0 .04em .2em 0; margin-bottom: -.2em;
+}
+.k2 .k-hero p { margin: clamp(18px, 2.2vw, 30px) 0 0; max-width: 30em; font-size: var(--fs-lead); line-height: 1.4; font-weight: 400; color: var(--muted); text-wrap: pretty; }
+.k2 .k-hero-side { justify-self: end; }
+@media (max-width: 860px) {
+  .k2 .k-hero { grid-template-columns: minmax(0, 1fr); }
+  .k2 .k-hero-side { justify-self: stretch; }
+  .k2 .k-hero-side .k-board { display: grid; grid-auto-columns: minmax(0, 1fr); width: 100%; }
+}
+
+/* ---- labels are mono ---- */
+.k2 .k-kick { gap: 6px 10px; font-family: var(--font-mono); font-size: 12px; line-height: 1.5; font-weight: 500; letter-spacing: .08em; }
+.k2 .k-kick i { font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+.k2 .k-kick i::before { content: "/"; margin-right: 10px; opacity: .5; }
+.k2 .k-lbl { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: .14em; }
+
+/* ---- section head: number + hairline + note, then the headline ---- */
+.k2 .k-shd { display: grid; grid-template-columns: auto minmax(20px, 1fr) auto; align-items: center; gap: clamp(18px, 2.6vw, 32px) 16px; margin: 0 0 clamp(24px, 3vw, 40px); }
+.k2 .k-shd:not(:first-child) { margin-top: clamp(56px, 8vw, 112px); }
+.k2 .k-shd-n { grid-area: 1 / 1; font-size: 1.15rem; border-width: 1px; border-radius: 6px; padding: 5px 7px; box-shadow: none; }
+.k2 .k-shd-rail { grid-area: 1 / 2; height: 1px; border-radius: 0; background: var(--line-2); opacity: 1; }
+.k2 .k-shd-r { grid-area: 1 / 3; display: block; font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.k2 .k-shd-t {
+  grid-area: 2 / 1 / 3 / 4; min-width: 0; white-space: normal; text-wrap: balance;
+  font-size: clamp(34px, 5.6vw, 80px); line-height: 1; letter-spacing: -.03em; font-weight: 600;
+  background-image: linear-gradient(302deg, var(--steel) 30%, var(--ice) 85%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+  padding-bottom: .2em; margin-bottom: -.2em;
+}
+
+/* ---- scoreboard, readouts ---- */
+.k2 .k-board { border-radius: 10px; border-width: 1px; box-shadow: 0 0 0 3px var(--led-ring), 0 14px 30px rgba(0, 0, 0, .5); }
+.k2 .k-cell + .k-cell { border-left-width: 1px; }
+.k2 .k-mled { font-family: var(--font-mono); font-weight: 600; font-size: .78em; letter-spacing: .02em; border-radius: 6px; padding: 3px 8px; }
+
+/* ---- cards: hairline, 10px corners, lighter titles ---- */
+.k2 .k-card { border-radius: 10px; border-color: var(--line); background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .015)); }
+.k2 .k-card.glow { background: radial-gradient(70% 120% at 0% 0%, color-mix(in srgb, var(--c) 13%, transparent), transparent 65%), linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .015)); }
+.k2 .k-card.panel { border-radius: 12px; border-color: var(--line-2); background: radial-gradient(60% 80% at 0% 100%, color-mix(in srgb, var(--c) 14%, transparent), transparent 70%), linear-gradient(162deg, #131b38, #0c1226); box-shadow: none; }
+.k2 .k-card.deep { border-radius: 12px; background: linear-gradient(162deg, #131b38, #0c1226); }
+.k2 .k-card h3 { font-size: var(--fs-card); font-weight: 600; letter-spacing: -.015em; line-height: 1.15; color: var(--ice); }
+.k2 .k-card p { margin-top: 8px; font-size: 15px; line-height: 1.5; }
+.k2 .k-foot { font-size: 13px; font-weight: 500; }
+.k2 .k-cta { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: .08em; }
+.k2 .k-cta svg { width: 14px; height: 14px; }
+
+/* ---- actions, chips, tags ---- */
+.k2 .k-btn { min-height: 44px; padding: 0 24px; border-radius: 100px; font-size: 14px; font-weight: 600; }
+.k2 .k-btn.lg { min-height: 50px; padding: 0 30px; font-size: 15px; border-radius: 100px; }
+.k2 .k-chip { font-size: 14px; font-weight: 500; }
+.k2 .k-chip.on, .k2 .k-chip[aria-pressed="true"], .k2 .k-chip[aria-selected="true"] { font-weight: 600; }
+.k2 .k-tag { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: .08em; padding: 3px 9px; }
+.k2 .k-back { font-weight: 500; font-size: var(--fs-nav); }
+.k2 .k-back b { font-weight: 600; }
+
+/* ---- empty state, table ---- */
+.k2 .k-empty { border-radius: 10px; padding: clamp(40px, 6vw, 72px) var(--sp-md); }
+.k2 .k-empty b { font-size: var(--fs-card); font-weight: 600; letter-spacing: -.015em; color: var(--ice); }
+.k2 .k-empty p { font-size: 15px; }
+.k2 .k-tbl-wrap { border-radius: 10px; border-color: var(--line); background: rgba(4, 6, 14, .4); }
+.k2 .k-table { font-size: 14px; }
+.k2 .k-table th { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: .08em; background: #0b1022; padding: 12px 14px; }
+.k2 .k-table td { padding: 12px 14px; border-top-color: var(--hair); font-size: 13px; }
+.k2 .k-table td:first-child { font-weight: 600; font-size: 14px; }
+
+/* ---- footer: the home page's left-aligned bar ---- */
+body.k2 footer.site-footer {
+  margin: 0; background: var(--bg); text-align: left;
+  padding: 28px max(var(--gutter), calc((100% - var(--maxw)) / 2)) calc(28px + var(--safe-b));
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px;
+}
+body.k2 footer.site-footer p { margin: 0; }
+
+@media (max-width: 560px) {
+  .k2 .k-shd { gap: 16px 12px; }
+  .k2 .k-shd-r { display: block; }
+  .k2 .k-shd-n { font-size: 1.05rem; padding: 5px 6px; }
+  .k2 .k-shd-t { font-size: clamp(34px, 10.5vw, 44px); }
+  .k2 .k-card h3 { font-size: 20px; }
+  .k2 .k-table td, .k2 .k-table th { padding: 11px 10px; }
 }

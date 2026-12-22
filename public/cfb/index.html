@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js"></script>
+  <script src="/js/ebk-loader.js?v=r1"></script>
+  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0a0e1c" />
   <meta name="description" content="College football games on EBK: Higher/Lower, Stat Line, Career Path and Team Study." />
@@ -25,14 +26,14 @@
   <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css" />
-  <link rel="stylesheet" href="/css/ebk-kit.css" />
-  <script src="/js/ebk-kit.js"></script>
-  <link rel="stylesheet" href="/css/home.css" />
-  <link rel="stylesheet" href="/css/hub.css" />
-  <script src="/js/ebk-analytics.js" defer></script>
+  <link rel="stylesheet" href="/css/base.css?v=r1" />
+  <link rel="stylesheet" href="/css/ebk-kit.css?v=r1" />
+  <script src="/js/ebk-kit.js?v=r1"></script>
+  <link rel="stylesheet" href="/css/home.css?v=r1" />
+  <link rel="stylesheet" href="/css/hub.css?v=r1" />
+  <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body data-sport="cfb" class="hub-page">
+<body data-sport="cfb" class="hub-page k2">
   <header class="site-header">
     <a class="brand" href="/">
       <span class="wordmark" aria-label="EBK">E<span>B</span>K</span>
@@ -40,33 +41,41 @@
     </a>
     <a class="header-tag" href="/">← <b>All sports</b></a>
   </header>
-  <main class="hub k-wrap">
-    <section class="k-hero hub-hero" aria-labelledby="hub-h">
-      <span class="k-ball auto lift float hub-ball" aria-hidden="true"></span>
-      <div class="k-hero-t rise d1">
-        <span class="k-kick"><img class="league-logo" src="https://a.espncdn.com/combiner/i?img=/i/espn/misc_logos/500/ncaa_football.png&w=128" alt="" width="22" height="22" onerror="this.remove()" />College FB <i>FBS football, 2014 to 2025</i></span>
-        <h1 id="hub-h">Pick your <em>game</em></h1>
-        <p>Four ways to prove you know the FBS. Every player-season since 2014 is in the pool.</p>
+  <main class="hub">
+    <section class="band band--glow-t hub-top" aria-labelledby="hub-h">
+      <div class="band-in">
+      <div class="k-hero hub-hero">
+      <div class="k-hero-t">
+        <span class="k-kick" data-reveal><img class="league-logo" src="https://a.espncdn.com/combiner/i?img=/i/espn/misc_logos/500/ncaa_football.png&w=128" alt="" width="22" height="22" onerror="this.remove()" />College FB <i>FBS football, 2014 to 2025</i></span>
+        <h1 id="hub-h" data-reveal style="--i:1">Pick your <em>game</em></h1>
+        <p data-reveal style="--i:2">Four ways to prove you know the FBS. Every player-season since 2014 is in the pool.</p>
+        <a class="arrow-link hub-go" href="/cfb/higher-lower" data-reveal style="--i:3">Play Higher / Lower</a>
       </div>
-      <div class="k-hero-side rise d2">
+      <div class="k-hero-side" data-reveal style="--i:2">
+        <span class="k-ball auto lift float hub-ball" aria-hidden="true"></span>
         <div class="k-board hub-board" role="group" aria-label="College FB at a glance">
           <div class="k-cell"><span class="k-lbl">Schools</span><span class="k-led g" data-seg="137" data-seg-label="137 schools"></span></div>
           <div class="k-cell"><span class="k-lbl">Since</span><span class="k-led w" data-seg="2014" data-seg-label="Data since 2014"></span></div>
           <div class="k-cell"><span class="k-lbl">Games</span><span class="k-led w" data-seg="04" data-seg-label="4 games live"></span></div>
         </div>
       </div>
+      </div>
+      </div>
     </section>
 
     <div id="sport-banner" class="hub-banner" aria-hidden="true"></div>
 
-    <section class="hub-sec" aria-labelledby="games-h">
-      <div class="k-shd"><span class="k-shd-n" data-seg="01" aria-hidden="true"></span><h2 class="k-shd-t" id="games-h">Games</h2><span class="k-shd-rail" aria-hidden="true"></span><span class="k-shd-r">4 modes</span></div>
-      <div class="hub-games" id="games"></div>
+    <section class="band hub-sec" aria-labelledby="games-h">
+      <div class="band-in">
+      <div class="k-shd"><span class="k-shd-n" data-seg="01" aria-hidden="true"></span><h2 class="k-shd-t" id="games-h" data-reveal="lines">Games</h2><span class="k-shd-rail" aria-hidden="true"></span><span class="k-shd-r">4 modes</span></div>
+      <div class="hub-games" id="games" data-reveal="cards"></div>
+      </div>
     </section>
 
-    <section class="hub-sec" aria-labelledby="h2h-h">
-      <div class="k-shd"><span class="k-shd-n" data-seg="02" aria-hidden="true"></span><h2 class="k-shd-t" id="h2h-h">Head-to-Head</h2><span class="k-shd-rail" aria-hidden="true"></span><span class="k-shd-r">Live vs a friend</span></div>
-      <a class="hub-h2h" id="hub-h2h" href="/h2h?sport=cfb">
+    <section class="band band--lift hub-sec hub-sec-h2h" aria-labelledby="h2h-h">
+      <div class="band-in">
+      <div class="k-shd"><span class="k-shd-n" data-seg="02" aria-hidden="true"></span><h2 class="k-shd-t" id="h2h-h" data-reveal="lines">Head-to-Head</h2><span class="k-shd-rail" aria-hidden="true"></span><span class="k-shd-r">Live vs a friend</span></div>
+      <a class="hub-h2h" id="hub-h2h" data-reveal href="/h2h?sport=cfb">
         <div class="hub-h2h-t">
           <span class="k-kick">Head-to-Head <i>Ranked, private rooms</i></span>
           <h3>Beat a friend at <em>College FB</em></h3>
@@ -79,6 +88,20 @@
           <div class="hub-side"><span class="hub-medal q"><svg class="hub-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg><span class="hub-qm">?</span></span><b>Next opponent</b><span class="k-mled hub-st live"><i></i>Live</span></div>
         </div>
       </a>
+      </div>
+    </section>
+
+    <section class="band band--glow-b hub-out" aria-labelledby="out-h">
+      <div class="band-in">
+        <h2 class="t-head grad-head" data-grad="accent" id="out-h" data-reveal="lines">Know college football?<br>Prove it.</h2>
+        <div class="hub-out-row">
+          <p class="t-lead" data-reveal>All 137 schools have a page of their own, with every player-season ready to filter and sort. <b>Study up, then come back and play.</b></p>
+          <div class="hub-out-links" data-reveal style="--i:1">
+            <a class="arrow-link" href="/cfb/teams">Browse all 137 schools</a>
+            <a class="arrow-link" href="/leaderboard">See the leaderboard</a>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -86,12 +109,12 @@
     <p>EBK · College football data from CollegeFootballData, 2014 to 2025</p>
     <p class="legal-links"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Not affiliated with any league.</p>
   </footer>
-  <script src="/js/catalog.js"></script>
-  <script src="/js/ebk-ui.js"></script>
-  <script src="/js/cfb-teams.js"></script>
-  <script src="/js/ebk-daily.js"></script>
-  <script src="/js/sport-page.js"></script>
-  <script src="/js/sport-banner.js"></script>
-  <script src="/js/ebk-sound.js"></script>
+  <script src="/js/catalog.js?v=r1"></script>
+  <script src="/js/ebk-ui.js?v=r1"></script>
+  <script src="/js/cfb-teams.js?v=r1"></script>
+  <script src="/js/ebk-daily.js?v=r1"></script>
+  <script src="/js/sport-page.js?v=r1"></script>
+  <script src="/js/sport-banner.js?v=r1"></script>
+  <script src="/js/ebk-sound.js?v=r1"></script>
 </body>
 </html>

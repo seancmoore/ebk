@@ -67,7 +67,11 @@
     items.forEach(function (el) { io.observe(el); });
     return io;
   }
-  function reduced() { return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  // the motion switch from ebk-loader.js (?motion= and the visitor's choice beat the OS setting)
+  function reduced() {
+    if (window.EBKMotion && typeof EBKMotion.on === "boolean") return !EBKMotion.on;
+    return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
 
   window.EBKKit = {
     seg7: seg7, seg: seg, digits: digits, calm: calm, onView: onView, reduced: reduced,

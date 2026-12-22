@@ -251,11 +251,10 @@
   #sports .sp h3{font-size:1.2rem}
   #sports .sp p{font-size:.8rem;margin:4px 0 8px}
 }
-@media (prefers-reduced-motion:reduce){
-  #rack .r7.today:not(.played) .ring,#rack .r7.t4 .ring .prg,#rack .rk-clock .dig .ss .s7c circle{animation:none}
-  #rack .r7.t4 .ring .sweep{display:none}
-  #sports .sp *,#sports .sp *::before,#sports .sp *::after,#sports .sp{animation:none!important}
-}
+/* motion off (html.motion-off is set by ebk-loader.js: OS reduce-motion without ?motion=on) */
+html.motion-off #rack :is(.r7.today:not(.played) .ring,.r7.t4 .ring .prg,.rk-clock .dig .ss .s7c circle){animation:none}
+html.motion-off #rack .r7.t4 .ring .sweep{display:none}
+html.motion-off #sports .sp,html.motion-off #sports .sp *,html.motion-off #sports .sp *::before,html.motion-off #sports .sp *::after{animation:none!important}
 
 /* ---------- keyframes ---------- */
 @keyframes rk-spin{to{transform:rotate(360deg)}}

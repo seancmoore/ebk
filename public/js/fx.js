@@ -2,7 +2,8 @@
    touch devices get press feedback via CSS (:active) instead. */
 (function () {
   "use strict";
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // the motion switch from ebk-loader.js (?motion= and the visitor's choice beat the OS setting)
+  if (window.EBKMotion && typeof EBKMotion.on === "boolean" ? !EBKMotion.on : window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
   var MAX = 7; // degrees

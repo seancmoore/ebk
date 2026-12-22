@@ -45,11 +45,23 @@ reel, and in the wordmark's ring. Treat it as locked.
 
 ## Type
 
-- **Anton** — hooks, answers, section heads. Condensed, heavy, all caps.
-- **Archivo Black** — numbers only. Tabular figures, so counters do not jitter.
-- **Inter** — everything else. (The site's own stack resolves to Segoe UI on
-  Sean's machine; Inter is the closest thing that renders identically in the
-  render container.)
+**The site** (revamp, Dec 2026) uses two self-hosted variable fonts from
+`public/fonts` (latin + latin-ext files, `font-display: swap`, declared in
+`public/css/base.css`):
+
+- **Bricolage Grotesque** (`--font-sans`; weight 200-800, width 75-100,
+  optical size): headlines, body and UI. Display heads run narrow and tight.
+- **Martian Mono Condensed** (`--font-mono`; weight 100-800, width pinned at
+  75): eyebrows, labels, numbers and scoreboards. Tabular by nature.
+
+Arrows and symbols outside those files fall back to the system font. No font
+is loaded from a CDN.
+
+**The video templates** (reels, shorts, carousels) keep their own three:
+
+- **Anton**: hooks, answers, section heads. Condensed, heavy, all caps.
+- **Archivo Black**: numbers only. Tabular figures, so counters do not jitter.
+- **Inter**: everything else in a video frame.
 
 ## The wordmark
 
@@ -93,6 +105,13 @@ Consequences that are not optional:
 - Everything is a pure function of `t`. `requestAnimationFrame`, CSS
   transitions and `@keyframes` flicker in the export — the renderer grabs
   frames out of real time.
+
+**On the site** motion has one switch. `ebk-loader.js` puts `motion-on` or
+`motion-off` on `<html>` before first paint (the OS reduced-motion setting,
+unless the visitor chose otherwise) and exposes `EBKMotion.on`; CSS and JS key
+off those, never off the raw media query. The home footer's "Animations: On /
+Off / Auto" control stores the visitor's choice; `?motion=on|off` on a link
+lasts for that browser session only, and `?motion=auto` clears both.
 
 ## Team identity
 

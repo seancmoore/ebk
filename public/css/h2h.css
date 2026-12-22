@@ -323,8 +323,168 @@ footer.site-footer a { color: var(--h2h); }
   .h2h-standings .st-streak { font-size: 1.7rem; }
   .hl2-btns .gbtn { min-height: 52px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .h2-ring { animation: none; }
+/* motion off: html.motion-off is set by ebk-loader.js (OS reduce-motion, or the visitor's choice) */
+html.motion-off .h2-ring { animation: none; }
+
+/* ============================================================
+   REVAMP (Dec 2026). The page is on the kit's revamp skin (<body class="k2">)
+   and the shared game tokens (game-common.css: --g-r, --g-r-in, --g-sheet,
+   --g-face). Indigo (--h2h) stays the page's identity: labels, the primary
+   pill, your row. A right call is green and a miss is red, as in every other
+   game. Restyles the rules above: the hub's column, hairline sheets with
+   12/10px corners, 600-weight ice type, mono labels, flat LED bezels.
+   ============================================================ */
+.h2h-main { padding-top: clamp(28px, 5vw, 72px); }
+.k2 .h2h-wrap { max-width: calc(var(--maxw) + 2 * var(--gutter)); padding: 0 var(--gutter); }
+
+/* section heads: the hub's number + hairline, the headline one step down (this is a lobby, not a landing page) */
+.k2 .h2h-main .k-shd { gap: clamp(14px, 1.8vw, 22px) 16px; margin-bottom: clamp(18px, 2.2vw, 28px); }
+.k2 .h2h-main .k-shd:not(:first-child) { margin-top: clamp(44px, 6vw, 84px); }
+.k2 .h2h-main .k-shd-t { font-size: var(--fs-sub); line-height: 1.05; letter-spacing: -.02em; }
+
+/* lobby hero */
+.k2 .h2-hero { align-items: center; padding-bottom: 0; }
+.k2 .h2-hero h1 { font-size: clamp(44px, 6.6vw, 92px); margin-top: 12px; }
+.k2 .h2-hero .k-hero-side { width: min(100%, 460px); }
+.k2 .h2-room { display: flex; padding: 0 0 var(--sp-md); }
+.k2 .h2-room h1 { font-size: clamp(38px, 5vw, 64px); }
+.h2-mu {
+  border-radius: var(--g-r); border-color: var(--line);
+  background:
+    linear-gradient(90deg, rgba(61, 220, 151, .08), transparent 35%, transparent 65%, rgba(125, 149, 255, .12)),
+    var(--g-sheet);
+  box-shadow: none;
+}
+.h2-side b { font-weight: 600; color: var(--ice); }
+.k2 .h2-side .k-mled { font-size: 12px; }
+.h2-medal { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), inset 0 -6px 12px rgba(0, 0, 0, .6); }
+.h2-medal::before { border-width: 1px; }
+.h2-mw { font-weight: 800; }
+.h2-qm { font-family: var(--font-mono); font-weight: 600; font-size: 1.8rem; }
+.h2-ring circle { stroke-width: 2; }
+.h2-vsx { font-family: var(--font-mono); font-style: normal; font-weight: 600; font-size: 1.5rem; letter-spacing: .08em; color: var(--ice); text-shadow: none; }
+.h2-sw { opacity: .16; }
+.h2-sc { font-size: 1.3rem; border-width: 1px; border-radius: 6px; box-shadow: 0 0 0 2px var(--led-ring); }
+
+/* signed-out gate */
+.h2-gate {
+  border-radius: var(--g-r); border-color: var(--line);
+  background: radial-gradient(60% 80% at 0% 100%, color-mix(in srgb, var(--h2h) 14%, transparent), transparent 70%), var(--g-sheet);
+  box-shadow: none; padding: clamp(20px, 1rem + 2vw, 40px);
+}
+.h2-gate-t h3 { margin-top: 12px; font-size: var(--fs-sub); font-weight: 600; letter-spacing: -.02em; line-height: 1.05; color: var(--ice); text-wrap: balance; }
+.h2-gate-t p { margin: 14px 0 22px; font-size: var(--fs-body); line-height: 1.5; }
+.h2-prev { border-radius: var(--g-r-in); }
+.h2-prev b { font-weight: 600; }
+.h2-prev-code { font-weight: 600; border-width: 1px; border-radius: 8px; box-shadow: 0 0 0 2px var(--led-ring); }
+
+/* how a match works */
+.h2-how { gap: 10px; }
+.h2-step { gap: 10px; padding: 22px; }
+.h2-step .k-led { font-size: 1.5rem; padding: 7px 10px 8px; border-width: 1px; border-radius: 8px; box-shadow: 0 0 0 2px var(--led-ring); }
+.k2 .h2-step p { margin: 0; }
+
+/* ranked + private sheets */
+.h2-grid { gap: 10px; }
+.h2h-panel {
+  gap: 6px; padding: clamp(20px, 2.4vw, 28px); border-radius: var(--g-r);
+  background: radial-gradient(70% 120% at 0% 0%, color-mix(in srgb, var(--h2h) 12%, transparent), transparent 65%), var(--g-sheet);
+}
+.h2h-panel.private { background: radial-gradient(70% 120% at 100% 0%, rgba(61, 220, 151, .07), transparent 65%), var(--g-sheet); }
+.h2h-panel h2 { margin: 10px 0 4px; font-size: var(--fs-card); font-weight: 600; letter-spacing: -.015em; line-height: 1.15; color: var(--ice); }
+.h2h-panel h3 { font-size: var(--fs-card); font-weight: 600; letter-spacing: -.015em; color: var(--ice); }
+.h2h-note { font-size: 15px; margin-bottom: 14px; }
+.h2h-elo { font-weight: 500; font-size: 14px; }
+.h2h-field { margin: 4px 0 10px; }
+.h2h-field label { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: .14em; margin-bottom: 8px; }
+.h2h-main .search { min-height: 50px; border-radius: 10px; font-weight: 500; }
+.h2h-join .search { font-weight: 600; }
+.h2h-msg { font-size: 14px; }
+
+/* room lobby */
+.h2-codecard { gap: 10px; padding: 24px 20px; border-radius: var(--g-r); border-color: var(--line); background: var(--g-sheet); box-shadow: none; }
+.h2-codecard p { font-size: 14px; }
+.h2h-code { font-weight: 700; border-width: 1px; border-radius: 10px; box-shadow: 0 0 0 3px var(--led-ring); }
+.h2h-players { border-radius: var(--g-r); background: var(--g-sheet); padding: 18px 20px; margin: 10px 0; }
+.h2h-players h3 { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: .14em; margin-bottom: 12px; }
+.h2h-lobby .h2h-panel, #lobby > .h2h-panel { margin-top: 10px; }
+.segbtn { border: 0; box-shadow: inset 0 0 0 1px var(--line-2); background: transparent; font-size: 14px; font-weight: 500; transition: color 0.3s, background 0.3s, box-shadow 0.3s; }
+.segbtn:hover { box-shadow: inset 0 0 0 1px var(--h2h); }
+.segbtn.active { box-shadow: none; font-weight: 600; }
+
+/* standings: a flat LED board */
+.h2h-standings { border-width: 1px; border-radius: 8px; box-shadow: 0 0 0 2px var(--led-ring); }
+.h2h-standings .stand + .stand { border-left-width: 1px; }
+.h2h-standings .st-name { font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: .14em; }
+.h2h-standings .st-streak { font-size: 1.9rem; }
+.stand { border-radius: var(--g-r-in); border-color: var(--hair); background: var(--g-face); }
+.stand.me { border-color: color-mix(in srgb, var(--h2h) 60%, transparent); box-shadow: none; }
+.stand .st-name { font-weight: 600; color: var(--ice); }
+.stand .st-flag { font-family: var(--font-mono); font-size: 9.5px; font-weight: 500; }
+.h2h-timer { margin: 0 0 14px; }
+.h2h-sub { padding: 6px 14px; border: 0; background: transparent; box-shadow: inset 0 0 0 1px var(--line); font-size: var(--fs-nav); font-weight: 500; }
+
+/* in-match: higher / lower */
+.hl2-card { border-radius: var(--g-r); border-color: var(--line); background: var(--g-sheet); box-shadow: none; padding: clamp(16px, 2vw, 24px); }
+.hl2-card.challenger { background: linear-gradient(162deg, #151634, #0c0c22); }
+.hl2-card.challenger.good { border-color: color-mix(in srgb, var(--higher) 70%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--higher) 14%, transparent); }
+.hl2-card.challenger.bad { border-color: color-mix(in srgb, var(--lower) 70%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lower) 14%, transparent); }
+.hl2-ph { width: 88px; height: 88px; border-width: 1px; box-shadow: 0 0 0 5px rgba(255, 255, 255, .035); }
+.hl2-vs span { width: 46px; height: 46px; font-family: var(--font-mono); font-style: normal; font-weight: 600; font-size: 12px; letter-spacing: .08em; color: var(--ice); text-shadow: none; background: #0d1329; border-width: 1px; box-shadow: 0 0 0 4px var(--bg); }
+.hl2-name { margin-top: 12px; font-weight: 600; font-size: clamp(22px, 1rem + 1.2vw, 30px); letter-spacing: -.025em; line-height: 1.05; color: var(--ice); }
+.hl2-meta { margin-top: 6px; font-size: 14px; font-weight: 500; }
+.hl2-stat { gap: 8px; margin-top: 14px; }
+.hl2-num { border-width: 1px; border-radius: 10px; box-shadow: 0 0 0 3px var(--led-ring); }
+.hl2-stat > span:last-child { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: .14em; }
+.hl2-stat.reveal .hl2-num { color: var(--higher); }
+.hl2-stat.reveal.bad .hl2-num { color: var(--lower); }
+.hl2-q { font-size: 15px; margin: 20px 0 4px; }
+.hl2-q b { color: var(--ice); font-weight: 600; }
+.hl2-btns .gbtn { min-height: 54px; }
+.hl2-btns .gbtn svg { width: 16px; height: 16px; }
+.hl2-btns .hl-up { box-shadow: none; }
+.hl2-btns .hl-up:hover { background: color-mix(in srgb, var(--h2h) 86%, #fff); }
+.hl2-btns .hl-down { background: rgba(4, 6, 14, .5); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lower) 80%, transparent); }
+.hl2-btns .hl-down:hover { background: color-mix(in srgb, var(--lower) 14%, rgba(4, 6, 14, .5)); }
+
+/* in-match: career path. The right answer is green here too. */
+.cp2 .clues { border-radius: var(--g-r); border-color: var(--line); background: var(--g-sheet); box-shadow: none; }
+.h2h-main .opt.correct {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--higher) 18%, transparent), color-mix(in srgb, var(--higher) 7%, transparent));
+  border-color: color-mix(in srgb, var(--higher) 75%, transparent);
+}
+.h2h-main .opt.correct::before { background: var(--higher); border-color: var(--higher); }
+
+/* bust / result */
+.h2h-bust b { font-size: var(--fs-card); font-weight: 600; letter-spacing: -.015em; color: var(--ice); }
+.h2-big { border-width: 1px; border-radius: 10px; box-shadow: 0 0 0 3px var(--led-ring); }
+.h2h-wait { font-size: 15px; }
+.h2-final {
+  gap: 16px; padding: clamp(20px, 1rem + 1.8vw, 36px); border-radius: var(--g-r); border-color: var(--line);
+  background: radial-gradient(60% 80% at 0% 100%, color-mix(in srgb, var(--h2h) 13%, transparent), transparent 70%), var(--g-sheet);
+  box-shadow: none;
+}
+.h2h-verdict { font-size: clamp(38px, 1.6rem + 3.4vw, 64px); font-weight: 600; letter-spacing: -.03em; }
+.h2h-verdict.win { color: var(--higher); text-shadow: none; }
+.h2-final .row-btns { margin-top: 6px !important; }
+
+/* motion: lobby blocks and each new stage rise in; nothing in a round waits on it */
+html.motion-on #lobby > * { animation: g-rise 0.5s var(--ease-out) backwards; }
+html.motion-on #lobby > :nth-child(2) { animation-delay: 60ms; }
+html.motion-on #lobby > :nth-child(n+3) { animation-delay: 120ms; }
+html.motion-on .hl2-card, html.motion-on .cp2 .clues { animation: g-rise 0.3s var(--ease-out) backwards; }
+html.motion-on .h2h-bust, html.motion-on .h2-final { animation: g-rise 0.45s var(--ease-out) backwards; }
+html.motion-off .h2-ring { animation: none; }
+
+@media (max-width: 860px) {
+  .k2 .h2-hero .k-hero-side { width: 100%; }
+}
+@media (max-width: 560px) {
+  .h2h-main { padding-top: 22px; }
+  .h2-gate { border-radius: var(--g-r); padding: 20px 18px; }
+  .h2-step .k-led { font-size: 1.2rem; }
+  .h2h-panel { padding: 18px 16px; }
+  .hl2-ph { width: 72px; height: 72px; }
 }
 
 /* Headshot focus (face-fix): MLB portraits (479x720, cap + face in the middle band) need a mid object-position; top-center cut the chin. ESPN/NFL/NHL cutouts are face-centred already; PL portraits are best top-aligned. */

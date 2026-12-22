@@ -110,17 +110,25 @@
   btn.setAttribute("aria-label", "Toggle sound");
   function paint() { btn.textContent = on ? "🔊" : "🔇"; btn.classList.toggle("off", !on); }
   var css = document.createElement("style");
+  // a quiet hairline circle with a drawn speaker (CSS mask), the same button the
+  // site header styles in home.css; the emoji text is hidden (font-size 0)
+  var ICON_ON = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 6h2.5L8 3v10L4.5 10H2z'/%3E%3Cpath d='M10.5 5.5a3.5 3.5 0 0 1 0 5M12.4 3.6a6.2 6.2 0 0 1 0 8.8' fill='none' stroke='%23000' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E\")";
+  var ICON_OFF = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 6h2.5L8 3v10L4.5 10H2z'/%3E%3Cpath d='M10.5 6l4 4M14.5 6l-4 4' fill='none' stroke='%23000' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E\")";
   css.textContent =
-    "#ebk-mute{flex:none;width:42px;height:42px;border-radius:50%;" +
-    "border:1px solid rgba(255,255,255,0.18);background:rgba(16,22,44,0.85);" +
-    "color:#f3f6ff;font-size:1.05rem;cursor:pointer;padding:0;line-height:1;}" +
+    "#ebk-mute{position:relative;flex:none;width:38px;height:38px;border-radius:50%;" +
+    "border:1px solid rgba(255,255,255,0.16);background:transparent;" +
+    "color:#f3f6ff;font-size:0;cursor:pointer;padding:0;line-height:1;" +
+    "transition:border-color .3s,background .3s,opacity .3s;}" +
+    "#ebk-mute:hover{border-color:var(--accent,#3ddc97);background:rgba(255,255,255,0.06);}" +
+    "#ebk-mute::before{content:\"\";position:absolute;inset:0;margin:auto;width:16px;height:16px;background:currentColor;" +
+    "-webkit-mask:" + ICON_ON + " center/contain no-repeat;mask:" + ICON_ON + " center/contain no-repeat;}" +
+    "#ebk-mute.off::before{-webkit-mask-image:" + ICON_OFF + ";mask-image:" + ICON_OFF + ";}" +
     "#ebk-mute.floating{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:80;" +
-    "box-shadow:0 6px 18px rgba(0,0,0,0.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}" +
+    "background:rgba(16,22,44,0.92);box-shadow:0 6px 18px rgba(0,0,0,0.45);}" +
     /* always last in the header row, even though the account nav is injected async */
     ".site-header #ebk-mute{order:99;}" +
-    /* in a game bar: a 40px circle with an invisible ring that makes the hit area 44px */
-    ".gtop #ebk-mute{position:relative;width:40px;height:40px;font-size:0.95rem;}" +
-    ".gtop #ebk-mute::after{content:\"\";position:absolute;inset:-2px;border-radius:50%;}" +
+    /* in a game bar: an invisible ring makes the hit area 44px */
+    ".gtop #ebk-mute::after{content:\"\";position:absolute;inset:-3px;border-radius:50%;}" +
     "#ebk-mute.off{opacity:0.55;}#ebk-mute:active{transform:scale(0.92);}";
   function mount() {
     (document.head || document.documentElement).appendChild(css);

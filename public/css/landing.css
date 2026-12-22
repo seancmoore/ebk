@@ -1,0 +1,309 @@
+/* ============================================================
+   EBK · home page only (index.html, <body class="home">). Loaded last.
+   Builds on the foundation in base.css (type classes, .band, .grad-head,
+   .arrow-link, data-reveal ...). The header lives in home.css.
+
+   1. Stage     the hero: a floodlit night stadium made of gradients, the
+                giant word, the 3D balls in front of it, dust on top.
+   2. Sections  claim, rack band, six-league focus list, 01-03, outro.
+   3. Restyle   the existing home sections moved onto the new type system.
+   Motion is keyed off html.motion-on (see base.css), never the media query.
+   ============================================================ */
+
+body.home { background: var(--bg-0); }
+body.home main { display: block; }
+
+/* ============================================================
+   1. STAGE
+   z-order: scene 0 / word 2 / balls 3 / dust 4 / scrims 5 / copy 6
+   ============================================================ */
+.stage {
+  position: relative; isolation: isolate; overflow: hidden;
+  height: clamp(580px, 100svh, 980px);
+  background: var(--bg-0);
+}
+.stage-scene { position: absolute; inset: -3% 0; z-index: 0; }
+.stage-scene > * { position: absolute; }
+
+/* night sky: haze round both light rigs, the pitch's glow rising at the horizon */
+.stage-sky {
+  inset: 0;
+  background:
+    radial-gradient(38% 44% at 7% 12%, rgba(170, 195, 255, 0.36), transparent 72%),
+    radial-gradient(38% 44% at 93% 12%, rgba(170, 195, 255, 0.32), transparent 72%),
+    radial-gradient(80% 34% at 50% 63%, rgba(61, 220, 151, 0.16), transparent 72%),
+    linear-gradient(180deg, #080c1c 0%, #0e1736 40%, #111c40 58%, #0a0e1c 100%);
+}
+/* floodlight beams: soft wedges fanning down from each rig */
+.stage-beams {
+  inset: 0;
+  background:
+    conic-gradient(from 98deg at 7% 14%, transparent 0deg, rgba(200, 218, 255, 0.15) 9deg, transparent 20deg, transparent 27deg, rgba(200, 218, 255, 0.10) 37deg, transparent 50deg, transparent 56deg, rgba(200, 218, 255, 0.06) 64deg, transparent 74deg, transparent 360deg),
+    conic-gradient(from 188deg at 93% 14%, transparent 0deg, rgba(200, 218, 255, 0.06) 10deg, transparent 18deg, transparent 24deg, rgba(200, 218, 255, 0.10) 37deg, transparent 47deg, transparent 54deg, rgba(200, 218, 255, 0.15) 65deg, transparent 74deg, transparent 360deg);
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 78%);
+  mask-image: linear-gradient(180deg, #000 30%, transparent 78%);
+}
+/* the rigs: a bank of lamps on a pole */
+.stage-rig {
+  top: 11%; width: clamp(72px, 8.4vw, 124px); aspect-ratio: 2.1;
+  background: radial-gradient(circle, #fff 0 20%, rgba(214, 228, 255, 0.6) 32%, transparent 58%) 0 0 / 14.2857% 25%;
+}
+.stage-rig::before {             /* halo */
+  content: ""; position: absolute; inset: -110% -60%;
+  background: radial-gradient(closest-side, rgba(214, 228, 255, 0.42), rgba(170, 195, 255, 0.12) 55%, transparent);
+}
+.stage-rig::after {              /* pole */
+  content: ""; position: absolute; left: 50%; top: 100%; width: 3px; height: 60vh; margin-left: -1.5px;
+  background: linear-gradient(180deg, #2a3766, #0c1226 70%);
+}
+.rig-l { left: 3.2%; transform: perspective(400px) rotateY(32deg); }
+.rig-r { right: 3.2%; transform: perspective(400px) rotateY(-32deg); }
+
+/* far stand: a dark bowl edge with a speckle of crowd lights */
+.stage-stand {
+  left: -6%; right: -6%; top: 49%; height: 15.5%;
+  border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+  background:
+    radial-gradient(circle, rgba(214, 228, 255, 0.34) 0 0.8px, transparent 1.4px) 0 0 / 13px 10px,
+    radial-gradient(circle, rgba(61, 220, 151, 0.6) 0 0.9px, transparent 1.5px) 6px 4px / 47px 31px,
+    linear-gradient(180deg, #0d1430, #070b18);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 42%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 42%);
+  opacity: 0.85;
+}
+/* the pitch: a striped plane running away to the horizon */
+.stage-turf { left: 0; right: 0; top: 63%; bottom: 0; overflow: hidden; perspective: 460px; perspective-origin: 50% 0; }
+.turf-plane {
+  position: absolute; left: -70%; right: -70%; top: 0; height: 260%;
+  transform-origin: 50% 0; transform: rotateX(70deg);
+  background:
+    repeating-linear-gradient(90deg, rgba(234, 241, 255, 0.22) 0 2px, transparent 2px 2.5%),
+    repeating-linear-gradient(90deg, #0c2b27 0 2.5%, #0a2321 2.5% 5%);
+}
+.stage-turf::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(120, 240, 190, 0.5) 0, rgba(61, 220, 151, 0.16) 2px, transparent 16%),
+    linear-gradient(180deg, transparent 22%, rgba(6, 9, 20, 0.86) 78%, var(--bg-0) 100%);
+}
+
+/* the word: stands on the far touchline, lit from above */
+.stage-word {
+  position: absolute; left: 0; right: 0; bottom: 35.5%; z-index: 2;
+  text-align: center; pointer-events: none; user-select: none;
+  transform-origin: 50% 70%;
+  font-size: min(30.5vw, 52svh);
+  line-height: 0.76; font-weight: 800; font-stretch: 75%; letter-spacing: -0.015em; text-transform: uppercase;
+  white-space: nowrap;
+}
+.sw {
+  display: inline-block;
+  background-image: linear-gradient(180deg, rgba(244, 248, 255, 0.98) 22%, rgba(176, 194, 240, 0.82) 96%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.sw i { font-style: normal; -webkit-text-fill-color: var(--accent); color: var(--accent); }   /* green marks the answer */
+html.motion-on .sw { animation: sw-rise 1.6s var(--ease-rise) 0.4s both; }
+@keyframes sw-rise { from { opacity: 0; transform: translateY(6%); } to { opacity: 1; transform: none; } }
+
+/* 3D balls (hero3d.js adds .on when the first frame is up) */
+#hero3d {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; display: block; pointer-events: none;
+  opacity: 0; transition: opacity 0.9s var(--ease);
+}
+#hero3d.on { opacity: 1; }
+/* flat stand-in when WebGL or the CDN is unavailable (html.no-hero3d) */
+.stage-ball {
+  display: none; position: absolute; z-index: 3; left: 56%; top: 54%;
+  width: clamp(150px, 19vw, 250px); aspect-ratio: 1; transform: translate(-50%, -50%);
+  background: url("/img/balls/basketball.webp") center / contain no-repeat;
+  filter: drop-shadow(0 26px 30px rgba(0, 0, 0, 0.55));
+}
+html.no-hero3d .stage-ball { display: block; }
+html.no-hero3d #hero3d { display: none; }
+.stage-dust { z-index: 4; }
+
+/* scrims: top for the header, bottom for the copy */
+.stage::before, .stage::after { content: ""; position: absolute; left: 0; right: 0; z-index: 5; pointer-events: none; }
+.stage::before { top: 0; height: 26%; background: linear-gradient(180deg, rgba(6, 9, 20, 0.82), rgba(6, 9, 20, 0)); }
+.stage::after { bottom: 0; height: 30%; background: linear-gradient(0deg, rgba(6, 9, 20, 0.9), rgba(6, 9, 20, 0)); }
+
+.stage-copy {
+  position: absolute; left: 0; right: 0; bottom: clamp(28px, 6.5svh, 64px); z-index: 6;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 32px 48px;
+}
+.stage-h {
+  margin: 0; max-width: 13.5em;
+  font-size: var(--fs-sub); line-height: 1.05; letter-spacing: -0.02em; font-weight: 600; color: var(--ice);
+  text-wrap: balance;
+}
+.stage-side { flex: none; width: min(100%, 330px); display: grid; gap: 22px; justify-items: start; }
+.stage-side .t-body { color: #b4c0e4; }
+html.motion-on .stage-h, html.motion-on .stage-side { animation: stage-in 1.1s var(--ease-out) 1s both; }
+html.motion-on .stage-side { animation-delay: 1.15s; }
+@keyframes stage-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 760px) {
+  .stage { height: clamp(540px, 86svh, 720px); }
+  .stage-word { bottom: 44%; font-size: min(34vw, 30svh); line-height: 0.8; }
+  .sw > span { display: block; }
+  .stage-rig { top: 19%; }
+  .stage-turf { top: 58%; }
+  .stage-ball { left: 70%; top: 64%; width: 120px; }
+  .stage-stand { top: 46%; height: 13%; }
+  .stage-sky {
+    background:
+      radial-gradient(60% 34% at 4% 16%, rgba(170, 195, 255, 0.34), transparent 72%),
+      radial-gradient(60% 34% at 96% 16%, rgba(170, 195, 255, 0.30), transparent 72%),
+      radial-gradient(110% 28% at 50% 58%, rgba(61, 220, 151, 0.16), transparent 72%),
+      linear-gradient(180deg, #080c1c 0%, #0e1736 40%, #111c40 56%, #0a0e1c 100%);
+  }
+  .stage-copy { flex-direction: column; align-items: flex-start; gap: 16px; bottom: 26px; }
+  .stage-side { gap: 14px; }
+  .stage-side .t-body { font-size: 15px; }
+  .stage::after { height: 44%; }
+}
+
+/* ============================================================
+   2. SECTIONS
+   ============================================================ */
+/* the claim: the one centred section */
+.claim .band-in { display: grid; justify-items: center; text-align: center; }
+.claim .t-eyebrow { margin-bottom: clamp(20px, 3vw, 40px); }
+.claim .t-display { max-width: 8.2em; }
+.claim .t-lead { max-width: 34em; margin-top: clamp(32px, 5vw, 64px); }
+.claim-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 48px; margin-top: clamp(32px, 4vw, 50px); }
+.claim-links .arrow-link { min-width: 220px; text-align: left; }
+
+/* rack band */
+/* the padding sits on #rack, so the band has no height while the rack is
+   hidden (no :has() needed) */
+.rack-band { padding: 0; }
+body.home #rack { margin: 0; padding: clamp(48px, 7vw, 104px) 0; }
+
+/* six leagues: label column + the focus list */
+.leagues-in { display: grid; grid-template-columns: minmax(200px, 320px) minmax(0, 1fr); gap: 32px clamp(24px, 4vw, 64px); align-items: start; }
+.leagues-k { position: sticky; top: 32vh; display: grid; gap: 14px; padding-top: 0.9vw; }
+.leagues-k .t-sub { color: #fff; }
+.focus { list-style: none; margin: 0; padding: 0; }
+.focus li { font-size: var(--fs-head); line-height: 1.08; letter-spacing: -0.03em; font-weight: 600; }
+.focus a { display: inline-block; color: #cfdcff; transition: color 0.3s; }
+.focus a:hover, .focus a:focus-visible { color: var(--c, var(--accent)); }
+@media (max-width: 760px) {
+  .leagues-in { grid-template-columns: 1fr; }
+  .leagues-k { position: static; padding: 0; }
+  .focus li { line-height: 1.16; }
+}
+
+/* section heads 01-03: LED number + hairline + label, then the big headline */
+body.home .shd {
+  display: grid; grid-template-columns: auto minmax(20px, 1fr) auto; align-items: center; gap: clamp(20px, 3vw, 36px) 16px;
+  margin: 0 0 clamp(24px, 3vw, 40px);
+}
+body.home .shd-n { grid-area: 1 / 1; font-size: 1.15rem; border-width: 1px; border-radius: 6px; padding: 5px 7px; box-shadow: none; }
+body.home .shd-rail { grid-area: 1 / 2; height: 1px; border-radius: 0; background: var(--line-2); opacity: 1; }
+body.home .shd-r, body.home .shd .q {
+  grid-area: 1 / 3; font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted); background: none; border: 0; padding: 0;
+}
+body.home .shd .q { text-transform: none; letter-spacing: 0; color: #7fe3b9; }
+body.home .shd-t {
+  grid-area: 2 / 1 / 3 / 4; white-space: normal;
+  font-size: var(--fs-head); line-height: 1; letter-spacing: -0.03em; font-weight: 600; color: transparent;
+}
+.sec-lead { max-width: 30em; margin: 0 0 clamp(40px, 5.5vw, 80px); }
+body.home .sport-section, body.home #modes, body.home #stat-lab { margin: 0; }
+
+/* outro */
+.outro { padding-bottom: clamp(64px, 9vw, 130px); }
+.outro .t-display { max-width: 9em; }
+.outro-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 32px 48px; margin-top: clamp(36px, 5vw, 72px); }
+.outro-row .t-lead { max-width: 26em; }
+.outro-row .arrow-link { min-width: 240px; }
+body.home footer.site-footer {
+  margin: 0; background: var(--bg); text-align: left;
+  padding: 28px max(var(--gutter), calc((100% - var(--maxw)) / 2)) calc(28px + var(--safe-b));
+  max-width: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px;
+}
+body.home footer.site-footer p { margin: 0; }
+body.home footer.site-footer a { color: var(--ice); }
+/* Animations: On / Off / Auto */
+.motion-pick { flex: 0 0 100%; display: flex; align-items: center; gap: 12px; margin-top: 10px !important; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.mp-opts { display: inline-flex; border-radius: 100px; box-shadow: inset 0 0 0 1px var(--line-2); overflow: hidden; }
+.mp-opts button {
+  min-height: 28px; padding: 0 12px; border: 0; background: none; cursor: pointer;
+  font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--muted); transition: color 0.3s, background 0.3s;
+}
+.mp-opts button:hover { color: var(--text); }
+.mp-opts button[aria-pressed="true"] { background: var(--glass-strong); color: var(--ice); }
+.mp-opts button:focus-visible { outline-offset: -3px; border-radius: 100px; }
+
+/* ============================================================
+   3. RESTYLE of the existing home sections (rack.css, home-sections.css):
+   same parts, moved onto the type system, calmer radii and weights.
+   ============================================================ */
+body.home #rack .rk-panel { --r: 14px; box-shadow: none; border-color: var(--hair); background:
+  radial-gradient(40% 70% at var(--tx, 57%) -10%, rgba(255, 255, 255, 0.10), transparent 70%),
+  radial-gradient(70% 60% at 50% 105%, rgba(61, 220, 151, 0.10), transparent 70%), linear-gradient(180deg, #0c1228, #080b18); }
+body.home #rack .rk-title { font-size: var(--fs-sub); font-weight: 600; letter-spacing: -0.02em; color: var(--ice); }
+body.home #rack .sbx, body.home #rack .rk-clock { border-radius: 10px; border-width: 1px; box-shadow: 0 0 0 3px #0d1226; }
+body.home #rack .lbl, body.home #rack .r7 .lab .w, body.home #rack .fstats .k {
+  font-family: var(--font-mono); font-weight: 500; letter-spacing: 0.1em; font-size: 10px;
+}
+body.home #rack .r7 .lab b { font-weight: 600; font-size: 1.05rem; letter-spacing: -0.01em; }
+body.home #rack .r7 .lab .r, body.home #rack .fstats .v { font-family: var(--font-mono); font-weight: 600; }
+body.home #rack .r7 a.go { border-radius: 100px; min-height: 40px; padding: 0 22px; font-weight: 600; font-size: var(--fs-nav); }
+body.home #rack .rk-clock .sub, body.home #rack .rk-foot { font-weight: 400; }
+
+body.home #sports .sports-a { gap: 16px; }
+body.home #sports .sp, body.home #sports .spc { border-radius: 12px; }
+body.home #sports .spc { min-height: 148px; padding: 24px; border-color: var(--hair); background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015)); }
+body.home #sports .sp h3 { font-size: var(--fs-card); font-weight: 600; letter-spacing: -0.015em; }
+body.home #sports .sp p { font-size: 15px; line-height: 1.45; }
+body.home #sports .sp .cnt, body.home #sports .sp .todaytag { font-family: var(--font-mono); font-weight: 500; font-size: 11px; letter-spacing: 0.08em; }
+body.home #sports .sp .todaytag { font-size: 10px; }
+
+body.home .tiles2 { gap: 16px; }
+body.home .h2x, body.home .dcx { border-radius: 12px; padding: 26px; border-color: var(--hair); }
+body.home .x-k { font-family: var(--font-mono); font-weight: 500; font-size: 11px; letter-spacing: 0.1em; }
+body.home .x-k i { font-family: var(--font-sans); font-weight: 400; font-size: 13px; letter-spacing: 0; }
+body.home .x-foot { font-weight: 400; font-size: 14px; }
+body.home .x-btn { border-radius: 100px; min-height: 40px; padding: 0 22px; font-weight: 600; font-size: var(--fs-nav); }
+body.home .side b { font-weight: 600; font-size: 15px; }
+body.home .mled { font-family: var(--font-mono); font-weight: 600; font-size: 12px; border-radius: 6px; padding: 3px 8px; }
+body.home .vsx { font-weight: 800; font-stretch: 75%; }
+body.home .vault { border-radius: 10px; }
+body.home .vq { font-weight: 600; font-size: 1.15rem; letter-spacing: -0.01em; }
+body.home .tries small { font-weight: 500; }
+
+body.home .dstrip { margin: 0 0 clamp(28px, 4vw, 56px); gap: 18px 0; }
+body.home .dstrip > div { padding: 0 clamp(14px, 2.4vw, 32px); gap: 8px; }
+body.home .dstrip > div:first-child { padding-left: 0; }
+body.home .dstrip > div + div { box-shadow: inset 1px 0 0 var(--hair); }
+body.home .dv { font-size: clamp(1.5rem, 3.3vw, 2.9rem); font-weight: 500; letter-spacing: -0.04em; }
+body.home .dk { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; }
+body.home .lab-grid { gap: 16px; }
+body.home .bagcard, body.home .dpanel { border-radius: 12px; border-color: var(--hair); padding: 24px; }
+body.home .bc-k { font-family: var(--font-mono); font-weight: 500; font-size: 11px; letter-spacing: 0.1em; }
+body.home .bc-top b { font-size: var(--fs-card); font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; display: block; margin-top: 4px; }
+body.home .art { font-weight: 500; font-size: 15px; border-radius: 8px; }
+body.home .bagcard .t-cta { font-weight: 500; font-size: var(--fs-nav); }
+body.home .f-box { border-radius: 100px; padding: 0 20px; border-color: var(--line-2); }
+body.home .f-box input { font-weight: 400; }
+body.home .rb2 { font-weight: 500; font-size: 11px; }
+body.home .drow { border-radius: 8px; }
+body.home .dn b { font-weight: 600; }
+
+@media (max-width: 900px) {
+  body.home .dstrip > div { flex: 1 1 40%; padding: 0 16px; }
+  body.home .dstrip > div:nth-child(odd) { padding-left: 0; box-shadow: none; }
+}
+@media (max-width: 560px) {
+  body.home .shd-n { font-size: 1rem; }
+  body.home .shd .q { display: none; }
+  body.home .shd-r { display: block; }
+  body.home .h2x, body.home .dcx, body.home .bagcard, body.home .dpanel { padding: 18px; }
+  body.home #sports .spc { min-height: 0; padding: 18px; }
+  body.home #sports .sp p { font-size: 13.5px; }
+  .claim-links .arrow-link, .outro-row .arrow-link { min-width: 0; width: 100%; }
+}

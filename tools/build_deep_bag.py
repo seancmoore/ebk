@@ -26,6 +26,13 @@
 # 3D hero scene, interactive 3D/2D charts from inline JSON, the looping clip).
 # Older studies keep the original template until they are migrated.
 #
+# Site revamp (Dec 2026): v2 pages sit on the revamp foundation. They load
+# ebk-loader.js (motion switch) first, the site's self-hosted fonts through
+# base.css (no Google Fonts), the shared .site-header / .site-footer markup,
+# and /css/deep-bag.css LAST: its "Published study pages" section (body.db-art)
+# re-dresses the v2 pieces (hairline cards, mono labels, pills, gradient
+# headline). Every site file carries ?v=SITE_VERSION like the hand-written pages.
+#
 # Outputs: public/deep-bag/<slug>/index.html (+ report/index.html, share.png),
 # public/data/deep-bag.json (the index page's list), public/deep-bag/feed.xml,
 # and a sitemap refresh. Python stdlib only, like the rest of tools/.
@@ -470,14 +477,20 @@ def lint(slug, info, assets=None):
             print(f"  warning: {slug} references local file {m.group(1)!r}, which won't be published")
 
 
+SITE_VERSION = "r1"   # the ?v= on site css/js, same string as the hand-written pages (bump them together)
+SV = "?v=" + SITE_VERSION
 FONT_LINKS = ('<link rel="preconnect" href="https://fonts.googleapis.com" />\n'
               '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n')
 ARROW = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" '
          'stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 # The page around a study is the site's (base tokens, kit pieces, wordmark);
 # the study itself keeps its own palette and type inside .dbx-study.
-SITE_CSS = ('<link rel="stylesheet" href="/css/base.css" />\n'
-            '<link rel="stylesheet" href="/css/ebk-kit.css" />\n')
+SITE_CSS = (f'<link rel="stylesheet" href="/css/base.css{SV}" />\n'
+            f'<link rel="stylesheet" href="/css/ebk-kit.css{SV}" />\n')
+# First thing in <head> on every page: sets html.motion-on / .motion-off before
+# first paint and injects /js/ebk-motion.js (data-reveal and friends).
+LOADER = (f'<script src="/js/ebk-loader.js{SV}"></script>\n'
+          f'<link rel="preload" href="/js/ebk-motion.js{SV}" as="script" />\n')
 
 
 def head_common(title, desc, url, image, noindex, alt):
@@ -486,7 +499,7 @@ def head_common(title, desc, url, image, noindex, alt):
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+{LOADER}<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#0a0e1c" />
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}" />
@@ -525,70 +538,108 @@ def study_styles(info):
             + "</head>\n")
 
 
-# Text face: Inter with its optical-size axis (the 2026-10-09 reading pass replaced
-# Schibsted Grotesk; see the top of deep-bag-v2.css). Display and numerals unchanged.
-V2_FONTS = ("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800"
-            "&family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,400..600"
-            "&family=Martian+Mono:wdth,wght@75..100,400..650&display=swap")
 V2_VERSION = "3"   # bump to bust caches of the v2 css/js (deep-bag-v2.js passes it on to every module it loads)
 
 
 def study_styles_v2(info):
-    """v2: site tokens, v2 fonts, the study's own (scoped) overrides, the v2
-    system, then scripts. The inline class flip lets the CSS hide below-the-fold
-    pieces for the scroll reveal before first paint (no flash)."""
-    return (SITE_CSS + FONT_LINKS
+    """v2 on the revamp foundation: site tokens and self-hosted fonts (base.css),
+    kit pieces, the site header/footer (home.css), the study's own (scoped)
+    overrides, the v2 system, then deep-bag.css, whose body.db-art section
+    re-dresses v2 in the site's look. No web-font request: display and text are
+    Bricolage Grotesque, numerals Martian Mono, both from /fonts. The inline
+    class flip lets the CSS hide below-the-fold pieces for the scroll reveal
+    before first paint (no flash)."""
+    return (SITE_CSS
+            + f'<link rel="stylesheet" href="/css/home.css{SV}" />\n'
             + '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />\n'
-            + f'<link rel="stylesheet" href="{esc(V2_FONTS)}" />\n'
             + (f"<style>\n{scope_css(info['css'])}\n</style>\n" if info["css"].strip() else "")
-            + '<link rel="stylesheet" href="/css/deep-bag-article.css" />\n'
+            + f'<link rel="stylesheet" href="/css/deep-bag-article.css{SV}" />\n'
             + f'<link rel="stylesheet" href="/css/deep-bag-v2.css?v={V2_VERSION}" />\n'
+            + f'<link rel="stylesheet" href="/css/deep-bag.css{SV}" />\n'
             + "<script>document.documentElement.classList.add('v2-js')</script>\n"
-            + '<script src="/js/ebk-analytics.js" defer></script>\n'
-            + '<script src="/js/deep-bag-article.js" defer></script>\n'
+            + f'<script src="/js/ebk-analytics.js{SV}" defer></script>\n'
+            + f'<script src="/js/deep-bag-article.js{SV}" defer></script>\n'
             + f'<script src="/js/deep-bag-v2.js?v={V2_VERSION}" defer></script>\n'
             + "</head>\n")
 
 
-def top_bar_v2(right, static=False):
+def top_bar_v2(right):
+    """The site header (same markup as every revamp page: brand, back pill),
+    plus the study's meta and its one action on the right."""
     return ('<div class="dbx-progress" aria-hidden="true"></div>\n'
-            f'<header class="v2-top{" is-static" if static else ""}"><div class="v2-top-in">'
-            '<a class="v2-brand" href="/" aria-label="EBK home"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span>'
-            '<span class="v2-brand-sub">Deep Bag</span></a>'
-            f'<div class="v2-top-r">{right}</div>'
-            '</div></header>\n')
+            '<header class="site-header">\n'
+            '  <a class="brand" href="/">\n'
+            '    <span class="wordmark" aria-label="EBK">E<span>B</span>K</span>\n'
+            '    <span class="brand-sub">Elite Ball Knowledge</span>\n'
+            '  </a>\n'
+            '  <a class="header-tag k-back" href="/deep-bag">&larr; <b>Deep Bag</b></a>\n'
+            f'  <div class="dba-top-r">{right}</div>\n'
+            '</header>\n')
 
 
 def share_v2(title, url):
     u = quote(url, safe="")
-    return ('<div class="v2-share"><span class="v2-label">Share</span>'
-            '<button type="button" class="v2-chip" data-share="copy">Copy link</button>'
-            '<button type="button" class="v2-chip" data-share="native" hidden>Share</button>'
-            f'<a class="v2-chip" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url={u}">LinkedIn</a>'
-            f'<a class="v2-chip" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text={quote(title)}&amp;url={u}">X</a>'
-            f'<a class="v2-chip" target="_blank" rel="noopener" href="https://www.reddit.com/submit?url={u}&amp;title={quote(title)}">Reddit</a>'
-            '</div>')
+    return ('<div class="dba-share"><span class="t-eyebrow">Share this study</span><div class="k-chips">'
+            '<button type="button" class="k-chip" data-share="copy">Copy link</button>'
+            '<button type="button" class="k-chip" data-share="native" hidden>Share</button>'
+            f'<a class="k-chip" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url={u}">LinkedIn</a>'
+            f'<a class="k-chip" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text={quote(title)}&amp;url={u}">X</a>'
+            f'<a class="k-chip" target="_blank" rel="noopener" href="https://www.reddit.com/submit?url={u}&amp;title={quote(title)}">Reddit</a>'
+            '</div></div>')
 
 
 def ctas_v2():
-    return ('<div class="v2-ctas"><a class="v2-btn" href="/">Play EBK ' + ARROW + '</a>'
-            '<a class="v2-btn ghost" href="/deep-bag">All Deep Bag studies</a></div>')
+    return ('<div class="dba-ctas"><a class="pill" href="/">Play EBK</a>'
+            '<a class="pill pill--ghost" href="/deep-bag">All Deep Bag studies</a></div>')
+
+
+def report_card_v2(href, kick, note, title, text, cta):
+    """The hand-off between a story and its nerd version: a kit card."""
+    return (f'<a class="k-card glow dba-report" href="{href}" data-reveal>'
+            f'<span class="k-kick">{esc(kick)} <i>{esc(note)}</i></span>'
+            f'<h2>{esc(title)}</h2><p>{esc(text)}</p>'
+            f'<span class="k-cta">{esc(cta)} {ARROW}</span></a>')
 
 
 def more_v2(others):
+    """Up to three other studies, as the same cards the /deep-bag index draws
+    (public/js/deep-bag.js card(): keep the two in step)."""
     if not others:
         return ""
-    items = "".join(
-        f'<li><a href="/deep-bag/{esc(o["slug"])}">'
-        + (f'<img src="{esc(o["image"])}" width="1200" height="630" loading="lazy" alt="" />' if o.get("image") else "<span></span>")
-        + f'<div><h3>{esc(o["title"])}</h3><p>{esc(o["dek"])}</p></div></a></li>'
-        for o in others[:3])
-    return '<h2 class="v2-label">More from the Deep Bag</h2><ul class="v2-more">' + items + "</ul>"
+
+    def card(o):
+        sp = " · ".join(x.upper() for x in o.get("sports") or [])
+        art = (f'<span class="dbl-art"><img src="{esc(o["image"])}" width="1200" height="630" alt="" loading="lazy" decoding="async" /></span>'
+               if o.get("image") else
+               f'<span class="dbl-art dbl-ph" aria-hidden="true"><span class="dbl-ph-k">{esc(sp or "Deep Bag")}</span></span>')
+        bits = ([f"<span>{esc(fmt_date(o['date']))}</span>"] if fmt_date(o.get("date")) else []) \
+            + [f'<span><span class="k-mled dim">{o["readMins"]}</span> min read</span>']
+        return (f'<a class="k-card dbl-card" href="/deep-bag/{esc(o["slug"])}"'
+                + (f' style="--sa:{esc(o["accent"])}"' if o.get("accent") else "") + ">" + art
+                + '<span class="dbl-body">'
+                + '<span class="k-kick">Study' + (f" <i>{esc(sp)}</i>" if sp else "") + "</span>"
+                + f'<h3>{esc(o["title"])}</h3><p>{esc(o["dek"])}</p>'
+                + '<span class="k-foot"><span class="dbl-meta">' + '<i aria-hidden="true">·</i>'.join(bits) + "</span>"
+                + f'<span class="k-cta">Read {ARROW}</span></span>'
+                + "</span></a>")
+    return ('<div class="k-shd dba-shd"><span class="k-shd-rail" aria-hidden="true"></span>'
+            '<h2 class="k-shd-t">More from the Bag</h2></div>'
+            '<div class="dbl-grid dba-more" data-reveal="cards">' + "".join(card(o) for o in others[:3]) + "</div>")
 
 
 def body_open_v2(cls, info):
+    # .db-art: the revamp look for published studies (deep-bag.css); .k2: the kit's revamp skin.
+    # --v2-accent is the study's own colour (charts, highlights); the chrome stays Deep Bag teal.
     accent = info.get("accent") or "#3ddc97"
-    return f'<body class="dbx dbv2 {cls}" style="--v2-accent: {esc(accent)}">\n'
+    return f'<body class="dbx dbv2 {cls} db-art k2" style="--v2-accent: {esc(accent)}">\n'
+
+
+SITE_FOOTER_V2 = ('<footer class="site-footer">\n'
+                  '  <p>EBK · Elite Ball Knowledge &nbsp;·&nbsp; <a href="/deep-bag">All studies</a> &nbsp;·&nbsp; '
+                  '<a href="/deep-bag/feed.xml">Deep Bag RSS</a></p>\n'
+                  '  <p class="legal-links"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · '
+                  'Not affiliated with any league. Logos and trademarks belong to their owners.</p>\n'
+                  '</footer>\n')
 
 
 def top_bar(back_href, back_label, right):
@@ -668,14 +719,14 @@ def render_article(meta, info, base, others):
     date_line = fmt_date(meta.get("date")) if not draft else ""
     if info.get("v2"):
         right = (('<span class="k-tag gold dbx-draft">Draft preview</span>' if draft else "")
-                 + '<span class="v2-pill v2-meta">' + (esc(date_line) + " · " if date_line else "")
+                 + '<span class="dba-meta">' + (esc(date_line) + " · " if date_line else "")
                  + f'{info["readMins"]} min read</span>'
-                 + (f'<a class="v2-pill is-accent" href="{report_path}">Nerd version {ARROW}</a>' if report_path else ""))
-        end = '<section class="v2-end" aria-label="After the story"><div class="v2-end-in">'
+                 + (f'<a class="pill pill--ghost dba-nerd" href="{report_path}">Nerd version {ARROW}</a>' if report_path else ""))
+        end = '<section class="band band--glow-b dba-end" aria-label="After the story"><div class="band-in dba-end-in">'
         if report_path:
-            end += (f'<a class="v2-report" href="{report_path}"><div><h2>The nerd version</h2>'
-                    '<p>Methods, every table, the robustness checks and the caveats behind this story.</p></div>'
-                    f'<span class="v2-arrow" aria-hidden="true">{ARROW}</span></a>')
+            end += report_card_v2(report_path, "Nerd version", "Technical report", "The nerd version",
+                                  "Methods, every table, the robustness checks and the caveats behind this story.",
+                                  "Open the report")
         end += share_v2(title, url) + more_v2(others) + ctas_v2() + "</div></section>\n"
         return (head_common(f"{title} · EBK Deep Bag", desc, url, image, draft, f"{title}: an EBK Deep Bag study")
                 + '<meta property="og:type" content="article" />\n'
@@ -687,7 +738,7 @@ def render_article(meta, info, base, others):
                 + '<a class="dbx-skip" href="#story">Skip to the story</a>\n'
                 + top_bar_v2(right)
                 + study_main(body)
-                + end + SITE_FOOTER + "</body>\n</html>\n")
+                + end + SITE_FOOTER_V2 + "</body>\n</html>\n")
     right = (('<span class="k-tag gold dbx-draft">Draft preview</span>' if draft else "")
              + '<span class="dbx-meta">' + (esc(date_line) + " · " if date_line else "")
              + f'{info["readMins"]} min read</span>'
@@ -741,20 +792,20 @@ def render_report(meta, src, base, art_info):
     if info.get("v2"):
         info["accent"] = art_info.get("accent") or info.get("accent")
         right = (('<span class="k-tag gold dbx-draft">Draft preview</span>' if draft else "")
-                 + '<span class="v2-pill v2-meta">Technical report</span>'
-                 + f'<a class="v2-pill is-accent" href="{art_path}">Read the story {ARROW}</a>')
-        end = ('<section class="v2-end" aria-label="After the report"><div class="v2-end-in">'
-               + f'<a class="v2-report" href="{art_path}"><div><h2>{esc(art_info["title"])}</h2>'
-               + f'<p>{esc(art_info["dek"])}</p></div><span class="v2-arrow" aria-hidden="true">{ARROW}</span></a>'
+                 + '<span class="dba-meta">Technical report</span>'
+                 + f'<a class="pill pill--ghost dba-nerd" href="{art_path}">Read the story {ARROW}</a>')
+        end = ('<section class="band band--glow-b dba-end" aria-label="After the report"><div class="band-in dba-end-in">'
+               + report_card_v2(art_path, "The story", f'{art_info["readMins"]} min read', art_info["title"],
+                                art_info["dek"], "Read the story")
                + ctas_v2() + "</div></section>\n")
         return (head_common(f"{title} · EBK Deep Bag", desc, url, image, draft, f"{art_info['title']}: an EBK Deep Bag study")
                 + '<meta property="og:type" content="article" />\n'
                 + study_styles_v2(info)
                 + body_open_v2("dbv2-rep", info)
                 + '<a class="dbx-skip" href="#story">Skip to the report</a>\n'
-                + top_bar_v2(right, static=True)
+                + top_bar_v2(right)
                 + study_main(body)
-                + end + SITE_FOOTER + "</body>\n</html>\n")
+                + end + SITE_FOOTER_V2 + "</body>\n</html>\n")
     right = (('<span class="k-tag gold dbx-draft">Draft preview</span>' if draft else "")
              + '<span class="dbx-meta">Technical report</span>'
              + f'<a class="dbx-nerd" href="{art_path}">Read the story {ARROW}</a>')

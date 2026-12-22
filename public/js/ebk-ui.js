@@ -5,12 +5,12 @@
   if (window.__ebkui) return;
   window.__ebkui = true;
 
-  if (!document.querySelector('link[href="/css/ebk-ui.css"]')) {
-    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/css/ebk-ui.css";
+  if (!document.querySelector('link[href^="/css/ebk-ui.css"]')) {
+    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/css/ebk-ui.css?v=r1";
     document.head.appendChild(l);
   }
   if (!window.EBKF) {
-    var s = document.createElement("script"); s.src = "/js/ebk-firebase.js";
+    var s = document.createElement("script"); s.src = "/js/ebk-firebase.js?v=r1";
     document.head.appendChild(s);
   }
 

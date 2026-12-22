@@ -12,8 +12,8 @@
   const esc = (s) => String(s).replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&#39;" }[c]));
 
   (function () {
-    if (!window.EBKF) { const s = document.createElement("script"); s.src = "/js/ebk-firebase.js"; document.head.appendChild(s); }
-    if (!window.EBKH) { const s = document.createElement("script"); s.src = "/js/ebk-h2h.js"; document.head.appendChild(s); }
+    if (!window.EBKF) { const s = document.createElement("script"); s.src = "/js/ebk-firebase.js?v=r1"; document.head.appendChild(s); }
+    if (!window.EBKH) { const s = document.createElement("script"); s.src = "/js/ebk-h2h.js?v=r1"; document.head.appendChild(s); }
   })();
 
   function seededRng(str) {

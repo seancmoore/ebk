@@ -2,7 +2,7 @@
    (Head-to-Head matchup + Deep Cut blade), The Stat Lab (data readout, Deep
    Bag with the opening backpack, team/player search) and the profile dialog.
    Scoped to #sports / #modes / #stat-lab / #pfdlg. */
-#sports,#modes,#stat-lab,#pfdlg{--line-2:rgba(255,255,255,.16);--pts:#ffd166;--cut:#c77dff;--h2h:#7d95ff;--bag:#4fd1c5;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#sports,#modes,#stat-lab,#pfdlg{--line-2:rgba(255,255,255,.16);--pts:#ffd166;--cut:#c77dff;--h2h:#7d95ff;--bag:#4fd1c5;--mono:"Martian Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 #modes,#stat-lab{margin:var(--sp-xl) 0 0}
 #stat-lab{margin-bottom:var(--sp-xl)}
 
@@ -197,12 +197,12 @@
   .pf{padding:16px}.pf-tot .led{font-size:1.3rem}.pf-tot .lbl{white-space:normal;line-height:1.3;min-height:2.6em}
   .av.big,.tb.big{width:58px;height:58px}
 }
-@media (prefers-reduced-motion:reduce){
-  .ring2,.lane2{animation:none}
-  .dcx .bl,.dcx .bl::after,.dcx .slash,.dcx .sparks b{animation:none!important}
-  .dcx:is(:hover,.play,:focus-visible) .slash{transform:rotate(-4deg) scaleX(1);opacity:.85}
-  .art{transition:none}.art:hover{transform:none}
-}
+/* motion off (html.motion-off is set by ebk-loader.js: OS reduce-motion without ?motion=on) */
+html.motion-off :is(.ring2,.lane2){animation:none}
+html.motion-off .dcx :is(.bl,.slash,.sparks b){animation:none!important}
+html.motion-off .dcx .bl::after{animation:none!important}
+html.motion-off .dcx:is(:hover,.play,:focus-visible) .slash{transform:rotate(-4deg) scaleX(1);opacity:.85}
+html.motion-off .art{transition:none}html.motion-off .art:hover{transform:none}
 
 @keyframes hs-spin{to{transform:rotate(360deg)}}
 @keyframes hs-tick{to{transform:translateX(-50%)}}

@@ -2,6 +2,11 @@
    EBK — landing / hub styles (relies on base.css tokens)
    ============================================================ */
 
+/* ---- site header (shared by 29 pages; markup is hand-copied, so style only) ----
+   Inner pages: sticky bar, hairline, 8px blur, 13.5px/500 type.
+   Home (body.home): transparent, scrolls away with the page, laid over the hero;
+   the hero's own top scrim keeps it readable. One green pill (.header-cta).
+   Children: .brand, [.header-tag | back pill], .ebk-nav (ebk-ui.js), #ebk-mute (ebk-sound.js). */
 .site-header {
   position: sticky;
   top: 0;
@@ -9,25 +14,72 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-sm);
-  padding: calc(var(--sp-sm) + var(--safe-t)) var(--sp-md) var(--sp-sm);
-  /* reserve the 42px mute button's row (ebk-sound.js appends it after first
-     paint), so the page below doesn't jump 10px on load */
-  min-height: calc(42px + 2 * var(--sp-sm) + 1px + var(--safe-t));
-  background: rgba(10, 14, 28, 0.72);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
+  gap: 8px 16px;
+  padding: calc(10px + var(--safe-t)) clamp(16px, 3vw, 32px) 10px;
+  /* reserve the mute button's row (ebk-sound.js appends it after first paint) */
+  min-height: calc(38px + 20px + 1px + var(--safe-t));
+  background: rgba(10, 14, 28, 0.8);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--hair);
+  font-size: var(--fs-nav);
+  line-height: 1.3;
+  font-weight: 500;
 }
-.brand { display: flex; align-items: baseline; gap: 10px; }
-.brand .wordmark { font-size: clamp(1.4rem, 1.1rem + 1.4vw, 2rem); }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--text); }
+.brand .wordmark { font-size: 1.5rem; font-weight: 800; }
 .brand .brand-sub {
   color: var(--muted);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.18em;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
-.header-tag { color: var(--muted); font-size: var(--fs-sm); }
+.header-tag { color: var(--muted); font-size: var(--fs-nav); }
+/* the speaker button (#ebk-mute) is drawn and styled by ebk-sound.js */
+
+/* ---- home: the header floats over the hero ---- */
+body.home .site-header {
+  position: absolute; top: 0; left: 0; right: 0;
+  max-width: calc(var(--maxw) + 2 * var(--gutter)); margin: 0 auto;
+  padding: calc(clamp(16px, 2.6vw, 36px) + var(--safe-t)) var(--gutter) 0;
+  min-height: 0;
+  gap: 8px 28px;
+  justify-content: flex-start;
+  background: none; border: 0;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+body.home .brand { order: 0; }
+body.home .home-nav { order: 1; display: flex; gap: 28px; margin-left: auto; }
+body.home .home-nav a, body.home .site-header .ebk-nav > a {
+  min-height: 0; padding: 4px 0; border-radius: 0; background: none; box-shadow: none;
+  color: var(--text); font-size: var(--fs-nav); font-weight: 500; transition: color 0.4s;
+}
+body.home .home-nav a:hover, body.home .site-header .ebk-nav > a:hover { color: var(--steel); background: none; }
+/* the injected nav's children join the header row, so links centre and the account sits right */
+body.home .site-header .ebk-nav { display: contents; }
+body.home .site-header .ebk-nav > a { order: 2; }
+body.home .site-header .ebk-acct { order: 3; margin-left: auto; display: flex; }
+body.home .header-cta { order: 4; gap: 0; }
+@media (max-width: 1180px) { body.home .brand .brand-sub { display: none; } }
+@media (max-width: 960px) {
+  body.home .home-nav { display: none; }
+  body.home .site-header .ebk-nav > a[href="/leaderboard"] { margin-left: auto; }
+  body.home .site-header .ebk-acct { margin-left: 0; }
+}
+/* phones: row 1 = mark, Play pill, sound; row 2 = Leaderboard, Dashboard, account */
+@media (max-width: 620px) {
+  body.home .site-header { gap: 10px 18px; }
+  body.home .header-cta { order: 1; margin-left: auto; min-height: 34px; padding: 0 18px; }
+  body.home .header-cta .cta-long { display: none; }
+  body.home .site-header #ebk-mute { order: 2; width: 34px; height: 34px; }
+  body.home .site-header::after { content: ""; order: 3; flex: 0 0 100%; height: 0; margin: -5px 0; }
+  body.home .site-header { flex-wrap: wrap; }
+  body.home .site-header .ebk-nav > a { order: 4; margin-left: 0 !important; font-size: 13px; }
+  body.home .site-header .ebk-acct { order: 5; margin-left: auto; }
+}
 
 .wrap { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 var(--sp-md); }
 
@@ -73,9 +125,7 @@
 }
 .elite-skin.in  { clip-path: inset(0 0 0 0); }
 .elite-skin.out { clip-path: inset(0 0 0 100%); }
-@media (prefers-reduced-motion: reduce) {
-  .elite-skin { transition: none; }
-}
+html.motion-off .elite-skin { transition: none; }
 .hero p {
   color: var(--muted);
   font-size: var(--fs-md);
@@ -300,16 +350,18 @@
 footer.site-footer {
   text-align: center;
   color: var(--muted);
-  font-size: var(--fs-xs);
+  font-size: 13px;
+  line-height: 1.5;
   padding: var(--sp-lg) var(--sp-md) calc(var(--sp-lg) + var(--safe-b));
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--hair);
   margin-top: var(--sp-lg);
 }
+footer.site-footer p { margin: 0 0 6px; }
 footer.site-footer a { color: var(--accent); }
 
 /* responsive header — let the brand + nav stack cleanly on phones */
 @media (max-width: 560px) {
-  .site-header { flex-wrap: wrap; row-gap: 8px; }
+  .site-header { flex-wrap: wrap; row-gap: 6px; }
   .brand .brand-sub { display: none; }
   .ebk-nav { width: 100%; margin-left: 0; justify-content: flex-start; }
   .header-tag { margin-left: auto; }
@@ -335,25 +387,6 @@ footer.site-footer a { color: var(--accent); }
   padding: var(--sp-xl) var(--sp-md);
   overflow: hidden;
   isolation: isolate;
-}
-.hero-canvas {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  display: block; z-index: -2; pointer-events: none;
-  opacity: 0; transition: opacity 0.9s var(--ease);
-}
-.hero-canvas.on { opacity: 1; }
-/* vignette keeps the headline crisp over the balls and melts them into the bg */
-.hero-fade {
-  position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(58% 48% at 50% 42%, rgba(10,14,28,0.72), transparent 70%),
-    linear-gradient(180deg, transparent 55%, var(--bg) 100%);
-}
-.hero-inner { position: relative; z-index: 1; }
-.hero-inner h1 {
-  font-size: var(--fs-hero); line-height: 1.02; letter-spacing: -0.03em;
-  margin: 0 auto; max-width: 18ch; font-weight: 900;
-  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.55);
 }
 .hero-scroll {
   display: inline-grid; place-items: center;

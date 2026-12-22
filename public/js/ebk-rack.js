@@ -228,7 +228,7 @@
       var c = e.target.closest(".sp");
       if (!c || e.metaKey || e.ctrlKey || e.shiftKey) return;
       var href = c.getAttribute("href");
-      var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var reduce = window.EBKMotion ? !EBKMotion.on : matchMedia("(prefers-reduced-motion: reduce)").matches;   // switch from ebk-loader.js
       var save = navigator.connection && navigator.connection.saveData;
       if (reduce || save || !c.classList.contains("armed")) { warm(href); return; }   // go straight there
       e.preventDefault();

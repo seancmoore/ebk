@@ -89,18 +89,19 @@ const OUT = process.env.OUT || os.tmpdir();
       // reload keeps the finished state
       await page.reload({ waitUntil: "domcontentloaded" });
       await page.waitForSelector("#dc-result:not([hidden])", { timeout: 5000 }).catch(() => bad("state not restored"));
+      // LED readout: the digits are SVG, the text is the screen-reader label
       const streak = await page.textContent("#dc-streak");
-      if (streak !== "1") bad("streak chip " + streak);
+      if (streak !== "1 day solve streak") bad("streak chip " + streak);
 
-      // home page daily card shows the CUT chip as done
+      // home page Deep Cut card (lazy: fills when scrolled near) shows today as solved
       await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
-      await page.waitForSelector(".dc-chip-cut", { timeout: 8000 }).catch(() => bad("no CUT chip on home"));
-      const chip = await page.textContent(".dc-chip-cut .dc-chip-v").catch(() => "");
-      if (chip !== "3/3") bad("home CUT chip " + chip);
+      await page.waitForSelector("[data-dc]", { timeout: 8000 }).catch(() => bad("no Deep Cut card on home"));
+      await page.$eval("[data-dc]", (el) => el.scrollIntoView()).catch(() => {});
+      await page.waitForFunction(() => /Solved in 3/.test((document.querySelector("[data-dc-tries]") || {}).textContent || ""), null, { timeout: 8000 }).catch(() => {});
+      const chip = await page.textContent("[data-dc-tries] small").catch(() => "");
+      if (chip !== "Solved in 3") bad("home Deep Cut card " + chip);
       if (vp.name === "desktop") {
-        const el = await page.$(".replay-band");
-        if (el) await el.screenshot({ path: path.join(OUT, "dcut_home_band.png") });
-        const dc = await page.$("#daily-card");
+        const dc = await page.$("[data-dc]");
         if (dc) await dc.screenshot({ path: path.join(OUT, "dcut_home_card.png") });
       }
       errors.filter((e) => !/firebase|init\.json/i.test(e)).forEach((e) => bad(vp.name + " page error: " + e));

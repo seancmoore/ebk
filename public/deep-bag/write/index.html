@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js"></script>
+  <script src="/js/ebk-loader.js?v=r1"></script>
+  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0a0e1c" />
   <meta name="description" content="EBK Deep Bag — write a post." />
@@ -11,13 +12,13 @@
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css" />
-  <link rel="stylesheet" href="/css/home.css" />
-  <link rel="stylesheet" href="/css/ebk-ui.css" />
-  <link rel="stylesheet" href="/css/deep-bag.css" />
-  <script src="/js/ebk-analytics.js" defer></script>
+  <link rel="stylesheet" href="/css/base.css?v=r1" />
+  <link rel="stylesheet" href="/css/home.css?v=r1" />
+  <link rel="stylesheet" href="/css/ebk-ui.css?v=r1" />
+  <link rel="stylesheet" href="/css/deep-bag.css?v=r1" />
+  <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body>
+<body class="db-page">
   <header class="site-header">
     <a class="brand" href="/">
       <span class="wordmark" aria-label="EBK">E<span>B</span>K</span>
@@ -27,15 +28,16 @@
   </header>
 
   <main>
-    <section class="hero wrap db-hero">
-      <h1 class="rise">✎ Write</h1>
-      <p class="rise d1">Markdown, images, tables — publish whenever it's ready.</p>
-    </section>
-    <div class="wrap" style="max-width:1000px">
-      <div id="denied" hidden class="center muted" style="padding:var(--sp-lg)">
+    <div class="db-wrap wide">
+      <section class="db-write-head">
+        <p class="t-eyebrow" data-reveal><b>Deep Bag</b> / Editor</p>
+        <h1 data-reveal style="--i:1">Write a <em>study</em></h1>
+        <p class="t-lead" data-reveal style="--i:2">Markdown, images and tables. Save a draft, publish when it is ready.</p>
+      </section>
+      <div id="denied" hidden class="db-note">
         Authors only. <button class="ebk-signin" onclick="window.EBKopenAuth&&EBKopenAuth()">Sign in</button>
       </div>
-      <div id="loading" class="center muted" style="padding:var(--sp-lg)">Loading…</div>
+      <div id="loading" class="db-note" role="status">Loading…</div>
 
       <div id="editor" hidden class="db-editor">
         <input type="hidden" id="f-slug-orig" />
@@ -75,11 +77,11 @@
     </div>
   </main>
 
-  <script src="/js/catalog.js"></script>
-  <script src="/js/ebk-ui.js"></script>
-  <script src="/js/ebk-firebase.js"></script>
-  <script src="/js/deep-bag-render.js"></script>
-  <script src="/js/deep-bag-write.js"></script>
-  <script src="/js/ebk-sound.js"></script>
+  <script src="/js/catalog.js?v=r1"></script>
+  <script src="/js/ebk-ui.js?v=r1"></script>
+  <script src="/js/ebk-firebase.js?v=r1"></script>
+  <script src="/js/deep-bag-render.js?v=r1"></script>
+  <script src="/js/deep-bag-write.js?v=r1"></script>
+  <script src="/js/ebk-sound.js?v=r1"></script>
 </body>
 </html>

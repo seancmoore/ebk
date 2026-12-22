@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js"></script>
+  <script src="/js/ebk-loader.js?v=r1"></script>
+  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0a0e1c" />
   <meta name="description" content="Your EBK dashboard — games played, streaks, best scores and top sport." />
@@ -25,22 +26,24 @@
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css" />
-  <link rel="stylesheet" href="/css/ebk-kit.css" />
-  <script src="/js/ebk-kit.js"></script>
-  <link rel="stylesheet" href="/css/home.css" />
-  <link rel="stylesheet" href="/css/dashboard.css" />
-  <link rel="stylesheet" href="/css/pages.css" />
-  <script src="/js/ebk-analytics.js" defer></script>
+  <link rel="stylesheet" href="/css/base.css?v=r1" />
+  <link rel="stylesheet" href="/css/ebk-kit.css?v=r1" />
+  <script src="/js/ebk-kit.js?v=r1"></script>
+  <link rel="stylesheet" href="/css/home.css?v=r1" />
+  <link rel="stylesheet" href="/css/dashboard.css?v=r1" />
+  <link rel="stylesheet" href="/css/pages.css?v=r1" />
+  <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body class="pg pg-db">
+<body class="pg pg-db k2">
   <header class="site-header">
     <a class="brand" href="/">
       <span class="wordmark" aria-label="EBK">E<span>B</span>K</span>
       <span class="brand-sub">Elite Ball Knowledge</span>
     </a>
   </header>
-  <main class="k-wrap">
+  <main>
+    <section class="band band--glow-t pg-top">
+      <div class="band-in">
     <section class="k-hero db-hero">
       <span class="pg-coin db-coin" id="db-coin" aria-hidden="true"><span class="k-ball football"></span></span>
       <div class="k-hero-t">
@@ -57,7 +60,10 @@
         </div>
       </div>
     </section>
-
+      </div>
+    </section>
+    <section class="band pg-body">
+      <div class="band-in">
     <div id="signedout" hidden>
       <div class="k-card panel db-out">
         <div class="db-out-t">
@@ -138,16 +144,18 @@
         <p class="acct-msg" id="acct-msg"></p>
       </div>
     </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <p>EBK · Elite Ball Knowledge &nbsp;·&nbsp; stats from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD, FPL</p>
     <p class="legal-links"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Not affiliated with any league. Logos and trademarks belong to their owners.</p>
   </footer>
-  <script src="/js/catalog.js"></script>
-  <script src="/js/ebk-daily.js"></script>
-  <script src="/js/ebk-ui.js"></script>
-  <script src="/js/dashboard.js"></script>
-  <script src="/js/ebk-sound.js"></script>
+  <script src="/js/catalog.js?v=r1"></script>
+  <script src="/js/ebk-daily.js?v=r1"></script>
+  <script src="/js/ebk-ui.js?v=r1"></script>
+  <script src="/js/dashboard.js?v=r1"></script>
+  <script src="/js/ebk-sound.js?v=r1"></script>
 </body>
 </html>

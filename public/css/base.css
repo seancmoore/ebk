@@ -1,7 +1,101 @@
 /* ============================================================
-   EBK — shared base: design tokens, reset, typography.
-   Loaded by the hub and every game so the platform stays consistent.
+   EBK — shared base: fonts, design tokens, reset, type scale, layout bands
+   and the shared motion classes. Loaded by every page.
+
+   FOUNDATION (revamp, Dec 2026) — read this before restyling a page.
+
+   FONTS (self-hosted, /fonts, font-display: swap)
+     --font-sans   Bricolage Grotesque (variable: wght 200-800, wdth 75-100, opsz)
+     --font-mono   Martian Mono Condensed (variable: wght 100-800). --mono is the same.
+     Heaviest weight is 800; old "font-weight: 900" rules resolve to 800.
+     Condensed display voice:  font-stretch: 75%  (the hero word uses it).
+
+   TYPE SCALE (use the class, or the --fs-* token in your own rule)
+     .t-display  clamp(44px,10vw,144px) / 1    -0.03em  600   page-defining line
+     .t-head     clamp(38px,7.5vw,108px) / 1   -0.03em  600   section headline
+     .t-sub      clamp(28px,3.2vw,45px) / 1.05 -0.02em  600
+     .t-card     clamp(20px,1.9vw,27px) / 1.2  -0.015em 600
+     .t-lead     clamp(17px,1.6vw,22px) / 1.4            400   one per section
+     .t-body     clamp(16px,1.25vw,18px) / 1.5           400
+     .t-small    15px / 1.5     .t-nav 13.5px / 500
+     .t-eyebrow  mono 12px uppercase +0.08em (labels)   .t-num  mono, tabular figures
+     Rule of thumb: one headline, one lead, one action per section.
+
+   COLOUR
+     Ground --bg #0a0e1c (never black), deeper --bg-0, lifted --bg-2. Text --text,
+     support --muted, cool whites --ice / --steel for gradients. --accent (green,
+     or the sport accent on <body data-sport>) is the ONLY loud colour.
+
+   LAYOUT
+     <section class="band band--glow-b">      full-bleed dark section; modifiers:
+       <div class="band-in"> ... </div>        band--glow-b / band--glow-t  corner glows
+     </section>                                band--lift  slightly lifted panel
+                                               band--deep  darkest ground
+     .band-in is the 1220px container (gutter --gutter). Section padding --sec-y.
+
+   COMPONENTS
+     .grad-head            gradient-filled headline text. data-grad="mint" (default,
+                           ice to green) | "ice" | "steel" | "dusk" | "accent".
+     .arrow-link           underlined link whose arrow wraps round on hover:
+                           <a class="arrow-link" href="/x">Label <span class="al-arrow" aria-hidden="true"></span></a>
+                           (ebk-motion.js adds the arrow span if you leave it out.)
+     .pill                 the one saturated call to action (green pill). .pill--ghost = hairline.
+
+   MOTION (JS half: /js/ebk-motion.js, injected on every page by ebk-loader.js)
+     Everything new keys off  html.motion-on / html.motion-off , set in <head> by
+     ebk-loader.js: OS "reduce motion" => motion-off, unless the visitor opened any
+     page with ?motion=on (remembered in localStorage; ?motion=off forces it off,
+     ?motion=auto goes back to the OS setting). Never write
+     @media (prefers-reduced-motion) for new work; write  html.motion-on .thing { ... }.
+     With motion off (or no JS) all content is simply visible.
+
+     data-reveal            blur-in once when scrolled into view (opacity 0 + blur 8px to clear, 1s)
+     data-reveal="lines"    plain-text headline, revealed line by line
+     data-reveal="cards"    put on the container: each child rises 30px and blurs in, staggered
+     style="--i:2"          manual stagger step (80ms each) on any data-reveal element
+     data-focus-list        list whose children sharpen one by one as you scroll through it
+     data-dust              on a <canvas>: drifting floodlight dust (paused off screen)
+     data-parallax-root     see ebk-motion.js for the parallax attributes
    ============================================================ */
+
+/* Two files per family: latin, and latin-ext (Latin Extended-A and friends: the
+   accented names in the soccer and hockey data). The browser fetches the ext
+   file only on a page that shows such a letter. Arrows, check marks and stars
+   are not in either family and fall back to the system font. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/bricolage-grotesque-var.woff2") format("woff2");
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/bricolage-grotesque-var-ext.woff2") format("woff2");
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Martian Mono";
+  src: url("/fonts/martian-mono-cond-var.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Martian Mono";
+  src: url("/fonts/martian-mono-cond-var-ext.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 
 :root {
   /* ---- color ---- */
@@ -60,7 +154,7 @@
   --bag: #4fd1c5;                        /* Deep Bag teal */
   --clock: #ff6b57;                      /* shot-clock red LED */
   --ink: #07101f;                        /* text on an accent fill */
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --mono: "Martian Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --led-bg: #040509;                     /* scoreboard face */
   --led-edge: #2a3150;                   /* scoreboard bezel */
   --led-ring: #0d1226;                   /* outer bezel ring */
@@ -69,6 +163,26 @@
   --card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.025));
   --panel-bg: linear-gradient(180deg, #0f1532, #090d1b);
   --r-sm: 12px; --r-md: 16px; --r-lg: 20px; --r-xl: 28px;
+
+  /* ---- revamp foundation: fonts, type scale, layout, easing ---- */
+  --font-sans: "Bricolage Grotesque", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-mono: var(--mono);
+  --fs-display: clamp(44px, 10vw, 144px);
+  --fs-head: clamp(38px, 7.5vw, 108px);
+  --fs-sub: clamp(28px, 3.2vw, 45px);
+  --fs-card: clamp(20px, 1.9vw, 27px);
+  --fs-lead: clamp(17px, 1.6vw, 22px);
+  --fs-body: clamp(16px, 1.25vw, 18px);
+  --fs-nav: 13.5px;
+  --bg-0: #060914;                       /* deepest ground (still navy, never black) */
+  --ice: #eaf1ff;                        /* cool white for headlines and gradients */
+  --steel: #8fa3d8;                      /* mid blue-grey: gradient partner, quiet links */
+  --hair: rgba(255, 255, 255, 0.08);     /* hairline */
+  --maxw: 1220px;
+  --gutter: clamp(20px, 5vw, 110px);
+  --sec-y: clamp(72px, 11vw, 168px);     /* section padding, top and bottom */
+  --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);   /* reveals */
+  --ease-rise: cubic-bezier(0.2, 0.7, 0.2, 1);       /* hero intro */
 
   /* safe areas (notches) */
   --safe-t: env(safe-area-inset-top, 0px);
@@ -80,10 +194,13 @@
 /* the hidden attribute must win over any display rule (e.g. flex reveals) */
 [hidden] { display: none !important; }
 
+html { background: var(--bg); }
+
 body {
   margin: 0;
   min-height: 100dvh;
-  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
   color: var(--text);
   /* layered color glows over the navy base: cool indigo top-right, violet
      left, sport accent low-center — depth without hurting text contrast */
@@ -173,8 +290,17 @@ body[data-sport="soccer"] .wordmark span {
     radial-gradient(circle at 35% 28%, #ffffff, #c2cce6 80%);
 }
 
+/* Motion off by choice (html.motion-off: the visitor's setting or ?motion=off) */
+html.motion-off *, html.motion-off *::before, html.motion-off *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+/* OS "reduce motion" with no script: everything stops, unless motion was forced
+   on (html.motion-on, set by ebk-loader.js) */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  html:not(.motion-on) *, html:not(.motion-on) *::before, html:not(.motion-on) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -268,3 +394,142 @@ body[data-sport="soccer"] .wordmark span {
 }
 .dc-dot { opacity: 0.6; }
 .grid-shell .daily-card { margin-top: var(--sp-md); text-align: left; }
+
+/* ============================================================
+   REVAMP FOUNDATION — type classes, bands, gradient heads, arrow links, pill
+   and the shared motion classes. Usage is documented at the top of this file
+   and at the top of /js/ebk-motion.js.
+   ============================================================ */
+
+/* ---- type scale ---- */
+.t-display, .t-head, .t-sub, .t-card { margin: 0; font-weight: 600; color: var(--ice); text-wrap: balance; }
+.t-display { font-size: var(--fs-display); line-height: 1; letter-spacing: -0.03em; }
+.t-head { font-size: var(--fs-head); line-height: 1; letter-spacing: -0.03em; }
+.t-sub { font-size: var(--fs-sub); line-height: 1.05; letter-spacing: -0.02em; }
+.t-card { font-size: var(--fs-card); line-height: 1.2; letter-spacing: -0.015em; }
+.t-lead { margin: 0; font-size: var(--fs-lead); line-height: 1.4; font-weight: 400; color: var(--muted); text-wrap: pretty; }
+.t-lead b, .t-lead strong { font-weight: 400; color: var(--ice); }   /* the sentence that matters */
+.t-body { margin: 0; font-size: var(--fs-body); line-height: 1.5; font-weight: 400; color: var(--muted); }
+.t-small { font-size: 15px; line-height: 1.5; }
+.t-nav { font-size: var(--fs-nav); line-height: 1.3; font-weight: 500; }
+.t-eyebrow {
+  margin: 0; font-family: var(--font-mono); font-size: 12px; line-height: 1.5; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+.t-eyebrow b { font-weight: 500; color: var(--accent); }
+.t-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ---- bands: full-bleed dark sections, hard cuts between them ---- */
+.band {
+  --glow: var(--accent); --glow-2: var(--accent-2);
+  position: relative; isolation: isolate;
+  padding: var(--sec-y) 0;
+  background: linear-gradient(160deg, var(--bg) 20%, var(--bg-0) 100%);
+}
+.band-in { width: 100%; max-width: calc(var(--maxw) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
+.band--deep { background: linear-gradient(180deg, var(--bg-0) 15%, var(--bg) 100%); }
+.band--lift { background: linear-gradient(162deg, #131b38, #0c1226); box-shadow: inset 0 1px 0 var(--hair), inset 0 -1px 0 var(--hair); }
+.band--glow-b {
+  background:
+    radial-gradient(52% 46% at 0% 100%, color-mix(in srgb, var(--glow) 20%, transparent), transparent 72%),
+    radial-gradient(38% 34% at 100% 100%, color-mix(in srgb, var(--glow-2) 22%, transparent), transparent 72%),
+    linear-gradient(160deg, var(--bg) 20%, var(--bg-0) 100%);
+}
+.band--glow-t {
+  background:
+    radial-gradient(46% 40% at 100% 0%, color-mix(in srgb, var(--glow) 18%, transparent), transparent 72%),
+    radial-gradient(40% 36% at 0% 0%, color-mix(in srgb, var(--glow-2) 22%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--bg-0) 15%, var(--bg) 100%);
+}
+
+/* ---- gradient-filled headline ---- */
+.grad-head {
+  --g: linear-gradient(77deg, var(--ice), #b9c8f2 38%, var(--accent));
+  background-image: var(--g);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  padding-bottom: 0.2em; margin-bottom: -0.2em;      /* room for descenders */
+}
+.grad-head[data-grad="ice"] { --g: linear-gradient(85deg, #fff, var(--steel)); }
+.grad-head[data-grad="steel"] { --g: linear-gradient(302deg, var(--steel) 30%, var(--ice) 85%); }
+.grad-head[data-grad="dusk"] { --g: linear-gradient(113deg, var(--ice) 10%, var(--accent-2) 95%); }
+.grad-head[data-grad="accent"] { --g: linear-gradient(300deg, var(--accent) 22%, var(--ice) 88%); }
+/* a split headline keeps its gradient: each line span re-clips the heading's own
+   background (any heading with clipped gradient text, not only .grad-head) */
+.rv-split .rv-line {
+  background-image: inherit; -webkit-background-clip: inherit; background-clip: inherit;
+  padding-bottom: 0.2em; margin-bottom: -0.2em;
+}
+
+/* ---- underlined arrow link ---- */
+.arrow-link {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 28px;
+  min-width: 180px; padding: 0 0 8px;
+  border-bottom: 1px solid currentColor;
+  font-size: var(--fs-body); line-height: 1.5; font-weight: 400; color: var(--ice);
+  text-decoration: none; transition: color 0.3s;
+}
+.arrow-link:hover { color: var(--accent); }
+.arrow-link .al-arrow { flex: none; display: block; width: 16px; height: 14px; overflow: hidden; }
+.arrow-link .al-arrow::before {
+  content: ""; display: block; width: 100%; height: 100%; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14'%3E%3Cpath d='M1 7h13M9 2l5 5-5 5' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14'%3E%3Cpath d='M1 7h13M9 2l5 5-5 5' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html.motion-on .arrow-link:hover .al-arrow::before,
+html.motion-on .arrow-link:focus-visible .al-arrow::before { animation: al-nudge 0.55s ease; }
+@keyframes al-nudge {
+  0% { transform: translateX(0); opacity: 1; }
+  45% { transform: translateX(110%); opacity: 0; }
+  46% { transform: translateX(-110%); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+/* ---- the one saturated call to action ---- */
+.pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 38px; padding: 0 26px; border-radius: 100px; border: 0;
+  background: var(--accent); color: var(--accent-ink);
+  font-size: var(--fs-nav); line-height: 1; font-weight: 600; white-space: nowrap;
+  text-decoration: none; cursor: pointer; transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+.pill:hover { background: color-mix(in srgb, var(--accent) 80%, #04130d); }
+.pill--ghost { background: transparent; color: var(--ice); box-shadow: inset 0 0 0 1px var(--line-2); }
+.pill--ghost:hover { background: var(--glass); box-shadow: inset 0 0 0 1px var(--accent); }
+
+/* ---- MOTION: the one reveal ---- */
+html.motion-on [data-reveal]:not([data-reveal="cards"]):not(.is-in):not(.rv-split) { opacity: 0; filter: blur(8px); }
+html.motion-on [data-reveal]:not([data-reveal="cards"]).is-in:not(.rv-done):not(.rv-split) {
+  transition: opacity 1s var(--ease-out), filter 1s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+.rv-line { display: block; }
+/* headline lines are the biggest things we blur: smaller radius, and the blur clears first */
+html.motion-on .rv-split:not(.is-in) .rv-line { opacity: 0; filter: blur(6px); }
+html.motion-on .rv-split.is-in .rv-line {
+  transition: opacity 1s var(--ease-out), filter 0.7s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+html.motion-on [data-reveal="cards"]:not(.is-in) > * { opacity: 0; transform: translateY(30px); filter: blur(8px); }
+html.motion-on [data-reveal="cards"].is-in:not(.rv-done) > * {
+  transition: opacity 1s var(--ease-out), filter 1s var(--ease-out), transform 1.2s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 120ms);
+}
+/* safety net (ebk-loader.js): the motion script never arrived */
+html.rv-all [data-reveal], html.rv-all [data-reveal="cards"] > *, html.rv-all .rv-line {
+  opacity: 1 !important; filter: none !important;
+}
+html.rv-all [data-reveal="cards"] > * { transform: none !important; }
+/* keyboard focus never lands on something invisible: a focused control (or one
+   inside a waiting reveal, card or focus-list line) is shown at once */
+html.motion-on [data-reveal]:focus-within, html.motion-on [data-reveal]:focus-within .rv-line,
+html.motion-on [data-reveal="cards"] > :focus-within, html.motion-on [data-focus-list] > :focus-within {
+  opacity: 1 !important; filter: none !important;
+}
+html.motion-on [data-reveal="cards"] > :focus-within { transform: none !important; }
+
+/* ---- MOTION: dust canvas ---- */
+canvas[data-dust] { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; opacity: 0; }
+html.motion-on canvas[data-dust].dust-on { animation: dust-in 1.2s ease 0.2s both; }
+@keyframes dust-in { from { opacity: 0; } to { opacity: 1; } }
+html.motion-on [data-parallax] { will-change: transform; }

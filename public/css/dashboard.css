@@ -1,63 +1,61 @@
 /* EBK · dashboard (on top of the kit; pages.css holds the shared bits) */
 
 /* hero: avatar coin + the Rack streak board on the right */
-.db-coin b { font-size: 2.6rem; }
 .db-rack { display: grid; justify-items: end; gap: 10px; }
-.db-rack-k { font-size: .62rem; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
-.db-rack-k i { font-style: normal; letter-spacing: .04em; text-transform: none; font-weight: 700; opacity: .85; margin-left: 4px; }
+.db-rack-k { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.db-rack-k i { font-style: normal; opacity: .7; margin-left: 6px; }
 .db-rack .k-cell { min-width: 84px; }
 
 /* signed out: an intentional panel, not a lone button */
-.db-out { display: grid; grid-template-columns: minmax(0, 1.4fr) auto; align-items: center; gap: var(--sp-lg); padding: clamp(22px, 3vw, 36px); }
-.db-out h2 { margin: 8px 0 0; font-size: clamp(1.6rem, 2.6vw, 2.2rem); font-weight: 900; letter-spacing: -.02em; line-height: 1.05; }
-.db-out p { max-width: 46ch; margin: 10px 0 20px; font-size: var(--fs-md); }
+.k2 .db-out { display: grid; grid-template-columns: minmax(0, 1.4fr) auto; align-items: center; gap: var(--sp-lg); padding: clamp(24px, 3.6vw, 52px); }
+.db-out h2 { margin: 14px 0 0; font-size: var(--fs-sub); font-weight: 600; letter-spacing: -.02em; line-height: 1.05; color: var(--ice); text-wrap: balance; }
+.k2 .db-out p { max-width: 44ch; margin: 14px 0 26px; font-size: var(--fs-body); line-height: 1.5; }
 .db-out-b .k-cell { min-width: 96px; }
 /* signed out: an unlit preview of 01 By sport, so the page keeps the home's rhythm */
-.db-preview { position: relative; margin-top: var(--sp-xl); pointer-events: none; user-select: none;
+.db-preview { position: relative; margin-top: clamp(56px, 8vw, 112px); pointer-events: none; user-select: none;
   -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
 .db-preview .k-shd { margin-top: 0; }
 .db-preview .k-shd-n { color: #5d6890; }
 .db-preview .db-sport { opacity: .55; filter: saturate(.35); }
-.db-loading { padding: var(--sp-xl) 0; text-align: center; color: var(--muted); font-weight: 700; }
+.db-loading { padding: var(--sp-lg) 0; color: var(--muted); font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
 
 /* top scoreboard row */
-.db-board { margin: 6px 0 0; }
+.db-board { margin: 0; }
 .db-board .k-cell { padding: 14px 14px 16px; }
 .db-board .k-led { font-size: 2.8rem; min-height: 1em; }
 .db-board .k-led .t { font-size: .62em; text-transform: uppercase; }
-.db-sub { display: block; margin-top: 10px; color: var(--muted); font-size: .72rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.db-sub { display: block; margin-top: 10px; color: var(--muted); font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* 01 by sport */
 .db-sports { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .db-sport { display: flex; align-items: center; gap: 16px; padding: 18px 20px; }
 .db-sport-t { min-width: 0; }
-.db-sport h3 { font-size: 1.35rem; }
 .db-sport-m { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
-.db-sport .k-mled { font-size: .8rem; }
-.db-plays { color: var(--muted); font-size: .8rem; font-weight: 700; }
+.db-sport .k-mled { font-size: 12px; }
+.db-plays { color: var(--muted); font-size: 13px; font-weight: 500; }
 
 /* 02 every game */
-.db-tbl td, .db-tbl th { padding: 11px 16px; }
+.k2 .db-tbl td, .k2 .db-tbl th { padding: 12px 16px; }
 .db-tbl th:nth-child(2), .db-tbl td.db-gm { text-align: left; }
-.db-tbl td.db-gm { font-family: inherit; font-weight: 700; color: var(--text); }
-.db-tbl td.db-best { color: var(--pts); font-weight: 800; }
+.k2 .db-tbl td.db-gm { font-family: inherit; font-size: 14px; font-weight: 500; color: var(--text); }
+.db-tbl td.db-best { color: var(--pts); font-weight: 600; }
 .db-sp { display: inline-flex; align-items: center; gap: 10px; }
 .db-sp .k-ball { filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .5)); }
 
 /* 03 account */
-.acct-box { padding: 6px 22px; margin-bottom: var(--sp-xl); }
-.acct-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-md); padding: 16px 0; box-shadow: 0 1px 0 var(--line); }
+.acct-box { padding: 6px 24px; max-width: 900px; }
+.acct-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-md); padding: 18px 0; box-shadow: 0 1px 0 var(--hair); }
 .acct-row:last-of-type { box-shadow: none; }
-.acct-k { font-size: .62rem; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
-.acct-v { margin-top: 4px; font-weight: 800; font-size: var(--fs-md); }
-.acct-v.muted { color: var(--muted); font-weight: 600; font-size: var(--fs-sm); }
+.acct-k { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.acct-v { margin-top: 6px; font-weight: 600; font-size: var(--fs-body); color: var(--ice); overflow-wrap: anywhere; }
+.acct-v.muted { color: var(--muted); font-weight: 400; font-size: 15px; }
 .acct-row.danger .acct-k { color: var(--lower); }
 .acct-box .k-btn.ghost { flex: none; }
 .acct-box .k-btn.danger { color: var(--lower); border-color: rgba(255, 93, 108, .45); }
 .acct-box .k-btn.danger:hover { border-color: var(--lower); background: rgba(255, 93, 108, .1); }
 .acct-msg { min-height: 1.2em; margin: 0 0 12px; color: var(--muted); font-size: var(--fs-sm); }
 .acct-msg:empty { margin: 0; min-height: 0; }
-.acct-badge { display: inline-flex; vertical-align: 2px; margin-left: 8px; font-size: .58rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; }
+.acct-badge { display: inline-flex; vertical-align: 2px; margin-left: 8px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; }
 .acct-badge.ok { background: rgba(61, 220, 151, .14); color: var(--higher); box-shadow: inset 0 0 0 1px rgba(61, 220, 151, .4); }
 .acct-badge.warn { background: rgba(255, 209, 102, .14); color: var(--pts); box-shadow: inset 0 0 0 1px rgba(255, 209, 102, .4); }
 
@@ -68,21 +66,36 @@
   .db-board .k-cell:nth-child(n+3) { border-top: 2px solid var(--led-div); }
 }
 @media (max-width: 760px) {
-  .db-out { grid-template-columns: minmax(0, 1fr); }
+  .k2 .db-out { grid-template-columns: minmax(0, 1fr); }
   .db-out-b { display: grid; grid-auto-columns: minmax(0, 1fr); width: 100%; }
 }
 @media (max-width: 560px) {
   .db-rack { justify-items: stretch; }
   .db-rack .k-cell { min-width: 0; }
-  .db-coin b { font-size: 1.9rem; }
   .db-board .k-led { font-size: 2.1rem; }
   .db-sports { gap: 10px; }
   .db-sport { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; }
   .db-sport .k-ball { --s: 44px !important; }
-  .db-sport h3 { font-size: 1.15rem; }
   .db-sport-m { flex-wrap: wrap; gap: 6px 8px; margin-top: 6px; }
-  .db-tbl td, .db-tbl th { padding: 10px 10px; }
+  .k2 .db-tbl td, .k2 .db-tbl th { padding: 10px 10px; }
   .acct-box { padding: 4px 16px; }
   .acct-row { flex-wrap: wrap; gap: 10px; }
   .acct-row > div { flex: 1 1 100%; }
 }
+
+/* revamp: the greeting holds a display name of up to 20 characters */
+.k2 .db-hero h1 { font-size: clamp(28px, 5.2vw, 72px); line-height: 1.02; }
+@media (max-width: 860px) { .k2 .db-hero h1 { font-size: clamp(28px, 7.6vw, 60px); } }
+.k2 .db-hero h1 em { display: inline-block; max-width: 100%; }
+@media (max-width: 560px) {
+  /* five columns on a phone: tighter cells, the game name may wrap */
+  .k2 .db-tbl td, .k2 .db-tbl th { padding: 10px 6px; }
+  .k2 .db-tbl td:first-child, .k2 .db-tbl th:first-child { padding-left: 12px; }
+  .k2 .db-tbl td:last-child, .k2 .db-tbl th:last-child { padding-right: 12px; }
+  .k2 .db-tbl td { font-size: 12px; }
+  .k2 .db-tbl td:first-child { font-size: 13px; }
+  .k2 .db-tbl td.db-gm { white-space: normal; font-size: 13px; line-height: 1.25; }
+  .k2 .db-tbl th { font-size: 10px; letter-spacing: .04em; }
+  .db-sp { gap: 7px; }
+}
+.db-out .k-kick { color: var(--accent); }
