@@ -25,7 +25,7 @@
    ============================================================ */
 (function () {
   "use strict";
-  if (window.EBKFloor) return;
+  if (window.EBKFloor && EBKFloor.create) return;
 
   /* ---------- tiny matrix kit (column major) ---------- */
   function mul(a, b) {
@@ -51,24 +51,57 @@
 
   /* ---------- GLSL ---------- */
   var HEAD = "#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\n";
-  var COMMON = [
+  var CORE = [
     "uniform float uT,uDim,uCold,uExpo,uCrowd,uLift,uHoist;uniform vec3 uCam,uCrowdC;uniform vec4 uBank;",
     "uniform vec4 uSpot[3];uniform vec3 uSpotC[3];uniform vec4 uBall;uniform vec3 uBallC;uniform vec4 uHeat;",
-    "uniform sampler2D uNoise,uLed;",
+    "uniform sampler2D uNoise,uLed;uniform vec4 uFlame;uniform vec2 uHeatK;",
     "const vec4 BZ=vec4(4.,-4.,-12.,-20.);const float BH=10.;",
     "float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}",
     "vec3 tone(vec3 c){c*=uExpo;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(.4545));}",
     "float bar(float d,float h,float s){return smoothstep(-s,s,d+h)*smoothstep(-s,s,h-d);}",
+    // stage fire either side of the goal lights whatever is near it; heat closes in from the edges and
+    // leaves the middle of the floor, where the words are, alone
+    "vec3 flameOn(vec2 p){if(uFlame.w<.002)return vec3(0.);vec2 a=vec2(abs(p.x)-uFlame.x,p.y-uFlame.y);float k=dot(a,a);float f=.82+.18*sin(uT*17.+sin(uT*7.3)*2.);return vec3(2.6,.86,.17)*uFlame.w*f*(exp(-k*.20)*.95+exp(-k*.022)*.34);}",
+    "float hotAt(vec2 p){if(uHeat.w<.002)return 0.;float n=textureLod(uNoise,p*.045+vec2(uT*.006,0.),0.).r-.5;return smoothstep(uHeat.z,uHeat.z+2.6,length((p-uHeat.xy)*uHeatK)+n*3.2)*uHeat.w;}",
+  ].join("\n");
+  // the indoor rig: four banks of lamps across the hall and three follow spots
+  var ARENA = [
+    "\n#define KEY normalize(vec3(.25,1.,.38))",
+    "#define BOUNCE mix(vec3(.30,.165,.075),vec3(.62,.74,.80),uCold)",
     // light falling on a horizontal point
     "vec3 lightAt(vec2 p){vec4 d=(BZ-p.y)/6.4;vec4 w=exp(-d*d);float b=dot(w,uBank)*mix(.10,1.,smoothstep(11.5,1.5,abs(p.x)));",
     " vec3 c=mix(vec3(1.,.86,.68),vec3(.80,.92,1.),uCold)*b*mix(.36,.78,uCold);",
     " for(int i=0;i<3;i++){float r=length((p-uSpot[i].xy)*vec2(1.,.86))/uSpot[i].z;",
     "  c+=uSpotC[i]*uSpot[i].w*(smoothstep(1.,.55,r)*.95+.40*exp(-r*r*1.3));}",
-    " c*=uDim;c+=uCrowdC*uCrowd*.45;return c+mix(vec3(.030,.021,.016),vec3(.05,.07,.09),uCold);}",
+    " c*=uDim;c+=flameOn(p);c+=uCrowdC*uCrowd*.45;return c+mix(vec3(.030,.021,.016),vec3(.05,.07,.09),uCold);}",
     // what the panels do: 0 = still nailed down, 1 = gone
     "const vec2 CELL=vec2(1.2,2.4);",
     "float panelU(vec2 cell){vec2 c=(cell+.5)*CELL;float near=clamp((c.y+17.)/17.,0.,1.);",
     " float st=near*.58+h12(cell+7.3)*.11+abs(c.x)*.006;return clamp((uLift*1.02-st)/.27,0.,1.);}",
+  ].join("\n");
+
+  var COMMON = CORE + ARENA;
+
+  // the crowd, as people: a head with hair, a neck, shoulders, arms that go up. q in metres, soft = blur
+  var PEOPLE = [
+    "vec3 fans(vec2 q,float soft){vec3 c=vec3(.0035,.0034,.0036);float w=max(fwidth(q.x)*.9,soft);float far=smoothstep(.16,.34,w);",
+    " for(int i=0;i<3;i++){float r=floor(q.y/.62)-float(i);float gx=q.x/.60+h12(vec2(r,3.))*7.;float ce=floor(gx),h=h12(vec2(ce,r)),h2=h12(vec2(r+5.,ce)),h3=h12(vec2(ce+3.,r+11.));if(h2<.05)continue;",
+    "  float ex=clamp(uCrowd*1.6-h3*.6,0.,1.);float up=ex*(.12+.17*abs(sin(uT*(5.+h*3.)+h*20.)));",
+    "  vec2 p=vec2((fract(gx)-.5+(h2-.5)*.16)*.60+sin(uT*(.35+h*.5)+h2*30.)*.012,q.y-r*.62-up-(h-.5)*.07);",
+    "  float ax=abs(p.x);vec2 hp=p-vec2((h3-.5)*.05,.80);",
+    "  float sh=length(vec2(max(ax-.115,0.),max(p.y-.50,0.)))-.105;float body=max(sh,-p.y-.4);float bd=smoothstep(w,-w,body);",
+    "  float nk=smoothstep(w,-w,max(ax-.045,abs(p.y-.64)-.07));float hd=smoothstep(w,-w,length(hp*vec2(1.12,.90))-.098);",
+    // both arms in a V, or one fist, when the place goes up
+    "  float two=step(.38,h2);vec2 a0=vec2(.175,.55),a1=vec2(.30+.05*h,1.06+.10*h3);vec2 pa=vec2(two>.5?ax:p.x*(h>.5?1.:-1.),p.y)-a0,ba=a1-a0;float ar=length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.))-.040;",
+    "  ar=smoothstep(w,-w,ar)*smoothstep(.15,.5,ex)*step(h3,.8);",
+    "  vec3 cl=h<.20?vec3(.052,.020,.014):h<.40?vec3(.016,.021,.034):h<.56?vec3(.060,.056,.050):h<.68?vec3(.012,.036,.026):h<.84?vec3(.013,.013,.015):vec3(.046,.032,.014);",
+    "  vec3 sk=h3<.34?vec3(.120,.070,.046):h3<.66?vec3(.066,.035,.021):vec3(.028,.015,.010);vec3 hr=h2<.40?vec3(.008,.006,.005):h2<.70?vec3(.024,.013,.007):h2<.82?vec3(.060,.038,.018):cl*1.1;",
+    "  float hair=smoothstep(-w,w,hp.y-.022+abs(hp.x)*(h2<.3?-.55:-.15))*.95;",
+    "  c*=1.-.45*smoothstep(w+.10,-w,body);",                                                     // the row in front shades the one behind
+    "  vec3 cc=cl*(.30+1.05*smoothstep(.10,.60,p.y));c=mix(c,cc,bd);c=mix(c,sk*.55,nk);c=mix(c,mix(sk*(.72+.4*smoothstep(-.09,.05,hp.y)),hr,hair),hd);",
+    "  c=mix(c,mix(cl*.9,sk*1.1,smoothstep(.72,.80,p.y)),ar);",
+    "  float ph=step(.93,h3)*(1.-ex);c+=vec3(.55,.70,.85)*ph*smoothstep(w+.01,-w,max(abs(p.x-.09)-.028,abs(p.y-.52)-.045))*.6;",   // a phone, lit
+    " }return mix(c,vec3(.020,.0165,.0145),far);}",
   ].join("\n");
 
   // light rigs, LED boards, glass and the ball, as seen in the surface
@@ -84,9 +117,11 @@
     " if(R.z<-.02){float tl=(P.z+21.)/-R.z;float y=P.y+R.y*tl;float sb=.05+rough*tl*.7;float x=P.x+R.x*tl;",
     "  float m=bar(y-.95,.62,sb);if(m>.002){vec3 l=textureLod(uLed,vec2(x/24.+uT*.012,(1.57-y)/1.24),2.+rough*40.).rgb;",
     "   c+=(l*l*1.9+vec3(.01,.03,.02))*m*(.5+.5*uDim)*mix(1.,.45,smoothstep(1.,6.,uHoist));}",
+    "\n#ifndef NOHOOP\n",
     "  float tg=(P.z+13.75)/-R.z;if(tg>0.){float yg=P.y+R.y*tg-uHoist,xg=P.x+R.x*tg;float sg=.04+rough*tg*.7;",
     "   c+=vec3(.75,.85,.9)*bar(xg,1.55,sg)*(bar(yg-3.35,.95,sg)-.86*bar(yg-3.35,.88,sg)*bar(xg,1.48,sg))*.9*uDim;",
-    "   c+=mix(vec3(1.,.55,.12)*.25,uCrowdC*2.,uCrowd)*bar(xg,.95,sg)*bar(yg-4.98,.42,sg);}}",
+    "   c+=mix(vec3(1.,.55,.12)*.25,uCrowdC*2.,uCrowd)*bar(xg,.95,sg)*bar(yg-4.98,.42,sg);}",
+    "\n#endif\n}",
     " vec3 e=uBall.xyz-P;float tb=dot(e,R);if(tb>0.){float dd=length(e-R*tb);float sb=uBall.w*(.10+rough*tb*5.);",
     "  float k=smoothstep(uBall.w+sb,uBall.w-sb,dd);float up=clamp(.35+.65*(1.-dd/uBall.w),0.,1.);",
     "  c=mix(c,uBallC*lightAt(uBall.xz)*(.25+.55*up)*5.,k*.92);}",
@@ -112,12 +147,12 @@
     " gloss=1.;float cover=0.;",
     // scuffs: rubber marks and a dry-mopped sheen
     " float sc=smoothstep(.70,.80,textureGrad(uNoise,p*vec2(.10,.55)+vec2(.2,.6),dx*vec2(.10,.55),dy*vec2(.10,.55)).b)*smoothstep(.45,.7,n1.g);",
-    " alb*=1.-.35*sc;gloss*=1.-.35*sc;",
+    " alb*=1.-.13*sc;gloss*=1.-.35*sc;",
     " vec4 wn=textureGrad(uNoise,p*vec2(3.1,.23),dx*vec2(3.1,.23),dy*vec2(3.1,.23));float wear=(1.-.72*smoothstep(.86,1.02,wn.g*.55+n2.b*.26+n1.b*.26))*(.93+.07*wn.r)*(1.-.40*t.a);",
     " vec3 ink=vec3(.0050,.0105,.0088),cream=vec3(.80,.74,.60);",
     // the painted lane, then the lines on top of it
     " float lane=max(abs(p.x)-1.75,abs(p.y+11.5)-3.1);float la=1.-smoothstep(-fwidth(lane),fwidth(lane),lane);",
-    " float key=la*wear*uPlayA;alb=mix(alb,ink*1.2,key*.97);",
+    " float key=la*mix(1.,wear,.55)*uPlayA;alb=mix(alb,ink*1.2,key*.97);",
     // the painted run-off in front of the scorer's table: cream copy sits on it
     " float apd=p.y-uApron;float apr=smoothstep(-fwidth(apd),fwidth(apd),apd);alb=mix(alb,ink*1.35,apr*mix(wear,1.,.6)*.97);gloss*=1.-.74*apr;",
     " float L=0.;L=max(L,ln(length(p-vec2(0.,-.4))-4.35,.045));L=max(L,ln(p.y+.4,.045));L*=1.-apr;L=max(L,ln(apd,.05));",
@@ -125,10 +160,13 @@
     " L=max(L,ln(lane,.04)*step(-14.6,p.y));L=max(L,ln(length(p-vec2(0.,-8.4))-1.75,.04)*step(-8.4,p.y));",
     " vec2 a3=p-vec2(0.,-12.9);L=max(L,ln(a3.y>0.?length(a3)-8.6:abs(a3.x)-8.6,.05)*step(-14.6,p.y));",
     " alb=mix(alb,cream,L*wear*.92);",
-    // the stencilled lettering
+    // the stencilled lettering (home only)
+    "#ifdef HOME",
     " vec2 hu=(p-uHeroR.xy)/uHeroR.zw;if(hu.x>0.&&hu.x<1.&&hu.y>0.&&hu.y<1.){vec4 c=textureGrad(uHero,hu,dx/uHeroR.zw,dy/uHeroR.zw);",
     "  vec3 cc=c.rgb/max(c.a,.004);alb=mix(alb,cc*cc,c.a*mix(1.,wear,.80));gloss=mix(gloss,.62,c.a);}",
+    "#endif",
     " if(uPlayA>.003){",
+    "#ifdef HOME",
     "  for(int i=0;i<2;i++){vec4 z=uZone[i],s=uZS[i];vec2 q=p-z.xy;float d=rbox(q,z.zw,.05);",
     "   float e=fwidth(d)+.003;float in_=(1.-smoothstep(-e,e,d+(n2.g-.5)*.04))*uPlayA;",
     "   vec3 zc=mix(ink*1.5,vec3(.05,.115,.085),s.x*.8+s.w*.35);",
@@ -136,12 +174,16 @@
     "   zc=mix(zc,vec3(.047,.716,.309),fill);",
     "   alb=mix(alb,zc,in_*mix(1.,wear,.55));cover=max(cover,in_*.80);gloss=mix(gloss,1.2,in_);emi+=vec3(.02,.30,.14)*fill*in_*.55;",
     "   float br=ln(d+.075,.018)*in_;alb=mix(alb,mix(cream,ink,fill),br*wear*.9);}",
+    "#endif",
     "  vec2 pu=(p-uPlayR.xy)/uPlayR.zw;if(pu.x>0.&&pu.x<1.&&pu.y>0.&&pu.y<1.){vec4 c=textureGrad(uPlay,pu,dx/uPlayR.zw,dy/uPlayR.zw);",
     "   vec3 cc=c.rgb/max(c.a,.004);cc*=cc;",
+    "#ifdef HOME",
     "   for(int i=0;i<2;i++){vec4 z=uZone[i],s=uZS[i];vec2 q=p-z.xy;if(rbox(q,z.zw,.05)<0.){float side=i==0?1.:-1.;",
     "    float far=length(q-vec2(side*z.z,.0));cc=mix(cc,ink,smoothstep(far-.10,far+.10,s.y*(z.z*2.3))*step(.001,s.y));}}",
+    "#endif",
     "   alb=mix(alb,cc,c.a*uPlayA*mix(1.,wear,.62));emi*=1.-c.a;cover=max(cover,max(smoothstep(.1,.6,c.a),smoothstep(.03,.30,textureLod(uPlay,pu,4.5).a)*.93)*uPlayA);gloss=mix(gloss,1.15,c.a*uPlayA);}",
     // two strips of red floor tape slapped across a wrong call
+    "#ifdef HOME",
     "  for(int i=0;i<2;i++){vec4 z=uZone[i],s=uZS[i];if(s.z>.001){vec2 q=p-z.xy;",
     "   for(int k=0;k<2;k++){float sg=k==0?1.:-1.;vec2 ax=normalize(vec2(z.z*.92,z.w*1.05*sg));float len=length(vec2(z.z*.92,z.w*1.05))*1.08;",
     "    float g=clamp(s.z*2.-float(k),0.,1.);vec2 r=vec2(dot(q,ax),dot(q,vec2(-ax.y,ax.x)));",
@@ -150,11 +192,12 @@
     "    float cr=textureLod(uNoise,r*vec2(.25,1.6)+float(k)*.4,0.).r;",
     "    alb=mix(alb,vec3(.86,.060,.085)*(.62+.6*cr),inn);tilt+=inn*vec2(cr-.5,0.)*.10;gloss=mix(gloss,.55,inn);",
     "    float sh=step(-len,r.x)*step(r.x,-len+2.*len*g)*smoothstep(.19,.12,abs(r.y))*(1.-inn);alb*=1.-.45*sh;}}}",
+    "#endif",
     " }",
-    // heat comes up through the seams
-    " if(uHeat.w>.002){float hd=length((p-uHeat.xy)*vec2(1.,.82))+(n1.r-.5)*3.2+(n2.g-.5)*.9;float hm=smoothstep(uHeat.z,uHeat.z-2.6,hd)*uHeat.w*smoothstep(-20.8,-19.5,p.y);float cv=1.-cover;",
+    // heat comes up through the seams, from the edges of the floor inward; under the words it stays cold
+    " float hm=hotAt(p);if(hm>.002){hm*=(1.-cover)*smoothstep(-20.8,-19.5,p.y);",
     "  float sm=max(t.a,textureLod(uWood,p*.25,2.6).a*2.2);float fl=.16+1.45*pow(textureLod(uNoise,p*.09+vec2(uT*.03,-uT*.055),0.).r,1.7);",
-    "  alb*=mix(vec3(1.),vec3(.62,.36,.22),hm*cv*.85);emi+=(vec3(2.7,.52,.045)*sm*fl*2.0+vec3(.22,.032,.003)*(.3+n2.r)*fl)*hm*hm*cv;",
+    "  alb*=mix(vec3(1.),vec3(.50,.27,.16),hm*.9);emi+=(vec3(2.7,.52,.045)*sm*fl*1.9+vec3(.26,.036,.003)*(.3+n2.r)*fl)*hm*hm;",
     "  gloss*=1.+hm*.2;}",
     " for(int i=0;i<2;i++){vec4 r=uRing[i];if(r.w>.003){vec2 q=p-r.xy;float l=length(q)+1e-4;float g=exp(-pow((l-r.z)*5.,2.))*r.w;",
     "  tilt+=q/l*g*.16;emi+=alb*g*1.1;}}",
@@ -169,11 +212,20 @@
     " alb=mix(vec3(.54,.69,.77),vec3(.80,.885,.92),n.r*.75+f.r*.3);emi=vec3(0.);",
     " float R=0.,B=0.,inkA=0.;vec2 c=q-vec2(0.,-8.4);",
     " float a=fwidth(length(c))+.004;",
+    "#ifdef RINK",                                   // the attacking end: goal line, crease, the two circles and their dots
+    " float az=fwidth(q.y)+.004,ax=fwidth(q.x)+.004;vec2 g=q-vec2(0.,-13.4);float gl0=length(g*vec2(1.,1.05));",
+    " float cr=(1.-smoothstep(2.55,2.55+a,gl0))*step(0.,g.y);alb=mix(alb,vec3(.20,.50,.74),cr*.62);R=max(R,(1.-smoothstep(.055,.055+a,abs(gl0-2.6)))*step(0.,g.y));",
+    " R=max(R,1.-smoothstep(.06,.06+az,abs(g.y)));B=max(B,1.-smoothstep(.20,.20+az,abs(q.y-1.4)));",
+    " vec2 f1=vec2(abs(q.x)-7.4,q.y+7.6);float fl=length(f1);R=max(R,1.-smoothstep(.06,.06+a,abs(fl-3.5)));R=max(R,1.-smoothstep(.33,.33+a,fl));",
+    " vec2 fk=abs(f1);R=max(R,(1.-smoothstep(.045,.045+az,abs(fk.y-.42)))*step(.55,fk.x)*step(fk.x,1.65));R=max(R,(1.-smoothstep(.045,.045+ax,abs(fk.x-.55)))*step(.42,fk.y)*step(fk.y,1.15));",
+    " R=max(R,(1.-smoothstep(.045,.045+az,abs(fk.y-.55)))*step(3.5,fk.x)*step(fk.x,4.1));",
+    "#else",
     " R=max(R,1.-smoothstep(.07,.07+a,abs(length(c)-4.6)));",
     " R=max(R,1.-smoothstep(.07,.07+a,abs(length(c-vec2(-13.,0.))-4.6)));R=max(R,1.-smoothstep(.07,.07+a,abs(length(c-vec2(13.,0.))-4.6)));",
     " float az=fwidth(q.y)+.004;B=max(B,1.-smoothstep(.17,.17+az,abs(q.y+17.)));R=max(R,1.-smoothstep(.17,.17+az,abs(q.y-.2)));",
     // hash marks beside the circle
     " vec2 k=abs(c);R=max(R,(1.-smoothstep(.05,.05+az,abs(k.y-.65)))*step(4.62,k.x)*step(k.x,5.4));",
+    "#endif",
     " alb=mix(alb,vec3(.62,.045,.055),R*.86);alb=mix(alb,vec3(.03,.13,.47),B*.86);",
     " vec2 u=(q-uIceR.xy)/uIceR.zw;if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 m=texture(uIceP,u);",
     "  float row=u.y<.5?0.:1.;float fr=clamp(uCarve*2.-row,0.,1.)*1.12-.06;float rag=(n.g-.5)*.03+(f.g-.5)*.05;",
@@ -181,13 +233,13 @@
     "  inkA=m.a*on;alb=mix(alb,mc*mc,inkA*(.99-.06*f.r));",
     // a ridge of snow rides on the cutting edge
     "  float ed=exp(-pow((u.x+rag-fr)*42.,2.))*m.a*step(.001,fr)*step(fr,1.05);alb=mix(alb,vec3(.97),ed);emi+=vec3(.25,.3,.33)*ed;}",
-    " alb=mix(alb,vec3(.95,.97,.985),clamp(t.g*.75+f.g*.35,0.,1.)*(.50-.26*inkA));",
+    " alb=mix(alb,vec3(.95,.97,.985),clamp(t.g*.75+f.g*.35,0.,1.)*(.62-.30*inkA));",
     " tilt=(n.rg-.5)*.020+(t.g-.5*f.g)*.05;gloss=(1.-.75*clamp(t.g+f.g*.5,0.,1.))*(1.-.6*inkA);}",
   ].join("\n");
 
   var SH = {
     floorV: HEAD + "in vec3 aP;uniform mat4 uVP;out vec3 vP;void main(){vP=aP;gl_Position=uVP*vec4(aP,1.);}",
-    floorF: HEAD + COMMON + REFLECT + WOOD + ICE + [
+    floorF: HEAD + "#define HOME\n" + COMMON + REFLECT + WOOD + ICE + [
       "in vec3 vP;out vec4 o;",
       "void main(){vec2 p=vP.xz;vec3 V=uCam-vP;float dist=length(V);V/=dist;vec2 dx=dFdx(p),dy=dFdy(p);",
       " vec3 alb,emi;float gl;vec2 ti;float isIce=0.;float ao=1.;",
@@ -221,32 +273,25 @@
 
     bgV: HEAD + "in vec2 aP;uniform mat4 uInv;out vec3 vD;void main(){gl_Position=vec4(aP,.99999,1.);vec4 a=uInv*vec4(aP,1.,1.);vec4 b=uInv*vec4(aP,-1.,1.);vD=a.xyz/a.w-b.xyz/b.w;}",
     // the bowl: crowd as out-of-focus points of light, tiers, light rigs with haze
-    bgF: HEAD + COMMON + [
+    bgF: HEAD + COMMON + PEOPLE + [
       "in vec3 vD;out vec4 o;",
       "vec3 crowd(vec2 g,float sz,float seed){vec2 c=floor(g),f=fract(g)-.5;float h=h12(c+seed);vec2 j=vec2(h12(c+seed+1.7),h12(c+seed+4.1))-.5;",
       " float r=sz*(.45+.55*h12(c+seed+9.));float d=length(f-j*2.*(.48-r));float disc=smoothstep(r,r*.72,d)*(.55+.45*smoothstep(r*.4,r,d));",
       " float tw=.55+.45*sin(uT*(.4+h*1.6)+h*40.);vec3 col=mix(vec3(1.,.55,.26),vec3(.42,.62,.86),step(.62,h12(c+seed+2.)));col=mix(col,vec3(1.,.93,.84),step(.86,h12(c+seed+6.)));",
       " float fl=step(.985,h12(c+floor(uT*7.+h*9.)+seed))*uCrowd;",
       " return col*disc*smoothstep(.55,.75,h)*(.012+.085*tw*h*h*h)*(1.+uCrowd*2.4)+vec3(1.)*disc*fl*1.6;}",
-      "vec3 fans(vec2 q){vec3 c=vec3(0.);for(int i=0;i<3;i++){float r=floor(q.y/.60)-float(i);vec2 g=vec2(q.x/.66+h12(vec2(r,3.))*7.,0.);float ce=floor(g.x),h=h12(vec2(ce,r)),h2=h12(vec2(r+5.,ce));",
-      "  float up=(abs(sin(uT*(6.+h*3.)+h*20.))*.26+.10)*uCrowd+sin(uT*(.5+h)+h2*30.)*.014;vec2 p=vec2((fract(g.x)-.5+(h2-.5)*.22)*.66,q.y-r*.60-up);",
-      "  float hd=smoothstep(.185,.055,length((p-vec2((h-.5)*.05,.92))*vec2(1.08,.92)));float bd=smoothstep(.36,.18,length(vec2(p.x,max(p.y-.44,0.)*1.25)));",
-      // an arm in the air when the place goes up
-      "  float ar=smoothstep(.075,.03,abs(p.x-.19-(p.y-.7)*.18))*step(.6,p.y)*smoothstep(1.32,1.22,p.y)*step(.45,h2)*clamp(uCrowd*3.,0.,1.);",
-      "  vec3 cl=h<.16?vec3(.030,.012,.009):h<.36?vec3(.012,.014,.019):h<.50?vec3(.034,.031,.027):h<.58?vec3(.009,.022,.016):vec3(.009,.008,.008);",
-      "  vec3 sk=mix(vec3(.062,.034,.021),vec3(.024,.013,.009),step(.5,h2));float a=max(max(hd,bd),ar);if(h2<.05)a=0.;c=mix(c*(1.-.25*bd),mix(cl*(.35+.9*smoothstep(.1,.75,p.y)),sk,max(hd,ar)),a);}return c;}",
       "void main(){vec3 d=normalize(vD);float t=(d.z<-.02)?(uCam.z+30.)/-d.z:200.;vec3 q=uCam+d*t;",
       " vec3 c=mix(vec3(.0065,.0052,.0048),vec3(.010,.015,.022),uCold);",
       " if(d.z<-.02){float y=q.y,x=q.x;float bowl=smoothstep(2.0,2.2,y)*smoothstep(13.,8.,y);",
       "  float tier=smoothstep(.0,.12,abs(y-7.1)-.34);",
       "  vec3 k=crowd(vec2(x*.9,y*1.15)*.62,.46,1.)*.40+crowd(vec2(x+.4,y*1.3+.3)*1.7,.22,21.)*1.1;",
-      "  c+=(k+fans(vec2(x,y))*(.30+.70*uDim)*mix(vec3(1.),vec3(.8)+uCrowdC*5.,uCrowd)*smoothstep(10.5,3.0,y)*mix(1.,.45,smoothstep(1.,6.,uHoist))*mix(1.,.45,smoothstep(8.,24.,abs(x))))*bowl*tier;",
+      "  c+=(k+fans(vec2(x,y),.030)*((.30+.70*uDim)*smoothstep(.0,.14,uDim))*mix(vec3(1.),vec3(.8)+uCrowdC*5.,uCrowd)*smoothstep(10.5,3.0,y)*mix(1.,.45,smoothstep(1.,6.,uHoist))*mix(1.,.45,smoothstep(8.,24.,abs(x))))*bowl*tier;",
       "  c+=uCrowdC*uCrowd*bowl*.022*smoothstep(9.,2.,y);",
       "  c+=vec3(1.,.62,.32)*.012*exp(-pow((y-7.1)*2.2,2.))*uDim;",
       // rigs: rows of lamps hung high, with a soft halo
       "  for(int i=0;i<2;i++){float b=i==0?uBank.z:uBank.w;float ly=11.2+float(i)*2.2,lx=0.;vec2 e=vec2(x-lx,y-ly);float g=abs(e.x);",
-      "   float cellx=fract(e.x/1.15)-.5;float lamp=smoothstep(.36,.20,length(vec2(cellx*1.15,e.y)))*step(g,13.);",
-      "   c+=vec3(1.,.93,.82)*lamp*b*5.*uDim;c+=vec3(1.,.80,.56)*b*uDim*.26*exp(-abs(e.y)*.75)*smoothstep(18.,6.,g);}",
+      "   float cellx=fract(e.x/1.15)-.5;float lamp=smoothstep(.36,.20,length(vec2(cellx*1.15,e.y)))*step(g,24.);",
+      "   c+=vec3(1.,.93,.82)*lamp*b*5.*uDim;c+=vec3(1.,.80,.56)*b*uDim*.26*exp(-abs(e.y)*.75)*smoothstep(30.,8.,g);}",
       " }",
       " c+=mix(vec3(1.,.74,.48),vec3(.7,.86,1.),uCold)*.012*dot(uBank,vec4(.25))*uDim*smoothstep(-.12,.30,d.y);",
       " c+=(h12(gl_FragCoord.xy+fract(uT)*61.)-.5)*.010;o=vec4(tone(max(c,0.)),1.);}",
@@ -255,23 +300,48 @@
     // everything solid. uKind 0 paint, 1 ball, 2 glass, 3 LED board, 4 net, 5 clock face
     meshV: HEAD + [
       "in vec3 aP,aN;in vec2 aUV;uniform mat4 uVP,uM;uniform float uMorph;uniform int uKind;out vec3 vP,vN,vL;out vec2 vUV;",
+      "#ifdef GOALNET",
+      "uniform vec4 uHit;uniform vec3 uHitV;",
+      "#endif",
       "void main(){vec3 p=aP,n=aN;if(uKind==1){vec3 u=normalize(aP);float r=length(u.xz)/1.10,h=abs(u.y)/.40;vec3 k=u/max(r,h);",
-      "  float cap=step(r,h);vec3 kn=mix(vec3(normalize(u.xz+1e-5),0.).xzy,vec3(0.,sign(u.y),0.),cap);p=mix(u,k,uMorph);n=normalize(mix(u,kn,uMorph));vL=p;}else vL=aP;",
+      "  float cap=step(r,h);vec3 kn=mix(vec3(normalize(u.xz+1e-5),0.).xzy,vec3(0.,sign(u.y),0.),cap);p=mix(u,k,uMorph);n=normalize(mix(u,kn,uMorph));vL=p;",
+      "#ifdef EGG",                                   // a football: longer than it is wide, and pointed
+      "  p.xz=u.xz*.60*pow(max(1.-u.y*u.y,0.),.14);n=normalize(vec3(u.x,u.y*.62,u.z));",
+      "#endif",
+      " }else vL=aP;",
+      "#ifdef GOALNET",                               // the length of the normal says how free that bit of netting is
+      " if(uKind==6){float k=length(aN)-1.;vec3 e=aP-uHit.xyz;p+=uHitV*uHit.w*exp(-dot(e,e)*.55)*k;n=normalize(aN);}",
+      "#endif",
       " vec4 w=uM*vec4(p,1.);vP=w.xyz;vN=normalize(mat3(uM)*n);vUV=aUV;gl_Position=uVP*w;}",
     ].join("\n"),
     meshF: HEAD + COMMON + [
       "in vec3 vP,vN,vL;in vec2 vUV;uniform int uKind;uniform vec4 uCol;uniform float uMorph,uHot,uAlpha;uniform sampler2D uTex,uBump;out vec4 o;",
       "void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);if(dot(N,V)<0.&&uKind!=1)N=-N;",
       " vec3 L=lightAt(vP.xz);vec3 c;float a=1.;",
-      " vec3 floorC=mix(vec3(.30,.165,.075),vec3(.62,.74,.80),uCold);",
+      " vec3 floorC=BOUNCE;",
       " float up=N.y*.5+.5;",
       " if(uKind==1){vec3 u=normalize(vL);vec2 uv=vUV;vec3 al=texture(uTex,uv).rgb;al*=al;",
       "  vec2 e=vec2(1./1024.,1./512.);float b0=texture(uBump,uv).r,b1=texture(uBump,uv+vec2(e.x*1.5,0.)).r,b2=texture(uBump,uv+vec2(0.,e.y*1.5)).r;",
       "  vec3 T=normalize(cross(vec3(0.,1.,.001),N)),B=cross(N,T);N=normalize(N+(T*(b0-b1)+B*(b0-b2))*.75*(1.-uMorph));",
+      "#ifndef BALLTINT",                            // leather pebble, only where the camera is close enough to see it
+      "  {vec3 g=u*34.;float px=length(fwidth(g));float k=smoothstep(.75,.22,px)*(1.-uMorph);if(k>.01){vec3 c0=floor(g),f0=fract(g);float bd=9.;vec3 bv=vec3(0.);",
+      "   for(int i=0;i<27;i++){vec3 o3=vec3(i%3-1,(i/3)%3-1,i/9-1);vec3 h3=o3+.5+.34*(vec3(h12(c0.xy+o3.xy+c0.z*7.1+o3.z*7.1),h12(c0.yz+o3.yz+c0.x*5.3+o3.x*5.3+9.),h12(c0.zx+o3.zx+c0.y*3.7+o3.y*3.7+4.))*2.-1.)-f0;",
+      "    float d3=dot(h3,h3);if(d3<bd){bd=d3;bv=h3;}}",
+      "   float sm=smoothstep(.10,.30,al.r)*k;vec3 t3=bv-N*dot(bv,N);N=normalize(N-t3*sm*.62);al*=mix(1.,1.12-.42*smoothstep(.10,.50,bd),sm);}}",
+      "#endif",
       "  vec3 pk=vec3(.012,.013,.015);float rr=length(vL.xz);float top=step(.36,abs(vL.y));",
       "  pk=mix(pk,vec3(.10),top*(smoothstep(.02,.0,abs(rr-.80))));pk+=vec3(.02)*step(.5,fract(atan(vL.x,vL.z)*24.))*(1.-top);",
+      "#ifdef SEAMS",                                  // a baseball: two rows of red thread
+      "  {float F=u.z-3.0*(u.x*u.x-u.y*u.y);vec3 g=vec3(-6.*u.x,6.*u.y,1.);g-=u*dot(g,u);float sd=F/length(g);float al1=atan(u.y,u.x)*11.+u.z*7.;",
+      "   float s1=abs(fract(al1+abs(sd)*5.5)-.5);float th=smoothstep(.20,.12,s1)*smoothstep(.135,.12,abs(sd))*smoothstep(.02,.035,abs(sd));",
+      "   al*=1.-.30*smoothstep(.030,.0,abs(sd));al=mix(al,vec3(.50,.022,.026),th);}",
+      "#endif",
+      "#ifdef BALLTINT",
+      "  al=mix(al*BALLTINT,pk,smoothstep(.35,.7,uMorph));",
+      "#else",
       "  al=mix(al*vec3(.86,.66,.55),pk,smoothstep(.35,.7,uMorph));",
-      "  vec3 K=normalize(vec3(.25,1.,.38));float df=max(dot(N,K),0.);float wrap=max((dot(N,K)+.35)/1.35,0.);",
+      "#endif",
+      "  vec3 K=KEY;float df=max(dot(N,K),0.);float wrap=max((dot(N,K)+.35)/1.35,0.);",
       "  c=al*L*(wrap*1.10+.10);",
       "  float near=clamp(1.4-(vP.y)*.55,0.,1.);c+=al*floorC*lightAt(vP.xz)*(1.-up)*.95*near;",
       "  vec3 H=normalize(K+V);float sp=pow(max(dot(N,H),0.),mix(26.,60.,uMorph));c+=L*sp*mix(.13,.045,uMorph);",
@@ -284,9 +354,16 @@
       "  c=vec3(.92,.95,.93)*ln*(L*.55+.18)+vec3(.7,.86,.9)*(.045+gl)*(.3+.7*uDim)+uCrowdC*uCrowd*(.12+.5*ln);a=mix(.16,1.,ln);",
       " }else if(uKind==3){vec2 uv=vec2(vP.x/24.+uT*.012,vUV.y);vec3 l=texture(uLed,uv).rgb;l*=l;vec2 g=fract(vec2(vP.x*24.,vP.y*24.))-.5;",
       "  float px=fwidth(vP.x)*24.;float dt=mix(smoothstep(.48,.30,length(g))*1.6,.85,smoothstep(.28,.55,px));",
-      "  c=(l*1.5*dt+vec3(.004,.010,.008))*(.55+.45*uDim)*mix(1.,.34,smoothstep(1.,6.,uHoist))+uCrowdC*uCrowd*l*2.;",
+      "  c=(l*1.5*dt+vec3(.004,.010,.008))*((.55+.45*uDim)*smoothstep(.0,.14,uDim))*mix(1.,.34,smoothstep(1.,6.,uHoist))+uCrowdC*uCrowd*l*2.;",
       " }else if(uKind==5){vec3 l=texture(uTex,vUV).rgb;c=l*l*3.4;",
-      " }else{vec3 K=normalize(vec3(.25,1.,.38));float df=max(dot(N,K),0.)*.8+.22*up+.12;c=uCol.rgb*L*df+uCol.rgb*floorC*(1.-up)*.35*uDim;",
+      "#ifdef PRINT",                                  // boards, wall pads and signs: a printed, lit surface
+      " }else if(uKind==7){vec3 l=texture(uTex,vUV).rgb;l*=l;vec3 K=KEY;c=l*(L*(max(dot(N,K),0.)*.55+.42)+uCrowdC*uCrowd*.10);vec3 R=reflect(-V,N);c+=L*.05*smoothstep(.2,.9,R.y);",
+      "#endif",
+      "#ifdef GOALNET",
+      " }else if(uKind==6){vec2 g=abs(fract(vUV)-.5);vec2 fw=fwidth(vUV);float wd=.055;vec2 k=smoothstep(wd+fw,wd*vec2(.3),.5-g);float far=smoothstep(.30,.75,max(fw.x,fw.y));float k1=mix(max(k.x,k.y),.17,far);",
+      "  a=k1*uCol.a;c=uCol.rgb*(L*.85+.03)*(1.+uCrowdC*uCrowd*2.);",
+      "#endif",
+      " }else{vec3 K=KEY;float df=max(dot(N,K),0.)*.8+.22*up+.12;c=uCol.rgb*L*df+uCol.rgb*floorC*(1.-up)*.35*uDim;",
       "  vec3 H=normalize(K+V);c+=L*pow(max(dot(N,H),0.),40.)*.35*uCol.a;c+=uCol.rgb*uCrowdC*uCrowd*.5+vec3(2.6,.5,.05)*uHot*.25*uCol.r;}",
       " o=vec4(tone(max(c,0.)),1.)*a*uAlpha;}",
     ].join("\n"),
@@ -304,13 +381,13 @@
       " q.x+=c.x+sd*f2*(9.+h*7.);q.y+=.035+sin(min(fl,1.)*2.4)*(1.7+h*1.6)+f2*1.4;q.z+=c.y-f2*(2.+h*3.);",
       " vP=q;vN=n;gl_Position=uVP*vec4(q,1.);}",
     ].join("\n"),
-    panelF: HEAD + COMMON + WOOD + [
+    panelF: HEAD + "#define HOME\n" + COMMON + WOOD + [
       "in vec3 vP,vN,vF;in vec2 vQ;out vec4 o;",
       "void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec3 alb,emi;float gl;vec2 ti;vec2 dx=dFdx(vQ),dy=dFdy(vQ);wood(vQ,dx,dy,alb,emi,gl,ti);",
       " vec4 n=texture(uNoise,vQ*vec2(.9,.12));",
       " if(vF.y<-.5){alb=vec3(.40,.265,.145)*(.65+.6*n.r);vec2 g=abs(fract(vQ/CELL)-.5);alb*=mix(1.,.35,max(step(.45,g.x),step(.475,g.y)));}",
       " else if(vF.y<.5)alb=vec3(.46,.31,.17)*(.55+.7*step(.5,fract(vP.y*30.)));",
-      " if(dot(N,V)<0.)N=-N;vec3 K=normalize(vec3(.25,1.,.38));float df=max(dot(N,K),0.)*.95+.14;",
+      " if(dot(N,V)<0.)N=-N;vec3 K=KEY;float df=max(dot(N,K),0.)*.95+.14;",
       " vec3 L=lightAt(vP.xz);vec3 H=normalize(K+V);vec3 c=alb*L*df+L*pow(max(dot(N,H),0.),70.)*1.1*step(.5,vF.y);c+=vec3(.5,.62,.7)*alb*.22*(1.-N.y)*uDim;",
       " o=vec4(tone(max(c,0.)),1.);}",
     ].join("\n"),
@@ -320,6 +397,19 @@
     partF: HEAD + "in vec2 vC;in vec4 vK;uniform float uDim;out vec4 o;void main(){float d=length(vC);float a=smoothstep(1.,.1,d);a*=a;o=vec4(vK.rgb*a,vK.a>0.?a*vK.a:0.);}",
     beamV: HEAD + "in vec4 aP;in vec4 aK;in float aS;uniform mat4 uVP;out vec4 vK;out vec2 vS;void main(){vK=aK;vS=vec2(aS,aP.w);gl_Position=uVP*vec4(aP.xyz,1.);}",
     beamF: HEAD + "in vec4 vK;in vec2 vS;out vec4 o;void main(){float e=1.-vS.x*vS.x;o=vec4(vK.rgb*e*e*vK.a*(.25+.75*vS.y*vS.y),0.);}",
+
+    // stage flames: two sheets of fire either side of the goal
+    flameV: HEAD + "in vec2 aP;in float aI;uniform mat4 uVP;uniform vec3 uRight;uniform vec4 uFlame;out vec2 vU;out float vI;void main(){vU=aP*.5+.5;vI=aI;vec3 b=vec3(aI*uFlame.x,-.05,uFlame.y);gl_Position=uVP*vec4(b+uRight*aP.x*uFlame.z*.34+vec3(0.,vU.y*uFlame.z,0.),1.);}",
+    flameF: HEAD + [
+      "in vec2 vU;in float vI;uniform sampler2D uNoise;uniform float uT;uniform vec4 uFlame;out vec4 o;",
+      "void main(){vec2 u=vec2(vU.x-.5,vU.y);float a=clamp(uFlame.w,0.,1.);float t=uT*1.25+vI*3.7;",
+      " float n=texture(uNoise,vec2(u.x*.42+vI*.21,u.y*.36-t*.62)).r,m=texture(uNoise,vec2(u.x*1.3-vI*.3,u.y*.85-t*1.05)).g;",
+      " float h=u.y/max(.05,a);float x=u.x+(n-.5)*.42*h+sin(t*5.+h*4.)*.025*h;",
+      " float w=.20*(1.-h*.72)*smoothstep(-.02,.10,h+.02)+.02;float d=1.-abs(x)/w;float f=d*1.25-(m*.95+n*.35)*(.30+h*1.15)+.30;",
+      " f*=smoothstep(1.02,.62,h);f=clamp(f,0.,1.);vec3 c=mix(vec3(.95,.11,.008),vec3(2.1,.72,.07),smoothstep(.15,.55,f));c=mix(c,vec3(2.6,1.95,.95),smoothstep(.55,1.,f));",
+      " float g=exp(-dot(vec2(u.x*3.4,(u.y-.22*a)*1.7),vec2(u.x*3.4,(u.y-.22*a)*1.7))*2.2);",
+      " o=vec4((c*f*1.15+vec3(.55,.16,.025)*g*.45)*a,f*.35*a);}",
+    ].join("\n"),
 
     quadV: HEAD + "in vec2 aP;out vec2 vU;void main(){vU=aP*.5+.5;gl_Position=vec4(aP,0.,1.);}",
     // tileable value noise: r fbm, g finer fbm, b streak-ish ridge, a white
@@ -353,7 +443,8 @@
 
   // done(api) is called when the shaders are ready; they compile off the main thread where the
   // browser can (KHR_parallel_shader_compile), so the page never freezes on a first visit.
-  function create(canvas, done) {
+  // With a surface definition (see /js/ebk-surfaces.js) only that surface's own programs are built.
+  function create(canvas, done, def) {
     var gl = null;
     try { gl = canvas.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: false }); } catch (e) {}
     if (!gl) { done(null); return; }
@@ -370,20 +461,32 @@
     function ready(p) {
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
         bad = true;
-        if (!gl.isContextLost() && window.console) console.warn("EBKFloor: " + (gl.getProgramInfoLog(p) || ""));
+        if (!gl.isContextLost() && window.console) console.warn("EBKFloor: " + (gl.getProgramInfoLog(p) || "") + (gl.getAttachedShaders(p) || []).map(function (s) { return (gl.getShaderInfoLog(s) || "").slice(0, 600); }).join(" "));
       }
       var u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0;
       for (var i = 0; i < n; i++) { var a = gl.getActiveUniform(p, i); u[a.name.replace(/\[0\]$/, "")] = gl.getUniformLocation(p, a.name); }
       return { p: p, u: u, a: function (name) { return gl.getAttribLocation(p, name); } };
     }
-    var P = {
+    var P = def ? {
+      floor: prog(SH.floorV, def.floorF), bg: prog(SH.bgV, def.bgF), mesh: prog(def.meshV || SH.meshV, def.meshF || SH.meshF),
+      part: prog(SH.partV, SH.partF), noise: prog(SH.quadV, SH.noiseF), wood: prog(SH.quadV, def.bake === "wood" ? SH.woodF : def.bake === "ice" ? SH.iceF : def.bake),
+    } : {
       floor: prog(SH.floorV, SH.floorF), bg: prog(SH.bgV, SH.bgF), mesh: prog(SH.meshV, SH.meshF),
       panel: prog(SH.panelV, SH.panelF), part: prog(SH.partV, SH.partF), beam: prog(SH.beamV, SH.beamF),
       noise: prog(SH.quadV, SH.noiseF), wood: prog(SH.quadV, SH.woodF), ice: prog(SH.quadV, SH.iceF),
     };
     // the court alone compiles fast and is all the tip-off needs; the version with the ice under it
     // follows in the background and is in place long before anyone has scrolled to the changeover
+    if (def && def.beams) P.beam = prog(SH.beamV, SH.beamF);
     var deep = null, deepP = null, warm = false;
+    // fire is only compiled when a streak is on its way to needing it
+    var fire = null, fireP = null, vFire = null;
+    function fireReady() {
+      if (fire) return true;
+      if (!fireP) { fireP = prog(SH.flameV, SH.flameF); return false; }
+      if (par && !gl.getProgramParameter(fireP, par.COMPLETION_STATUS_KHR)) return false;
+      fire = ready(fireP); return true;
+    }
     function deepReady() {
       if (deep) return true;
       if (!deepP) deepP = prog(SH.floorV, SH.floorF.replace("#version 300 es\n", "#version 300 es\n#define DEEP\n"));
@@ -439,9 +542,9 @@
       return t;
     }
     var T = { noise: bake(P.noise, 256) };
-    T.wood = bake(P.wood, small ? 1024 : 2048, T.noise);
-    T.ice = bake(P.ice, 1024, T.noise);
-    ["hero", "play", "icep", "clock", "led", "map", "bump"].forEach(function (k) { T[k] = tex(1, 1, new Uint8Array(k === "map" ? [196, 88, 30, 255] : k === "bump" ? [200, 200, 200, 255] : [0, 0, 0, 0]), k === "led" || k === "map" || k === "bump"); });
+    T.wood = bake(P.wood, def && def.bakeSize ? def.bakeSize : small ? 1024 : 2048, T.noise);
+    T.ice = def ? T.wood : bake(P.ice, 1024, T.noise);
+    ["hero", "play", "icep", "clock", "led", "map", "bump", "sign"].forEach(function (k) { T[k] = tex(1, 1, new Uint8Array(k === "map" ? [196, 88, 30, 255] : k === "bump" ? [200, 200, 200, 255] : [0, 0, 0, 0]), k === "led" || k === "map" || k === "bump" || k === "sign"); });
 
     var layers = {};
     function paint(name, fn, w, h) {
@@ -496,8 +599,38 @@
     var RIM = { x: 0, y: 2.62, z: -12.9, r: 0.60, R: 0.60 };
     var BOARD_Z = -13.75;
     function mesh(arr, col, kind) { var b = buf(arr); return { v: vao([[P.mesh, "aP", b, 3, 8, 0], [P.mesh, "aN", b, 3, 8, 3], [P.mesh, "aUV", b, 2, 8, 6]]), n: arr.length / 8, col: col, kind: kind || 0 }; }
+    // a round bar through a list of points, and a turned solid (a bat, a post pad) along +y
+    function tube(pts, r, n) {
+      var o = []; n = n || 8;
+      for (var i = 0; i < pts.length - 1; i++) {
+        var A = pts[i], B = pts[i + 1], d = norm([B[0] - A[0], B[1] - A[1], B[2] - A[2]]), u = norm(cross(Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], d)), v = cross(d, u);
+        for (var j = 0; j < n; j++) [[0, 0], [1, 0], [0, 1], [0, 1], [1, 0], [1, 1]].forEach(function (c) {
+          var a = (j + c[1]) / n * 6.28318, ca = Math.cos(a), sa = Math.sin(a), nn = [u[0] * ca + v[0] * sa, u[1] * ca + v[1] * sa, u[2] * ca + v[2] * sa], P = c[0] ? B : A;
+          o.push(P[0] + nn[0] * r, P[1] + nn[1] * r, P[2] + nn[2] * r, nn[0], nn[1], nn[2], (j + c[1]) / n, c[0]);
+        });
+      }
+      return o;
+    }
+    function lathe(prof, n) {                  // [[radius, y], ...]
+      var o = [];
+      for (var i = 0; i < prof.length - 1; i++) for (var j = 0; j < n; j++) {
+        var dy = prof[i + 1][1] - prof[i][1], dr = prof[i + 1][0] - prof[i][0], l = Math.hypot(dy, dr) || 1, ny = -dr / l, nr = dy / l;
+        [[0, 0], [1, 0], [0, 1], [0, 1], [1, 0], [1, 1]].forEach(function (c) { var q = prof[i + c[0]], a = (j + c[1]) / n * 6.28318; o.push(Math.cos(a) * q[0], q[1], Math.sin(a) * q[0], Math.cos(a) * nr, ny, Math.sin(a) * nr, (j + c[1]) / n, q[1]); });
+      }
+      return o;
+    }
+    // a sheet of netting between four corners (a b / d c), n x m cells; free(u, v) 0..1 says how far it may give
+    function sheet(a, b, c, d, n, m, cells, free) {
+      var o = [], nrm = norm(cross([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [d[0] - a[0], d[1] - a[1], d[2] - a[2]]));
+      function P(u, v) { var q = [0, 1, 2].map(function (k) { return (a[k] * (1 - u) + b[k] * u) * (1 - v) + (d[k] * (1 - u) + c[k] * u) * v; }), f = 1 + (free ? free(u, v) : 0); o.push(q[0], q[1], q[2], nrm[0] * f, nrm[1] * f, nrm[2] * f, u * cells[0], v * cells[1]); }
+      for (var j = 0; j < m; j++) for (var i = 0; i < n; i++) [[0, 0], [1, 0], [0, 1], [0, 1], [1, 0], [1, 1]].forEach(function (k) { P((i + k[0]) / n, (j + k[1]) / m); });
+      return o;
+    }
+    var HOOP = !def || def.hoop;
     var M = {
       ball: mesh(sphere(small ? 40 : 56, small ? 26 : 36), [1, 1, 1, 1], 1),
+    };
+    if (HOOP) Object.assign(M, {
       rim: mesh(torus(RIM.r, 0.034, RIM.y, RIM.z, 44, 8).concat(boxG(-0.10, RIM.y - 0.05, BOARD_Z, 0.10, RIM.y + 0.03, RIM.z - RIM.r + 0.02)), [0.80, 0.115, 0.018, 1], 0),
       rack: mesh([].concat(
         boxG(-1.60, 2.36, BOARD_Z - 0.10, 1.60, 2.42, BOARD_Z), boxG(-1.60, 4.28, BOARD_Z - 0.10, 1.60, 4.34, BOARD_Z),
@@ -509,13 +642,15 @@
       glass: mesh(planeZ(-1.55, 2.40, 1.55, 4.30, BOARD_Z + 0.01), [1, 1, 1, 1], 2),
       led: mesh(planeZ(-40, 0.33, 40, 1.57, -21), [1, 1, 1, 1], 3),
       sill: mesh(boxG(-40, 0, -21.3, 40, 0.33, -20.98).concat(boxG(-40, 1.57, -21.3, 40, 1.70, -20.98)), [0.016, 0.016, 0.016, 0.3], 0),
-    };
-    var floorB = buf([-60, 0, -40, 60, 0, -40, -60, 0, 24, 60, 0, 24]);
+    });
+    var props = def && def.props ? def.props({ box: boxG, tube: tube, lathe: lathe, sheet: sheet, torus: torus, planeZ: planeZ, small: small }).map(function (d) { d.m = mesh(d.arr, d.col, d.kind); d.arr = null; return d; }) : [];
+    var ground = def && def.ground, floorN = ground ? ground.length / 3 : 0;
+    var floorB = buf(ground || [-60, 0, -40, 60, 0, -40, -60, 0, 24, 60, 0, 24]);
     var vFloor = vao([[P.floor, "aP", floorB, 3]]), vBg = vao([[P.bg, "aP", quad, 2]]);
     // panels
     var cells = []; for (var cz = -9; cz <= 1; cz++) for (var cx = -8; cx < 8; cx++) cells.push(cx, cz);
     var pbox = buf(boxG(-1, -1, -1, 1, 1, 1)), cellB = buf(cells);
-    var vPanel = vao([[P.panel, "aP", pbox, 3, 8, 0], [P.panel, "aN", pbox, 3, 8, 3], [P.panel, "aI", cellB, 2, 0, 0, 1]]);
+    var vPanel = P.panel && vao([[P.panel, "aP", pbox, 3, 8, 0], [P.panel, "aN", pbox, 3, 8, 3], [P.panel, "aI", cellB, 2, 0, 0, 1]]);
 
     /* ---------- the net: 14 strands, verlet ---------- */
     var NC = 14, NR = 7, NODES = NC * NR, np = new Float32Array(NODES * 3), nq = new Float32Array(NODES * 3), nr = new Float32Array(NODES * 3), links = [], netLive = 0;
@@ -577,6 +712,9 @@
       ember: { c: [2.2, 0.62, 0.10], a: 0, g: 1.1, drag: 0.7, s: [0.012, 0.034], grow: 0.35, life: [0.9, 2.4], up: 1.4, sp: 0.9 },
       spark: { c: [2.4, 1.9, 1.2], a: 0, g: -7, drag: 0.6, s: [0.012, 0.028], grow: 0.3, life: [0.25, 0.7], up: 2.2, sp: 3.2 },
       snow: { c: [0.92, 0.97, 1.0], a: 0.55, g: -5.2, drag: 1.4, s: [0.018, 0.060], grow: 1.5, life: [0.45, 1.1], up: 2.3, sp: 2.6 },
+      grass: { c: [0.085, 0.20, 0.045], a: 0.95, g: -7.5, drag: 1.5, s: [0.012, 0.032], grow: 0.9, life: [0.45, 1.1], up: 2.6, sp: 2.0 },
+      clay: { c: [0.62, 0.34, 0.19], a: 0.55, g: -2.6, drag: 2.7, s: [0.03, 0.15], grow: 2.4, life: [0.5, 1.4], up: 1.9, sp: 2.0 },
+      water: { c: [0.55, 0.66, 0.75], a: 0.45, g: -7, drag: 1.0, s: [0.010, 0.024], grow: 0.8, life: [0.3, 0.7], up: 2.2, sp: 2.0 },
       mote: { c: [0.42, 0.33, 0.22], a: 0, g: 0, drag: 0.2, s: [0.006, 0.016], grow: 1, life: [5, 11], up: 0.03, sp: 0.10 },
     };
     function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -610,7 +748,7 @@
       }
     }
     var beamA = new Float32Array(3 * 6 * 9), beamB = buf(beamA, true);
-    var vBeam = vao([[P.beam, "aP", beamB, 4, 9, 0], [P.beam, "aK", beamB, 4, 9, 4], [P.beam, "aS", beamB, 1, 9, 8]]);
+    var vBeam = P.beam && vao([[P.beam, "aP", beamB, 4, 9, 0], [P.beam, "aK", beamB, 4, 9, 4], [P.beam, "aS", beamB, 1, 9, 8]]);
 
     /* ---------- state ---------- */
     var S = {
@@ -620,7 +758,7 @@
       ball: [0, 0.34, 0], ballR: 0.34, squash: 0, morph: 0, hot: 0, rot: new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]), ballOn: true,
       heroR: [-3.3, -3.4, 6.6, 6], playR: [-4.6, -12.9, 9.2, 6], iceR: [-6, -12, 12, 6], playA: 0,
       zone: [[-2.6, -8, 1, 0.4], [2.6, -8, 1, 0.4]], zs: [[0, 0, 0, 0], [0, 0, 0, 0]],
-      heat: [0, -9, 0, 0], rings: [[0, 0, 0, 0], [0, 0, 0, 0]], apron: 2.6, lift: 0, hoist: 0, carve: 0, scale: 1,
+      heat: [0, -9, 0, 0], heatK: [1, 1], flame: [2.9, -14.2, 3.4, 0], hit: [0, 0, 0, 0], hitV: [0, 0, 0], bodyR: 0, rings: [[0, 0, 0, 0], [0, 0, 0, 0]], apron: 2.6, lift: 0, hoist: 0, carve: 0, scale: 1,
     };
     var ringAt = 0;
     function ring(x, z, power) { S.rings[ringAt] = [x, z, 0.15, power]; ringAt ^= 1; }
@@ -656,7 +794,7 @@
       camera();
     }
     var V = null;
-    function camera() { V = look(S.eye, S.at, S.roll); vp = mul(persp(S.fov, W / Math.max(1, H), 0.12, 120), V); }
+    function camera() { V = look(S.eye, S.at, S.roll); vp = mul(persp(S.fov, W / Math.max(1, H), 0.12, 160), V); if (S.shift) for (var i = 0; i < 4; i++) { vp[i * 4] += S.shift[0] * vp[i * 4 + 3]; vp[i * 4 + 1] += S.shift[1] * vp[i * 4 + 3]; } }
     function shared(p) {
       var u = p.u;
       gl.useProgram(p.p);
@@ -673,13 +811,18 @@
       if (u.uBank) gl.uniform4fv(u.uBank, S.bank);
       if (u.uSpot) gl.uniform4fv(u.uSpot, [].concat(S.spot[0], S.spot[1], S.spot[2]));
       if (u.uSpotC) gl.uniform3fv(u.uSpotC, [].concat(S.spotC[0], S.spotC[1], S.spotC[2]));
-      if (u.uBall) gl.uniform4f(u.uBall, S.ball[0], S.ballOn ? S.ball[1] : -50, S.ball[2], S.ballR * (1 - 0.45 * S.morph));
+      if (u.uBall) gl.uniform4f(u.uBall, S.ball[0], S.ballOn ? S.ball[1] : -50, S.ball[2], S.bodyR || S.ballR * (1 - 0.45 * S.morph));
       if (u.uBallC) gl.uniform3f(u.uBallC, 0.42 * (1 - S.morph) + 0.01, 0.12 * (1 - S.morph) + 0.01, 0.022 + 0.0 * S.morph);
       if (u.uHeat) gl.uniform4fv(u.uHeat, S.heat);
-      if (u.uHeroR) {
-        gl.uniform4fv(u.uHeroR, S.heroR); gl.uniform4fv(u.uPlayR, S.playR); gl.uniform1f(u.uPlayA, S.playA); gl.uniform1f(u.uApron, S.apron);
-        gl.uniform4fv(u.uZone, S.zone[0].concat(S.zone[1])); gl.uniform4fv(u.uZS, S.zs[0].concat(S.zs[1])); gl.uniform4fv(u.uRing, S.rings[0].concat(S.rings[1]));
-      }
+      if (u.uHeatK) gl.uniform2fv(u.uHeatK, S.heatK);
+      if (u.uFlame) gl.uniform4fv(u.uFlame, S.flame);
+      if (u.uHeroR) gl.uniform4fv(u.uHeroR, S.heroR);
+      if (u.uPlayR) gl.uniform4fv(u.uPlayR, S.playR);
+      if (u.uPlayA) gl.uniform1f(u.uPlayA, S.playA);
+      if (u.uApron) gl.uniform1f(u.uApron, S.apron);
+      if (u.uZone) { gl.uniform4fv(u.uZone, S.zone[0].concat(S.zone[1])); gl.uniform4fv(u.uZS, S.zs[0].concat(S.zs[1])); }
+      if (u.uRing) gl.uniform4fv(u.uRing, S.rings[0].concat(S.rings[1]));
+      if (S.extra) for (var x in S.extra) if (u[x]) gl.uniform1f(u[x], S.extra[x]);
       var unit = 0;
       [["uNoise", T.noise], ["uLed", T.led], ["uWood", T.wood], ["uHero", T.hero], ["uPlay", T.play], ["uIceT", T.ice], ["uIceP", T.icep]].forEach(function (d) {
         if (!u[d[0]]) return;
@@ -708,6 +851,7 @@
       gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
       // solids first, so the expensive floor pixels they cover are never shaded
       var un = shared(P.mesh), u = P.mesh.u;
+      if (u.uHit) { gl.uniform4fv(u.uHit, S.hit); gl.uniform3fv(u.uHitV, S.hitV); }
       gl.uniform1f(u.uMorph, S.morph);
       gl.activeTexture(gl.TEXTURE0 + un); gl.uniform1i(u.uTex, un); gl.uniform1i(u.uBump, un + 1);
       gl.bindTexture(gl.TEXTURE_2D, T.map); gl.activeTexture(gl.TEXTURE0 + un + 1); gl.bindTexture(gl.TEXTURE_2D, T.bump); gl.activeTexture(gl.TEXTURE0 + un);
@@ -716,25 +860,32 @@
         drawMesh(M.ball, new Float32Array([r[0] * sx, r[1] * sy, r[2] * sx, 0, r[3] * sx, r[4] * sy, r[5] * sx, 0, r[6] * sx, r[7] * sy, r[8] * sx, 0, S.ball[0], S.ball[1] - k * sq, S.ball[2], 1]), { hot: S.hot });
       }
       var up = I4; if (S.hoist > 0) { up = new Float32Array(I4); up[13] = S.hoist; }
-      if (S.hoist < 9) {
+      function tx(name) { gl.activeTexture(gl.TEXTURE0 + un); gl.bindTexture(gl.TEXTURE_2D, T[name]); }
+      props.forEach(function (d) { if (d.blend || (d.show && !d.show(S))) return; if (d.tex) tx(d.tex); drawMesh(d.m, d.model && d.model(S), { hot: d.hot ? S.hot * d.hot : 0 }); });
+      if (HOOP && S.hoist < 9) {
         drawMesh(M.rack, up); drawMesh(M.pad, up); drawMesh(M.box, up); drawMesh(M.rim, up, { hot: S.hot * 0.6 });
         gl.bindTexture(gl.TEXTURE_2D, T.clock); drawMesh(M.face, up);
         netBuild(); drawMesh(netM, up);
       }
-      drawMesh(M.led); drawMesh(M.sill);
+      if (HOOP) { drawMesh(M.led); drawMesh(M.sill); }
       if (S.lift > 0.0005 && S.lift < 0.999) {
         shared(P.panel); gl.bindVertexArray(vPanel); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, cells.length / 2);
       }
       var FL = S.lift > 0 ? deep : P.floor; shared(FL);
       if (FL.u.uIceR) { gl.uniform4fv(FL.u.uIceR, S.iceR); gl.uniform1f(FL.u.uCarve, S.carve); }
-      gl.bindVertexArray(vFloor); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.bindVertexArray(vFloor); gl.drawArrays(floorN ? gl.TRIANGLES : gl.TRIANGLE_STRIP, 0, floorN || 4);
       shared(P.bg); gl.uniformMatrix4fv(P.bg.u.uInv, false, inv(vp)); gl.depthFunc(gl.LEQUAL); gl.depthMask(false);
       gl.bindVertexArray(vBg); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      if (S.hoist < 9) { shared(P.mesh); drawMesh(M.glass, up); }
+      if (HOOP && S.hoist < 9) { shared(P.mesh); drawMesh(M.glass, up); }
+      if (props.length) { shared(P.mesh); props.forEach(function (d) { if (!d.blend) return; if (d.tex) tx(d.tex); drawMesh(d.m, null, { alpha: d.alpha }); }); }
+      if (S.flame[3] > 0.004 && fireReady()) {
+        if (!vFire) { var fb = []; [-1, 1].forEach(function (i) { [[-1, -1], [1, -1], [-1, 1], [-1, 1], [1, -1], [1, 1]].forEach(function (c) { fb.push(c[0], c[1], i); }); }); fb = buf(fb); vFire = vao([[fire, "aP", fb, 2, 3, 0], [fire, "aI", fb, 1, 3, 2]]); }
+        shared(fire); gl.uniform3f(fire.u.uRight, V[0], V[4], V[8]); gl.bindVertexArray(vFire); gl.drawArrays(gl.TRIANGLES, 0, 12);
+      }
       // follow spots: the shaft of light, not only the pool
       var bo = 0;
-      for (var i = 0; i < 3; i++) {
+      for (var i = 0; i < 3 && P.beam; i++) {
         var sp = S.spot[i], lp = S.lamp[i], c = S.spotC[i], pw = sp[3] * S.dim * 0.085; if (pw < 0.0005) continue;
         var ax = [sp[0] - lp[0], -lp[1], sp[1] - lp[2]], sd = norm(cross(ax, [S.eye[0] - sp[0], S.eye[1], S.eye[2] - sp[1]]));
         var vv = [[lp, -0.18, 0], [lp, 0.18, 0], [[sp[0], 0.02, sp[1]], -sp[2] * 0.86, 1], [[sp[0], 0.02, sp[1]], -sp[2] * 0.86, 1], [lp, 0.18, 0], [[sp[0], 0.02, sp[1]], sp[2] * 0.86, 1]];
@@ -769,14 +920,21 @@
       el.style.transform = "matrix3d(" + [m[0], m[1], 0, m[2], m[3], m[4], 0, m[5], 0, 0, 1, 0, m[6], m[7], 0, m[8]].join(",") + ")";
     }
 
-    (function more() { if (gl.isContextLost()) return; if (!deepReady()) setTimeout(more, 60); else if (api && api.onload) api.onload(); })();
-    image("map", "/img/hero/basketball-map.webp", function () { api.onload && api.onload(); });
-    image("bump", "/img/hero/basketball-bump.webp", function () { api.onload && api.onload(); });
-    var api = { S: S, gl: gl, RIM: RIM, paint: paint, burst: burst, ring: ring, spin: spin, step: step, netHit: netHit, draw: draw, resize: resize, camera: camera, project: project, pick: pick, onFloor: onFloor,
-      particles: function () { return pv.length; }, clear: function () { pv.length = 0; }, size: function () { return [W, H]; } };
+    if (!def) (function more() { if (gl.isContextLost()) return; if (!deepReady()) setTimeout(more, 60); else if (api && api.onload) api.onload(); })();
+    var skin = def ? def.ball : "basketball";
+    if (skin) ["map", "bump"].forEach(function (k) { image(k, "/img/hero/" + skin + "-" + k + (skin === "basketball" && k === "map" ? "-2k" : "") + ".webp", function () { api.onload && api.onload(); }); });
+    // a hot streak on any surface. n = 0..5; returns the targets, the caller eases S towards them.
+    //   1 the goal glows  2 the edges of the floor  3 embers  4 house lights down, a warm spot  5 fire
+    function heat(n) {
+      n = Math.max(0, Math.min(5, n | 0)); if (n >= 3) fireReady();
+      return { edge: [11, 11, 8.6, 7.6, 6.9, 6.3][n], glow: [0, 0, 0.42, 0.55, 0.72, 0.85][n], goal: [0, 0.3, 0.45, 0.6, 0.8, 1][n], house: [1, 1, 1, 0.94, 0.74, 0.46][n], warm: [0, 0, 0, 0.12, 0.55, 0.80][n], ember: [0, 0, 0, 7, 16, 30][n], flame: [0, 0, 0, 0, 0, 1][n], ball: [0, 0, 0, 0, 0.35, 1][n] };
+    }
+    var api = { S: S, gl: gl, RIM: RIM, deep: deepReady, heat: heat, small: small, paint: paint, burst: burst, ring: ring, spin: spin, step: step, netHit: netHit, draw: draw, resize: resize, camera: camera, project: project, pick: pick, onFloor: onFloor,
+      image: image, destroy: function () { pv.length = 0; var x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); }, particles: function () { return pv.length; }, clear: function () { pv.length = 0; }, size: function () { return [W, H]; } };
     return api;
     }
   }
 
-  window.EBKFloor = { create: create };
+  var X = window.EBKFloor = window.EBKFloor || {};       // ebk-surfaces.js adds mount() and the other five surfaces
+  X.create = create; X.chunks = { SH: SH, HEAD: HEAD, CORE: CORE, ARENA: ARENA, COMMON: COMMON, REFLECT: REFLECT, WOOD: WOOD, ICE: ICE, PEOPLE: PEOPLE };
 })();

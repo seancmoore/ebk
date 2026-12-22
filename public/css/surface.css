@@ -1,0 +1,34 @@
+/* ============================================================
+   EBK · SURFACES, the still half. Works with no script at all:
+     <section class="floor floor--nhl"> ... </section>
+   paints the rendered still of that surface behind the content. With
+   /js/ebk-surfaces.js, EBKFloor.mount(el, { surface: "nhl" }) adds the same
+   classes and lays the live floor over the still.
+   No type and no buttons in here: those come from the site's look.
+     .floor            the box (give it a height)
+     .floor--<id>      nba nhl nfl cfb mlb soccer
+     .floor--fixed     the still stays put while a long page scrolls over it
+     .floor-shade      a child that darkens the floor under reading text: put the
+                       text inside it. Cream text on it is 9:1 or better on every
+                       surface (ice included)
+     --floor-text      the text colour that reads straight on the ground
+     --floor-mark      the accent of that place, for lines and marks (3:1)
+   ============================================================ */
+.floor { position: relative; isolation: isolate; overflow: hidden; background: var(--floor-ground, #14110d) var(--floor-still, none) 50% 100% / cover no-repeat; color: var(--floor-text, #f3ead6); }
+.floor > .floor-cv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; }
+.floor.floor-live > .floor-cv { opacity: 1; }
+html.motion-on .floor > .floor-cv { transition: opacity .35s linear; }
+
+.floor--nba    { --floor-ground: #3b210d; --floor-text: #f3ead6; --floor-mark: #e9791f; --floor-still: url("/img/surface/nba-wide.webp"); }
+.floor--nhl    { --floor-ground: #c9dae2; --floor-text: #0c2238; --floor-mark: #0d4f8b; --floor-still: url("/img/surface/nhl-wide.webp"); }
+.floor--nfl    { --floor-ground: #12260f; --floor-text: #f7f2e6; --floor-mark: #ffc21a; --floor-still: url("/img/surface/nfl-wide.webp"); }
+.floor--cfb    { --floor-ground: #2b3a0c; --floor-text: #fbf6ea; --floor-mark: #ffc04a; --floor-still: url("/img/surface/cfb-wide.webp"); }
+.floor--mlb    { --floor-ground: #7c4a26; --floor-text: #fffaf0; --floor-mark: #ffd257; --floor-still: url("/img/surface/mlb-wide.webp"); }
+.floor--soccer { --floor-ground: #10310f; --floor-text: #f7f2e6; --floor-mark: #ffffff; --floor-still: url("/img/surface/soccer-wide.webp"); }
+@media (max-aspect-ratio: 17/20) {
+  .floor--nba { --floor-still: url("/img/surface/nba-tall.webp"); } .floor--nhl { --floor-still: url("/img/surface/nhl-tall.webp"); } .floor--nfl { --floor-still: url("/img/surface/nfl-tall.webp"); }
+  .floor--cfb { --floor-still: url("/img/surface/cfb-tall.webp"); } .floor--mlb { --floor-still: url("/img/surface/mlb-tall.webp"); } .floor--soccer { --floor-still: url("/img/surface/soccer-tall.webp"); }
+}
+.floor--fixed { overflow: visible; background: none; }
+.floor--fixed::before { content: ""; position: fixed; inset: 0; z-index: -2; background: var(--floor-ground) var(--floor-still) 50% 100% / cover no-repeat; }
+.floor-shade { background: rgba(9, 11, 10, .84); color: #f3ead6; }
