@@ -123,7 +123,7 @@
   // pick = option index, or null when the clock ran out
   function grade(q, pick, ms) {
     var late = pick == null || pick < 0 || (ms != null && ms > SECONDS * 1000);
-    return { id: q.id, sport: q.sport, d: q.d, ok: !late && pick === q.ans, late: late };
+    return { id: q.id, sport: q.sport, d: q.d, n: q.opts.length, ok: !late && pick === q.ans, late: late };
   }
 
   /* ---- Ball Knowledge Rating ------------------------------------------- */
@@ -162,16 +162,18 @@
     return { name: TIERS[i].name, index: i, min: TIERS[i].min, next: next ? next.name : null, toNext: next ? next.min - rating : 0 };
   }
 
-  /* answers = grade() results. A right answer is worth its level (1 to 5), so the ten are worth 30.
-     rating = points won out of points asked, 0 to 100. Speed is not scored: same answers, same rating. */
+  /* answers = grade() results. A right answer is worth its level (1 to 5), so the ten are worth 30. What pure
+     guessing would win on average (level / number of options, summed) is taken off both sides, so
+     rating = (won - guess) / (asked - guess), 0 to 100, never below 0: a coin flipper averages about 10, a perfect
+     run is 100. Speed is not scored: same answers, same rating. */
   function scoreRating(answers) {
-    var won = 0, asked = 0, right = 0, by = {};
+    var won = 0, asked = 0, guess = 0, right = 0, by = {};
     answers.forEach(function (a) {
       var s = by[a.sport] = by[a.sport] || { sport: a.sport, name: SPORT_NAME[a.sport], won: 0, asked: 0, right: 0, of: 0 };
-      asked += a.d; s.asked += a.d; s.of++;
+      asked += a.d; guess += a.d / (a.n || 2); s.asked += a.d; s.of++;
       if (a.ok) { won += a.d; s.won += a.d; right++; s.right++; }
     });
-    var rating = asked ? Math.round(100 * won / asked) : 0;
+    var rating = asked ? Math.max(0, Math.round(100 * (won - guess) / (asked - guess))) : 0;
     // weakest: lowest share won, then most points dropped, then the fixed sport order; null after a perfect run
     var weak = null;
     var sports = SPORTS.filter(function (k) { return by[k]; }).map(function (k) { return by[k]; });

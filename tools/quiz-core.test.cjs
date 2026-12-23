@@ -99,9 +99,29 @@ test("scoreRating: weights, bounds, same answers same rating, a right answer nev
     assert.deepEqual(a, Q.scoreRating(run(m)));
     assert.equal(a.rating, Q.scoreRating(run(m).reverse()).rating);
     let w = 0; for (let i = 0; i < 10; i++) if ((m >> i) & 1) w += [1, 1, 2, 2, 3, 3, 4, 4, 5, 5][i];
-    assert.equal(a.rating, Math.round((100 * w) / 30));
-    for (let i = 0; i < 10; i++) if (!((m >> i) & 1)) assert.ok(Q.scoreRating(run(m | (1 << i))).rating > a.rating);
+    const g = Q.buildRating("score").questions.reduce((s, q) => s + q.d / q.opts.length, 0);
+    assert.equal(a.rating, Math.max(0, Math.round((100 * (w - g)) / (30 - g))));
+    for (let i = 0; i < 10; i++) if (!((m >> i) & 1)) {
+      const up = Q.scoreRating(run(m | (1 << i))).rating;
+      assert.ok(a.rating ? up > a.rating : up >= 0);
+    }
   }
+});
+
+test("blind guessing averages 15 or less; one easy miss still makes Ball Knower", () => {
+  const rnd = Q.rng("blind");
+  let sum = 0;
+  for (let i = 0; i < 6000; i++) {
+    const qs = Q.buildRating("b" + i).questions;
+    sum += Q.scoreRating(qs.map((q) => Q.grade(q, Math.floor(rnd() * q.opts.length)))).rating;
+    if (i < 500) {
+      assert.equal(Q.scoreRating(qs.map((q) => Q.grade(q, q.ans))).rating, 100);
+      assert.equal(Q.scoreRating(qs.map((q, k) => Q.grade(q, k ? q.ans : null))).tier.name, "Ball Knower");
+      assert.notEqual(Q.scoreRating(qs.map((q, k) => Q.grade(q, k === 2 ? null : q.ans))).tier.name, "Ball Knower");
+    }
+  }
+  console.log("blind guess average " + (sum / 6000).toFixed(1));
+  assert.ok(sum / 6000 <= 15);
 });
 
 test("tiers and points to the next one", () => {

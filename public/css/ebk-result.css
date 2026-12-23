@@ -1,0 +1,83 @@
+/* ============================================================
+   EBK · the shared result screen (js/ebk-result.js). The number is painted on the
+   sport's own ground; the words and the buttons stand in the dark run-off in front
+   of it. Type and buttons come from looks.css. Fills its host: set --rz-top to the
+   height of whatever stays above it (a header), or --rz-h to size it yourself.
+   ============================================================ */
+.rz { --ink: var(--lk-ink, #0c1613); --cream: var(--lk-cream, #f3ead6); position: relative; isolation: isolate; box-sizing: border-box; display: flex; flex-direction: column; width: 100%; min-height: var(--rz-h, calc(100svh - var(--rz-top, 0px))); overflow: hidden; background: #0b0e0d; color: var(--cream); font-family: var(--font-text, Arial, sans-serif); text-align: left; }
+.rz *, .rz *::before, .rz *::after { box-sizing: border-box; }
+.rz-floor { position: relative; flex: 1 1 auto; min-height: 256px; overflow: hidden; background: #14130f; }
+.rz-floor i, .rz-floor canvas, .rz-shake { position: absolute; inset: 0; display: block; }
+.rz-floor canvas { width: 100%; height: 100%; }
+.rz-plate, .rz-up { background: var(--rz-plate) var(--rz-x, 50%) var(--rz-y, 35%) / var(--rz-bg, cover) no-repeat; }
+.rz-floor .rz-plate { inset: -14px 0; background-position: var(--rz-x, 50%) calc(var(--rz-y, 0px) + 14px); }
+.rz-floor .rz-up { bottom: auto; top: var(--rz-y, 0); height: var(--rz-up, 0); background-position: var(--rz-x, 50%) 0; background-size: auto 100%; opacity: 0; -webkit-mask: linear-gradient(#000 50%, transparent); mask: linear-gradient(#000 50%, transparent); }
+.rz-lit .rz-up { opacity: 1; } .rz-sit .rz-up { opacity: 0; }
+html.motion-on .rz-sit .rz-up { transition: opacity .9s linear; }
+
+/* light is the only thing that says how it went */
+.rz-floor .rz-night { inset: -14px 0; background: radial-gradient(62% 74% at 50% 72%, rgba(6, 9, 8, 0) 40%, rgba(6, 9, 8, .58)); }
+.rz--zero .rz-night, .rz--miss .rz-night { background: radial-gradient(46% 62% at 50% 74%, rgba(6, 9, 8, .06) 35%, rgba(6, 9, 8, .66)); }
+.rz--great .rz-night, .rz--best .rz-night { background: radial-gradient(76% 88% at 50% 66%, rgba(6, 9, 8, 0) 50%, rgba(6, 9, 8, .44)); }
+.rz--perfect .rz-night { background: radial-gradient(90% 100% at 50% 60%, rgba(6, 9, 8, 0) 62%, rgba(6, 9, 8, .26)); }
+.rz-s-nba.rz--fair .rz-night { background: radial-gradient(74% 92% at 50% 74%, rgba(6, 9, 8, 0) 52%, rgba(6, 9, 8, .56)); }
+.rz-s-nba:is(.rz--zero, .rz--miss) .rz-night { background: radial-gradient(64% 84% at 50% 78%, rgba(6, 9, 8, 0) 46%, rgba(6, 9, 8, .72)); }
+html[data-look="c"] .rz-s-nba .rz-plate { filter: brightness(1.22); }
+.rz-floor .rz-bank { inset: -14px auto -14px -8%; width: 50%; opacity: 0; background: linear-gradient(90deg, transparent, #050706 20%, #050706 80%, transparent); }
+.rz-floor .rz-bank + .rz-bank { left: 25%; } .rz-floor .rz-bank + .rz-bank + .rz-bank { left: 58%; }
+.rz-dark .rz-bank { opacity: .8; }
+.rz-wait .rz-num, .rz-wait .rz-ball { opacity: 0; } .rz-run .rz-num, .rz-run .rz-ball { opacity: 1; }
+.rz-old { opacity: 0; } .rz-run.rz-dark .rz-old, .rz-wait .rz-old { opacity: 1; }
+.rz-floor .rz-shadow { inset: auto; opacity: 0; background: radial-gradient(closest-side, rgba(0, 0, 0, .85), transparent); }
+
+.rz-ball { position: absolute; display: block; }
+.rz-ball::before { content: ""; position: absolute; left: 2%; right: -12%; top: 72%; height: 26%; background: radial-gradient(closest-side, rgba(0, 0, 0, .62), transparent); }
+.rz-ball img { position: relative; display: block; width: 100%; height: 100%; }
+
+.rz-flash { position: absolute; left: 0; right: 0; top: 1%; height: 13%; }
+.rz-floor .rz-flash i { inset: auto; width: 7px; height: 7px; margin: -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 14px 6px rgba(255, 255, 255, .55); opacity: 0; animation: rz-pop .16s linear 1; }
+@keyframes rz-pop { 0%, 100% { opacity: 0; } 25% { opacity: 1; } }
+html.motion-off .rz-flash { display: none; }
+
+/* a new best goes up in the rafters, like every other one */
+.rz-banner { position: absolute; z-index: 2; top: -8px; right: clamp(14px, 11vw, 190px); width: clamp(104px, 12.5vw, 184px); transform-origin: 50% 0; filter: drop-shadow(0 12px 16px rgba(0, 0, 0, .55)); }
+.rz-cloth { display: block; padding: 26px 8px 46px; text-align: center; color: var(--ink); background: linear-gradient(90deg, rgba(40, 28, 10, .24), transparent 12%, rgba(40, 28, 10, .12) 30%, transparent 46%, rgba(40, 28, 10, .14) 66%, transparent 82%, rgba(40, 28, 10, .26)), var(--cream); position: relative; }
+.rz-cloth::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: #3ddc97; clip-path: polygon(0 0, 50% 62%, 100% 0, 100% 38%, 50% 100%, 0 38%); }
+.rz-cloth { -webkit-mask: linear-gradient(#000, #000) 0 0 / 100% calc(100% - 40px) no-repeat, conic-gradient(from -68deg at 50% 100%, #000 136deg, transparent 0) 0 100% / 100% 40px no-repeat; mask: none; -webkit-mask: none; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 25px), 50% 100%, 0 calc(100% - 25px)); }
+.rz-cloth b { display: block; font: 400 clamp(17px, 1.75vw, 25px)/1.1 var(--font-display, Georgia, serif); }
+.rz-cloth strong { display: block; margin-top: 8px; font: 400 calc(clamp(54px, 6.6vw, 96px) * var(--rz-n, 1))/.86 var(--font-num, Georgia, serif); }
+html[data-look="c"] .rz-cloth strong { font-weight: 800; letter-spacing: -.03em; }
+
+/* the run-off: the same ground, past the line, with the lights off it */
+.rz-band { position: relative; flex: 0 0 auto; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 56px; align-items: center; padding: 34px clamp(20px, 4.4vw, 64px) 30px; border-top: 6px solid rgba(243, 234, 214, .92); }
+.rz-band::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(12, 16, 14, .84), rgba(12, 16, 14, .93)), var(--rz-plate) var(--rz-x, 50%) 100% / var(--rz-bg, cover) no-repeat; }
+.rz-say h2 { margin: 0; max-width: 17em; font: 400 clamp(29px, 3.3vw, 50px)/1.06 var(--font-display, Georgia, serif); letter-spacing: -.01em; text-transform: none; color: var(--cream); text-wrap: balance; outline: none; }
+.rz-say h2:focus-visible { outline: none; }
+.rz-note { margin: 12px 0 0; max-width: 46ch; text-wrap: pretty; font-size: clamp(17px, 1.3vw, 19px); line-height: 1.4; color: #ded7c6; }
+.rz-note span { color: var(--cream); font-weight: 700; }
+.rz-line { display: inline-block; }
+.rz-wait .rz-line, .rz-wait .rz-note { opacity: 0; }
+.rz-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rz-act { display: grid; justify-items: start; gap: 16px; }
+.rz-next { display: flex; align-items: center; gap: 22px; }
+.rz-why { margin: 0; max-width: 9.5em; text-wrap: balance; font-size: 16px; line-height: 1.3; color: #ded7c6; }
+.rz-more { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; }
+html[data-look="c"] .rz-more .btn-second { min-width: 178px; }
+.rz-more .link-quiet { padding: 0; border: 0; background-color: transparent; color: var(--cream); cursor: pointer; }
+.rz-said { margin: -6px 0 0; min-height: 22px; font-size: 16px; line-height: 22px; color: var(--cream); }
+
+@media (max-width: 1080px) { .rz-band { grid-template-columns: minmax(0, 1fr); padding-top: 24px; } }
+@media (max-width: 620px) {
+  .rz-band { gap: 16px; padding: 20px 16px max(14px, env(safe-area-inset-bottom)); }
+  .rz-say h2 { font-size: clamp(25px, 7.4vw, 32px); }
+  .rz-note { margin-top: 8px; font-size: 16px; }
+  .rz-act { justify-items: stretch; gap: 10px; }
+  .rz-next { flex-direction: column; align-items: stretch; gap: 6px; }
+  .rz-next .btn-main { width: 100%; }
+  .rz-why { order: -1; max-width: none; font-size: 16px; }
+  .rz-more { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+  html[data-look] .rz-more .btn-second { min-width: 0; } .rz-more .link-quiet { justify-self: start; }
+  html[data-look="c"] .rz-again .rz-more { grid-template-columns: 1.25fr 1fr; }
+  html[data-look="b"] .rz-more .btn-second { padding: 0 26px 1px 52px; font-size: 17px; }
+  .rz-said { min-height: 20px; }
+}
