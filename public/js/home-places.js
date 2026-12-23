@@ -294,7 +294,7 @@
     function only(c, keep) { $$(".book, .flap, .bag", c).forEach(function (e) { if (!e.matches(keep)) e.style.display = "none"; }); return c; }
     var steps = [
       function () { $(".banners", put(raft)).style.display = "none"; },
-      function () { var b = $(".banners", put(raft)); setTimeout(function () { b.classList.add("down"); }, 60); },
+      function () { var b = $(".banners", put(raft)); $$("b, span, em", b).forEach(function (e) { e.textContent = ""; }); setTimeout(function () { b.classList.add("down"); }, 60); },
       function () { only(put(lab), ".book"); },
       function () { only(put(lab), ".bag"); },
       function () { $$(".flap i", only(put(lab), ".flap")).forEach(function (c, k) { c.textContent = "ABCDEFGHIJ0123456789"[k % 20]; c.className = k & 1 ? "f" : "g"; c.style.animationDuration = ".4s"; }); }
