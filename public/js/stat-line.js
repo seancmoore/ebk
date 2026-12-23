@@ -233,8 +233,10 @@
       fit(line) {
         let sum = 0, max = 0; const cells = [...line.children];
         cells.forEach((c) => { const v = $(".s-v", c).textContent, w = v.replace(/[.,]/g, "").length * 0.82 + (v.match(/[.,]/g) || []).length * 0.4; max = Math.max(max, w); sum += Math.max(w, $(".s-k", c).textContent.length * 0.2); });
-        line.classList.toggle("four", cells.length > 10 || cells.some((c) => /\w{12}/.test($(".s-k", c).textContent)));
         line.style.setProperty("--n", cells.length); line.style.setProperty("--sum", sum.toFixed(2)); line.style.setProperty("--max", max.toFixed(2));
+        // on a phone: five columns, or fewer when a label would run into the next box
+        line.classList.remove("four", "three");
+        for (const c of ["four", "three"]) { if (!cells.some((e) => $(".s-k", e).scrollWidth > $(".s-k", e).clientWidth)) break; line.classList.remove("four"); line.classList.add(c); }
       },
       // a new line: name covered, watch wound, scene lit
       round() {

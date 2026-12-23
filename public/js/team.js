@@ -129,7 +129,10 @@
   const SHELF = JSON.parse($("#shelf").textContent), BOOK = $("#book");
 
   const S = { rows: [], teamKey: "", group: "all", from: 0, to: 9999, q: "",
-              sortKey: "season", sortDir: -1 };
+              sortKey: "", sortDir: -1 };
+  // each tab opens on its headline stat, best first. (It used to open on the newest season, in file order.) Every column still sorts as it did
+  const HEAD = { nfl: { all: "fantasy_points_ppr", QB: "passing_yards", RB: "rushing_yards", WR: "receiving_yards", TE: "receiving_yards", DL: "def_sacks", LB: "tackles", DB: "def_interceptions" }, nba: { all: "pts", G: "pts", F: "pts", C: "pts" }, mlb: { all: "hr", H: "hr", P: "k" }, nhl: { all: "pts", F: "pts", D: "pts", G: "w" }, cfb: { all: "pyd", QB: "pyd", RB: "ryd", WR: "recyd", TE: "recyd", DL: "sk", LB: "tkl", DB: "tkl" }, soccer: { all: "goals", GK: "cs", DEF: "pts", MID: "goals", FWD: "goals" } }[SPORT];
+  S.sortKey = HEAD.all;
   let Y0 = 0, Y1 = 0, LABEL = {};
   const yl = (y) => LABEL[y] || String(y);
 
@@ -147,13 +150,25 @@
   function shut() {
     S.teamKey = new URLSearchParams(location.search).get("t") || "";
     const t = SHELF.t[S.teamKey]; if (!t) return;
-    cloth(document.body, t); const nm = LEAGUE.name(S.teamKey);
-    document.querySelectorAll("[data-name]").forEach((e) => { e.textContent = nm; });
+    cloth(document.body, t); const nm = (t[7] ? t[7] + " " : "") + LEAGUE.name(S.teamKey);
+    document.querySelectorAll("[data-full]").forEach((e) => { e.innerHTML = (t[7] ? `<span>${esc(t[7])}</span> ` : "") + esc(LEAGUE.name(S.teamKey)); });
     document.querySelectorAll("img[data-logo]").forEach((i) => { i.onerror = () => i.remove(); i.src = headLogo(LEAGUE.logo(S.teamKey)); i.hidden = false; });
     $("#loading").textContent = `Getting ${fmt(t[4])} player-seasons`;
     document.title = nm + " | Team Study | EBK";
     neighbours();
   }
+
+  // a long name gets smaller before it ever breaks inside a word
+  function fitName() {
+    document.querySelectorAll("[data-full]").forEach((e) => {
+      e.style.fontSize = ""; const cs = getComputedStyle(e), box = getComputedStyle(e.parentNode); if (!e.offsetWidth) return;
+      const max = e.tagName === "H1" ? e.clientWidth : e.parentNode.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight), c = fitName.c || (fitName.c = document.createElement("canvas").getContext("2d")), px = parseFloat(cs.fontSize);
+      c.font = `${cs.fontWeight} ${px}px ${cs.fontFamily}`; const w = Math.max(...e.textContent.split(" ").map((x) => c.measureText(x).width));
+      if (w > max - 2) e.style.fontSize = Math.floor(px * (max - 2) / w * 10) / 10 + "px";
+    });
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitName);
+  let fitTO = 0; addEventListener("resize", () => { clearTimeout(fitTO); fitTO = setTimeout(fitName, 120); });
 
   function stop(title, text, link, label) {
     const el = $("#loading"); BOOK.classList.add("is-stuck");
@@ -167,13 +182,13 @@
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = EBKD.inflate(await res.json());
       S.rows = data.players.filter((p) => LEAGUE.keyOf(p.team) === S.teamKey);
-      if (!S.rows.length) { stop("Unknown team", "There is no book by that code. Pick one off the shelf.", `/${SPORT}/teams`, "Back to the shelf"); return; }
+      if (!S.rows.length) { stop("Unknown team", "There is no book by that code. Pick one off the shelf.", `/${SPORT}/teams`, "All " + ({ cfb: "schools", soccer: "clubs" }[SPORT] || "teams")); return; }
       S.rows.forEach((r) => { if (r.seasonLabel) LABEL[r.season] = r.seasonLabel; });
       const seasons = S.rows.map((r) => r.season);
       Y0 = S.from = Math.min(...seasons); Y1 = S.to = Math.max(...seasons);
       buildHead();
       buildControls(Y0, Y1);
-      $("#content").hidden = false; $("#team-head").hidden = false; $("#tops").hidden = false;
+      $("#content").hidden = false; $("#team-head").hidden = false; $("#tops").hidden = false; fitName();
       render(); open();
     } catch (e) {
       stop("Couldn't load the pages", esc(e.message), location.href, "Try again");
@@ -191,7 +206,7 @@
   }
 
   function pick(g) {
-    if (g === S.group) return; S.group = g; S.sortKey = "season"; S.sortDir = -1;
+    if (g === S.group) return; S.group = g; S.sortKey = HEAD[g]; S.sortDir = -1;
     [...$("#pos-chips").children].forEach((c) => { const on = c.dataset.g === g; c.classList.toggle("active", on); c.setAttribute("aria-pressed", String(on)); if (on && c.scrollIntoView) { const p = $("#pos-chips"); p.scrollLeft = c.offsetLeft - 40; } });
     render(); turn();
   }
@@ -229,8 +244,9 @@
     const wrap = $(".table-wrap");
     wrap.addEventListener("scroll", () => {
       if (wrap.scrollTop + wrap.clientHeight > wrap.scrollHeight - 600) more();
-      wrap.classList.toggle("is-x", wrap.scrollLeft > 4);
+      wrap.classList.toggle("is-x", wrap.scrollLeft > 4); side();
     }, { passive: true });
+    $("#tb-more button").addEventListener("click", () => wrap.scrollBy({ left: Math.max(120, (wrap.clientWidth - $("#thead th").offsetWidth) * 0.8), behavior: MOVE ? "smooth" : "auto" }));
     $("#tbody").addEventListener("click", (e) => { const b = e.target.closest(".pname"); if (b) { seek(b.textContent); snd("click"); } });
     $("#top-list").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k; if (CFG.colsets[S.group].includes(k)) { S.sortKey = k; S.sortDir = -1; render(); } else seek(b.dataset.n); snd("click"); });
     scrub();
@@ -292,8 +308,13 @@
     if (!rows.length) { tbody.innerHTML = `<tr><td class="empty" colspan="${cols.length}">No players match these filters.</td></tr>`; hl(); return; }
     tbody.innerHTML = "";
     $(".table-wrap").scrollTop = 0;   // new order or filter starts at its top
-    more();
+    more(); inView();
   }
+
+  // more columns behind the right edge: the page fades there and an arrow walks you across
+  function side() { const w = $(".table-wrap"), m = $("#tb-more"); m.hidden = w.scrollWidth - w.clientWidth - w.scrollLeft < 6; if (!m.hidden) { m.style.top = w.offsetTop + "px"; m.style.height = w.clientHeight + "px"; m.style.left = w.offsetLeft + w.clientWidth - m.offsetWidth + "px"; } }
+  // on a phone the column you sorted by slides out from behind the edge
+  function inView() { const w = $(".table-wrap"), th = $("#thead .sort-asc, #thead .sort-desc"); if (!th || w.scrollWidth <= w.clientWidth + 1) return; const f = $("#thead th").offsetWidth, l = th.offsetLeft, r = l + th.offsetWidth; if (r > w.scrollLeft + w.clientWidth) w.scrollLeft = r - w.clientWidth; else if (l < w.scrollLeft + f && l > 0) w.scrollLeft = Math.max(0, l - f); }
 
   // Append the next batch of rows. Laying out all 400-1,200 rows on every
   // sort, filter or keystroke cost 1-4s on phones; the first batch fills the
@@ -318,6 +339,7 @@
   // the highlighter: one stroke down the column you sorted by
   let hlKey = "";
   function hl() {
+    side();
     const th = $("#thead th.sort-asc, #thead th.sort-desc"), h = $("#hl"); if (!th) return; const t = $(".tbl"); h.style.left = th.offsetLeft + "px"; h.style.width = th.offsetWidth + "px"; h.style.height = t.offsetHeight + "px";
     const k = S.group + S.sortKey; if (k !== hlKey) { hlKey = k; if (MOVE) { h.classList.remove("is-new"); void h.offsetWidth; h.classList.add("is-new"); } }
   }
@@ -342,15 +364,15 @@
   }
   function tops(rows) {
     const keys = S.group === "all" ? BEST_ALL : CFG.colsets[S.group].filter((k) => !NOT_BEST.test(k));
-    $("#top-list").innerHTML = keys.map((k) => { let b = null; rows.forEach((r) => { const v = val(r, k); if (v > 0 && (!b || v > val(b, k))) b = r; }); return b ? `<li><button type="button" data-k="${k}" data-n="${esc(b.name)}"><span>${WORDS[k]}</span><b>${fmt(val(b, k), CFG.dec[k] || 0)}</b><em>${esc(b.name)}, ${b.seasonLabel || b.season}</em></button></li>` : ""; }).join("");
+    $("#top-list").innerHTML = keys.map((k) => { let b = null; rows.forEach((r) => { if (k === "cs" && S.group === "all" && r.grp !== "GK") return; const v = val(r, k); if (v > 0 && (!b || v > val(b, k))) b = r; }); return b ? `<li><button type="button" data-k="${k}" data-n="${esc(b.name)}"><span>${WORDS[k]}</span><b>${fmt(val(b, k), CFG.dec[k] || 0)}</b><em>${esc(b.name)}, ${b.seasonLabel || b.season}</em></button></li>` : ""; }).join("");
     $("#tops").classList.toggle("is-empty", !$("#top-list").children.length);
   }
 
   /* ---------- the gap on the shelf, and the books either side of it ---------- */
   function neighbours() {
     const g = SHELF.g.find((x) => x[1].includes(S.teamKey)); if (!g) return; const lo = Math.min(...Object.values(SHELF.t).map((t) => t[4])), hi = Math.max(...Object.values(SHELF.t).map((t) => t[4]));
-    $("#near-h").textContent = g[0]; $("#near").innerHTML = g[1].map((k) => { const t = SHELF.t[k], w = Math.round(56 + 22 * (hi > lo ? (t[4] - lo) / (hi - lo) : 0.5)), h = 84 + [...k].reduce((a, b) => (a * 31 + b.charCodeAt(0)) >>> 0, 7) % 9, n = LEAGUE.name(k), f = t[5];
-      return k === S.teamKey ? `<li class="gap" style="--w:${w}px" aria-hidden="true"></li>` : `<li style="--w:${w}px;--h:${h}%;--c:#${t[0]};--i:#${t[1]};--d:#${t[2] || t[1]};--f:${f}"><a class="bk" href="/${SPORT}/team?t=${encodeURIComponent(k)}"><img src="${esc(LEAGUE.logo(k))}" alt="" width="64" height="64" loading="lazy"><b>${esc(n)}</b></a></li>`; }).join("");
+    $("#near-h").textContent = g[0]; $("#near").innerHTML = g[1].map((k) => { const t = SHELF.t[k], w = Math.round(56 + 22 * (hi > lo ? (t[4] - lo) / (hi - lo) : 0.5)), h = 84 + [...k].reduce((a, b) => (a * 31 + b.charCodeAt(0)) >>> 0, 7) % 9, n = t[6] ? esc(t[6][0]) + " <br>" + esc(t[6][1]) : esc(LEAGUE.name(k)), f = t[5];
+      return k === S.teamKey ? `<li class="gap" style="--w:${w}px" aria-hidden="true"></li>` : `<li style="--w:${w}px;--h:${h}%;--c:#${t[0]};--i:#${t[1]};--d:#${t[2] || t[1]};--f:${f[0]};--g:${f[1]};--e:${f[2]}"><a class="bk" href="/${SPORT}/team?t=${encodeURIComponent(k)}"><img src="${esc(LEAGUE.logo(k))}" alt="" width="64" height="64" loading="lazy"><b>${n}</b></a></li>`; }).join("") + '<li class="end" aria-hidden="true"></li>';
     $("#near").addEventListener("error", (e) => { if (e.target.tagName === "IMG") e.target.remove(); }, true);
     $("#shelf-sec").hidden = false;
   }
