@@ -169,21 +169,23 @@
     return G;
   }
 
-  /* a headshot, else our own dark figure. MLB sends a grey stand-in when a photo is missing: photo() asks without it,
-     so it comes back as missing. It also keeps a blue home plate as the photo of some players: plate() knows it by its corners. */
+  /* a headshot, else our own dark figure. MLB answers with a stand-in when a photo is missing (a flat grey figure), and with
+     a blue home plate for some players. The address keeps the stand-in, so a missing photo is never a 404; stand() knows both by their pixels. */
   var WHO = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 206"><path d="M8 224c2-48 22-64 58-74 10-3 12-9 11-18-14-12-21-30-21-52C56 42 74 18 100 18s44 24 44 62c0 22-7 40-21 52-1 9 1 15 11 18 36 10 56 26 58 74z" fill="#141d19" stroke="#f7f1e3" stroke-width="5"/></svg>');
-  var OLD = "/headshot/67/current.png", CUT = "/headshot/silo/current.png";      // MLB: the same photo cut out, then the one with the grey wall
-  function photo(url, w) { return url && (window.EBKD && EBKD.img ? EBKD.img(url, w) : url).replace("/d_people:generic:headshot:67:current.png", "").replace(OLD, CUT); }
-  function plate(img) {
+  var OLD = ["d_people:generic:headshot:67:current.png", "/headshot/67/current.png"], CUT = ["d_people:generic:headshot:silo:current.png", "/headshot/silo/current.png"];      // MLB: the same photo cut out, then the one with the grey wall
+  function photo(url, w) { return url && (window.EBKD && EBKD.img ? EBKD.img(url, w) : url).replace(OLD[0], CUT[0]).replace(OLD[1], CUT[1]); }
+  function stand(img) {
     try {
-      var c = document.createElement("canvas"), x = c.getContext("2d"), d, i; c.width = c.height = 10; x.drawImage(img, 0, 0, 10, 10); d = x.getImageData(0, 0, 10, 10).data;
-      for (i = 0; i < 4; i++) { var p = [0, 9, 90, 99][i] * 4; if (d[p] > 90 || d[p + 2] < d[p] + 35) return false; } return true;
-    } catch (e) { return false; }
+      var c = document.createElement("canvas"), x = c.getContext("2d"), d, i, p, m; c.width = c.height = 20; x.drawImage(img, 0, 0, 20, 20); d = x.getImageData(0, 0, 20, 20).data;
+      for (i = 0; i < 4; i++) { p = [0, 19, 380, 399][i] * 4; if (d[p + 3] < 200 || d[p] > 90 || d[p + 2] < d[p] + 25) break; } if (i === 4) return "plate";
+      for (i = 0, m = (8 * 20 + 10) * 4; i < 5; i++) { p = [[10, 8], [10, 12], [8, 10], [12, 10], [10, 19]][i]; p = (p[1] * 20 + p[0]) * 4; if (d[p + 3] < 150 || Math.abs(d[p] - d[p + 1]) > 4 || Math.abs(d[p] - d[p + 2]) > 4 || Math.abs(d[p] - d[m]) > 5) return ""; } return "figure";
+    } catch (e) { return ""; }
   }
   function face(img, url) {
     function none() { img.onerror = img.onload = null; img.removeAttribute("crossorigin"); img.classList.add("is-sil"); img.src = WHO; }
+    function next() { if (img.src.indexOf(CUT[1]) > 0) img.src = url.replace(CUT[0], OLD[0]).replace(CUT[1], OLD[1]); else none(); }
     img.classList.remove("is-sil"); if (!url) return none();
-    img.onerror = function () { if (img.src.indexOf(CUT) > 0) img.src = url.replace(CUT, OLD); else none(); }; if (/mlbstatic/.test(url)) { img.crossOrigin = "anonymous"; img.onload = function () { if (plate(img)) none(); }; } img.src = url;
+    img.onerror = next; if (/mlbstatic/.test(url)) { img.crossOrigin = "anonymous"; img.onload = function () { var k = stand(img); if (k === "plate") none(); else if (k) next(); }; } img.src = url;
   }
 
   /* chalk tallies, five to a bundle: draws n of them from x to the right, between two lines */

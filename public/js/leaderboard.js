@@ -65,7 +65,7 @@
   function parts(n) { return String(n).replace(/([a-z])([A-Z0-9])/g, "$1\u200b$2").replace(/([_.\-])/g, "$1\u200b"); }
   function soft(n) { return esc(parts(n)); }
   function banner(r, i, d, uid) {
-    if (!r) return '<div class="cl"><p class="ml">' + PLACE[i] + " is open</p></div>"; var isMe = uid && r.uid === uid, v = num(d.of(r));
+    if (!r) return '<div class="cl"><span class="pl">' + PLACE[i] + '</span><p class="ml">is open</p></div>'; var isMe = uid && r.uid === uid, v = num(d.of(r));
     return '<div class="cl"><span class="pl">' + PLACE[i] + '</span><div class="nm" data-fit><span>' + soft(r.name || "Player") + (isMe ? '<em class="you" style="font-style:normal">You</em>' : "") + '</span></div><b class="nu" data-len="' + v.length + '">' + v + '</b><p class="ml">' + esc($("#metric").textContent) + (catSel.value === "plays" ? "" : "<span>" + plays(r) + "</span>") + "</p>" + flag(r, isMe) + "</div>";
   }
   function fit() {
@@ -88,10 +88,10 @@
   }
   function playLink() {
     if (want.game && want.game !== "plays") { var s = want.sport || sportSel.value; return ["/" + s + "/" + want.game, "Play " + GAME[want.game]]; }
-    if (want.sport) return ["/" + want.sport, "Pick " + ({ nfl: "an NFL", nba: "an NBA", mlb: "an MLB", nhl: "an NHL", cfb: "a college", soccer: "a Premier League" })[want.sport] + " game"];
+    if (want.sport) return ["/" + want.sport, ({ cfb: "College" }[want.sport] || NAME[want.sport]) + " games"];
     var t = null; try { t = EBKDaily.sportOn(EBKDaily.etDate()); } catch (e) {} return ["/" + (t || "nba") + "/player-grid", "Play today’s grid"];
   }
-  function say(h, p, acts) { mine.innerHTML = "<h2>" + h + "</h2>" + (p ? "<p>" + p + "</p>" : "") + (acts ? '<div class="acts">' + acts + "</div>" : ""); if (window.EBKLooks && EBKLooks.dress) EBKLooks.dress(mine); }
+  function say(h, p, acts, link) { mine.innerHTML = "<h2>" + h + "</h2>" + (p ? '<div class="ln"><p>' + p + "</p>" + (link || "") + "</div>" : "") + (acts ? '<div class="acts">' + acts + "</div>" : ""); if (window.EBKLooks && EBKLooks.dress) EBKLooks.dress(mine); }
   function stand(rows, d, uid) {
     var L = playLink(), play = '<a class="btn-main" href="' + L[0] + '">' + L[1] + "</a>", i = uid ? rows.findIndex(function (r) { return r.uid === uid; }) : -1, n = rows.length;
     if (!n) return say("No scores here yet", "The first run on this board hangs in the middle.", play);
@@ -100,7 +100,7 @@
     var v = d.of(rows[i]), up = rows[i - 1], dn = rows[i + 1], t;
     if (i) { var g = Number(d.of(up)) - Number(v); t = g > 0 ? num(g) + " behind " + esc(up.name || "Player") + " in " + nth(i) + "." : "Level with " + esc(up.name || "Player") + " in " + nth(i) + "."; }
     else t = dn ? (Number(v) - Number(d.of(dn)) > 0 ? esc(dn.name || "Player") + " is " + num(v - d.of(dn)) + " back." : esc(dn.name || "Player") + " is level with you.") : "Nobody else is on it yet.";
-    say("You are " + nth(i + 1) + " with " + num(v), t, (i > 2 ? '<button type="button" class="btn-second" data-me>Find my row</button>' : "") + play);
+    say("You are " + nth(i + 1) + " with " + num(v), t, play, i > 2 ? '<button type="button" class="link-quiet" data-me>Find my row</button>' : "");
   }
   function fail() {
     pod.removeAttribute("aria-busy"); mine.removeAttribute("aria-busy"); status.textContent = ""; tw.hidden = true; res.classList.add("alone"); pod.innerHTML = [1, 0, 2].map(function (i) { return '<li class="b' + (i + 1) + ' open"><div class="cl"></div></li>'; }).join("");

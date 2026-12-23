@@ -249,3 +249,6 @@ html[data-look="c"] .lk-num { font: 800 1em/.8 var(--font-num); letter-spacing: 
 
 /* the header between 1181 and 1380 px: the Daily Slate is a game, so it keeps its place and the Dashboard steps back (it is in the account menu, the phone menu and the footer) */
 @media (max-width: 1380px) and (min-width: 1181px) { html[data-look] body.home .home-nav .nav-w { display: inline-flex; } html[data-look] body.home .site-header .ebk-nav > a[href="/dashboard"] { display: none; } }
+
+/* the signed-in name in the header is a plain nav word, not a capsule */
+html[data-look] .ebk-nav a.ebk-user, html[data-look] .ebk-nav a.ebk-user:hover { min-height: 44px; border: 0; border-radius: 0; background: none; box-shadow: none; } html[data-look] .ebk-nav a.ebk-user:hover .nm { text-decoration: underline 2px; text-underline-offset: 5px; }
