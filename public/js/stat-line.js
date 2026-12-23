@@ -1,5 +1,6 @@
 /* EBK · Guess the Stat Line — name the player from a mystery season's numbers.
-   Sport-aware via <body data-sport>. */
+   Sport-aware via <body data-sport>. The rules, the clock and the bests are here; what you see is
+   `view` below, games-v2.js (window.EBKG) and /css/games-v2.css. */
 (() => {
   "use strict";
   const $ = (s, r = document) => r.querySelector(s);
@@ -117,63 +118,31 @@
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const sideOf = (g) => CFG.sides[g] || "all";
   const decOf = (k) => CFG.dec[k] || 0;
-  const posName = (p) => CFG.posNames[p] || p;
+  const posName = (p) => CFG.posNames[p] || (p === "NA" ? "" : p);     // some rows carry no position
 
-  // ---- presentation: LED scoreboard digits (EBKKit, /js/ebk-kit.js) ----
-  const pad2 = (v) => (+v < 10 ? "0" : "") + v;
-  function led(el, v) {
-    if (!el) return;
-    if (window.EBKKit) EBKKit.seg(el, pad2(v), String(v)); else el.textContent = v;
-  }
-  const segHTML = (str) => (window.EBKKit ? '<span class="k-seg" aria-hidden="true">' + EBKKit.seg7(str) + "</span>" : str);
+  const NAME = { nfl: "NFL", nba: "NBA", mlb: "MLB", nhl: "NHL", cfb: "College football", soccer: "Premier League" }[SPORT];
   function seasonBadge(exact) {
     const el = $("#season-badge"), m = S.mystery;
-    if (exact) {
-      const y = CFG.seasonFmt(m.season);
-      el.className = "season-badge exact";
-      el.innerHTML = segHTML(y) + '<span class="k-sr">' + y + "</span>";
-    } else {
-      const a = CFG.seasonFmt(S.range[0]), b = CFG.seasonFmt(S.range[1]);
-      el.className = "season-badge";
-      el.innerHTML = segHTML(a) + '<span class="to" aria-hidden="true">to</span>' + segHTML(b) +
-        '<span class="k-sr">Sometime between ' + a + " and " + b + "</span>";
-    }
+    const a = CFG.seasonFmt(S.range[0]), b = CFG.seasonFmt(S.range[1]);
+    el.className = "sl-season" + (exact ? " exact" : "");
+    el.innerHTML = exact ? CFG.seasonFmt(m.season) : `<span>${a}</span> to <span>${b}</span>`;
   }
-  // the club logo sits on a small coin with a light halo, so dark marks
-  // (Yankees navy, Spurs black) stay visible on the navy card
-  const teamLine = (m) => `<span class="t-coin" aria-hidden="true"><img class="tlogo" src="${LEAGUE.logo(m.team)}" alt="" onerror="this.remove()" /></span><span>${LEAGUE.name(m.team)}</span>`;
+  const teamLine = (m) => `<img class="tlogo" src="${LEAGUE.logo(m.team)}" alt="" onerror="this.remove()" /><span>${LEAGUE.name(m.team)}</span>`;
 
   const EXACT_REVEALS = 5;
   const ROUND_MS = 7000;                // per-round clock; timeout ends the run
 
   // ---- round timer ----
-  let rtTO = null, rtLowTO = null, rtEl = null;
-  function rtBar() {
-    if (rtEl) return rtEl;
-    rtEl = document.createElement("div");
-    rtEl.className = "round-timer";
-    rtEl.innerHTML = '<div class="fill"></div>';
-    $("#game").prepend(rtEl);
-    return rtEl;
-  }
+  let rtTO = null, rtTick = null;
   function rtStart() {
-    const fill = $(".fill", rtBar());
-    clearTimeout(rtTO); clearTimeout(rtLowTO);
-    fill.classList.remove("low");
-    fill.style.transition = "none";
-    fill.style.transform = "scaleX(1)";
-    void fill.offsetWidth;
-    fill.style.transition = `transform ${ROUND_MS}ms linear`;
-    fill.style.transform = "scaleX(0)";
-    rtLowTO = setTimeout(() => { if (!S.locked) fill.classList.add("low"); }, ROUND_MS - 2500);
+    clearTimeout(rtTO); clearInterval(rtTick);
+    const t0 = performance.now();
+    view.clock(0);
+    rtTick = setInterval(() => { if (!S.locked) view.clock(Math.min(1, (performance.now() - t0) / ROUND_MS)); }, 100);
     rtTO = setTimeout(timeUp, ROUND_MS);
   }
   function rtStop() {
-    clearTimeout(rtTO); clearTimeout(rtLowTO);
-    if (!rtEl) return;
-    const fill = $(".fill", rtEl);
-    fill.style.transition = "none";
-    fill.style.transform = getComputedStyle(fill).transform;
+    clearTimeout(rtTO); clearInterval(rtTick);
   }
 
   function timeUp() {
@@ -184,15 +153,26 @@
     ebkRecord(S.score);
     [...$("#options").children].forEach((b, i) => {
       b.disabled = true;
-      if (S.options[i].id === S.answerId) b.classList.add("correct");
+      if (S.options[i].id === S.answerId) b.classList.add("is-right");
     });
     $("#lifelines").hidden = true;
     const banner = $("#banner");
     banner.textContent = "Time's up. Run over.";
     banner.className = "banner bad";
+    view.clock(1);
     showReveal(S.mystery);
+    view.told("time");
     addBtn("New run", "primary", newRun);
-    addBtn("Back to EBK", "ghost", () => (location.href = "/" + SPORT));
+    endSoon();
+  }
+
+  // the last line stays up for a moment (a tap or a key cuts it short), then the result takes the page
+  let endTO = 0, toldAt = 0;
+  function endSoon() {
+    const m = S.mystery;
+    toldAt = performance.now();
+    clearTimeout(endTO);
+    endTO = setTimeout(() => { if (S.locked && S.mystery === m) view.over(m); }, 1900);
   }
 
   // cache the reveal photo so it never pops in late
@@ -213,6 +193,77 @@
     exactLeft: EXACT_REVEALS, exactShown: false, range: [CFG.yMin, CFG.yMax], options: [],
   };
 
+  // ---- everything drawn ----
+  // The sheet lies at the near edge of the ground and the ball sits on the name. The answer throws the
+  // ball off it (in the page first, then the ball of the live floor takes over), which uncovers the name.
+  const view = (() => {
+    const K = window.EBKG, app = $("#app"), ball = $("#ball"), watch = $("#watch");
+    const CAMS = {
+      nba: [[[0, 3.6, 4.8], [0, -0.05, -11], 0.80], [[0, 5, 3.6], [0, -1.2, -11], 0.90]],
+      nhl: [[[0, 4.6, -2.7], [0, 0.1, -11], 0.80], [[0, 5, -1.2], [0, -1.48, -11], 0.90]],
+      nfl: [[[0, 3.6, 3.05], [0, 1.8, -11], 0.80], [[0, 3.6, 5], [0, -1.1, -11], 0.90]],
+      cfb: [[[0, 3.6, 3.05], [0, 1.35, -11], 0.80], [[0, 3.6, 5], [0, -1.1, -11], 0.90]],
+      mlb: [[[0, 3.6, 2.0], [0, -1.5, -11], 0.80], [[0, 5, 4.4], [0, -3.4, -11], 0.90]],
+      soccer: [[[0, 3.6, -0.3], [0, 0.85, -11], 0.80], [[0, 5, 3.45], [0, -0.9, -11], 0.90]],
+    }[SPORT];
+    // where the thrown ball enters the picture
+    const FROM = { nba: [0, 1.5, -6], nhl: [0, 0.05, -9.6], nfl: [0, 0.4, -8.6], cfb: [0, 0.4, -8.6], mlb: [0, 1.7, -4.2], soccer: [0, 0.3, -10.4] }[SPORT];
+    let live = null; const lit = new Promise((r) => { live = r; });
+    const G = K.stage($("#ground"), SPORT, { ready: () => live(), cams: { sl: CAMS }, camera: "sl", app, board: "#board", ball: false, tee: false, layout: () => paint() });
+    G.floor.on("land", () => G.floor.ball.hide());
+    let flight = null, best = 0;
+
+    function paint() { G.paint("sl", G.tall() && innerHeight > 720 ? [...document.querySelectorAll(".sl-hud b, .sl-hud span")] : []); }
+    function cover() { if (flight) flight.cancel(); flight = null; ball.hidden = false; }
+    function off(how) {
+      const F = G.floor.F, b = G.floor._b, act = how === "right" ? "right" : "wrong";
+      if (!G.live || !K.moves() || !F || !b) { ball.hidden = true; G.floor.ball.show(); G.floor.play(act); return; }
+      const g = $("#ground").getBoundingClientRect(), r = ball.getBoundingClientRect(), p = F.project(FROM), e = F.project([FROM[0] + F.S.ballR, FROM[1], FROM[2]]), k = Math.max(0.12, 2 * (e.x - p.x) / r.width);
+      const dx = g.left + p.x - (r.left + r.width / 2), dy = g.top + p.y - (r.top + r.height / 2);
+      flight = ball.animate([{ transform: "none" }, { transform: `translate(${dx}px, ${dy}px) scale(${k}) rotate(-200deg)` }], { duration: 150, easing: "cubic-bezier(.3,.2,.7,1)", fill: "forwards" });
+      setTimeout(() => { ball.hidden = true; G.floor.ball.show(); b.mode = "rest"; b.goTo = null; b.p[0] = FROM[0]; b.p[1] = FROM[1]; b.p[2] = FROM[2]; G.floor.play(act); }, 140);
+    }
+    return {
+      G, paint,
+      // the first sheet waits for the ground (never more than 1.6 s), so the clock does not run on an empty page
+      ready: () => Promise.race([lit, new Promise((r) => setTimeout(r, 1600))]),
+      run() { best = S.best; G.floor.heat(0); if (window.EBKFX) try { EBKFX.streak(0, { scene: true, silent: true }); } catch (e) {} },
+      best: () => best,
+      // the numbers share the width of the sheet by their own length
+      fit(line) {
+        let sum = 0, max = 0; const cells = [...line.children];
+        cells.forEach((c) => { const v = $(".s-v", c).textContent, w = v.replace(/[.,]/g, "").length * 0.82 + (v.match(/[.,]/g) || []).length * 0.4; max = Math.max(max, w); sum += Math.max(w, $(".s-k", c).textContent.length * 0.2); });
+        line.classList.toggle("four", cells.length > 10 || cells.some((c) => /\w{12}/.test($(".s-k", c).textContent)));
+        line.style.setProperty("--n", cells.length); line.style.setProperty("--sum", sum.toFixed(2)); line.style.setProperty("--max", max.toFixed(2));
+      },
+      // a new line: name covered, watch wound, scene lit
+      round() {
+        if (app.classList.contains("dp-over")) { app.classList.remove("dp-over"); $("#over").hidden = true; const o = $("#over"); if (o._rz) { o._rz.destroy(); o._rz = null; } const nr = $("#next-row"); if (nr && !nr.classList.contains("sl-next")) { nr.id = ""; document.querySelector(".sl-next").id = "next-row"; } }
+        $("#game").hidden = false; cover(); app.classList.remove("is-told"); G.floor.ball.hide(); G.floor.light(1); G.board(S.score || "", ""); paint();
+        const sh = $(".sl-sheet"); if (K.moves() && sh.animate && !document.hidden) sh.animate([{ transform: "translateY(46px) rotate(.8deg)", opacity: 0.2 }, { transform: "none", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.2,.9,.3,1)" });
+      },
+      clock(k) { watch.style.setProperty("--k", k); const n = Math.max(0, Math.ceil(ROUND_MS / 1000 * (1 - k))), b = $("b", watch); if (+b.textContent !== n) { b.textContent = n; if (n && n <= 3 && k) sfx("click"); watch.classList.toggle("low", n <= 2); if (k) G.floor.light(1 - 0.4 * k); } },
+      told(how) {
+        app.classList.add("is-told"); off(how);
+        const right = how === "right";
+        if (window.EBKFX) try { EBKFX[right ? "right" : "wrong"](null, { silent: true }); if (right) EBKFX.streak(S.score, { scene: true, silent: true }); } catch (e) {}
+        if (right) { G.floor.heat(S.score >= 10 ? 5 : S.score >= 7 ? 4 : S.score >= 5 ? 3 : S.score >= 3 ? 2 : 1); G.board(S.score, "right"); paint(); }
+      },
+      over(m) {
+        app.classList.add("dp-over"); $("#game").hidden = true; $("#over").hidden = false; G.board("");
+        const r = K.result($("#over"), {
+          game: "stat-line", sport: SPORT, score: S.score, max: null, best: S.best, isBest: S.score > best, prev: best || undefined, unit: "in a row", onReplay: newRun,
+          shareText: `EBK Guess the Stat Line, ${NAME}: ${S.score} in a row.\nhttps://eliteballknowledge.web.app/${SPORT}/stat-line`,
+        });
+        const d = document.createElement("div"); d.className = "hl-last";
+        d.innerHTML = `<p>The line that ended it was</p><p class="sl-was"><b>${K.esc(m.name)}</b> ${CFG.seasonFmt(m.season)} ${K.esc(LEAGUE.name(m.team))}</p>`;
+        r.el.querySelector(".rz-say").appendChild(d);
+        document.querySelector(".sl-next").id = ""; r.el.querySelector(".rz-next").id = "next-row";
+        const a = document.createElement("a"); a.className = "link-quiet"; a.href = "/" + SPORT; a.textContent = "All " + NAME + " games"; r.el.querySelector(".rz-more").insertBefore(a, r.el.querySelector(".rz-save"));
+      },
+    };
+  })();
+
   const getBest = () => { try { return +localStorage.getItem(BEST_KEY) || 0; } catch { return 0; } };
   const setBest = (v) => { try { localStorage.setItem(BEST_KEY, v); } catch {} };
   const isNotable = (p) => CFG.notable.some(([k, thr]) => (p.stats[k] || 0) >= thr);
@@ -223,6 +274,8 @@
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = EBKD.inflate(await res.json());
       S.players = data.players;
+      // the first season on file, not a typed-in year: MLB starts in 1990 and the NHL in 1979-80
+      CFG.yMin = S.players.reduce((y, p) => Math.min(y, p.season), CFG.yMin);
       for (const p of S.players) {
         if (!p.id) continue;
         const grp = p.grp || p.pos;
@@ -237,17 +290,20 @@
       for (const b of S.byId.values()) (S.sideIndex[sideOf(b.grp)] = S.sideIndex[sideOf(b.grp)] || []).push(b);
       S.notable = S.players.filter(isNotable);
       S.best = getBest();
-      led($("#best"), S.best);
+      $("#best").textContent = S.best;
+      await view.ready();
       $("#loading").hidden = true;
       $("#game").hidden = false;
       try { window.EBKA && EBKA.send("start"); } catch (e) {}
       newRun();
     } catch (e) {
-      $("#loading").textContent = "Couldn't load player data. " + e.message;
+      const band = $("#loading");
+      band.hidden = false;
+      EBKG.fail(band, "The sheet didn’t load.", load);
     }
   }
 
-  function newRun() { S.score = 0; S.exactLeft = EXACT_REVEALS; led($("#score"), 0); nextRound(); }
+  function newRun() { S.score = 0; S.exactLeft = EXACT_REVEALS; view.run(); $("#score").textContent = 0; nextRound(); }
 
   function seasonRange(season) {
     const W = 3;
@@ -274,6 +330,7 @@
   }
 
   function nextRound() {
+    clearTimeout(endTO);
     S.mystery = rand(S.notable);
     S.answerId = S.mystery.id;
     S.exactShown = false;
@@ -282,6 +339,7 @@
     S.options = pickOptions(S.mystery);
     preloadImg(photo(S.mystery.headshot));           // reveal photo, ahead of time
     render();
+    view.round();
     rtStart();
   }
 
@@ -292,28 +350,31 @@
     seasonBadge(S.exactShown);
 
     // CFB and soccer sources carry no games count (always 0): skip the row
-    const rows = m.games ? [`<div class="s-cell g"><div class="s-k">Games</div><div class="s-v">${m.games}</div></div>`] : [];
+    const rows = m.games ? [`<div class="s-cell g"><div class="s-v">${m.games}</div><div class="s-k">Games</div></div>`] : [];
     for (const [k, label] of CFG.display) {
       if (m.stats[k] == null) continue;
-      rows.push(`<div class="s-cell${+m.stats[k] ? "" : " z"}"><div class="s-k">${label}</div><div class="s-v">${fmt(m.stats[k], decOf(k))}</div></div>`);
+      rows.push(`<div class="s-cell${+m.stats[k] ? "" : " z"}"><div class="s-v">${fmt(m.stats[k], decOf(k))}</div><div class="s-k">${label}</div></div>`);
     }
     $("#statline").innerHTML = rows.join("");
+    view.fit($("#statline"));
 
     $("#lifelines").hidden = false;
     const eb = $("#reveal-exact");
-    if (S.exactShown) { eb.disabled = true; eb.textContent = "Exact season shown"; }
-    else if (S.exactLeft <= 0) { eb.disabled = true; eb.textContent = "No exact reveals left"; }
-    else { eb.disabled = false; eb.innerHTML = `Reveal exact season <span class="k-mled y">${S.exactLeft}</span><span class="k-sr"> left</span>`; }
+    if (S.exactShown) { eb.disabled = true; eb.textContent = "That is the season"; }
+    else if (S.exactLeft <= 0) { eb.disabled = true; eb.textContent = "No season hints left"; }
+    else { eb.disabled = false; eb.textContent = `Show the exact season (${S.exactLeft} left)`; }
 
     const ol = $("#options");
     ol.innerHTML = "";
     for (const o of S.options) {
       const b = document.createElement("button");
-      b.className = "opt";
-      b.textContent = o.name;
-      b.addEventListener("click", () => guess(o.id, b));
+      b.type = "button";
+      b.className = "answer pick";
+      b.innerHTML = `<span class="lb">${EBKG.esc(o.name)}</span>`;
+      b.addEventListener("click", (e) => { e.stopPropagation(); guess(o.id, b); });
       ol.appendChild(b);
     }
+    EBKG.dress(ol);
     $("#banner").textContent = ""; $("#banner").className = "banner";
     $("#reveal").hidden = true;
     $("#next-row").hidden = true; $("#next-row").innerHTML = "";
@@ -327,32 +388,31 @@
     const m = S.mystery;
     [...$("#options").children].forEach((b, i) => {
       b.disabled = true;
-      if (S.options[i].id === S.answerId) b.classList.add("correct");
-      else if (b === btn) b.classList.add("wrong");
+      if (S.options[i].id === S.answerId) b.classList.add("is-right");
+      else if (b === btn) b.classList.add("is-wrong");
     });
     $("#lifelines").hidden = true;
     sfx(correct ? "correct" : "wrong");
     const banner = $("#banner");
     if (correct) {
       S.score += 1;
-      const sc = $("#score"); led(sc, S.score);
-      sc.classList.remove("pop"); void sc.offsetWidth; sc.classList.add("pop");
-      if (S.score > S.best) { S.best = S.score; setBest(S.best); led($("#best"), S.best); }
+      $("#score").textContent = S.score;
+      if (S.score > S.best) { S.best = S.score; setBest(S.best); $("#best").textContent = S.best; }
       banner.textContent = "Correct!"; banner.className = "banner good";
-      showReveal(m); addBtn("Next player ›", "primary", nextRound);
+      showReveal(m); view.told("right"); addBtn("Next player", "primary", nextRound); toldAt = performance.now();
     } else {
       ebkRecord(S.score);
       banner.textContent = "Wrong!"; banner.className = "banner bad";
-      showReveal(m); addBtn("New run", "primary", newRun);
+      showReveal(m); view.told("wrong"); addBtn("New run", "primary", newRun);
+      endSoon();
     }
-    addBtn("Back to EBK", "ghost", () => (location.href = "/" + SPORT));
   }
 
   function showReveal(m) {
     const r = $("#reveal");
-    const img = `<img alt="" src="${photo(m.headshot) || "/img/avatar.svg"}" onerror="this.onerror=null;this.src='/img/avatar.svg'" />`;
-    r.innerHTML = `${img}<div class="pr-name">${m.name}</div>` +
-      `<div class="pr-meta">${CFG.seasonFmt(m.season)} · ${LEAGUE.name(m.team)} · ${posName(m.pos)}</div>`;
+    r.innerHTML = `<img alt="" /><p class="pr-name">${EBKG.esc(m.name)}</p><p class="pr-meta">${posName(m.pos)}</p>`;
+    r.classList.toggle("is-long", m.name.length > 20);
+    EBKG.face($("img", r), photo(m.headshot), LEAGUE.logo(m.team));
     r.hidden = false;
     seasonBadge(true);
     $("#team-line").innerHTML = teamLine(m);
@@ -361,9 +421,27 @@
   function addBtn(label, kind, fn) {
     const row = $("#next-row"); row.hidden = false;
     const b = document.createElement("button");
-    b.className = "gbtn " + kind; b.textContent = label;
-    b.addEventListener("click", fn); row.appendChild(b);
+    b.type = "button";
+    b.className = "btn-second"; b.textContent = label;
+    b.addEventListener("click", (e) => { e.stopPropagation(); fn(); }); row.appendChild(b);
+    EBKG.dress(row);
+    if (matchMedia("(pointer: fine)").matches) b.focus({ preventScroll: true });
   }
+
+  // quick hands: 1 to 4 answer, E shows the season, and once a line is told any tap or key moves on
+  function goOn() {
+    if (!S.locked || app0.classList.contains("dp-over") || performance.now() - toldAt < 280) return;
+    if (S.mystery && $("#banner").classList.contains("good")) nextRound(); else { clearTimeout(endTO); view.over(S.mystery); }
+  }
+  const app0 = $("#app");
+  $("#game").addEventListener("click", (e) => { if (!e.target.closest("a")) goOn(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || $("#game").hidden || document.documentElement.classList.contains("menu-open")) return;
+    const k = "1234".indexOf(e.key);
+    if (!S.locked && k >= 0 && e.key.length === 1) { e.preventDefault(); $("#options").children[k].click(); }
+    else if (!S.locked && /^e$/i.test(e.key)) $("#reveal-exact").click();
+    else if (S.locked && /^(Enter| |ArrowRight|[1-4])$/.test(e.key)) { e.preventDefault(); goOn(); }
+  });
 
   $("#reveal-exact").addEventListener("click", () => {
     if (S.locked || S.exactShown || S.exactLeft <= 0) return;

@@ -2,10 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js?v=r1"></script>
-  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
+  <script src="/js/ebk-loader.js?v=r3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0e1c" />
+  <meta name="theme-color" content="#0c1613" />
   <meta name="description" content="Deep Cut: one deep ball-knowledge question a day, across every sport. Three guesses. An EBK daily." />
   <title>Deep Cut · EBK</title>
   <link rel="canonical" href="https://eliteballknowledge.web.app/deep-cut" />
@@ -25,104 +24,133 @@
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css?v=r1" />
-  <link rel="stylesheet" href="/css/ebk-kit.css?v=r1" />
-  <script src="/js/ebk-kit.js?v=r1"></script>
-  <link rel="stylesheet" href="/css/game-common.css?v=r1" />
-  <link rel="stylesheet" href="/css/deep-cut.css?v=r1" />
+  <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/data/deep-cuts.json" as="fetch" crossorigin />
+  <link rel="preload" href="/img/home/snow.webp" as="image" />
+  <link rel="stylesheet" href="/css/base.css?v=r2" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=r18" />
+  <link rel="stylesheet" href="/css/looks.css?v=r17" />
+  <link rel="stylesheet" href="/css/ebk-result.css?v=r1" />
+  <link rel="stylesheet" href="/css/deep-cut.css?v=r2" />
+  <script src="/js/looks.js?v=r17"></script>
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body class="dcut k2">
-  <div class="gpage">
-    <header class="gtop">
-      <a class="gbrand" href="/" aria-label="EBK home"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span></a>
-      <a class="ghome" href="/">&larr; <b>Home</b></a>
-      <div class="gname dc-gname"><span class="k-kick">Daily <i>Every sport</i></span><p class="gtitle">Deep Cut</p></div>
-    </header>
+<body class="home dcut">
 
-    <main class="gwrap dc-wrap">
-      <section class="k-hero dc-hero">
-        <div class="k-hero-t">
-          <span class="k-kick">Deep Cut <i>No.</i> <span class="dc-no" id="dc-no"></span></span>
-          <h1 class="grad-head" data-grad="ice" data-reveal>Today's <em>cut</em></h1>
-          <p class="t-lead" data-reveal style="--i:1">One deep question, any sport. Three guesses.</p>
-        </div>
-        <div class="k-hero-side" data-reveal style="--i:2">
-          <div class="k-board dc-board">
-            <div class="k-cell"><span class="k-lbl">Streak</span><span class="k-led" id="dc-streak" data-seg="00" data-seg-label="0 day solve streak"></span></div>
-            <div class="k-cell"><span class="k-lbl">Solved</span><span class="k-led y" id="dc-solved" data-seg="00" data-seg-label="0 solved"></span></div>
-          </div>
-        </div>
-      </section>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="EBK, Elite Ball Knowledge">
+      <span class="wordmark" aria-hidden="true">E<span>B</span>K</span>
+      <span class="brand-sub">Elite Ball Knowledge</span>
+    </a>
+    <nav class="home-nav" aria-label="Ways to play">
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut" aria-current="page">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+    </nav>
+    <a class="nav-act header-cta" href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
+  </header>
 
-      <p id="loading" class="muted center" role="status" aria-live="polite">Loading today's cut…</p>
-      <p id="load-err" class="muted center" hidden>Couldn't load today's question. Refresh to try again.</p>
+  <div class="menu" id="menu" hidden>
+    <nav class="lane" aria-label="Menu">
+      <span class="lane-ball" aria-hidden="true"></span>
+      <a href="/" data-play-today>Today&rsquo;s grid</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut" aria-current="page">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="lane-arc"><button type="button" class="lane-sign" data-menu-sign>Sign in</button></div>
+  </div>
 
-      <article id="game" class="dc-card" hidden aria-live="polite">
-        <div class="dc-meta">
-          <span class="dc-sport" id="dc-sport"></span>
-          <span class="dc-level" id="dc-level" title="Difficulty"></span>
-        </div>
-        <div class="dc-vault">
-          <span class="dc-qm" aria-hidden="true">&ldquo;</span>
-          <p class="dc-type" id="dc-type"></p>
+  <!-- The question lives in the ice. The boards are the page's top edge; the sheet of ice is drawn by /js/ice.js,
+       the words lie between the ice and the snow. -->
+  <main class="dc" id="stage">
+    <div class="dc-in">
+      <div class="dq-head" id="dq-head">
+        <h1>Today&rsquo;s Deep Cut</h1>
+        <p class="dq-num" id="dq-num" hidden>Number <span id="dc-no"></span></p>
+        <p class="dc-runs" id="dc-runs" hidden><span id="dc-streak"></span><span id="dc-solved"></span></p>
+      </div>
+
+      <p class="dc-wait" id="loading" role="status" aria-live="polite" hidden>Clearing the ice for today&rsquo;s question.</p>
+      <div class="dc-wait" id="load-err" role="alert" hidden>
+        <p>Couldn&rsquo;t load today&rsquo;s question. Check your connection, then try again. Your streak is safe.</p>
+        <button type="button" class="btn-main" id="dc-again" data-stub="Retry">Try again</button>
+      </div>
+      <noscript><p class="dc-wait">Deep Cut needs JavaScript.</p></noscript>
+
+      <article id="game" class="dc-game" hidden>
+        <div class="dc-ask" id="dc-ask">
+          <p class="dc-meta"><b id="dc-sport"></b> <span id="dc-type"></span> <span class="dc-level" id="dc-level"></span></p>
           <h2 class="dc-q" id="dc-q"></h2>
         </div>
 
-        <ol class="dc-guesses" id="dc-guesses" aria-label="Your guesses"></ol>
-        <div class="dc-hints" id="dc-hints"></div>
+        <div class="dc-play">
+          <div class="dc-cuts">
+            <ol class="dc-guesses" id="dc-guesses" aria-label="Your guesses"></ol>
+            <form class="dc-form" id="dc-form" autocomplete="off">
+              <label class="field dc-field"><span>Your answer</span>
+                <input class="dc-input" id="dc-input" type="text" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="60" /></label>
+              <button class="btn-main dc-go" id="dc-go" type="submit" data-stub="Guess">Guess</button>
+            </form>
+            <div class="dc-under" id="dc-under">
+              <span class="dc-tries" id="dc-tries" aria-hidden="true"><i></i><i></i><i></i></span><span class="dc-left" id="dc-left"></span>
+              <button type="button" class="link-quiet dc-giveup" id="dc-giveup">Give up</button>
+              <p class="dc-msg" id="dc-msg" role="status"></p>
+            </div>
+            <section class="dc-result" id="dc-result" aria-labelledby="dc-banner" hidden>
+              <h2 class="dc-banner" id="dc-banner" tabindex="-1"></h2>
+              <div class="dc-stats" id="dc-stats" hidden>
+                <p class="dc-stats-k" id="dc-stats-k"></p>
+                <div class="dc-dist" id="dc-dist"></div>
+              </div>
+              <p class="dc-signin" id="dc-signin" hidden>Sign in and your answer counts toward today&rsquo;s numbers.</p>
+              <div class="dc-btns" id="dc-btns"></div>
+              <p class="dc-next" id="dc-next"></p>
+            </section>
+          </div>
 
-        <form class="dc-form" id="dc-form" autocomplete="off">
-          <label class="sr-only" for="dc-input">Your answer</label>
-          <input class="ac-input dc-input" id="dc-input" autocomplete="off" autocapitalize="off"
-                 autocorrect="off" spellcheck="false" enterkeyhint="go" />
-          <button class="k-btn lg dc-go" id="dc-go" type="submit">Guess <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        </form>
-        <div class="dc-under">
-          <span class="dc-tl"><span class="dc-tries" id="dc-tries" aria-hidden="true"><i></i><i></i><i></i></span><span class="dc-left" id="dc-left"></span></span>
-          <button type="button" class="dc-giveup" id="dc-giveup">Give up</button>
+          <div class="dc-deep">
+            <div class="dc-pool" id="dc-pool">
+              <p class="dc-down" id="dc-down">The answer is frozen in here.</p>
+              <p class="dc-answer" id="dc-answer-box" hidden><span class="sr">The answer: </span><b id="dc-answer"></b></p>
+            </div>
+            <div class="dc-file" id="dc-file" hidden>
+              <p class="dc-fact" id="dc-fact"></p>
+              <p class="dc-src"><a class="link-quiet" id="dc-src" href="#" target="_blank" rel="noopener noreferrer">Source</a></p>
+            </div>
+          </div>
         </div>
-        <p class="dc-msg" id="dc-msg" role="status"></p>
-
-        <section class="dc-result" id="dc-result" hidden>
-          <p class="banner" id="dc-banner"></p>
-          <div class="dc-answer">
-            <span class="dc-answer-k">The answer</span>
-            <span class="dc-answer-v" id="dc-answer"></span>
-          </div>
-          <p class="dc-fact" id="dc-fact"></p>
-          <p class="dc-src"><a id="dc-src" href="#" target="_blank" rel="noopener noreferrer">Source</a></p>
-
-          <div class="dc-stats" id="dc-stats" hidden>
-            <p class="dc-stats-k" id="dc-stats-k">How everyone did today</p>
-            <div class="dc-dist" id="dc-dist"></div>
-          </div>
-          <p class="dc-signin muted" id="dc-signin" hidden>Sign in and your answer counts toward today's numbers.</p>
-
-          <div class="row-btns" id="dc-btns"></div>
-          <p class="dc-next muted" id="dc-next"></p>
-        </section>
       </article>
+    </div>
+  </main>
 
-      <div id="dc-daily"></div>
+  <section class="dc-floor" id="dc-floor" aria-label="Your result" hidden></section>
 
-      <section class="k-card dc-yday" id="dc-yday" hidden>
-        <p class="dc-yday-k">Yesterday's Deep Cut</p>
-        <p class="dc-yday-q" id="dc-yday-q"></p>
-        <p class="dc-yday-a"><span>Answer:</span> <b id="dc-yday-a"></b></p>
-      </section>
-
-      <p class="center muted dc-how">
-        One question a day, every sport, resets at midnight ET. Three guesses: a hint after each miss,
-        and number answers tell you higher or lower. Research behind the questions lives in the
-        <a href="/deep-bag">Deep Bag</a>.
-      </p>
-    </main>
-  </div>
+  <section class="dc-old" aria-label="About Deep Cut">
+    <div class="dc-yday" id="dc-yday">
+      <h2>Yesterday&rsquo;s Deep Cut</h2>
+      <p class="dc-yday-q" id="dc-yday-q"></p>
+      <p class="dc-yday-a"><span class="sr">Answer: </span><b id="dc-yday-a"></b></p>
+    </div>
+    <div class="dc-how">
+      <h2>How it works</h2>
+      <p>One question a day from any sport, new at midnight Eastern. You get three guesses. Every miss turns up a hint, and when the answer is a number you&rsquo;re told higher or lower. The research behind the questions is in the <a href="/deep-bag">Deep Bag</a>.</p>
+      <p class="dc-legal"><a href="/privacy">Privacy</a> <a href="/terms">Terms</a> <span>Not affiliated with any league.</span></p>
+    </div>
+  </section>
 
   <script src="/js/catalog.js?v=r1"></script>
+  <script src="/js/ebk-ui.js?v=r1"></script>
   <script src="/js/ebk-daily.js?v=r1"></script>
-  <script src="/js/deep-cut.js?v=r1"></script>
-  <script src="/js/ebk-sound.js?v=r1"></script>
+  <script src="/js/home.js?v=r3"></script>
+  <script src="/js/fx.js?v=r2"></script>
+  <script src="/js/ebk-sound.js?v=r3"></script>
+  <script src="/js/quiz-core.js?v=r1"></script>
+  <script src="/js/ebk-result.js?v=r1"></script>
+  <script src="/js/ice.js?v=r1"></script>
+  <script src="/js/deep-cut.js?v=r2"></script>
 </body>
 </html>

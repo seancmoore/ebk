@@ -55,7 +55,7 @@
     var players = {}; players[me().uid] = { name: myName(), streak: 0, done: false, elo: elo };
     var ref = db().collection("rooms").doc();
     var data = {
-      code: code5(), hostUid: me().uid, hostName: myName(),
+      code: opts.code || code5(), hostUid: me().uid, hostName: myName(),
       mode: opts.mode, sport: opts.sport, cat: opts.cat || "", catLabel: opts.catLabel || "",
       seed: seedHex(), rated: !!opts.rated, cap: opts.cap || (opts.rated ? 2 : 8),
       status: "lobby", hostElo: elo, players: players,
@@ -140,9 +140,10 @@
     return db().collection("rooms").doc(id).update(patch).catch(function (e) { console.warn("progress", e); });
   };
 
-  EBKH.listen = function (id, cb, onErr) {
+  // onGone (optional): the room is not there any more, the host closed it
+  EBKH.listen = function (id, cb, onErr, onGone) {
     return db().collection("rooms").doc(id).onSnapshot(function (d) {
-      if (d.exists) cb(Object.assign({ id: d.id }, d.data()));
+      if (d.exists) cb(Object.assign({ id: d.id }, d.data())); else if (onGone && !(d.metadata && d.metadata.fromCache)) onGone();
     }, function (e) { console.warn("h2h listen", e); if (onErr) onErr(e); });
   };
   EBKH.get = async function (id) {

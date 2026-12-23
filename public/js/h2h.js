@@ -1,15 +1,23 @@
 /* EBK · Head-to-Head play engine (rooms model).
-   - Ranked Quick Match: rated 1v1, random mode + category, per-sport Elo.
-   - Private Room: host picks the mode, multiple players, unrated, share a code.
+   - Ranked: rated 1v1, random mode + category, per-sport Elo.
+   - Private room: host picks the mode, up to eight players, unrated, share a code.
    Everyone in a room generates the IDENTICAL question sequence from the room
    seed; only live streaks sync. Highest final streak wins. The per-question
-   timer is deadline-based so tabbing out / lagging cannot buy extra time. */
+   timer is deadline-based so tabbing out / lagging cannot buy extra time.
+
+   The page is one place: the players' tunnel (js/tunnel.js) is the lobby and the wait, the locker room is the
+   private room, the walk out is the countdown, the match is played on the sport's own floor (ebk-surfaces.js) and
+   ends on the shared result screen (ebk-result.js). Markup hosts: #place #lobby #match. */
 (() => {
   "use strict";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const sfx = (n) => { try { window.EBKS && EBKS.play(n); } catch (e) {} };
-  const esc = (s) => String(s).replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&#39;" }[c]));
+  const esc = (s) => String(s == null ? "" : s).replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&#39;" }[c]));
+  const moves = () => !!(window.EBKMotion && EBKMotion.on);
+  const dress = (n) => { if (window.EBKLooks) EBKLooks.dress(n); };
+  const relabel = (b, t) => { if (b) (b.querySelector(".lb") || b).textContent = t; };
+  const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
   (function () {
     if (!window.EBKF) { const s = document.createElement("script"); s.src = "/js/ebk-firebase.js?v=r1"; document.head.appendChild(s); }
@@ -23,27 +31,30 @@
     let a = (h ^= h >>> 16) >>> 0;
     return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
-  const TIME_LIMIT = 7000;
+  const TIME_LIMIT = 7000, LAMPS = 7;
   const SPORTS = ["nfl", "nba", "mlb", "nhl", "cfb", "soccer"];
+  const SPORT = { nfl: "NFL", nba: "NBA", mlb: "MLB", nhl: "NHL", cfb: "College", soccer: "Soccer" };
+  const SPORT_LONG = { cfb: "College football", soccer: "Premier League" };
+  const BALL = { nfl: 3, nba: 0, mlb: 2, nhl: 1, cfb: 6, soccer: 4 };
   const SEQ_MAX = 50;
 
   const CP = {
-    nfl: { icon: "🏈", fmt: (y) => "" + y, facts: ["position", "draft", "college", "career", "teampath"],
+    nfl: { fmt: (y) => "" + y, facts: ["position", "draft", "college", "career", "teampath"],
       posNames: { QB: "Quarterback", RB: "Running Back", FB: "Fullback", HB: "Running Back", WR: "Wide Receiver", TE: "Tight End", DE: "Defensive End", DT: "Defensive Tackle", NT: "Nose Tackle", DL: "Defensive Lineman", EDGE: "Edge Rusher", LB: "Linebacker", OLB: "Outside Linebacker", ILB: "Inside Linebacker", MLB: "Middle Linebacker", CB: "Cornerback", S: "Safety", FS: "Free Safety", SS: "Strong Safety", DB: "Defensive Back" },
       notable: [["fantasy_points_ppr", 60], ["passing_yards", 1200], ["rushing_yards", 450], ["receiving_yards", 450], ["def_sacks", 5], ["tackles", 75], ["def_interceptions", 3], ["def_fumbles_forced", 3], ["def_pass_defended", 12]] },
-    nba: { icon: "🏀", fmt: (y) => (y - 1) + "-" + ("" + y).slice(2), facts: ["position", "career", "teampath"],
+    nba: { fmt: (y) => (y - 1) + "-" + ("" + y).slice(2), facts: ["position", "career", "teampath"],
       posNames: { PG: "Point Guard", SG: "Shooting Guard", SF: "Small Forward", PF: "Power Forward", C: "Center", G: "Guard", F: "Forward" },
       notable: [["ppg", 10], ["pts", 500], ["rpg", 6], ["apg", 4]] },
-    mlb: { icon: "⚾", fmt: (y) => "" + y, facts: ["position", "career", "teampath"],
+    mlb: { fmt: (y) => "" + y, facts: ["position", "career", "teampath"],
       posNames: { P: "Pitcher", C: "Catcher", "1B": "First Base", "2B": "Second Base", "3B": "Third Base", SS: "Shortstop", OF: "Outfield", DH: "Designated Hitter" },
       notable: [["hr", 12], ["hits", 120], ["rbi", 60], ["runs", 60], ["sb", 20], ["w", 8], ["k", 100], ["sv", 10]] },
-    nhl: { icon: "🏒", fmt: (y) => (y - 1) + "-" + ("" + y).slice(2), facts: ["position", "career", "teampath"],
+    nhl: { fmt: (y) => (y - 1) + "-" + ("" + y).slice(2), facts: ["position", "career", "teampath"],
       posNames: { C: "Center", L: "Left Wing", R: "Right Wing", D: "Defense", G: "Goalie", F: "Forward" },
       notable: [["pts", 30], ["g", 15], ["a", 20], ["w", 15], ["sv", 600], ["so", 3]] },
-    cfb: { icon: "🏈", fmt: (y) => "" + y, facts: ["position", "career", "teampath"],
+    cfb: { fmt: (y) => "" + y, facts: ["position", "career", "teampath"],
       posNames: { QB: "Quarterback", RB: "Running Back", FB: "Fullback", WR: "Wide Receiver", TE: "Tight End", DL: "Defensive Line", DE: "Defensive End", DT: "Defensive Tackle", LB: "Linebacker", OLB: "Outside Linebacker", ILB: "Inside Linebacker", CB: "Cornerback", S: "Safety", SS: "Strong Safety", FS: "Free Safety", DB: "Defensive Back", ATH: "Athlete" },
       notable: [["pyd", 1500], ["ptd", 12], ["ryd", 600], ["rtd", 8], ["recyd", 600], ["rec", 40], ["rectd", 6], ["tkl", 60], ["sk", 6]] },
-    soccer: { icon: "⚽", fmt: (y) => (y - 1) + "-" + ("" + y).slice(2), facts: ["position", "career", "teampath"],
+    soccer: { fmt: (y) => (y - 1) + "-" + ("" + y).slice(2), facts: ["position", "career", "teampath"],
       posNames: { GK: "Goalkeeper", DEF: "Defender", MID: "Midfielder", FWD: "Forward" },
       notable: [["goals", 3], ["assists", 3], ["minutes", 1500], ["saves", 40], ["pts", 80], ["cs", 8]] },
   };
@@ -64,26 +75,13 @@
     catch (e) { colleges = {}; }
     return colleges;
   }
-  const MODE_LABEL = { "higher-lower": "Higher / Lower", "career-path": "Career Path" };
-
-  // ---- presentation helpers (EBKKit LED digits, icons) ----
-  const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const pad2 = (v) => (+v < 10 ? "0" : "") + v;
-  const seg = (s) => (window.EBKKit ? EBKKit.seg7(String(s)) : esc(String(s)));
-  // LED number with a screen-reader copy; commas stay plain glyphs
-  const ledNum = (str) => '<span class="k-seg" aria-hidden="true">' + String(str).split(",").map(seg).join('<i class="cm">,</i>') + '</span><span class="k-sr">' + esc(str) + "</span>";
-  const ico = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>";
-  const ICON = {
-    draft: ico('<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 8v2M14 14v2"/>'),
-    college: ico('<path d="M2 9.5 12 5l10 4.5L12 14z"/><path d="M6 11.5V16c3.5 2.2 8.5 2.2 12 0v-4.5"/>'),
-    career: ico('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
-    teampath: ico('<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6.5a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6H16"/>'),
-    lock: ico('<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
-  };
-  const BALL = { nfl: "football", cfb: "football", nba: "basketball", mlb: "baseball", nhl: "hockey", soccer: "soccer" };
-  const ballIcon = (sport) => '<span class="k-ball ' + (BALL[sport] || "football") + '" aria-hidden="true"></span>';
-  const UP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l7 9H5z" fill="currentColor"/></svg>';
-  const DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19l7-9H5z" fill="currentColor"/></svg>';
+  const MODES = ["higher-lower", "career-path"];
+  const MODE_LABEL = { "higher-lower": "Higher or lower", "career-path": "Career path" };
+  const long = (s) => SPORT_LONG[s] || SPORT[s] || String(s).toUpperCase();
+  const cleanCat = (s) => String(s || "").replace(/^[^A-Za-z0-9]+/, "");            // rooms made by an older page carry an emoji here
+  // "Passing Yards" -> "passing yards", "Points / Game" -> "points per game", "RBI" stays
+  const phrase = (s) => cleanCat(s).replace(/ \/ Game/i, " per game").replace(/\b[A-Z](?=[a-z])/g, (c) => c.toLowerCase());
+  const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l6 6L21 5"/></svg>', CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
 
   const M = {
     id: null, role: null, unsub: null, room: null,
@@ -91,75 +89,69 @@
     data: null, seq: [], idx: 0, streak: 0, done: false, locked: false,
     started: false, ended: false, eloApplied: false, deadline: 0, _cat: null, _pool: null,
   };
+  const V = { view: "", pick: "nfl", user: undefined, tunnel: null, floor: null, busy: false, seen: {}, away: false, tick: null, since: 0, result: null };
 
   function authReady(cb) { const tick = () => { (window.EBKF && EBKF.onChange) ? EBKF.onChange(cb) : setTimeout(tick, 60); }; tick(); }
   const uid = () => (window.EBKH && EBKH.uid && EBKH.uid()) || (window.EBKF && EBKF.user && EBKF.user.uid);
+  const nameOf = (p) => (p && p.name) || "Player";
+  function playerList(room) { const ps = room.players || {}; return Object.keys(ps).map((u) => Object.assign({ uid: u }, ps[u])); }
+  const others = (room) => playerList(room).filter((p) => p.uid !== uid());
+
+  // ===================== THE TUNNEL =====================
+  const place = $("#place"), lobby = $("#lobby"), match = $("#match");
+  function tunnel() { if (!V.tunnel && window.EBKTunnel) V.tunnel = EBKTunnel.mount($(".hh-tunnel", place)); return V.tunnel; }
+  function dropTunnel() { if (V.tunnel) { V.tunnel.destroy(); V.tunnel = null; } }
+  // what is painted on the two walls
+  function wall(side, name, sub, fresh) {
+    const el = $(side === "you" ? ".tn-you" : ".tn-them"); if (!el) return; const b = $("b", el), s = $("span", el);
+    if (b.textContent !== name) { b.textContent = name; b.style.setProperty("--fit", Math.min(1, 8 / Math.max(...name.split(/\s+/).map((w) => w.length), name.length / 2)).toFixed(2)); }
+    s.textContent = sub; el.hidden = false; el.classList.remove("wet"); if (fresh && moves()) { void el.offsetWidth; el.classList.add("wet"); }
+  }
 
   // ===================== LOBBY =====================
+  const LINE = "Same questions, same clock. One miss ends your run, and the longer run wins.";
+  function balls() {
+    return '<fieldset class="hh-balls" id="rk-sport"><legend class="sr">Sport</legend>' + SPORTS.map((s) =>
+      `<label class="hh-ball" data-sport="${s}"><input type="radio" name="sport" value="${s}"${s === V.pick ? " checked" : ""}><i style="background-image:url(/img/home/rack-ball-${BALL[s]}.webp)"></i><span>${SPORT[s]}</span></label>`).join("") + "</fieldset>";
+  }
   function renderLobby() {
-    const params = new URLSearchParams(location.search);
-    const preSport = SPORTS.includes(params.get("sport")) ? params.get("sport") : "nfl";
-    const led = (v, cls) => '<span class="k-led k-seg ' + (cls || "") + '" aria-hidden="true">' + seg(v) + "</span>";
-    $("#lobby").innerHTML =
-      '<header class="k-hero h2-hero"><div class="k-hero-t">' +
-      '<span class="k-kick">Head-to-Head <i>Ranked and private rooms</i></span>' +
-      '<h1>Same question. <em>Same clock.</em></h1>' +
-      '<p>Everyone gets the same questions and the highest streak wins. Jump into a ranked quick match, or make a private room and share the code with friends.</p></div>' +
-      '<div class="k-hero-side"><div class="h2-mu" aria-hidden="true">' +
-      '<div class="h2-side"><span class="h2-medal"><span class="h2-mw">E<span>B</span>K</span></span><b>You</b><span class="k-mled" id="mu-elo">Unranked</span></div>' +
-      '<div class="h2-vs"><span class="h2-sw"></span><span class="h2-vsx">VS</span><span class="h2-sc k-seg">' + seg("0:0") + "</span></div>" +
-      '<div class="h2-side"><span class="h2-medal q"><svg class="h2-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg><span class="h2-qm">?</span></span><b>Next opponent</b><span class="k-mled dim">Live</span></div>' +
-      "</div></div></header>" +
-      '<div class="k-shd"><span class="k-shd-n k-seg" aria-hidden="true">' + seg("01") + '</span><h2 class="k-shd-t">Play</h2><span class="k-shd-rail" aria-hidden="true"></span><span class="k-shd-r">Ranked or private</span></div>' +
-      '<div id="signgate" class="h2-gate" hidden>' +
-      '<div class="h2-gate-t"><span class="k-kick">Sign in <i>to play</i></span><h3>Get your name on the board</h3>' +
-      "<p>Ranked matches track your Elo in every sport, and private rooms need a name on the board.</p>" +
-      '<button class="k-btn lg" id="h2h-signin">Sign in ' + ARROW + "</button></div>" +
-      '<div class="h2-gate-prev" aria-hidden="true">' +
-      '<div class="h2-prev"><span class="k-kick">Ranked <i>Quick match</i></span><b>Find a match</b>' +
-      '<div class="k-board"><div class="k-cell"><span class="k-lbl">Elo</span>' + led("1000", "sm off") + '</div><div class="k-cell"><span class="k-lbl">Clock</span>' + led("0:07", "sm r off") + "</div></div></div>" +
-      '<div class="h2-prev"><span class="k-kick">Private room <i>Unrated</i></span><b>Play your friends</b><span class="h2-prev-code">------</span></div>' +
-      "</div></div>" +
-      '<div id="setup" hidden>' +
-      '  <div class="h2-grid">' +
-      '  <div class="h2h-panel ranked"><span class="k-kick">Ranked <i>Quick match</i></span><h2>Find a match</h2>' +
-      '    <p class="muted h2h-note">Random mode and category. Win to climb your per-sport Elo.</p>' +
-      '    <div class="h2h-field"><label for="rk-sport">Sport</label><select id="rk-sport" class="search">' +
-      SPORTS.map((s) => `<option value="${s}"${s === preSport ? " selected" : ""}>${s.toUpperCase()}</option>`).join("") + "</select></div>" +
-      '    <p class="h2h-elo" id="rk-elo"></p>' +
-      '    <button class="k-btn lg block" id="btn-ranked">Find ranked match ' + ARROW + "</button></div>" +
-      '  <div class="h2h-panel private"><span class="k-kick">Private room <i>Unrated</i></span><h2>Play your friends</h2>' +
-      '    <p class="muted h2h-note">Create a room, share the code, and the host picks the mode. Up to eight players.</p>' +
-      '    <button class="k-btn ghost lg block" id="btn-create">Create a room</button>' +
-      '    <div class="h2h-join"><input id="join-code" class="search" placeholder="Code" aria-label="Room code" maxlength="6" autocapitalize="characters" />' +
-      '      <button class="k-btn ghost lg" id="btn-join">Join</button></div></div>' +
-      "  </div>" +
-      '  <p class="h2h-msg" id="lobby-msg"></p>' +
-      "</div>" +
-      '<div class="k-shd"><span class="k-shd-n k-seg" aria-hidden="true">' + seg("02") + '</span><h2 class="k-shd-t">How a match works</h2><span class="k-shd-rail" aria-hidden="true"></span><span class="k-shd-r">Higher / Lower or Career Path</span></div>' +
-      '<div class="h2-how">' +
-      '<div class="k-card h2-step">' + led("0:07", "r") + "<h3>Same question, same clock</h3><p>Everyone in the match gets the same questions in the same order, with seven seconds for each call.</p></div>" +
-      '<div class="k-card h2-step">' + led("01", "y") + "<h3>One miss ends your run</h3><p>A wrong call or a timeout stops your streak. The highest streak in the room wins.</p></div>" +
-      '<div class="k-card h2-step">' + led("08") + "<h3>Ranked or up to eight</h3><p>Ranked is one on one and moves your Elo in that sport. Private rooms hold up to eight players, unrated.</p></div>" +
-      "</div>";
-    try { window.EBKKit && EBKKit.calm(".h2-mu"); } catch (e) {}
-    $("#h2h-signin") && $("#h2h-signin").addEventListener("click", () => window.EBKopenAuth && EBKopenAuth());
+    V.view = "lobby"; stopTick(); document.documentElement.classList.remove("hh-in"); match.hidden = true; lobby.hidden = false; place.hidden = false; place.className = "hh-place";
+    lobby.className = "hh-lobby"; lobby.innerHTML = balls() +
+      '<div class="hh-band"><div class="hh-say"><h1>Head-to-Head</h1><p class="hh-line">' + LINE + "</p></div>" +
+      '<div class="hh-act"><p class="hh-elo" id="rk-elo"></p>' +
+      '<div id="signgate" hidden><button type="button" class="btn-main" id="h2h-signin" data-stub="Players">Sign in to play</button></div>' +
+      '<div id="setup"><button type="button" class="btn-main" id="btn-ranked" data-stub="Live game">Find a match</button></div>' +
+      '<p class="hh-msg" id="lobby-msg" role="status"></p></div>' +
+      '<div class="hh-private" id="private"><h2>Play a friend</h2><p>Open a private room for up to eight. It doesn&rsquo;t touch your rating.</p>' +
+      '<div class="hh-room"><button type="button" class="btn-second" id="btn-create">Open a room</button><form class="hh-join" id="join-form"><label class="field"><span>Room code</span><input id="join-code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" /></label><button class="btn-second" id="btn-join">Join</button></form></div></div></div>';
+    dress(lobby); wall("you", "You", "Unranked"); $("#mu-elo") || $(".tn-you span").setAttribute("id", "mu-elo"); wall("them", "Next opponent", "Waiting");
+    const t = tunnel(); if (t) { t.man(null); t.walk(0.7, 0); t.light(0.4, 0); t.lamps("on", { bang: true }); }
+    $("#h2h-signin").addEventListener("click", () => window.EBKopenAuth && EBKopenAuth());
     $("#btn-ranked").addEventListener("click", () => act("ranked"));
     $("#btn-create").addEventListener("click", () => act("create"));
-    $("#btn-join").addEventListener("click", () => act("join"));
-    $("#rk-sport").addEventListener("change", showElo);
-    showElo();
+    $("#join-form").addEventListener("submit", (e) => { e.preventDefault(); act("join"); });
+    $("#join-code").addEventListener("input", (e) => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (v !== e.target.value) e.target.value = v; });
+    $("#rk-sport").addEventListener("change", (e) => { V.pick = e.target.value; const i = $("i", e.target.parentNode); if (moves() && i.animate) { i.animate([{ transform: "none" }, { transform: "translateY(-46px) rotate(-40deg)", easing: "cubic-bezier(.5,0,.9,.5)" }, { transform: "translateY(0) scale(1.1,.86)", offset: 0.62 }, { transform: "translateY(-10px)", offset: 0.8 }, { transform: "none" }], { duration: 560, easing: "cubic-bezier(.1,.6,.4,1)" }); setTimeout(() => sfx(V.pick === "nhl" ? "thunk" : "bounce"), 340); } showElo(); });
+    gate();
+  }
+  // who is here: nobody yet, somebody signed out, or a player
+  function gate() {
+    if (V.view !== "lobby") return; const on = !!V.user, known = V.user !== undefined;
+    $("#signgate").hidden = !known || on; $("#setup").hidden = known && !on; $("#private").classList.toggle("off", known && !on); $$("#btn-create, #btn-join, #join-code").forEach((e) => { e.disabled = !on; });
+    const b = $("#btn-ranked"); if (known) b.removeAttribute("aria-busy"); else b.setAttribute("aria-busy", "true");
+    if (known && !on) { $("#rk-elo").textContent = "Your name goes on the wall. Your rating starts at 1,000."; $(".tn-you span").textContent = "Not signed in"; }
+    if (on) showElo();
   }
   async function showElo() {
-    const el = $("#rk-elo"); if (!el || !window.EBKH) return;
+    const el = $("#rk-elo"), s = V.pick; if (!el || !V.user || !window.EBKH) return;
     try {
-      const e = await EBKH.myEloFor($("#rk-sport").value);
-      el.innerHTML = "Your " + $("#rk-sport").value.toUpperCase() + ' Elo <span class="k-mled">' + esc(e) + "</span>";
-      const mu = $("#mu-elo"); if (mu && uid()) mu.textContent = e;
+      const e = await EBKH.myEloFor(s); if (s !== V.pick || !$("#rk-elo")) return;
+      $("#rk-elo").textContent = "Your " + long(s) + " rating is " + Number(e).toLocaleString("en-US") + ".";
+      const w = $(".tn-you span"), t = Number(e).toLocaleString("en-US") + " " + SPORT[s]; if (w.textContent !== t) wall("you", "You", t, V.view === "lobby" && /\d/.test(w.textContent));
     }
     catch (e) { el.textContent = ""; }
   }
-  function lobbyMsg(t, bad) { const el = $("#lobby-msg"); if (el) { el.textContent = t || ""; el.className = "h2h-msg" + (bad ? " bad" : ""); } }
+  function lobbyMsg(t, bad, near) { const el = $("#lobby-msg"), home = $(near === "join" ? ".hh-private" : ".hh-act"); if (el && home && el.parentNode !== home) home.appendChild(el); if (el) { el.textContent = t || ""; el.classList.toggle("bad", !!bad); } }
 
   async function randomConfig(sport) {
     const data = await loadData(sport);
@@ -167,148 +159,215 @@
     if (mode === "higher-lower") {
       const cats = data.categories || [];
       const c = cats[(Math.random() * cats.length) | 0] || { key: "", label: "" };
-      return { mode, sport, cat: c.key, catLabel: (c.icon ? c.icon + " " : "") + c.label };
+      return { mode, sport, cat: c.key, catLabel: c.label };
     }
     return { mode, sport, cat: "", catLabel: "" };
   }
 
   async function act(kind) {
-    lobbyMsg("…");
+    if (V.busy) return; const btn = $(kind === "ranked" ? "#btn-ranked" : kind === "create" ? "#btn-create" : "#btn-join");
+    if (kind === "join" && !$("#join-code").value) { lobbyMsg("Type the room code first.", true, kind); $("#join-code").focus(); return; }
+    V.busy = true; lobbyMsg("", false, kind); btn.setAttribute("aria-busy", "true");
+    const slow = setTimeout(() => lobbyMsg("Still trying. The connection is slow.", false, kind), 6000);
     try {
-      let res;
+      let res; const sport = V.pick;
       if (kind === "ranked") {
-        const sport = $("#rk-sport").value;
         res = await EBKH.findRanked(sport);
         if (!res) { const cfg = await randomConfig(sport); res = await EBKH.createRoom(Object.assign({ rated: true, cap: 2 }, cfg)); }
       } else if (kind === "create") {
-        res = await EBKH.createRoom({ mode: "higher-lower", sport: $("#rk-sport") ? $("#rk-sport").value : "nfl", cat: "", catLabel: "", rated: false, cap: 8 });
-      } else {
-        const code = $("#join-code").value;
-        if (!code) return lobbyMsg("Enter a code to join.", true);
-        res = await EBKH.joinByCode(code);
-      }
+        res = await EBKH.createRoom({ mode: "higher-lower", sport, cat: "", catLabel: "", rated: false, cap: 8 });
+      } else res = await EBKH.joinByCode($("#join-code").value);
       enterRoom(res.id, res.role);
-    } catch (e) { lobbyMsg(e.message || "Something went wrong.", true); }
+    } catch (e) { const t = e && e.message; lobbyMsg(t && /[.]$/.test(t) && !/firebase|permission/i.test(t) ? t : "That didn’t work. Check your connection and try again.", true, kind); }
+    clearTimeout(slow); V.busy = false; btn.removeAttribute("aria-busy");
   }
 
   // ===================== ROOM CONTROL =====================
-  function enterRoom(id, role) { M.id = id; M.role = role; if (M.unsub) M.unsub(); M.unsub = EBKH.listen(id, onRoom, connLost); }
+  function enterRoom(id, role) {
+    if (M.unsub) M.unsub(); Object.assign(M, { id, role, room: null, started: false, ended: false, done: false, locked: true, eloApplied: false, streak: 0, idx: 0, seq: [] }); V.seen = {}; V.away = false;
+    M.unsub = EBKH.listen(id, onRoom, connLost, roomGone);
+  }
+  function leaveRoom(words) {
+    if (M.unsub) M.unsub(); M.unsub = null; M.room = null; M.started = false; stopTick(); timerStop();
+    renderLobby(); if (words) lobbyMsg(words, true); const h = $("h1", lobby); h.tabIndex = -1; h.focus({ preventScroll: true });
+  }
+  function roomGone() { if (M.started || !M.unsub) return; leaveRoom("The host closed the room."); }
 
   function connLost() {
-    if (!$("#lobby").hidden) { lobbyMsg("Connection lost. Check your internet and refresh.", true); return; }
-    const sub = $("#h2h-sub");
-    if (sub) sub.textContent = "Connection lost. Progress may not sync, check your internet.";
+    if (!M.started) { leaveRoom("Connection lost. Check your internet and try again."); return; }
+    say("Connection lost. Your run still counts here, but the other side can’t see it.", true);
   }
+  addEventListener("offline", () => { if (M.started && !M.ended) say("You’re offline. The clock keeps running, and your score goes through when you’re back.", true); else if (V.view !== "lobby") $(".hh-line") && ($(".hh-line").textContent = "You’re offline. Nobody can find you until you’re back."); else lobbyMsg("You’re offline.", true); });
+  addEventListener("online", () => { if (M.started && !M.ended) { say(""); live(); } else if (V.view === "lobby") lobbyMsg(""); });
 
   function onRoom(room) {
     M.room = room;
     if (room.status === "lobby") {
-      $("#lobby").hidden = false; $("#match").hidden = true;
-      renderRoomLobby(room);
+      if (room.rated) searching(room); else lockerRoom(room);
       // ranked auto-starts once two players are in
       if (M.role === "host" && room.rated && room.players && Object.keys(room.players).length >= (room.cap || 2))
         EBKH.start(M.id);
       return;
     }
-    if (room.status !== "lobby" && !M.started) { M.started = true; $("#lobby").hidden = true; $("#match").hidden = false; beginMatch(room).catch((e) => { $("#match").innerHTML = '<p class="center muted" style="padding:2rem">Couldn\'t start: ' + esc(e.message) + "</p>"; }); }
-    if (M.started) { renderStandings(); maybeResult(); }
+    if (!M.started) { M.started = true; beginMatch(room).catch((e) => { const w = "Couldn’t start the match. " + (e && e.message && !/^data/.test(e.message) ? e.message : "The questions didn’t load."); try { EBKH.progress(M.id, { streak: 0, done: true }); } catch (x) {} leaveRoom(w); }); return; }
+    if (V.playing) { standings(); live(); maybeResult(); }
   }
 
-  function playerList(room) { const ps = room.players || {}; return Object.keys(ps).map((u) => Object.assign({ uid: u }, ps[u])); }
+  function stopTick() { clearInterval(V.tick); V.tick = null; }
+  const clock = (s) => Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
 
-  function renderRoomLobby(room) {
-    const isHost = M.role === "host";
-    const players = playerList(room);
-    let html = '<header class="k-hero center h2-room"><div class="k-hero-t"><span class="k-kick">' +
-      (room.rated ? "Ranked <i>Quick match</i>" : "Private room <i>Unrated</i>") + "</span><h1>" +
-      (room.rated ? "Ranked <em>match</em>" : "Private <em>room</em>") + "</h1></div></header>" +
-      '<div class="h2-codecard"><span class="k-lbl">Room code</span><div class="h2h-code">' + esc(room.code) + "</div>" +
-      '<p class="muted">Friends join with this code from the Head-to-Head page.</p></div>' +
-      '<div class="h2h-players"><h3>Players <span class="k-mled">' + players.length + "</span></h3>" +
-      players.map((p) => `<div class="stand${p.uid === uid() ? " me" : ""}"><span class="st-name">${esc(p.name)}</span>${p.uid === room.hostUid ? '<span class="k-tag soft">Host</span>' : ""}</div>`).join("") + "</div>";
-
-    if (room.rated) {
-      html += '<p class="center muted">' + (players.length < 2 ? "Waiting for an opponent…" : "Starting…") + "</p>";
-    } else if (isHost) {
-      html += '<div class="h2h-panel"><h3>Host setup</h3>' +
-        '<div class="h2h-field"><label>Mode</label><div class="seg" id="seg-mode">' +
-        Object.keys(MODE_LABEL).map((m) => `<button class="segbtn${room.mode === m ? " active" : ""}" data-mode="${m}">${MODE_LABEL[m]}</button>`).join("") + "</div></div>" +
-        '<div class="h2h-field"><label>Sport</label><select id="cfg-sport" class="search">' +
-        SPORTS.map((s) => `<option value="${s}"${room.sport === s ? " selected" : ""}>${s.toUpperCase()}</option>`).join("") + "</select></div>" +
-        '<div class="h2h-field" id="cfg-cat-field"' + (room.mode === "higher-lower" ? "" : ' style="display:none"') + '><label>Category</label><select id="cfg-cat" class="search"></select></div>' +
-        '<button class="k-btn lg block" id="btn-start"' + (players.length < 2 ? " disabled" : "") + ">Start match " + ARROW + "</button>" +
-        (players.length < 2 ? '<p class="muted center" style="margin-top:8px">Need at least one more player.</p>' : "") + "</div>";
-    } else {
-      html += '<p class="center muted">Mode: <b>' + MODE_LABEL[room.mode] + "</b>" + (room.catLabel ? " · " + esc(room.catLabel) : "") + " · " + room.sport.toUpperCase() + "<br>Waiting for the host to start…</p>";
-    }
-    html += '<div class="center" style="margin-top:var(--sp-md)"><button class="k-btn ghost" id="btn-leave">Leave room</button></div>';
-    $("#lobby").innerHTML = html;
-
-    $("#btn-leave").addEventListener("click", () => { if (M.unsub) M.unsub(); if (isHost) EBKH.cancel(M.id); location.href = "/h2h"; });
-    if (room.rated) return;
-    if (isHost) {
-      $("#seg-mode").addEventListener("click", (e) => { const b = e.target.closest(".segbtn"); if (!b) return; EBKH.setConfig(M.id, { mode: b.dataset.mode }); });
-      $("#cfg-sport").addEventListener("change", (e) => EBKH.setConfig(M.id, { sport: e.target.value, cat: "", catLabel: "" }));
-      $("#btn-start").addEventListener("click", () => { if (playerList(room).length >= 2) EBKH.start(M.id); });
-      if (room.mode === "higher-lower") fillCfgCats(room);
-    }
+  /* ---------- waiting in the dark: one lamp, your ball, and a long tunnel ---------- */
+  function searching(room, re) {
+    if (V.view === "search" && V.roomId === M.id) return; V.roomId = M.id;
+    const from = V.view; V.view = "search"; V.since = Date.now(); place.hidden = false; lobby.hidden = false; match.hidden = true; lobby.className = "hh-lobby hh-search";
+    const sport = room.sport, code = room.code;
+    lobby.innerHTML = '<div class="hh-dribble hh-' + sport + '" aria-hidden="true"><i style="background-image:url(/img/home/rack-ball-' + BALL[sport] + '.webp)"></i></div>' +
+      '<div class="hh-band"><div class="hh-say"><h1 tabindex="-1">' + (re ? "Waiting for " + esc(re) : "Looking for an opponent") + '</h1><p class="hh-line">' + (re ? "It’s a rematch, so no rating is at stake. The room opens when " + esc(re) + " says yes." : long(sport) + ", ranked. The game is drawn at random. You start as soon as somebody walks in.") + "</p></div>" +
+      '<div class="hh-act"><p class="hh-elo"><span id="waited">You have waited 0:00.</span></p><button type="button" class="btn-second" id="btn-leave">Stop looking</button></div>' +
+      '<div class="hh-private"><p class="hh-more" id="more">' + (re || !code ? "" : "A friend can take this spot with the code <b>" + esc(code) + "</b>.") + "</p></div></div>";
+    dress(lobby); wall("them", re || "Next opponent", re ? "Rematch" : "Waiting"); $(".tn-them").classList.add("dim"); if (V.user) showElo();
+    const t = tunnel(); if (t) { t.man(null); t.walk(0.9, 700); t.light(0.10, 900); t.lamps("one", { bang: true, gap: 0.11 }); }
+    $("#btn-leave").addEventListener("click", () => { const id = M.id, host = M.role === "host" && !re; V.stopRematch = true; leaveRoom(); if (host && id) EBKH.cancel(id); });
+    if (from) $("h1", lobby).focus({ preventScroll: true });
+    stopTick(); V.tick = setInterval(() => { const s = Math.floor((Date.now() - V.since) / 1000), w = $("#waited"); if (!w) return; w.textContent = "You have waited " + clock(s) + "."; if (s === 45 && !re && code) $("#more").innerHTML = "It’s quiet right now. Keep this open, or send a friend the code <b>" + esc(code) + "</b>."; }, 1000);
   }
-  async function fillCfgCats(room) {
-    const sel = $("#cfg-cat"); if (!sel) return;
-    try {
-      const d = await loadData(room.sport);
-      sel.innerHTML = (d.categories || []).map((c) => `<option value="${c.key}"${room.cat === c.key ? " selected" : ""}>${c.icon || ""} ${esc(c.label)}</option>`).join("");
-      sel.onchange = () => { const o = sel.selectedOptions[0]; EBKH.setConfig(M.id, { cat: sel.value, catLabel: o ? o.textContent.trim() : sel.value }); };
-    } catch (e) {}
+
+  /* ---------- the locker room ---------- */
+  const CIRCLE = '<svg class="mk" viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M3 29C-3 9 36 1 66 2c34 1 55 11 52 26-3 15-42 21-68 19C22 45-3 38 2 21 7 8 28 3 48 2"/></svg>';
+  function lockerRoom(room) {
+    const host = M.role === "host", ps = playerList(room).sort((a, b) => (b.uid === room.hostUid) - (a.uid === room.hostUid)), n = Math.max(room.cap || 8, ps.length);
+    if (V.view !== "locker" || V.roomId !== M.id) {
+      V.view = "locker"; V.roomId = M.id; stopTick(); V.seats = []; place.hidden = false; place.className = "hh-place hh-off"; match.hidden = true; lobby.hidden = false; lobby.className = "hh-locker"; dropTunnel();
+      const field = (id, word, body) => '<div class="wb-row" id="' + id + '-row"><span class="wb-k" id="' + id + '-k">' + word + "</span>" + body + "</div>";
+      const radios = (id, list, words) => '<div class="wb-set" id="' + id + '" role="radiogroup" aria-labelledby="' + id + '-k">' + list.map((v) => `<label><input type="radio" name="${id}" value="${v}"${host ? "" : " disabled"}><span>${words[v]}</span>${CIRCLE}</label>`).join("") + "</div>";
+      lobby.innerHTML = '<div class="lk-wall"><div class="lk-say"><h1 tabindex="-1">Private room</h1><p id="lk-line"></p></div><div class="lk-code"><p><span>Room code</span><b class="h2h-code">' + esc(room.code) + '</b></p><button type="button" class="btn-second" id="btn-copy">Send the code</button><p class="sr" role="status" id="lk-said"></p></div></div>' +
+        '<ol class="lk-stalls n' + n + '" id="lk-stalls" aria-label="Players">' + Array.from({ length: n }, () => '<li class="stall"><i class="stall-lit"></i><span class="plate"></span></li>').join("") + "</ol>" +
+        '<div class="lk-floor"><section class="wb" aria-label="Match setup">' + field("seg-mode", "Game", radios("seg-mode", MODES, MODE_LABEL)) + field("cfg-sport", "Sport", radios("cfg-sport", SPORTS, SPORT)) +
+        field("cfg-cat", "Stat", host ? '<select id="cfg-cat" aria-labelledby="cfg-cat-k"></select>' : '<b id="cfg-cat"></b>') + '<i class="wb-pen" aria-hidden="true"></i></section>' +
+        '<div class="lk-go"><p class="hh-msg" id="lobby-msg" role="status"></p>' + (host ? '<button type="button" class="btn-main" id="btn-start" data-stub="Tip-off">Start the match</button>' : "") + '<button type="button" class="link-quiet" id="btn-leave">' + (host ? "Close the room" : "Leave the room") + "</button></div></div>";
+      dress(lobby); scrollTo(0, 0); $("h1", lobby).focus({ preventScroll: true });
+      $("#btn-leave").addEventListener("click", () => { const id = M.id; leaveRoom(); if (host) EBKH.cancel(id); });
+      $("#btn-copy").addEventListener("click", sendCode);
+      if (host) {
+        $("#seg-mode").addEventListener("change", (e) => EBKH.setConfig(M.id, { mode: e.target.value }));
+        $("#cfg-sport").addEventListener("change", (e) => EBKH.setConfig(M.id, { sport: e.target.value, cat: "", catLabel: "" }));
+        $("#cfg-cat").addEventListener("change", (e) => { const o = e.target.selectedOptions[0]; EBKH.setConfig(M.id, { cat: e.target.value, catLabel: o ? o.textContent.trim() : e.target.value }); });
+        $("#btn-start").addEventListener("click", () => { if (playerList(M.room).length >= 2) { $("#btn-start").setAttribute("aria-busy", "true"); EBKH.start(M.id); } });
+      }
+    }
+    // the stalls: whoever is new gets a light and a shirt on the hanger, whoever left takes it along
+    const seats = V.seats; seats.forEach((u, i) => { if (u && !ps.some((p) => p.uid === u)) seats[i] = null; }); ps.forEach((p) => { if (!seats.includes(p.uid)) { const f = seats.findIndex((u) => !u); if (f >= 0) seats[f] = p.uid; else seats.push(p.uid); } });
+    $$(".stall", lobby).forEach((li, i) => {
+      const p = seats[i] && ps.find((x) => x.uid === seats[i]), was = li.dataset.u || ""; if ((p ? p.uid : "") === was && li.dataset.on) return; li.dataset.on = 1; li.dataset.u = p ? p.uid : "";
+      const me = p && p.uid === uid(), j = $(".jersey", li); if (j) j.remove(); li.className = "stall" + (p ? " on" : "") + (me ? " me" : ""); li.style.setProperty("--d", (V.lit ? 0 : i * 0.14).toFixed(2) + "s");
+      $(".plate", li).innerHTML = p ? "<b>" + esc(nameOf(p)) + "</b>" + (p.uid === room.hostUid ? "<span>Host</span>" : me ? "<span>You</span>" : "") : '<span class="sr">Open</span>';
+      if (p) { const ws = nameOf(p).trim().split(/\s+/), w = ws[ws.length - 1].length > 2 ? ws[ws.length - 1] : ws[0]; li.insertAdjacentHTML("beforeend", '<span class="jersey ' + (me ? "mine" : "") + '" aria-hidden="true"><b style="--k:' + Math.max(0.62, Math.min(1, 6.5 / Math.max(4, w.length))).toFixed(2) + '">' + esc(w.slice(0, 10)) + '</b><i class="lk-num">' + (i + 1) + "</i></span>"); if (moves()) setTimeout(() => sfx("thunk"), V.lit ? 0 : i * 140); }
+    }); V.lit = true;
+    // the whiteboard
+    $$("#seg-mode input", lobby).forEach((r) => { r.checked = r.value === room.mode; }); $$("#cfg-sport input", lobby).forEach((r) => { r.checked = r.value === room.sport; });
+    $("#cfg-cat-row").hidden = room.mode !== "higher-lower"; if (host) fillCats(room); else $("#cfg-cat").textContent = cleanCat(room.catLabel) || "Not picked yet";
+    const few = ps.length < 2; if (host) { const b = $("#btn-start"); if (few) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled"); b.disabled = few; }
+    $("#lk-line").textContent = few ? "Send the code to a friend. Every stall is a seat." : ps.length + " players are in. " + (host ? "Start when everybody is here." : "The host starts the match.");
+    lobbyMsg(host ? (few ? "You need one more player." : "") : "Waiting for " + nameOf(ps.find((p) => p.uid === room.hostUid) || { name: room.hostName }) + " to start.");
+  }
+  async function fillCats(room) {
+    const sel = $("#cfg-cat"); if (!sel || room.mode !== "higher-lower") return;
+    if (sel.dataset.sport !== room.sport) {
+      sel.dataset.sport = room.sport; sel.innerHTML = "<option>Loading</option>"; sel.disabled = true;
+      try { const d = await loadData(room.sport); if (sel.dataset.sport !== room.sport) return; sel.innerHTML = (d.categories || []).map((c) => `<option value="${esc(c.key)}">${esc(c.label)}</option>`).join(""); sel.disabled = false; }
+      catch (e) { sel.dataset.sport = ""; sel.innerHTML = "<option>Didn’t load</option>"; lobbyMsg("The stats didn’t load. Pick the sport again.", true); return; }
+    }
+    // the first stat on the list is a real choice, not just what the menu happens to show
+    const cur = M.room && M.room.id === room.id ? M.room : room;
+    if (!cur.cat && sel.options.length && cur.sport === sel.dataset.sport) EBKH.setConfig(M.id, { cat: sel.options[0].value, catLabel: sel.options[0].textContent }); else if (cur.cat) sel.value = cur.cat;
+  }
+  async function sendCode() {
+    const code = M.room && M.room.code, b = $("#btn-copy"), text = "Play me Head-to-Head on Elite Ball Knowledge. Room code " + code + "\nhttps://eliteballknowledge.web.app/h2h";
+    const told = (t) => { relabel(b, t); $("#lk-said").textContent = t; clearTimeout(V.tc); V.tc = setTimeout(() => relabel(b, "Send the code"), 2600); };
+    try { if (navigator.share && matchMedia("(pointer: coarse)").matches) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(text); told("Copied"); } catch (e) { told("Read them " + code); }
+  }
+
+  /* ---------- somebody is here: lamps on, they walk in, you walk out together ---------- */
+  function walkOut(room) {
+    const opp = others(room), one = opp.length === 1, who = one ? nameOf(opp[0]) : opp.length + " players", from = V.view; stopTick(); V.view = "walk"; V.lit = false; lobby.hidden = false; place.hidden = false; place.className = "hh-place"; lobby.className = "hh-lobby hh-walk"; scrollTo(0, 0);
+    document.documentElement.classList.add("hh-in"); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    const what = (room.mode === "higher-lower" ? "Higher or lower" + (room.catLabel ? ", " + phrase(room.catLabel) : "") : "Career path") + ". " + long(room.sport) + (room.rated ? ", ranked." : ", unrated.");
+    lobby.innerHTML = '<div class="hh-count" aria-hidden="true"></div><div class="hh-band"><div class="hh-say"><h1>' + (one ? esc(who) + " is here" : "Everybody is here") + '</h1><p class="hh-line">' + esc(what) + '</p></div><p class="sr" role="status" id="hh-told"></p></div><i class="hh-white"></i>';
+    const t = tunnel(), on = moves(), fast = from === "search"; $(".tn-them").classList.remove("dim"); $(".tn-them").hidden = true; wall("you", "You", room.rated ? Number((room.players[uid()] || {}).elo || 1000).toLocaleString("en-US") + " " + SPORT[room.sport] : "");
+    if (t) { if (!fast) { t.walk(0.7, 0); t.light(0.1, 0); } t.lamps("on", { bang: true, gap: 0.09 }); t.light(0.62, 900); t.man(12.5, 3000, 27); t.walk(5.4, 3700); }
+    const box = $(".hh-count"), told = $("#hh-told"); told.textContent = (one ? who + " is here. " : "") + "Starting in three.";
+    return (async () => {
+      await wait(on ? 620 : 200); if (V.view !== "walk") return; wall("them", who, one ? (room.rated ? Number(opp[0].elo || 1000).toLocaleString("en-US") + " " + SPORT[room.sport] : "In your room") : opp.map(nameOf).join(", ").slice(0, 60), true); await wait(on ? 380 : 200);
+      for (const k of [3, 2, 1]) { box.innerHTML = '<b class="lk-num">' + k + "</b>"; sfx(k === 1 ? "whistle" : "click"); await wait(on ? 720 : 700); if (V.view !== "walk") return; }
+      box.innerHTML = ""; if (on) { if (t) t.light(1.4, 420); $(".hh-white").classList.add("go"); await wait(430); }
+    })();
   }
 
   // ===================== MATCH =====================
   async function beginMatch(room) {
     try { window.EBKA && EBKA.send("start"); } catch (e) {}
-    M.sport = room.sport; M.mode = room.mode; M.cat = room.cat;
+    M.sport = room.sport; M.mode = room.mode; M.cat = room.cat; V.playing = false;
+    // the ground is laid while you are still in the tunnel
+    match.innerHTML = '<div class="dp hh-game" id="hh-game"><div class="dp-ground" aria-hidden="true"></div><div class="sb" id="sb"><div id="standings"></div><div class="sb-lamps" aria-hidden="true">' + "<i></i>".repeat(LAMPS) + '</div><p class="sb-say" id="h2h-sub" role="status"></p></div><div class="dp-band dp-q" id="stage"></div></div><div id="result" hidden></div>';
+    match.hidden = false; const walk = walkOut(room); V.floor = window.EBKDepth ? EBKDepth.ground($(".dp-ground", match)) : null; if (V.floor) V.floor.set(room.sport, { under: true });
     M.league = window[room.sport.toUpperCase()];
     if (!M.league) throw new Error("Unknown sport \"" + room.sport + "\". Try refreshing.");
     M.data = await loadData(room.sport);
     if (room.mode === "career-path" && CP[room.sport].facts.includes("college")) await loadColleges();
     M.seq = room.mode === "higher-lower" ? genHL(room) : genCP(room);
-    M.idx = 0; M.streak = 0; M.done = false; M.ended = false; M.eloApplied = false;
+    M.done = false; M.ended = false; M.eloApplied = false;
+    // back in a match you had already begun: the run goes on where it stood
+    const mine = (room.players || {})[uid()] || {}; M.streak = mine.streak || 0; M.idx = M.streak;
     try { window.__H2H = M; } catch (e) {}
-    $("#match").innerHTML =
-      '<div class="h2h-standings" id="standings"></div>' +
-      '<div class="round-timer h2h-timer"><div class="fill"></div></div>' +
-      '<div class="h2h-sub center muted" id="h2h-sub"></div>' +
-      '<div id="stage"></div><div id="result" class="center" hidden></div>';
-    $("#h2h-sub").textContent = (room.catLabel ? room.catLabel + " · " : "") + room.sport.toUpperCase() + " · " + MODE_LABEL[room.mode] + (room.rated ? " · Ranked" : "");
-    renderStandings();
-    nextRound();
+    await walk; if (!M.started || V.view !== "walk") return;
+    V.view = "match"; V.playing = true; lobby.hidden = true; lobby.innerHTML = ""; place.hidden = true; dropTunnel(); match.classList.add("in"); setTimeout(() => match.classList.remove("in"), 700);
+    standings(); live(); V.stall = setInterval(stalled, 1000);
+    if (mine.done) { M.done = true; over(); maybeResult(); } else nextRound();
   }
+  const ground = () => (V.floor && V.floor.floor()) || { play() {}, heat() {}, light() {}, text() {} };
 
-  function renderStandings() {
-    const el = $("#standings"); if (!el || !M.room) return;
-    const arr = playerList(M.room).sort((a, b) => (b.streak || 0) - (a.streak || 0));
-    el.innerHTML = arr.map((p) =>
-      `<div class="stand${p.uid === uid() ? " me" : ""}${p.done ? " done" : ""}"><span class="st-name">${esc(p.name)}</span>` +
-      `<span class="st-streak">${ledNum(pad2(p.streak || 0))}</span>${p.done ? '<span class="st-flag">done</span>' : ""}</div>`).join("");
+  /* ---------- the scoreboard: you on the left, them on the right, the lamps between ---------- */
+  function standings() {
+    const el = $("#standings"); if (!el || !M.room) return; const all = playerList(M.room), arr = all.filter((p) => p.uid === uid()).concat(all.filter((p) => p.uid !== uid()).sort((a, b) => (b.streak || 0) - (a.streak || 0) || (a.uid < b.uid ? -1 : 1)));
+    el.className = all.length > 2 ? "many" : ""; $("#sb").classList.toggle("sb-many", all.length > 2);
+    arr.forEach((p, i) => {
+      const me = p.uid === uid(), s = me ? Math.max(M.streak, p.streak || 0) : p.streak || 0, done = me ? M.done || p.done : p.done; let row = $('.stand[data-u="' + CSS.escape(p.uid) + '"]', el);
+      if (!row) { row = document.createElement("div"); row.className = "stand" + (me ? " me" : ""); row.dataset.u = p.uid; row.innerHTML = '<span class="st-name">' + (me ? "You" : esc(nameOf(p))) + '</span><b class="st-streak lk-num">' + s + '</b><span class="st-flag"></span>'; row.dataset.s = s; el.appendChild(row); }
+      if (el.children[i] !== row) el.insertBefore(row, el.children[i]);
+      if (+row.dataset.s !== s) { row.dataset.s = s; const b = $(".st-streak", row); b.textContent = s; if (moves() && b.animate) b.animate([{ transform: "perspective(300px) rotateX(-88deg)" }, { transform: "perspective(300px) rotateX(18deg)", offset: 0.6 }, { transform: "none" }], { duration: 300, easing: "ease-out" }); if (!me) sfx("click"); }
+      if (row.classList.contains("done") !== !!done) { row.classList.toggle("done", !!done); $(".st-flag", row).textContent = done ? "Out" : ""; if (done && !me && V.playing) sfx("thunk"); }
+      const k = V.seen[p.uid] = V.seen[p.uid] || { s: -1, at: Date.now() }; if (k.s !== s || k.d !== done) { k.s = s; k.d = done; k.at = Date.now(); k.away = false; }
+    });
+  }
+  function say(t, bad) { const e = $("#h2h-sub"); if (e && e.textContent !== t) { e.textContent = t; e.classList.toggle("bad", !!bad); } }
+  // what the numbers mean right now
+  function live() {
+    if (!M.room || M.ended || !navigator.onLine) return; const opp = others(M.room), best = opp.reduce((a, p) => (p.streak || 0) > (a.streak || 0) || !a.uid ? p : a, {}), n = nameOf(best), s = best.streak || 0, out = opp.length && opp.every((p) => p.done), two = opp.length === 1;
+    if (!M.done) say(!out ? (two ? (s > M.streak ? n + " is " + (s - M.streak) + " ahead." : s < M.streak ? "You are " + (M.streak - s) + " ahead." : M.streak ? "All square." : "First miss ends your run.") : s + M.streak === 0 ? "First miss ends your run." : s > M.streak ? n + " leads on " + s + "." : s < M.streak ? "You lead the room." : "You share the lead.") : M.streak > s ? "You have won. See how far you can go." : (two ? n + " is out at " + s : "Everybody else is out. " + n + " got " + s) + ". " + (M.streak === s ? "One more wins it." : "Get to " + (s + 1) + " and you win."));
+    else { say(""); const w = $("#hh-wait"); if (w) w.textContent = waitWords(opp.filter((p) => !p.done), best); }
+  }
+  function waitWords(left, best) {
+    if (!left.length) return "That’s everybody."; const p = left.reduce((a, b) => ((b.streak || 0) > (a.streak || 0) ? b : a)), s = p.streak || 0, d = M.streak - s, n = nameOf(p);
+    if (V.away) return n + " hasn’t moved for a while and may have left. You can wait, or go."; if (left.length > 1) return left.length + " players are still going. The best of them is on " + s + ".";
+    return n + " is on " + s + " and still going. " + (d > 0 ? (d === 1 ? "One more to catch you." : d + " more to catch you.") : d === 0 ? "The next one passes you." : "You can’t catch that any more.");
+  }
+  // nobody answers slower than the clock: no movement for 20 s means that side is probably gone
+  function stalled() {
+    if (M.ended || !M.room) { clearInterval(V.stall); return; } if (!M.done) return; const left = others(M.room).filter((p) => !p.done), gone = left.length && left.every((p) => V.seen[p.uid] && Date.now() - Math.max(V.seen[p.uid].at, V.doneAt || 0) > 20000);
+    if (gone !== V.away) { V.away = !!gone; live(); const b = $("#btn-go"); if (b) b.hidden = !gone; }
   }
 
   // ---- hardened timer (deadline-based: tabbing out can't pause it) ----
-  let tTO = null, tLowTO = null, tTick = null;
+  let tTO = null, tTick = null;
+  function lamps(k) { const box = $(".sb-lamps"); if (!box || +box.dataset.k === k) return; box.dataset.k = k; $$("i", box).forEach((l, i) => { l.className = i < k ? "" : "out"; }); box.classList.toggle("low", k <= 2 && k > 0); if (k <= 2 && k > 0 && !M.locked) sfx("click"); }
   function timerStart() {
-    M.deadline = Date.now() + TIME_LIMIT;
-    const fill = $(".h2h-timer .fill");
-    if (fill) {
-      fill.classList.remove("low"); fill.style.transition = "none"; fill.style.transform = "scaleX(1)"; void fill.offsetWidth;
-      fill.style.transition = `transform ${TIME_LIMIT}ms linear`; fill.style.transform = "scaleX(0)";
-      tLowTO = setTimeout(() => { if (!M.locked) fill.classList.add("low"); }, TIME_LIMIT - 2500);
-    }
+    M.deadline = Date.now() + TIME_LIMIT; lamps(LAMPS);
     clearTimeout(tTO); clearInterval(tTick);
     tTO = setTimeout(() => onAnswer(null), TIME_LIMIT + 40);
-    tTick = setInterval(() => { if (!M.locked && Date.now() >= M.deadline) onAnswer(null); }, 250);
+    tTick = setInterval(() => { if (M.locked) return; lamps(Math.max(0, Math.ceil((M.deadline - Date.now()) / 1000))); if (Date.now() >= M.deadline) onAnswer(null); }, 100);
   }
-  function timerStop() {
-    clearTimeout(tTO); clearTimeout(tLowTO); clearInterval(tTick);
-    const fill = $(".h2h-timer .fill"); if (fill) { fill.style.transition = "none"; fill.style.transform = getComputedStyle(fill).transform; }
-  }
+  function timerStop() { clearTimeout(tTO); clearInterval(tTick); }
   document.addEventListener("visibilitychange", () => { if (!document.hidden && !M.locked && M.deadline && Date.now() >= M.deadline) onAnswer(null); });
 
   function nextRound() {
@@ -323,23 +382,30 @@
     if (M.locked) return;
     M.locked = true;
     timerStop();
+    const late = choice == null || Date.now() > M.deadline + 250;
     if (choice != null && Date.now() > M.deadline + 250) choice = null; // late click = timeout
     const correct = (M.mode === "higher-lower") ? checkHL(choice) : checkCP(choice);
+    ground().play(correct ? "right" : "wrong"); if (window.EBKFX) EBKFX[correct ? "right" : "wrong"](null); else sfx(correct ? "correct" : "wrong");
     if (correct) {
-      M.streak++; sfx("correct");
+      M.streak++; ground().heat(Math.min(5, Math.floor(M.streak / 2)));
       EBKH.progress(M.id, { streak: M.streak });
-      revealAndAdvance();
-    } else { sfx("wrong"); revealWrong(); setTimeout(() => bust(false), 1100); }
+      reveal(true, choice); standings(); live(); M.idx++;
+      setTimeout(() => { if (!M.done && V.playing) nextRound(); }, 900);
+    } else { if (late) lamps(0); reveal(false, choice, late); setTimeout(() => bust(false), 1100); }
   }
 
   function bust(completed) {
-    if (M.done) return;
+    if (M.done || !V.playing) return;
     M.done = true; timerStop();
     sfx(completed ? "best" : "over");
     EBKH.progress(M.id, { streak: M.streak, done: true });
-    const stage = $("#stage");
-    if (stage) stage.innerHTML = `<div class="h2h-bust"><span class="k-kick">${completed ? "Cleared the board" : "Streak ended"}</span><b>You reached</b><span class="h2-big">${ledNum(pad2(M.streak))}</span></div>`;
-    maybeResult();
+    over(completed); standings(); live(); maybeResult();
+  }
+  // your run is over, theirs is not: the house lights go down and you watch their number
+  function over(completed) {
+    V.doneAt = Date.now(); V.away = false; const st = $("#stage"); if (!st) return; ground().heat(0); ground().light(0.34); ground().text([]); $("#hh-game").classList.add("hh-down"); lamps(0);
+    st.className = "dp-band hh-over"; st.innerHTML = '<div class="dp-say"><h2 tabindex="-1">' + (completed ? "You cleared every question. " + M.streak + " in a row." : M.streak ? "Your run ended at " + M.streak + "." : "Out on the first one.") + '</h2><p id="hh-wait" role="status"></p></div><div class="dp-do"><button type="button" class="btn-second" id="btn-go" hidden>Leave the match</button></div>';
+    dress(st); $("#btn-go").addEventListener("click", () => leaveRoom()); $("h2", st).focus({ preventScroll: true });
   }
 
   function maybeResult() {
@@ -351,45 +417,61 @@
     if (!iDone) return;
     const arr = playerList(M.room);
     const allDone = arr.length >= 2 && arr.every((p) => p.done);
-    if (!allDone) {
-      r.hidden = false;
-      r.innerHTML = `<div class="h2h-wait">You scored <span class="k-mled y">${M.streak}</span> Waiting for the others to finish…</div>`;
-      return;
-    }
-    if (M.ended) return; M.ended = true;
+    if (!allDone) return;
+    if (M.ended) return; M.ended = true; clearInterval(V.stall);
     arr.sort((a, b) => (b.streak || 0) - (a.streak || 0));
     const top = arr[0].streak || 0;
     const mine = meEntry ? (meEntry.streak || 0) : M.streak;
     const winners = arr.filter((p) => (p.streak || 0) === top);
-    let verdict, cls;
-    if (mine === top && winners.length === 1) { verdict = "You win!"; cls = "win"; sfx("best"); }
-    else if (mine === top) { verdict = "Tie at the top."; cls = "tie"; }
-    else { verdict = "You lost."; cls = "lose"; sfx("over"); }
+    const cls = mine === top && winners.length === 1 ? "win" : mine === top ? "tie" : "lose";
 
-    let eloHtml = "";
-    if (M.room.rated && arr.length === 2 && !M.eloApplied) {
+    const rated = M.room.rated && arr.length === 2 && !M.eloApplied, opp = arr.find((p) => p.uid !== uid());
+    if (rated) {
       M.eloApplied = true;
-      const opp = arr.find((p) => p.uid !== uid());
       const myPre = (meEntry && meEntry.elo) || 1000, oppPre = (opp && opp.elo) || 1000;
       const result = mine > (opp ? opp.streak : 0) ? 1 : mine < (opp ? opp.streak : 0) ? 0 : 0.5;
       EBKH.applyElo(M.sport, myPre, oppPre, result).then((nw) => {
-        if (nw != null) { const d = nw - myPre; const e = $("#elo-line"); if (e) e.innerHTML = `${M.sport.toUpperCase()} Elo <span class="k-mled">${nw}</span> <span class="k-mled ${d >= 0 ? "" : "r"}">${d >= 0 ? "+" : ""}${d}</span>`; }
-      }).catch(() => { const e = $("#elo-line"); if (e) e.textContent = "Elo update didn't sync."; });
-      eloHtml = '<div class="h2h-elo" id="elo-line">Updating Elo…</div>';
+        if (nw != null) eloLine(myPre, nw);
+      }).catch(() => { const e = $("#elo-line"); if (e) e.textContent = "Your rating didn’t update. It will not change for this match."; });
     }
     if (M.role === "host") EBKH.finishRoom(M.id);
+    setTimeout(() => finalScreen(arr, mine, cls, rated, opp), moves() ? 650 : 0);
+  }
+  function eloLine(was, now) {
+    const e = $("#elo-line"); if (!e) { V.elo = [was, now]; return; } const d = now - was, f = (n) => Number(n).toLocaleString("en-US"), words = (n) => "Your " + long(M.sport) + " rating " + (d ? "went " + (d > 0 ? "up " : "down ") + Math.abs(d) + ", to <b>" + f(n) + "</b>." : "stays at <b>" + f(n) + "</b>.");
+    if (!moves() || !d) { e.innerHTML = words(now); return; } let i = 0; const n = 14, t = setInterval(() => { i++; e.innerHTML = words(Math.round(was + d * i / n)); if (i >= n) clearInterval(t); }, 45);
+  }
+  function finalScreen(arr, mine, cls, rated, opp) {
+    if (!M.ended || !$("#result")) return; const r = $("#result"), two = arr.length === 2, on = nameOf(opp), them = opp ? opp.streak || 0 : 0; V.view = "final"; V.playing = false;
+    if (V.floor) { ground().destroy && ground().destroy(); V.floor = null; } const board = $("#sb"); $("#hh-game").remove(); r.hidden = false; r.className = "dp dp-over"; scrollTo(0, 0);
+    const line = cls === "win" ? "You win." : cls === "tie" ? (two ? "A tie." : "Tied at the top.") : "You lost.", place_ = arr.findIndex((p) => p.uid === uid()) + 1;
+    V.result = EBKResult.show({
+      host: r, game: "h2h", gameName: "Head-to-Head", sport: M.sport, score: mine, max: null, unit: "in a row", kind: cls === "win" ? "great" : cls === "tie" ? "fair" : mine ? "miss" : "zero", line,
+      note: two ? "You got " + mine + ", " + on + " got " + them + "." : cls === "win" ? "Nobody in the room got further." : "You finished " + ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"][place_ - 1] + " of " + arr.length + ".",
+      shareText: (cls === "win" ? "I won a Head-to-Head on EBK" : cls === "tie" ? "We tied a Head-to-Head on EBK" : "I lost a Head-to-Head on EBK") + (two ? ", " + Math.max(mine, them) + " to " + Math.min(mine, them) : ", " + mine + " in a row") + ". " + long(M.sport) + ", " + MODE_LABEL[M.mode].toLowerCase() + ".\n\nhttps://eliteballknowledge.web.app/h2h?utm_source=share",
+      onReplay: rematch, next: { href: "/h2h?sport=" + M.sport, title: M.room.rated ? "New opponent" : "New match", why: "" },
+    });
+    relabel($(".rz-replay", r), "Rematch"); const note = $(".rz-note", r);
+    if (rated) { note.insertAdjacentHTML("beforeend", ' <span class="hh-elo2" id="elo-line">Working out your rating.</span>'); if (V.elo) { eloLine(V.elo[0], V.elo[1]); V.elo = null; } }
+    // the same scoreboard comes back down over the result with the final score on it
+    const rz = $(".rz", r), top = arr[0].streak || 0; if (!board || !rz) return; board.classList.add("sb-end"); $(".sb-lamps", board).remove(); $$(".stand", board).forEach((row) => { const p = arr.find((x) => x.uid === row.dataset.u); row.classList.remove("done"); $(".st-flag", row).textContent = ""; row.classList.toggle("lost", !!p && (p.streak || 0) < top); });
+    const last = $("#h2h-sub", board); last.removeAttribute("id"); last.removeAttribute("role"); last.className = "sb-say"; last.textContent = "Final"; rz.appendChild(board);
+  }
 
-    r.hidden = false;
-    r.innerHTML =
-      '<div class="h2-final">' +
-      `<span class="k-kick">Final <i>${M.sport.toUpperCase()} · ${MODE_LABEL[M.mode] || ""}</i></span>` +
-      `<div class="h2h-verdict ${cls}">${verdict}</div>` +
-      '<div class="h2h-board">' + arr.map((p, i) =>
-        `<div class="stand${p.uid === uid() ? " me" : ""}"><span class="st-rank k-mled${i === 0 ? " y" : " dim"}">${i + 1}</span><span class="st-name">${esc(p.name)}</span><span class="st-streak">${ledNum(pad2(p.streak || 0))}</span></div>`).join("") + "</div>" +
-      eloHtml +
-      '<div class="row-btns" style="justify-content:center;margin-top:var(--sp-md)">' +
-      '<button class="k-btn lg" onclick="location.href=\'/h2h\'">Play again ' + ARROW + "</button>" +
-      `<button class="k-btn ghost lg" onclick="location.href='/${M.sport}'">Back to ${M.sport.toUpperCase()}</button></div></div>`;
+  /* ---------- rematch: both sides work out the same new code from the old room, the old host opens it ---------- */
+  function rematchCode(seed) { const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", r = seededRng(seed + "|rematch"); let s = ""; for (let i = 0; i < 5; i++) s += A[(r() * A.length) | 0]; return s; }
+  async function rematch() {
+    const old = M.room, host = M.role === "host", code = rematchCode(old.seed), opp = others(old), who = host ? (opp.length === 1 ? nameOf(opp[0]) : "the others") : old.hostName || nameOf(old.players[old.hostUid]);
+    if (M.unsub) M.unsub(); M.unsub = null; M.started = false; match.hidden = true; match.innerHTML = ""; V.stopRematch = false; document.documentElement.classList.remove("hh-in"); V.roomId = null; M.id = null;
+    try {
+      if (host) { const res = await EBKH.createRoom({ mode: old.mode, sport: old.sport, cat: old.cat, catLabel: old.catLabel, rated: false, cap: 8, code }); enterRoom(res.id, res.role); return; }
+      V.view = "final"; searching({ sport: old.sport }, who); const end = Date.now() + 60000;
+      while (Date.now() < end) {
+        try { const res = await EBKH.joinByCode(code); if (V.stopRematch) return; enterRoom(res.id, res.role); return; } catch (e) {}
+        await wait(3000); if (V.stopRematch) return;
+      }
+      leaveRoom(who + " didn’t come back. Find another match, or open a room.");
+    } catch (e) { leaveRoom("The rematch didn’t open. Check your connection and try again."); }
   }
 
   // ===================== HIGHER / LOWER =====================
@@ -419,43 +501,34 @@
   }
   const NF = {};      // cached Intl formatter per decimal count
   const fmtN = (v, d) => (NF[d || 0] || (NF[d || 0] = new Intl.NumberFormat("en-US", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }))).format(Number(v));
-  const photo = (url) => (EBKD.img ? EBKD.img(url, 256) : url);
-  function hlCard(p, revealedVal) {
-    const L = M.league, cat = M._cat;
-    const team = L ? `<img class="tlogo" src="${L.logo(p.team)}" alt="" onerror="this.remove()"> ${esc(L.name(p.team))}` : esc(p.team || "");
-    const val = revealedVal != null ? `<div class="hl2-stat"><span class="hl2-num">${ledNum(fmtN(revealedVal, cat.decimals))}</span><span>${esc(cat.label)}</span></div>` : "";
-    return `<img class="hl2-ph" src="${photo(p.headshot) || "/img/avatar.svg"}" alt="" onerror="this.src='/img/avatar.svg'">` +
-      `<div class="hl2-name">${esc(p.name)}</div><div class="hl2-meta">${team}</div>${val}`;
-  }
+  const seasonOf = (p) => p.seasonLabel || (p.season ? CP[M.sport].fmt(p.season) : "");
+  const teamName = (t) => (M.league ? M.league.name(t) : t) || t || "";
+  const when = (p) => [seasonOf(p), teamName(p.team)].filter(Boolean).join(" ");
+  const whenH = (p) => esc(when(p)).replace(/\d{4}-\d{2}/, '<span class="nb">$&</span>');   // a season never breaks over two lines
+  // the number on the ground is what you have to beat
+  function paint(v, c) { ground().text([{ text: v, size: 1, color: c }]); }
+  // a career has five lines of clues, so on a phone there is no ground left to paint on
+  function mark(v, c) { if (innerWidth > 820) paint(v, c); else ground().text([]); }
   function renderHL() {
-    const a = M.seq[M.idx], c = M.seq[M.idx + 1], cat = M._cat;
-    $("#stage").innerHTML =
-      `<div class="hl2"><div class="hl2-card anchor">${hlCard(a, a.stats[cat.key])}</div>` +
-      '<div class="hl2-vs"><span>VS</span></div>' +
-      `<div class="hl2-q">Did <b>${esc(c.name)}</b> have <b>higher</b> or <b>lower</b> ${esc(cat.label)}?</div>` +
-      `<div class="hl2-card challenger" id="hl-ch">${hlCard(c, null)}` +
-      '<div class="hl2-btns"><button class="gbtn hl-up" data-dir="higher">' + UP + 'Higher</button>' +
-      '<button class="gbtn hl-down" data-dir="lower">' + DOWN + "Lower</button></div></div></div>";
-    $$("#hl-ch .hl2-btns button").forEach((b) => b.addEventListener("click", () => onAnswer(b.dataset.dir)));
+    const a = M.seq[M.idx], c = M.seq[M.idx + 1], cat = M._cat, st = $("#stage"), v = fmtN(a.stats[cat.key], cat.decimals), what = phrase(cat.label);
+    st.className = "dp-band dp-q dp-call dp-two";
+    st.innerHTML = '<div class="dp-say"><h2 tabindex="-1"><span class="dp-given">' + esc(a.name) + ", " + whenH(a) + ': <b class="dp-n">' + v + "</b> " + esc(what) + ".</span> Was " + esc(c.name) + ", " + whenH(c) + ', higher or lower?</h2><div class="dp-foot"><p class="dp-hint"><span class="fine">Left arrow for lower, right arrow for higher.</span></p><p class="dp-told" role="status"></p></div></div>' +
+      '<div class="dp-picks" role="group" aria-label="Answers"><button type="button" class="answer answer--lo" data-dir="lower"><span class="lb">Lower</span></button><button type="button" class="answer answer--hi" data-dir="higher"><span class="lb">Higher</span></button></div>';
+    dress(st); paint(v); $$("[data-dir]", st).forEach((b) => b.addEventListener("click", () => onAnswer(b.dataset.dir))); $("h2", st).focus({ preventScroll: true });
   }
   function checkHL(choice) {
     if (choice == null) return false;
     const a = M.seq[M.idx], c = M.seq[M.idx + 1], k = M._cat.key;
     return (choice === "higher") === (c.stats[k] > a.stats[k]);
   }
-  function revealAndAdvance() {
+  // right or wrong, in words and on the ground
+  function reveal(ok, choice, late) {
+    const st = $("#stage"), told = $(".dp-told", st), hint = $(".dp-hint", st); if (!told) return; let fact;
     if (M.mode === "higher-lower") {
-      const c = M.seq[M.idx + 1], ch = $("#hl-ch");
-      if (ch) { const b = ch.querySelector(".hl2-btns"); if (b) b.remove(); ch.insertAdjacentHTML("beforeend", `<div class="hl2-stat reveal"><span class="hl2-num">${ledNum(fmtN(c.stats[M._cat.key], M._cat.decimals))}</span><span>${esc(M._cat.label)}</span></div>`); ch.classList.add("good"); }
-    } else markCP(true);
-    M.idx++;
-    setTimeout(() => { if (!M.done) nextRound(); }, 900);
-  }
-  function revealWrong() {
-    if (M.mode === "higher-lower") {
-      const c = M.seq[M.idx + 1], ch = $("#hl-ch");
-      if (ch) { const b = ch.querySelector(".hl2-btns"); if (b) b.remove(); ch.insertAdjacentHTML("beforeend", `<div class="hl2-stat reveal bad"><span class="hl2-num">${ledNum(fmtN(c.stats[M._cat.key], M._cat.decimals))}</span><span>${esc(M._cat.label)}</span></div>`); ch.classList.add("bad"); }
-    } else markCP(false);
+      const c = M.seq[M.idx + 1], a = M.seq[M.idx], k = M._cat.key, v = fmtN(c.stats[k], M._cat.decimals), right = c.stats[k] > a.stats[k] ? "higher" : "lower"; fact = c.name + ", " + v + " " + phrase(M._cat.label) + "."; paint(v, ok ? null : "#ff929b");
+      $$("[data-dir]", st).forEach((b) => { b.setAttribute("aria-disabled", "true"); b.tabIndex = -1; b.classList.toggle("is-right", b.dataset.dir === right); b.classList.toggle("is-wrong", b.dataset.dir === choice && !ok); });
+    } else { const n = M.seq[M.idx].m.name; fact = n + "."; markCP(choice); mark(n.replace(/,? (Jr|Sr|II|III|IV|V)\.?$/i, "").split(" ").slice(1).join(" ") || n, ok ? null : "#ff929b"); }
+    told.innerHTML = '<b class="' + (ok ? "ok" : "no") + '">' + (ok ? TICK + "Right." : CROSS + (late ? "Out of time." : "No.")) + "</b> " + esc(fact); if (hint) hint.hidden = true;
   }
 
   // ===================== CAREER PATH =====================
@@ -511,36 +584,41 @@
     }
     return seq;
   }
-  const teamTag = (k) => { const L = M.league; return `<img class="tlogo" src="${L.logo(k)}" alt="" onerror="this.remove()"> ${esc(L.name(k))}`; };
-  function collegeTag(name) { if (!name) return "Unknown"; const u = colleges && colleges[name]; return u ? `<img class="tlogo" src="${u}" alt="" onerror="this.remove()"> ${esc(name)}` : esc(name); }
   function cpFacts(c) {
     const cfg = CP[M.sport];
-    const draft = c.dy ? `${c.dy} · Round ${c.dr || "?"} · Pick ${c.dp || "?"}${c.dt ? " · " + teamTag(c.dt) : ""}` : "Undrafted";
+    const draft = c.dy ? `${c.dy}, round ${c.dr || "?"}, pick ${c.dp || "?"}${c.dt ? ", " + teamName(c.dt) : ""}` : "Undrafted";
     const all = {
-      position: { icon: ballIcon(M.sport), k: "Position", v: cfg.posNames[c.pos] || c.pos },
-      draft: { icon: ICON.draft, k: "Draft", v: draft },
-      college: { icon: ICON.college, k: "College", v: collegeTag(c.college) },
-      career: { icon: ICON.career, k: "Career", v: `${cfg.fmt(c.min)}–${cfg.fmt(c.max)} · ${c.count} season${c.count > 1 ? "s" : ""}` },
-      teampath: { icon: ICON.teampath, k: "Team path", v: c.path.map(teamTag).join('<span class="arr" aria-label="then">&rarr;</span>') },
+      position: ["Position", cfg.posNames[c.pos] || c.pos],
+      draft: ["Draft", draft],
+      college: ["College", c.college || "Unknown"],
+      career: ["Career", `${cfg.fmt(c.min)} to ${cfg.fmt(c.max)}, ${c.count} season${c.count > 1 ? "s" : ""}`],
+      teampath: ["Teams", c.path.map(teamName).join(", ")],
     };
     return cfg.facts.map((key) => all[key]);
   }
   function renderCP() {
-    const q = M.seq[M.idx], fs = cpFacts(q.m);
-    const clues = fs.map((f, i) => { const hid = i === q.hiddenIdx; return `<div class="clue${hid ? " locked" : ""}"><span class="c-icon">${hid ? ICON.lock : f.icon}</span><div><div class="c-k">${f.k}</div><div class="c-v">${hid ? "hidden" : f.v}</div></div></div>`; }).join("");
-    const opts = q.opts.map((o) => `<button class="opt" data-id="${o.id}">${esc(o.name)}</button>`).join("");
-    $("#stage").innerHTML = `<div class="cp2"><div class="clues">${clues}</div><div class="opt-list">${opts}</div></div>`;
-    $$("#stage .opt").forEach((b) => b.addEventListener("click", () => onAnswer(b.dataset.id)));
+    const q = M.seq[M.idx], fs = cpFacts(q.m), st = $("#stage");
+    st.className = "dp-band dp-q dp-four hh-cp";
+    st.innerHTML = '<div class="dp-say"><h2 tabindex="-1">Whose career is this?</h2><dl class="hh-clues">' + fs.map((f, i) => { const hid = i === q.hiddenIdx; return "<div" + (hid ? ' class="hid"' : "") + "><dt>" + f[0] + "</dt><dd>" + (hid ? "Hidden" : esc(f[1])) + "</dd></div>"; }).join("") + '</dl><div class="dp-foot"><p class="dp-hint"><span class="fine">Press 1 to 4.</span></p><p class="dp-told" role="status"></p></div></div>' +
+      '<div class="dp-picks" role="group" aria-label="Answers">' + q.opts.map((o) => `<button type="button" class="answer pick opt" data-id="${esc(o.id)}"><span class="lb"><b>${esc(o.name)}</b></span><span class="pk-v"></span><span class="pk-m"></span></button>`).join("") + "</div>";
+    dress(st); mark(CP[M.sport].facts[q.hiddenIdx] === "position" ? String(CP[M.sport].fmt(q.m.min)) : q.m.pos); $$(".opt", st).forEach((b) => b.addEventListener("click", () => onAnswer(b.dataset.id))); $("h2", st).focus({ preventScroll: true });
   }
   function checkCP(choice) { return choice != null && choice === M.seq[M.idx].m.id; }
-  function markCP(correct) {
+  function markCP(choice) {
     const q = M.seq[M.idx];
-    $$("#stage .opt").forEach((b) => { b.disabled = true; if (b.dataset.id === q.m.id) b.classList.add("correct"); });
-    const cl = $$("#stage .clue")[q.hiddenIdx];
-    if (cl) { const f = cpFacts(q.m)[q.hiddenIdx]; cl.classList.remove("locked"); cl.innerHTML = `<span class="c-icon">${f.icon}</span><div><div class="c-k">${f.k}</div><div class="c-v">${f.v}</div></div>`; }
+    $$("#stage .opt").forEach((b) => { const ok = b.dataset.id === q.m.id, my = b.dataset.id === choice; b.setAttribute("aria-disabled", "true"); b.tabIndex = -1; b.classList.toggle("is-right", ok); b.classList.toggle("is-wrong", my && !ok); if (ok || my) $(".pk-m", b).innerHTML = (ok ? TICK : CROSS) + "<span>" + (ok ? (my ? "Right" : "Answer") : "Your pick") + "</span>"; });
+    const cl = $$("#stage .hh-clues > div")[q.hiddenIdx]; if (cl) { cl.classList.remove("hid"); $("dd", cl).textContent = cpFacts(q.m)[q.hiddenIdx][1]; }
   }
+  document.addEventListener("keydown", (e) => {
+    if (M.locked || !V.playing || e.ctrlKey || e.metaKey || e.altKey || e.repeat || document.documentElement.classList.contains("menu-open") || (e.target.closest && e.target.closest("input, select, textarea, dialog, [role=dialog]"))) return;
+    if (M.mode === "higher-lower") { const d = { ArrowLeft: "lower", ArrowDown: "lower", ArrowRight: "higher", ArrowUp: "higher" }[e.key]; if (d) { e.preventDefault(); onAnswer(d); } }
+    else if (/^[1-4]$/.test(e.key)) { const b = $$("#stage .opt")[+e.key - 1]; if (b) { e.preventDefault(); onAnswer(b.dataset.id); } }
+  });
 
   // ===================== BOOT =====================
+  const asked = new URLSearchParams(location.search).get("sport"); if (SPORTS.includes(asked)) V.pick = asked;
   renderLobby();
-  authReady((user) => { const sg = $("#signgate"), su = $("#setup"); if (sg) sg.hidden = !!user; if (su) su.hidden = !user; if (user) showElo(); });
+  authReady((user) => { const was = V.user; V.user = user || null; if (V.view === "lobby") gate(); else if (was && !user && !M.started) leaveRoom("You signed out."); });
+  // signed out and unreachable are not the same thing
+  setTimeout(() => { if (V.user === undefined) { lobbyMsg("The match server isn’t answering. Check your connection, then reload the page.", true); } else if (!V.user && !navigator.onLine) lobbyMsg("You’re offline.", true); }, 8000);
 })();

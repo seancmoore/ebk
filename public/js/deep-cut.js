@@ -109,24 +109,8 @@
 
   /* ---- labels --------------------------------------------------------- */
 
-  var SPORT_META = {
-    nfl: { name: "NFL" }, nba: { name: "NBA" }, mlb: { name: "MLB" }, nhl: { name: "NHL" },
-    cfb: { name: "College Football" }, soccer: { name: "Soccer" },
-    cbb: { name: "College Hoops", emoji: "\u{1F3C0}", accent: "#ff9f43" },
-  };
-  function sportTag(key) {
-    var m = (window.EBK && EBK.sport && EBK.sport(key)) || null;
-    var meta = SPORT_META[key] || { name: key.toUpperCase() };
-    var name = meta.name;
-    var logo = m && m.logo
-      ? '<img class="dc-sport-logo" src="' + m.logo + '" alt="" onerror="this.remove()" />'
-      : '<span class="dc-sport-emoji" aria-hidden="true">' + (meta.emoji || (m && m.emoji) || "") + "</span>";
-    return logo + "<span>" + esc(name) + "</span>";
-  }
-  function sportAccent(key) {
-    var m = (window.EBK && EBK.sport && EBK.sport(key)) || null;
-    return (m && m.accent) || (SPORT_META[key] || {}).accent || null;
-  }
+  var SPORT_NAME = { nfl: "NFL", nba: "NBA", mlb: "MLB", nhl: "NHL", cfb: "College football", soccer: "Soccer", cbb: "College hoops" };
+  function sportName(key) { return SPORT_NAME[key] || String(key).toUpperCase(); }
   var TYPE_LABEL = {
     "player": "Name the player", "player-season": "Name the player",
     "number": "Name the number", "year": "Name the year", "team": "Name the team",
@@ -134,13 +118,21 @@
   };
   var LEVELS = { 2: "Deep", 3: "Deeper", 4: "Elite" };
   var PLACEHOLDER = {
-    number: "Type a number…", year: "Type a year…", team: "Type a team…",
-    coach: "Type a name…", venue: "Type a place…",
+    number: "Type a number", year: "Type a year", team: "Type a team",
+    coach: "Type a name", venue: "Type a place", player: "Type a name", "player-season": "Type a name",
   };
+  var TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l6 6L21 5"/></svg>';
+  function arrow(up) { return '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="' + (up ? "M12 0 24 14h-8v14H8V14H0z" : "M12 28 0 14h8V0h8v14h8z") + '"/></svg>'; }
+  // how far down it is frozen: three sheets of ice, filled from the top
+  function layers(lv) {
+    return '<svg viewBox="0 0 30 24" aria-hidden="true">' + [2, 3, 4].map(function (l, i) { var y = 1 + i * 6.4; return '<path class="' + (l <= lv ? "on" : "") + '" d="M15 ' + y + "L29 " + (y + 4.4) + "L15 " + (y + 8.8) + "L1 " + (y + 4.4) + 'z"/>'; }).reverse().join("") + "</svg>";
+  }
 
   /* ---- state ---------------------------------------------------------- */
 
   var S = { date: etDate(), day: null, a: null, g: [], done: false, win: false, no: 0 };
+  var stage = $("#stage"), ice = null, shown = false, busy = false;
+  function moves() { return !!(window.EBKMotion && EBKMotion.on); }
 
   function saveToday() {
     set("ebk_dcut_" + S.date, JSON.stringify({ g: S.g, done: S.done, win: S.win, n: S.no, id: S.day.id }));
@@ -170,80 +162,68 @@
     // done, else from yesterday (an unplayed today does not break it yet)
     var n = 0, i = log[S.date] != null ? 0 : -1;
     for (; i > -400; i--) { var r = log[etDate(i)]; if (!(r > 0)) break; n++; }
-    led($("#dc-streak"), n, n + " day solve streak");
-    led($("#dc-solved"), solved, solved + " solved");
+    $("#dc-streak").textContent = n + " day solve streak"; $("#dc-streak").hidden = !n; $("#dc-solved").hidden = !solved;
+    $("#dc-solved").textContent = solved + " solved";
+    $("#dc-runs").hidden = !Object.keys(log).length;           // nothing to say to somebody on their first day
+    S.run = n;
   }
 
   /* ---- render --------------------------------------------------------- */
 
-  // LED readouts (EBKKit draws seven-segment digits; plain text if it is missing)
-  function led(el, n, label) {
-    if (!el) return;
-    var v = (n < 10 ? "0" : "") + n;
-    if (window.EBKKit) EBKKit.seg(el, v, label); else el.textContent = n;
-  }
-
-  function render() {
-    var d = S.day, a = S.a;
-    var acc = sportAccent(d.s);
-    if (acc) document.body.style.setProperty("--sport", acc);
-    led($("#dc-no"), S.no, "number " + S.no);
-    $("#dc-sport").innerHTML = sportTag(d.s);
-    $("#dc-level").innerHTML = [2, 3, 4].map(function (l) {
-      return '<i class="' + (l <= d.lv ? "on" : "") + '"></i>';
-    }).join("") + "<span>" + LEVELS[d.lv] + "</span>";
-    $("#dc-type").textContent = TYPE_LABEL[d.t] || "Name it";
-    $("#dc-q").textContent = d.q;
-
-    var isNum = a.k === "number";
+  function render(live) {
+    var d = S.day, a = S.a, isNum = a.k === "number";
+    $("#dc-no").textContent = S.no; $("#dq-num").hidden = false;
+    $("#dc-sport").textContent = sportName(d.s) + ".";
+    $("#dc-type").textContent = (TYPE_LABEL[d.t] || "Name it") + ".";
+    $("#dc-level").innerHTML = layers(d.lv) + '<span><span class="sr">Difficulty: </span>' + LEVELS[d.lv] + "</span>";
+    var q = $("#dc-q"); q.textContent = d.q; q.className = "dc-q" + (d.q.length > 150 ? " long" : d.q.length > 105 ? " mid" : "");
     var inp = $("#dc-input");
-    inp.placeholder = PLACEHOLDER[d.t] || (isNum ? PLACEHOLDER.number : "Type your answer…");
+    inp.placeholder = PLACEHOLDER[d.t] || (isNum ? PLACEHOLDER.number : "Type your answer");
     inp.setAttribute("inputmode", isNum ? "decimal" : "text");
 
-    // guesses so far
-    $("#dc-guesses").innerHTML = S.g.map(function (g, i) {
-      var right = S.win && i === S.g.length - 1;
-      var dir = "";
-      if (!right && isNum) {
-        var v = parseNum(g);
-        if (v != null) dir = v < a.n ? '<span class="dc-dir">Higher ↑</span>' : '<span class="dc-dir">Lower ↓</span>';
-      }
-      return '<li class="' + (right ? "ok" : "no") + '"><span class="dc-mark">' + (right ? "✓" : "✕") +
-        "</span><span class=\"dc-gtext\">" + esc(g) + "</span>" + dir + "</li>";
-    }).join("");
-
-    // hints: one per miss, both once the round is over
-    var misses = S.g.length - (S.win ? 1 : 0);
-    var shown = S.done ? a.h.length : Math.min(misses, a.h.length);
-    $("#dc-hints").innerHTML = a.h.slice(0, shown).map(function (h, i) {
-      return '<p class="dc-hint"><span>Hint ' + (i + 1) + "</span>" + esc(h) + "</p>";
-    }).join("");
+    var list = $("#dc-guesses");
+    S.g.forEach(function (g, i) { if (!list.children[i]) list.appendChild(row(g, i)); });
+    // whatever was not needed is shown once the round is over
+    if (S.done) for (var i = 0; i < a.h.length; i++) if (!$("#dc-hint-" + i)) list.appendChild(spare(a.h[i], i));
 
     var left = MAX_GUESSES - S.g.length;
-    $("#dc-form").hidden = S.done;
+    $("#game").classList.toggle("over", S.done);
+    $("#dc-form").hidden = S.done; $("#dc-under").hidden = S.done && !live;
     $("#dc-giveup").hidden = S.done;
     $("#dc-left").textContent = S.done ? "" : left + (left === 1 ? " guess left" : " guesses left");
     $("#dc-left").className = "dc-left" + (left === 1 ? " last" : "");
-    var dots = document.querySelectorAll("#dc-tries i");
-    for (var di = 0; di < dots.length; di++) dots[di].className = di < S.g.length ? "used" : "";
+    var pucks = document.querySelectorAll("#dc-tries i");
+    for (var k = 0; k < pucks.length; k++) pucks[k].className = k >= left ? "used" : "";
     $("#dc-tries").hidden = S.done;
-    if (S.done) showResult();
     chips();
   }
+  // one cut in the ice: the guess, and what the miss turned up
+  function row(g, i) {
+    var a = S.a, right = S.win && i === S.g.length - 1, li = document.createElement("li"), v = a.k === "number" ? parseNum(g) : null, h = a.h[i];
+    li.className = right ? "ok" : "no";
+    li.innerHTML = (right ? TICK : "") + '<span class="dc-gtext"><span class="sr">' + (right ? "Right: " : "Not ") + "</span>" + esc(g) + "</span>" +
+      (right ? "" : '<div class="dc-clue">' + (v != null ? '<span class="dc-dir">' + (v < a.n ? "Higher" + arrow(true) : "Lower" + arrow(false)) + "</span>" : "") +
+        (h ? '<p class="dc-hint" id="dc-hint-' + i + '"><span class="sr">Hint: </span>' + esc(h) + "</p>" : "") + "</div>");
+    return li;
+  }
+  function spare(h, i) { var li = document.createElement("li"); li.className = "spare"; li.innerHTML = '<span class="dc-gtext">Hint you didn&rsquo;t need</span><p class="dc-hint" id="dc-hint-' + i + '">' + esc(h) + "</p>"; if (!S.win) li.firstChild.textContent = S.g.length ? "The other hint" : i ? "Second hint" : "First hint"; return li; }
 
+  // the answer as big as the pool allows
+  function fitAnswer() {
+    var p = $("#dc-pool"), b = $("#dc-answer-box"), size = Math.min(76, p.clientWidth * 0.17); b.style.fontSize = size + "px";
+    var cs = getComputedStyle(p), w = p.clientWidth - parseFloat(cs.paddingLeft) * 2, h = p.clientHeight - parseFloat(cs.paddingTop) * 2;
+    while (size > 22 && (b.scrollWidth > w + 1 || b.offsetHeight > h || widest(b) > w)) { size -= 2; b.style.fontSize = size + "px"; }
+  }
+  var ruler = null;
+  function widest(b) { ruler = ruler || document.createElement("canvas").getContext("2d"); var cs = getComputedStyle(b); ruler.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily; return Math.max.apply(null, b.querySelector("b").textContent.split(/\s+/).map(function (w) { return ruler.measureText(w).width; })); }
+
+  // everything the player is told once it is over; the ice around it is moved by finale() or freshly laid
   function showResult() {
     var a = S.a;
-    $("#dc-result").hidden = false;
-    var b = $("#dc-banner");
-    if (S.win) {
-      b.textContent = S.g.length === 1 ? "First try. Elite ball knowledge." :
-        S.g.length === 2 ? "Got it in two." : "Got it on the last guess.";
-      b.className = "banner good";
-    } else {
-      b.textContent = S.g.length ? "Not today." : "You gave up. Respect the honesty.";
-      b.className = "banner bad";
-    }
-    $("#dc-answer").textContent = a.a;
+    $("#dc-under").hidden = true; $("#dc-result").hidden = false; $("#dc-file").hidden = false; $("#dc-down").hidden = true; $("#dc-answer-box").hidden = false;
+    $("#dc-banner").textContent = S.win ? (S.g.length === 1 ? "First try. Elite ball knowledge." : S.g.length === 2 ? "Got it in two." : "Got it on the last guess.")
+      : S.g.length ? "Not today." : "You gave up. Respect the honesty.";
+    $("#dc-answer").textContent = a.a; $("#dc-answer-box").dataset.a = a.a; fitAnswer();
     $("#dc-fact").textContent = a.f;
     var src = $("#dc-src");
     if (a.src && /^https?:\/\//.test(a.src)) {
@@ -252,30 +232,32 @@
       src.parentNode.hidden = false;
     } else src.parentNode.hidden = true;
 
-    var row = $("#dc-btns");
-    row.innerHTML = "";
-    addBtn(row, "Share result", "primary", doShare);
-    var bag = document.createElement("a");
-    bag.className = "gbtn ghost"; bag.href = "/deep-bag"; bag.textContent = "Read the Deep Bag";
-    row.appendChild(bag);
+    var box = $("#dc-btns");
+    if (!box.children.length) {
+      box.innerHTML = '<button type="button" class="btn-main" data-stub="Final">See the result</button><button type="button" class="btn-second">Share</button><a class="link-quiet" href="/deep-bag">Read the Deep Bag</a>';
+      box.children[0].addEventListener("click", toFloor); box.children[1].addEventListener("click", doShare);
+      if (window.EBKLooks) EBKLooks.dress(box);
+    }
     $("#dc-next").textContent = "Next Deep Cut in " + (window.EBKDaily ? EBKDaily.hoursToReset() : "a few hours") + ".";
     loadStats();
-    showDaily();
   }
 
-  function addBtn(row, label, kind, fn) {
-    var btn = document.createElement("button");
-    btn.type = "button"; btn.className = "gbtn " + kind; btn.textContent = label;
-    btn.addEventListener("click", fn); row.appendChild(btn);
-  }
+  /* ---- the result floor, one screen further down ---------------------- */
 
-  function showDaily() {
-    try {
-      if (!window.EBKDaily) return;
-      var host = $("#dc-daily");
-      host.innerHTML = "";
-      host.appendChild(EBKDaily.card({ compact: true, exclude: "deep-cut" }));
-    } catch (e) {}
+  var floor = null;
+  function openFloor(restored) {
+    if (floor || !window.EBKResult) return; var host = $("#dc-floor"), n = S.g.length, next = null; host.hidden = false;
+    try { next = EBKResult.next({ game: "deep-cut", sport: SPORT_NAME[S.day.s] && S.day.s !== "cbb" ? S.day.s : "nba" }); } catch (e) {}
+    floor = EBKResult.show({
+      host: host, game: "deep-cut", sport: "nhl", score: n, max: null, unit: n === 1 ? "guess" : "guesses", restored: restored, next: next, shareText: shareText(),
+      kind: !S.win ? "miss" : n === 1 ? "perfect" : n === 2 ? "great" : "fair",
+      line: !S.win ? (n ? "This one stayed frozen." : "You left it in the ice.") : n === 1 ? "First try. Elite ball knowledge." : n === 2 ? "Got it in two." : "Got it on the last guess.",
+      note: "It was " + S.a.a.replace(/\.$/, "") + "." + (S.win && S.run > 1 ? " That’s " + S.run + " days solved in a row." : "") + " The next one freezes over in " + (window.EBKDaily ? EBKDaily.hoursToReset() : "a few hours") + ".",
+    });
+  }
+  function toFloor() {
+    var had = !!floor; openFloor(false);
+    if (had) $("#dc-floor").scrollIntoView({ behavior: moves() ? "smooth" : "auto", block: "start" });
   }
 
   /* ---- guessing ------------------------------------------------------- */
@@ -294,50 +276,74 @@
     m.textContent = t || "";
     m.className = "dc-msg" + (bad ? " bad" : "");
   }
+  function nudge() { var f = $("#dc-form"); if (moves() && f.animate) f.animate([{ transform: "none" }, { transform: "translateX(-9px)" }, { transform: "translateX(7px)" }, { transform: "translateX(-3px)" }, { transform: "none" }], { duration: 240 }); }
 
   function submit(e) {
     if (e) e.preventDefault();
-    if (S.done) return;
+    if (S.done || !shown) return;
     var inp = $("#dc-input");
     var guess = inp.value.trim();
-    if (!guess) return;
-    if (S.a.k === "number" && parseNum(guess) == null) { msg("Numbers only for this one.", true); return; }
+    if (!guess) { inp.focus(); return; }
+    if (S.a.k === "number" && parseNum(guess) == null) { msg("Numbers only for this one.", true); nudge(); return; }
     var seen = S.g.some(function (g) {
       return S.a.k === "number" ? parseNum(g) === parseNum(guess) : squash(g) === squash(guess);
     });
-    if (seen) { msg("Already tried that one.", true); return; }
-    msg("");
+    if (seen) { msg("Already tried that one.", true); nudge(); return; }
+    var used = document.querySelectorAll("#dc-tries i:not(.used)"), from = used[used.length - 1] || inp;
+    var at = { left: from.getBoundingClientRect() }; from = { getBoundingClientRect: function () { return at.left; } };
     S.g.push(guess.slice(0, 60));
     inp.value = "";
-    if (isRight(guess)) {
-      S.win = true; S.done = true;
-      sfx("best");
-    } else if (S.g.length >= MAX_GUESSES) {
-      S.done = true;
-      sfx("over");
-    } else {
-      sfx("wrong");
-      var card = $("#game");
-      card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
-    }
+    if (isRight(guess)) { S.win = true; S.done = true; }
+    else if (S.g.length >= MAX_GUESSES) S.done = true;
     finishIfDone();
-    render();
-    if (!S.done) inp.focus();
+    // the same tick as the key press: the guess is cut into the ice, the puck is on its way
+    render(true);
+    var li = $("#dc-guesses").children[S.g.length - 1], left = MAX_GUESSES - S.g.length;
+    if (S.win) { msg("That’s it."); ice.clear(li); finale(from); return; }
+    if (S.done) { msg("Not " + guess + ". That was the last one.", true); ice.gouge(li.querySelector(".dc-gtext")); finale(from); return; }
+    var hint = li.querySelector(".dc-clue"), dir = li.querySelector(".dc-dir");
+    sfx("wrong"); msg("Not " + guess + "." + (dir ? " It’s " + dir.textContent.toLowerCase() + "." : ""), true);
+    ice.gouge(li.querySelector(".dc-gtext")); ice.grow(); ice.recrack();
+    ice.park(); ice.clear($("#dc-form")); ice.clear($("#dc-under")).then(function () { if (!S.done) dropScraper(); });
+    if (hint) { ice.bury(hint); ice.clear(hint); }
+    ice.puck(from, { seed: S.g.length }).then(function () { if (moves()) shake(5); });
+    inp.focus({ preventScroll: true }); keepInView();
+  }
+  function shake(d) { var g = $(".dc-in"); if (g.animate) g.animate([0, d, -d * 0.6, d * 0.3, 0].map(function (v) { return { transform: "translate(" + v * 0.4 + "px," + v + "px)" }; }), { duration: 260, easing: "ease-out" }); }
+  // the line you type on, the button and (when it fits) the pool where the puck lands: all above the keyboard
+  function keepInView() {
+    var v = window.visualViewport, top = v ? v.offsetTop : 0, vh = v ? v.height : innerHeight, r = $("#dc-form").getBoundingClientRect(), p = $("#dc-pool").getBoundingClientRect(), under = $("#dc-under").getBoundingClientRect();
+    var end = under.bottom - Math.min(p.top, r.top) < vh - 16 ? under.bottom : r.bottom, d = 0; if (end > top + vh - 8) d = end - top - vh + 12; else if (Math.min(p.top, r.top) < top + 6 && end - Math.min(p.top, r.top) < vh) d = Math.min(p.top, r.top) - top - 12;
+    if (Math.abs(d) > 4) window.scrollBy({ top: d, behavior: moves() ? "smooth" : "auto" });
+  }
+  if (window.visualViewport) visualViewport.addEventListener("resize", function () { if (document.activeElement === $("#dc-input") && visualViewport.height < innerHeight * 0.8) setTimeout(keepInView, 60); });
+
+  // the last puck goes through the ice (or the player let it go), and the answer comes up
+  function finale(from) {
+    var box = $("#dc-answer-box"), slow = !S.win, pool = $("#dc-pool"); busy = true;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    // everything that comes after is laid out now, unseen, while the puck is on its way: when the ice goes nothing has to be measured
+    if (moves()) { $("#game").classList.add("hold"); showResult(); ice.grow(); if (from) { var r = pool.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) window.scrollBy({ top: r.top + r.height / 2 - innerHeight / 2, behavior: "smooth" }); } }
+    (from ? ice.puck(from, { through: true, seed: S.g.length }) : Promise.resolve()).then(function () {
+      ice.wipeCracks(); ice.open({ soft: slow }); sfx(S.win ? "best" : "over"); if (from && moves()) shake(S.win ? 11 : 7);
+      box.className = "dc-answer dc-up" + (slow ? " dc-slow" : ""); ice.blow(); if (S.win && window.EBKFX && moves()) { var b = pool.getBoundingClientRect(); EBKFX.chalk(b.left + b.width / 2, b.top + b.height / 2, 46, 1.6); }
+      if (!$("#game").classList.contains("hold")) showResult(); $("#game").classList.remove("hold"); busy = false; ice.grow(); $("#dc-banner").focus({ preventScroll: true });
+    });
   }
 
   function giveUp() {
-    if (S.done) return;
-    var btn = $("#dc-giveup");
+    if (S.done || !shown) return;
+    var btn = $("#dc-giveup"), lb = btn.querySelector(".lb") || btn;
     if (!btn.classList.contains("confirm")) {
       btn.classList.add("confirm");
-      btn.textContent = "Sure? Tap again";
-      setTimeout(function () { btn.classList.remove("confirm"); btn.textContent = "Give up"; }, 3000);
+      lb.textContent = innerWidth < 620 ? "Sure?" : "Sure? Tap again";
+      setTimeout(function () { btn.classList.remove("confirm"); lb.textContent = "Give up"; }, 3000);
       return;
     }
     S.done = true; S.win = false;
-    sfx("over");
     finishIfDone();
-    render();
+    render(true); msg("Here it comes.");
+    finale(null);
   }
 
   function finishIfDone() {
@@ -379,8 +385,8 @@
       EBKF.deepCutStats(S.date).then(function (st) {
         if (!st || !st.p) return;
         var rows = [
-          { k: "1st", v: st.s1 || 0 }, { k: "2nd", v: st.s2 || 0 },
-          { k: "3rd", v: st.s3 || 0 }, { k: "Miss", v: st.x || 0, miss: true },
+          { k: "First guess", v: st.s1 || 0 }, { k: "Second", v: st.s2 || 0 },
+          { k: "Third", v: st.s3 || 0 }, { k: "Missed", v: st.x || 0, miss: true },
         ];
         var solved = (st.s1 || 0) + (st.s2 || 0) + (st.s3 || 0);
         var mine = S.win ? S.g.length - 1 : 3;
@@ -388,12 +394,12 @@
           (st.p === 1 ? " player" : " players") + " got it today";
         $("#dc-dist").innerHTML = rows.map(function (r, i) {
           var pct = Math.round(100 * r.v / st.p);
-          return '<div class="dc-bar' + (r.miss ? " miss" : "") + (i === mine ? " me" : "") + '">' +
-            '<span class="dc-bar-k">' + r.k + "</span>" +
+          return '<div class="dc-bar' + (r.miss ? " miss" : "") + (i === mine ? " me" : "") + '" style="--i:' + i + '">' +
+            '<span class="dc-bar-k">' + r.k + (i === mine ? '<span class="sr">, you</span>' : "") + "</span>" +
             '<span class="dc-bar-t"><span style="width:' + Math.max(pct, 2) + '%"></span></span>' +
             '<span class="dc-bar-v">' + pct + "%</span></div>";
         }).join("");
-        $("#dc-stats").hidden = false;
+        $("#dc-stats").hidden = false; if (ice) ice.grow();
       }).catch(function () {});
     });
   }
@@ -406,18 +412,19 @@
       if (i < S.g.length) sq += (S.win && i === S.g.length - 1) ? "\u{1F7E9}" : "\u{1F7E5}";
       else sq += "⬜";
     }
-    var name = (SPORT_META[S.day.s] || {}).name || S.day.s.toUpperCase();
+    var name = { cfb: "College Football", cbb: "College Hoops" }[S.day.s] || sportName(S.day.s);
     var line = S.win ? "Solved " + S.g.length + "/3" : "X/3";
     return "EBK Deep Cut #" + S.no + " · " + name + " · " + LEVELS[S.day.lv] + "\n" +
       line + "  " + sq + "\n\nhttps://eliteballknowledge.web.app/deep-cut?utm_source=share";
   }
+  function told(t) { var p = $("#dc-next"), was = p.textContent; p.setAttribute("role", "status"); p.textContent = t; clearTimeout(told.t); told.t = setTimeout(function () { p.textContent = "Next Deep Cut in " + (window.EBKDaily ? EBKDaily.hoursToReset() : "a few hours") + "."; }, 4000); }
   async function doShare() {
     var text = shareText();
     try { if (navigator.share) { await navigator.share({ text: text }); return; } }
     catch (e) { if (e && e.name === "AbortError") return; }
-    try { await navigator.clipboard.writeText(text); msg("Result copied. Paste it anywhere."); return; }
+    try { await navigator.clipboard.writeText(text); told("Result copied. Paste it anywhere."); return; }
     catch (e) {}
-    msg("Couldn't copy. Screenshot it instead.", true);
+    told("Couldn’t copy. Screenshot it instead.");
   }
 
   /* ---- boot ----------------------------------------------------------- */
@@ -425,13 +432,12 @@
   function showYesterday(data) {
     var i = dayIndex(data.start, etDate(-1));
     var y = data.days[i];
-    if (!y) return;
+    $("#dc-yday").hidden = !y; if (!y) return;
     try {
       var ya = unpack(y.x);
       $("#dc-yday-q").textContent = y.q;
       $("#dc-yday-a").textContent = ya.a;
-      $("#dc-yday").hidden = false;
-    } catch (e) {}
+    } catch (e) { $("#dc-yday").hidden = true; }
   }
 
   function restoreFromCloud() {
@@ -445,13 +451,32 @@
           S.g = (p.g || []).slice(0, MAX_GUESSES);
           S.win = p.r > 0; S.done = true;
           saveToday(); logResult();
-          render();
+          if (ice) ice.settle(); laid(); openFloor(true);
         }).catch(function () {});
       });
     });
   }
 
+  // a finished day (or a refresh in the middle of one): the sheet as it was left
+  function laid() {
+    $("#dc-guesses").innerHTML = ""; render();
+    [].forEach.call(document.querySelectorAll("#dc-guesses .no .dc-gtext"), function (e) { ice.gouge(e, { now: true }); });
+    if (S.done) { showResult(); ice.wipeCracks(); ice.open({ now: true, soft: !S.win }); ice.blow({ now: true }); ice.grow(); }
+    else S.g.forEach(function (g, i) { ice.chipNow(i + 1); });
+  }
+
+  // everything the last act needs is drawn once, too faint to see: the first break must not stall
+  function warm() {
+    if (!moves() || S.done || busy) return; ice.warm(); var p = document.createElement("p"); p.className = "dc-answer dc-warm"; p.setAttribute("aria-hidden", "true"); p.textContent = "EBK"; p.dataset.a = "EBK"; $("#dc-pool").appendChild(p);
+    if (window.EBKFX) EBKFX.chalk(-300, -300, 6, 1); setTimeout(function () { p.remove(); }, 400);
+  }
+  // the job is done: the crew leaves the scraper lying where there is still snow
+  function dropScraper() { var s = stage.getBoundingClientRect(), u = $("#dc-under").getBoundingClientRect(), room = s.bottom - u.bottom; if (innerWidth > 820 && room > 130) ice.park(0.30, 1 - Math.max(84, room * 0.46) / s.height, -0.13); }
+  // the part of the sheet nobody needs yet: the crew works on it while the question is on its way
+  var rest = { getBoundingClientRect: function () { var s = stage.getBoundingClientRect(); return { left: s.left, top: s.top + 190, width: s.width, height: Math.max(80, s.height - 230) }; } };
   function boot() {
+    var slow = setTimeout(function () { $("#loading").hidden = false; ice.clear([$("#dq-head"), $("#loading")]); ice.clear(rest, { pace: 0.16 }); }, 700);
+    $("#load-err").hidden = true; ice.park();
     fetch(DATA_URL).then(function (r) {
       if (!r.ok) throw new Error(r.status);
       return r.json();
@@ -468,24 +493,40 @@
       if (saved && saved.id === S.day.id) {
         S.g = saved.g || []; S.done = !!saved.done; S.win = !!saved.win;
       }
+      clearTimeout(slow);
       $("#loading").hidden = true;
-      $("#game").hidden = false;
-      render();
-      showYesterday(data);
-      if (!S.done) {
-        restoreFromCloud();
-        // don't pop the keyboard over the question on phones
-        if (window.matchMedia && matchMedia("(pointer: fine)").matches) $("#dc-input").focus();
-      }
-      try { window.EBKA && EBKA.send("start"); } catch (e) {}
+      $("#game").hidden = false; ice.forget(rest);
+      ice.pool($("#dc-pool")); render(); showYesterday(data); ice.grow();
+      return Promise.all([ice.ready(), window.EBKLooks ? Promise.race([EBKLooks.ready, new Promise(function (ok) { setTimeout(ok, 900); })]) : null]).then(function () {
+        var fresh = !S.g.length && !S.done, now = { now: !fresh };
+        if (S.g.length || S.done) laid(); else S.g = [];
+        if (!S.done) { ice.clear([$("#dq-head"), $("#dc-ask")], now); ice.clear($("#dc-guesses"), now); var form = [$("#dc-form"), $("#dc-under")], order = innerWidth <= 820 ? [$("#dc-pool"), form] : [form, $("#dc-pool")]; ice.clear(order[0], now); ice.clear(order[1], now).then(function () { if (!S.done) { dropScraper(); (window.requestIdleCallback || setTimeout)(warm); } }); }
+        shown = true;
+        if (S.done) openFloor(true);
+        else {
+          restoreFromCloud();
+          // don't pop the keyboard over the question on phones
+          if (window.matchMedia && matchMedia("(pointer: fine)").matches) $("#dc-input").focus({ preventScroll: true });
+        }
+        try { window.EBKA && EBKA.send("start"); } catch (e) {}
+      });
     }).catch(function () {
+      clearTimeout(slow);
       $("#loading").hidden = true;
-      $("#load-err").hidden = false;
+      $("#load-err").hidden = false; ice.forget(rest); ice.park(innerWidth < 620 ? 0.72 : 0.66, 0.8); ice.clear([$("#dq-head"), $("#load-err")]);
+      $("#dc-again").removeAttribute("aria-busy");
     });
   }
 
+  // a new day while the page is open: the unplayed or finished sheet is simply yesterday's now
+  function newDay() { if (S.day && etDate() !== S.date && !busy && (S.done || !S.g.length) && !$("#dc-input").value) location.reload(); }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) newDay(); }); setInterval(newDay, 30000);
+
   $("#dc-form").addEventListener("submit", submit);
   $("#dc-giveup").addEventListener("click", giveUp);
+  $("#dc-again").addEventListener("click", function () { this.setAttribute("aria-busy", "true"); boot(); });
+  window.addEventListener("resize", function () { if (S.done && !$("#dc-answer-box").hidden) fitAnswer(); });
+  ice = EBKIce.mount(stage);
   boot();
 
   // exposed for tests

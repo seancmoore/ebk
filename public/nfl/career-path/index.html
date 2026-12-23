@@ -2,16 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js?v=r1"></script>
-  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
+  <script src="/js/ebk-loader.js?v=r3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0e1c" />
+  <meta name="theme-color" content="#0c0a08" />
   <meta name="description" content="Career Path — trace draft, college and team clues to the player. An EBK game." />
-  <title>Career Path · EBK</title>
+  <title>Career Path | EBK</title>
   <link rel="canonical" href="https://eliteballknowledge.web.app/nfl/career-path" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="EBK — Elite Ball Knowledge" />
-  <meta property="og:title" content="Career Path · EBK" />
+  <meta property="og:title" content="Career Path | EBK" />
   <meta property="og:description" content="Career Path — trace draft, college and team clues to the player. An EBK game." />
   <meta property="og:url" content="https://eliteballknowledge.web.app/nfl/career-path" />
   <meta property="og:image" content="https://eliteballknowledge.web.app/img/og.png" />
@@ -19,52 +18,89 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="EBK — Elite Ball Knowledge. Prove it." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Career Path · EBK" />
+  <meta name="twitter:title" content="Career Path | EBK" />
   <meta name="twitter:description" content="Career Path — trace draft, college and team clues to the player. An EBK game." />
   <meta name="twitter:image" content="https://eliteballknowledge.web.app/img/og.png" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
-  <link rel="preconnect" href="https://static.www.nfl.com" crossorigin />
-  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css?v=r1" />
-  <link rel="stylesheet" href="/css/ebk-kit.css?v=r1" />
-  <script src="/js/ebk-kit.js?v=r1"></script>
-  <link rel="stylesheet" href="/css/game-common.css?v=r1" />
+  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
+  <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/css/base.css?v=r2" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=r18" />
+  <link rel="stylesheet" href="/css/looks.css?v=r17" />
+  <link rel="stylesheet" href="/css/surface.css?v=r1" />
+  <link rel="stylesheet" href="/css/ebk-result.css?v=r1" />
+  <link rel="stylesheet" href="/css/depth.css?v=r1" />
+  <link rel="stylesheet" href="/css/games-v2.css?v=1" />
+  <script src="/js/looks.js?v=r17"></script>
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body data-sport="nfl" class="k2">
-  <div class="gpage">
-    <header class="gtop">
-      <a class="gbrand" href="/" aria-label="EBK home"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span></a>
-      <a class="ghome" href="/nfl">&larr; <b>NFL</b></a>
-      <div class="gname"><span class="k-kick">NFL <i>Trace the career</i></span><h1 class="gtitle">Career Path</h1></div>
-      <div class="gscore" role="group" aria-label="Scoreboard">
-        <div class="chip"><span class="k">Score</span><span class="v y" id="score" data-seg="00" data-seg-label="0">0</span></div>
-        <div class="chip"><span class="k">Best</span><span class="v" id="best" data-seg="00" data-seg-label="0">0</span></div>
-      </div>
-    </header>
+<body class="home depth g2 g2-cp" data-sport="nfl">
 
-    <main class="gwrap gquiz">
-      <p id="loading" class="muted center" role="status" aria-live="polite">Loading…</p>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="EBK, Elite Ball Knowledge">
+      <span class="wordmark" aria-hidden="true">E<span>B</span>K</span>
+      <span class="brand-sub">Elite Ball Knowledge</span>
+    </a>
+    <nav class="home-nav" aria-label="Ways to play">
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+    </nav>
+    <a class="nav-act header-cta" href="/nfl/player-grid" data-play-today>Today&rsquo;s grid</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
+  </header>
 
-      <div id="game" hidden>
-        <div class="gcard">
-          <div class="cp-ask"><h2>Who is this player?</h2><span class="k-tag soft">12s shot clock</span></div>
-          <div class="clues" id="facts"></div>
-        </div>
-
-        <div class="opt-list" id="options"></div>
-
-        <div class="banner" id="banner"></div>
-        <div class="player-reveal" id="reveal" hidden></div>
-        <div class="row-btns" id="next-row" hidden></div>
-      </div>
-    </main>
+  <div class="menu" id="menu" hidden>
+    <nav class="lane" aria-label="Menu">
+      <span class="lane-ball" aria-hidden="true"></span>
+      <a href="#sports" data-play-today>Today&rsquo;s grid</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="lane-arc"><button type="button" class="lane-sign" data-menu-sign>Sign in</button></div>
   </div>
 
+  <main class="dp" id="app" data-sport="nfl">
+    <div class="g2-ground" id="ground" aria-hidden="true"></div>
+    <div class="dp-band" id="loading" role="status" aria-live="polite"><div class="dp-say"><h1>NFL career path</h1><p>Every club of one career, in order, and the ball on its way to the player. Laying out the first route</p></div></div>
+
+    <div id="game" hidden>
+      <div id="facts" class="cp-facts"></div>
+      <div class="cp-man" id="man">
+        <svg class="cp-who" viewBox="0 0 200 220" aria-hidden="true"><path d="M8 220c2-44 22-60 58-70 10-3 12-9 11-18-14-12-21-30-21-52C56 42 74 18 100 18s44 24 44 62c0 22-7 40-21 52-1 9 1 15 11 18 36 10 56 26 58 70z"/><text x="100" y="112" text-anchor="middle">?</text></svg>
+        <div id="reveal" hidden></div>
+      </div>
+      <img class="cp-ball" id="ball" alt="" src="/img/result/ball-nfl.webp" />
+      <p class="cp-hud on-g" data-paint=""><b id="score" data-f="num">0</b> <span class="on-g">in a row</span> <b id="best" data-f="num">0</b> <span class="on-g">best</span></p>
+      <div class="cp-side">
+        <div class="cp-foot">
+          <p class="cp-hint"><span class="fine">Click a name before the ball gets there. Keys 1 to 4 work too.</span><span class="touch">Tap a name before the ball gets there.</span></p>
+          <p class="banner" id="banner" role="status"></p>
+          <div id="next-row" class="cp-next" hidden></div>
+        </div>
+        <div class="dp-picks" id="options" role="group" aria-label="Who was it?"></div>
+      </div>
+    </div>
+    <section id="over" class="g2-over" aria-label="Run over" hidden></section>
+  </main>
+
   <script src="/js/teams.js?v=r1"></script>
-  <script src="/js/career-path.js?v=r1"></script>
-  <script src="/js/ebk-sound.js?v=r1"></script>
+  <script src="/js/catalog.js?v=r1"></script>
+  <script src="/js/ebk-ui.js?v=r1"></script>
+  <script src="/js/ebk-daily.js?v=r1"></script>
+  <script src="/js/home.js?v=r3"></script>
+  <script src="/js/fx.js?v=r2"></script>
+  <script src="/js/ebk-sound.js?v=r3"></script>
+  <script src="/js/ebk-floor.js?v=r13"></script>
+  <script src="/js/ebk-surfaces.js?v=r13"></script>
+  <script src="/js/quiz-core.js?v=r1"></script>
+  <script src="/js/ebk-result.js?v=r1"></script>
+  <script src="/js/games-v2.js?v=1"></script>
+  <script src="/js/career-path.js?v=g1"></script>
 </body>
 </html>

@@ -2,16 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js?v=r1"></script>
-  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
+  <script src="/js/ebk-loader.js?v=r3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0e1c" />
+  <meta name="theme-color" content="#0c0a08" />
   <meta name="description" content="Guess the Stat Line (MLB) — name the player from a mystery season's numbers." />
-  <title>MLB · Guess the Stat Line · EBK</title>
+  <title>MLB · Guess the Stat Line | EBK</title>
   <link rel="canonical" href="https://eliteballknowledge.web.app/mlb/stat-line" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="EBK — Elite Ball Knowledge" />
-  <meta property="og:title" content="MLB · Guess the Stat Line · EBK" />
+  <meta property="og:title" content="MLB · Guess the Stat Line | EBK" />
   <meta property="og:description" content="Guess the Stat Line (MLB) — name the player from a mystery season's numbers." />
   <meta property="og:url" content="https://eliteballknowledge.web.app/mlb/stat-line" />
   <meta property="og:image" content="https://eliteballknowledge.web.app/img/og.png" />
@@ -19,57 +18,105 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="EBK — Elite Ball Knowledge. Prove it." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="MLB · Guess the Stat Line · EBK" />
+  <meta name="twitter:title" content="MLB · Guess the Stat Line | EBK" />
   <meta name="twitter:description" content="Guess the Stat Line (MLB) — name the player from a mystery season's numbers." />
   <meta name="twitter:image" content="https://eliteballknowledge.web.app/img/og.png" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
-  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css?v=r1" />
-  <link rel="stylesheet" href="/css/ebk-kit.css?v=r1" />
-  <script src="/js/ebk-kit.js?v=r1"></script>
-  <link rel="stylesheet" href="/css/game-common.css?v=r1" />
+  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
+  <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/css/base.css?v=r2" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=r18" />
+  <link rel="stylesheet" href="/css/looks.css?v=r17" />
+  <link rel="stylesheet" href="/css/surface.css?v=r1" />
+  <link rel="stylesheet" href="/css/ebk-result.css?v=r1" />
+  <link rel="stylesheet" href="/css/depth.css?v=r1" />
+  <link rel="stylesheet" href="/css/games-v2.css?v=1" />
+  <script src="/js/looks.js?v=r17"></script>
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body data-sport="mlb" class="k2">
-  <div class="gpage">
-    <header class="gtop">
-      <a class="gbrand" href="/" aria-label="EBK home"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span></a>
-      <a class="ghome" href="/mlb">&larr; <b>MLB</b></a>
-      <div class="gname"><span class="k-kick">MLB <i>Name the player</i></span><h1 class="gtitle"><span class="gt-pre">Guess the </span>Stat&nbsp;Line</h1></div>
-      <div class="gscore" role="group" aria-label="Scoreboard">
-        <div class="chip"><span class="k">Score</span><span class="v y" id="score" data-seg="00" data-seg-label="0">0</span></div>
-        <div class="chip"><span class="k">Best</span><span class="v" id="best" data-seg="00" data-seg-label="0">0</span></div>
-      </div>
-    </header>
-    <main class="gwrap gquiz">
-      <p class="muted center gonboard" data-reveal>Mystery season, real numbers. Read the stat line, then pick the player who posted it.</p>
-      <p id="loading" class="muted center" role="status" aria-live="polite">Loading…</p>
-      <div id="game" hidden>
-        <div class="gcard sl-card">
-          <div class="sl-head">
-            <div class="sl-who">
-              <span class="k-kick">Mystery season <i>7s shot clock</i></span>
-              <h2 class="sl-pos" id="pos-line">Player</h2>
-              <div class="sl-team" id="team-line"></div>
-            </div>
-            <div class="sl-season"><span class="k-lbl">Season</span><span class="season-badge" id="season-badge">????</span></div>
-          </div>
-          <div class="statline" id="statline"></div>
-          <div class="sl-tools" id="lifelines">
-            <button class="gbtn ghost" id="reveal-exact">Reveal exact season</button>
-          </div>
-        </div>
-        <div class="opt-list" id="options"></div>
-        <div class="banner" id="banner"></div>
-        <div class="player-reveal" id="reveal" hidden></div>
-        <div class="row-btns" id="next-row" hidden></div>
-      </div>
-    </main>
+<body class="home depth g2 g2-sl" data-sport="mlb">
+
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="EBK, Elite Ball Knowledge">
+      <span class="wordmark" aria-hidden="true">E<span>B</span>K</span>
+      <span class="brand-sub">Elite Ball Knowledge</span>
+    </a>
+    <nav class="home-nav" aria-label="Ways to play">
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+    </nav>
+    <a class="nav-act header-cta" href="/mlb/player-grid" data-play-today>Today&rsquo;s grid</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
+  </header>
+
+  <div class="menu" id="menu" hidden>
+    <nav class="lane" aria-label="Menu">
+      <span class="lane-ball" aria-hidden="true"></span>
+      <a href="#sports" data-play-today>Today&rsquo;s grid</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="lane-arc"><button type="button" class="lane-sign" data-menu-sign>Sign in</button></div>
   </div>
+
+  <main class="dp" id="app" data-sport="mlb">
+    <div class="g2-ground" id="ground" aria-hidden="true"></div>
+    <div class="g2-board" id="board" aria-hidden="true" hidden><b></b></div>
+    <div class="dp-band" id="loading" role="status" aria-live="polite"><div class="dp-say"><h1>MLB stat line</h1><p>Real numbers from a real season, and the name is covered. Getting the sheet</p></div></div>
+
+    <div id="game" hidden>
+      <div class="sl-table">
+        <div class="sl-sheet sl-sheet--mlb">
+          <span class="sl-board" aria-hidden="true"></span><span class="sl-clip" aria-hidden="true"></span>
+          <div class="sl-who">
+            <h1>Whose season is this?</h1>
+            <p class="sl-pos" id="pos-line">Player</p>
+            <p class="sl-team" id="team-line"></p>
+          </div>
+          <div class="sl-name">
+            <span class="sl-line" aria-hidden="true"></span>
+            <img class="sl-ball" id="ball" alt="" src="/img/result/ball-mlb.webp" />
+            <div id="reveal" hidden></div>
+          </div>
+          <div class="sl-when">
+            <p class="sl-k">Season</p>
+            <p class="sl-season" id="season-badge"></p>
+            <div id="lifelines"><button type="button" class="sl-exact" id="reveal-exact">Show the exact season</button></div>
+          </div>
+          <div class="sl-watch" id="watch" aria-hidden="true"><i></i><b>7</b></div>
+          <div class="statline" id="statline"></div>
+        </div>
+        <div class="sl-foot">
+          <p class="sl-hint"><span class="fine">Click a name, or press 1 to 4.</span><span class="touch">Tap a name.</span></p>
+          <p class="banner" id="banner" role="status"></p>
+          <p class="sl-hud sl-run on-g" data-paint=""><b id="score" data-f="num">0</b> <span class="on-g">in a row</span></p>
+          <p class="sl-hud sl-top on-g" data-paint=""><b id="best" data-f="num">0</b> <span class="on-g">best</span></p>
+          <div id="next-row" class="sl-next" hidden></div>
+        </div>
+        <div class="dp-picks" id="options" role="group" aria-label="Who was it?"></div>
+      </div>
+    </div>
+    <section id="over" class="g2-over" aria-label="Run over" hidden></section>
+  </main>
+
   <script src="/js/mlb-teams.js?v=r1"></script>
-  <script src="/js/stat-line.js?v=r1"></script>
-  <script src="/js/ebk-sound.js?v=r1"></script>
+  <script src="/js/catalog.js?v=r1"></script>
+  <script src="/js/ebk-ui.js?v=r1"></script>
+  <script src="/js/ebk-daily.js?v=r1"></script>
+  <script src="/js/home.js?v=r3"></script>
+  <script src="/js/fx.js?v=r2"></script>
+  <script src="/js/ebk-sound.js?v=r3"></script>
+  <script src="/js/ebk-floor.js?v=r13"></script>
+  <script src="/js/ebk-surfaces.js?v=r13"></script>
+  <script src="/js/quiz-core.js?v=r1"></script>
+  <script src="/js/ebk-result.js?v=r1"></script>
+  <script src="/js/games-v2.js?v=1"></script>
+  <script src="/js/stat-line.js?v=g1"></script>
 </body>
 </html>
