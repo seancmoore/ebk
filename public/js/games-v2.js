@@ -1,0 +1,155 @@
+/* ============================================================
+   EBK · what the four solo games share. window.EBKG:
+     stage(box, sport, o)   the live ground, with this game's own cameras
+        o.cams  { name: [wide, tall] }   a pose is [[eye], [at], field of view]
+        o.layout()                       called when the picture changes size: paint again
+        .paint(cam, els, extra)          paints real page text on the ground where it stands on the page
+        .board(v, tone)                  the scoreboard: the stadium's own, or .g2-board where it is out of shot
+        .floor                           the EBKFloor api
+     words that are painted stay in the page (colour off), so a screen reader, a test and a browser
+     without WebGL all get the same words in the same place.
+     short(name)            "Shai Gilgeous-Alexander" -> "S. Gilgeous-Alexander"
+     face(img, url, team)   a headshot; without one the club badge, then the plain avatar
+     result(host, o)        EBKResult.show, plus the old end ids the page and the tests know
+     fail(band, again)      the data did not load
+   Needs ebk-floor.js then ebk-surfaces.js, looks.js, ebk-motion.js. CSS: /css/games-v2.css.
+   ============================================================ */
+(function () {
+  "use strict";
+  var INK = "#0c1613", CREAM = "#f3ead6", GREEN = "#3ddc97", RED = "#ff929b", NAVY = "#0c2238";
+  var LK = window.EBKLooks && EBKLooks.floor ? EBKLooks : null;
+  function moves() { return !!(window.EBKMotion && EBKMotion.on); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function dress(n) { if (window.EBKLooks) EBKLooks.dress(n); }
+  function short(n, max) {
+    n = String(n); max = max || 15; if (n.length <= max) return n;
+    var p = n.split(" "), suf = /^(jr\.?|sr\.?|i{2,3}|iv|v)$/i; if (p.length < 2) return n;
+    var last = p.length > 2 && suf.test(p[p.length - 1]) ? p.slice(-2).join(" ") : p[p.length - 1];
+    if (/^(van|von|de|da|di|del|la|le|st\.?|el)$/i.test(p[p.length - 2]) && p.length > 2) last = p[p.length - 2] + " " + last;
+    return p[0].charAt(0) + ". " + last;
+  }
+
+  /* the cameras are added to the surface's own, so no shared file changes */
+  var extra = null;
+  if (window.EBKFloor && EBKFloor.create && !EBKFloor.g2) {
+    var make = EBKFloor.create; EBKFloor.g2 = true;
+    EBKFloor.create = function (cv, cb, def) { if (extra && def && def.cams) for (var k in extra) def.cams[k] = extra[k]; return make.call(EBKFloor, cv, cb, def); };
+  }
+
+  function stage(box, sport, o) {
+    o = o || {}; var NONE = {}, f = null, root = document.documentElement, app = o.app || document.body;
+    ["play", "heat", "text", "board", "camera", "light", "lay", "on", "destroy"].forEach(function (k) { NONE[k] = function () { return NONE; }; });
+    NONE.ball = { show: function () {}, hide: function () {}, to: function () {}, hop: function () {} };
+    extra = o.cams || null;
+    try { f = EBKFloor.mount(box, { surface: sport, camera: o.camera || "play", heat: 0, shift: o.shift || [0, 0], ball: o.ball !== false, tee: o.tee !== false, quality: o.quality || "auto" }); } catch (e) { box.classList.add("floor", "floor--" + sport); f = NONE; }
+    app.classList.add("g2-wait");
+    var G = { floor: f, live: false, sport: sport, ice: sport === "nhl", last: null, tall: function () { return box.clientWidth / Math.max(1, box.clientHeight) < 0.85; } };
+    var bd = o.board ? document.querySelector(o.board) : null;
+    // the stadium has its own board in these; everywhere else ours hangs from the roof
+    G.ownBoard = function () { return !!G.live && !G.tall() && (sport === "nba" || sport === "nfl" || sport === "cfb"); };
+    G.board = function (v, tone) {
+      v = v == null ? "" : String(v); f.board(G.ownBoard() ? v : "", tone);
+      if (bd) { bd.hidden = G.ownBoard() || !v; bd.dataset.tone = tone || ""; var b = bd.querySelector("b"); if (b.textContent !== v) b.textContent = v; b.style.setProperty("--n", Math.max(3, v.length)); }
+      G._bd = [v, tone];
+    };
+    // where a point of the page lies on the ground, once the camera has arrived
+    G.at = function (cam, fn) {
+      var F = f.F, S = f._S && f._S(); if (!F || !S) return null;
+      var tall = G.tall(), p = (o.cams && o.cams[cam] || [])[tall ? 1 : 0]; if (!p) return null;
+      var keep = [S.eye, S.at, S.fov, S.shift, S.roll], asp = box.clientWidth / Math.max(1, box.clientHeight), want = tall ? 0.462 : 1.6, fv = p[2];
+      if (asp < want) fv = 2 * Math.atan(Math.tan(p[2] / 2) * Math.min(1.35, want / asp));
+      S.eye = p[0]; S.at = p[1]; S.fov = fv; S.roll = 0; S.shift = f._shift || [0, 0]; F.camera();
+      var out = fn(F.pick, F.project); S.eye = keep[0]; S.at = keep[1]; S.fov = keep[2]; S.shift = keep[3]; S.roll = keep[4]; F.camera(); return out;
+    };
+    /* paint(cam, [elements], extra): extra(pick, project) runs with the camera in place and returns fn(c, X, Z, q) */
+    G.paint = function (cam, els, more) {
+      G.last = [cam, els, more]; if (!G.live) return;
+      var b = box.getBoundingClientRect(), list = [], R = [1e9, 1e9, -1e9, -1e9], draw = null;
+      function grow(x, z) { if (x < R[0]) R[0] = x; if (z < R[1]) R[1] = z; if (x > R[2]) R[2] = x; if (z > R[3]) R[3] = z; }
+      G.at(cam, function (pick, project) {
+        els.forEach(function (el) {
+          if (!el || !el.offsetParent) return; var t = (el.dataset.paint != null ? el.dataset.paint : el.textContent).trim(); if (!t) return;
+          var r = el.getBoundingClientRect(), cs = getComputedStyle(el), num = el.dataset.f === "num"; if (r.width < 4) return;
+          lines(el, t, r, parseFloat(cs.fontSize), num, cs.textAlign).forEach(function (l) {
+            var y1 = l.base - b.top, y0 = y1 - l.cap, m = (l.x0 + l.x1) / 2 - b.left, a = pick(m, y1), d = pick(m, y0), w0 = pick(l.x0 - b.left, y1), w1 = pick(l.x1 - b.left, y1); if (!a || !d || !w0 || !w1) return;
+            l.X0 = w0[0]; l.X1 = w1[0]; l.Z0 = d[1]; l.Z1 = a[1]; l.color = el.dataset.c || ""; l.num = num; l.fs = parseFloat(cs.fontSize); list.push(l);
+            var px = (l.x1 - l.x0) * 0.04, pz = (l.Z1 - l.Z0) * 0.5; grow(l.X0 - 0.12, l.Z0 - pz); grow(l.X1 + 0.12, l.Z1 + pz);
+          });
+        });
+        if (more) draw = more(pick, project, grow);
+        return 1;
+      });
+      if (R[0] > R[2]) { f.text([], {}); return; }
+      f.text(function (c, X, Z, q) {
+        if (draw) draw(c, X, Z, q);
+        list.forEach(function (l) { letter(c, l, X, Z); });
+        if (draw && draw.after) draw.after(c, X, Z, q);
+      }, { rect: [R[0], R[1], R[2] - R[0], R[3] - R[1]] });
+    };
+    // follow spots (the arena only: the other grounds are lit all over). list: [x, z, radius, strength] x 2
+    G.spots = null;
+    G.again = function () { if (G.last) G.paint.apply(G, G.last); };
+    function faceOf(num) { var L = LK && LK.floor; return num ? [(L && L.numW) || 400, (L && L.num) || "Arial"] : [(L && L.numW && false) || 900, (L && L.name) || "Arial"]; }
+    var mc = document.createElement("canvas").getContext("2d");
+    function width(t, num) { var a = faceOf(num); mc.font = a[0] + " 200px " + a[1]; return mc.measureText(t).width / 200; }
+    function capOf(num) { var a = faceOf(num); mc.font = a[0] + " 200px " + a[1]; return mc.measureText(num ? "0" : "H").actualBoundingBoxAscent / 200; }
+    // the same words, the same place, the same size: never narrower, only smaller
+    function lines(el, t, r, fs, num, al) {
+      var n = +el.dataset.lines || 1, w = width(t, num) * fs, parts = [t];
+      if (n > 1 && w > r.width && t.indexOf(" ") > 0) { var best = 1e9; t.split(" ").forEach(function (_, i, a) { if (!i) return; var p = [a.slice(0, i).join(" "), a.slice(i).join(" ")], m = Math.max(width(p[0], num), width(p[1], num)); if (m < best) { best = m; parts = p; } }); w = best * fs; }
+      var k = Math.min(1, r.width / w), lh = r.height / Math.max(n, parts.length), top = r.top + (el.dataset.v === "bottom" ? r.height - lh * parts.length : (r.height - lh * parts.length) / 2);
+      return parts.map(function (p, i) {
+        var pw = width(p, num) * fs * k, x = al === "right" || al === "end" ? r.right - pw : al === "center" ? r.left + (r.width - pw) / 2 : r.left, cap = capOf(num) * fs * k;
+        return { t: p, x0: x, x1: x + pw, cap: cap, base: top + lh * i + (lh + cap) / 2 };
+      });
+    }
+    function letter(c, l, X, Z) {
+      var a = faceOf(l.num), L = LK && LK.floor, x0 = X(l.X0), x1 = X(l.X1), y1 = Z(l.Z1), y0 = Z(l.Z0); c.save(); c.font = a[0] + " 200px " + a[1]; c.textAlign = "left"; c.textBaseline = "alphabetic"; if ("letterSpacing" in c) c.letterSpacing = "0px";
+      var w = c.measureText(l.t).width, h = c.measureText(l.num ? "0" : "H").actualBoundingBoxAscent; c.translate(x0, y1); c.scale((x1 - x0) / w, (y1 - y0) / h); c.lineJoin = "round";
+      if (G.ice && !l.num) l.color = "";      // on ice every word is dark ink: 4.5:1 and more
+      var col = l.color === "green" ? GREEN : l.color === "red" ? RED : l.color || (G.ice ? NAVY : CREAM), coat = [];
+      if (l.num && L && L.numCoat && !l.color && l.fs >= 40) { coat = L.numCoat.map(function (k) { return [k[0], k[1]]; }); col = L.numFill || INK; coat.unshift([coat[0][0] + 6, INK]); }
+      else if (!G.ice || l.color) coat = [[l.fs > 40 ? 24 : 34, INK]];
+      coat.forEach(function (k) { c.strokeStyle = k[1]; c.lineWidth = k[0]; c.strokeText(l.t, 0, 0); }); c.fillStyle = col; c.fillText(l.t, 0, 0); c.restore();
+    }
+    G.tee = function (on) { var S = f._S && f._S(); G._tee = on; if (S) S.tee = on; };
+    G.shift = function (x, y) { f._shift = [x, y]; if (o.shift) { o.shift[0] = x; o.shift[1] = y; } };
+    f._shift = o.shift || [0, 0];
+    f.on("ready", function () {
+      G.live = !!f.live; if (G.live && f.F) { var dr = f.F.draw; f.F.draw = function () { var S = f._S(); if (G.steady) { S.eye = G.steady.slice(); } var bl = f._b; if (bl && bl.mode === "rest" && bl.goTo) bl.p[1] += (S.ballR * (sport === "nhl" ? 0.3 : 1) - bl.p[1]) * 0.18; if (G.spots) { S.spot[0] = G.spots[0]; S.spot[1] = G.spots[1]; } dr(); }; } app.classList.remove("g2-wait"); app.classList.toggle("g2-paint", G.live); app.classList.toggle("g2-flat", !G.live);
+      if (G.live && f.F) f.F.heat(5);                        // the fire of a long streak is built now, not in the middle of a round
+      if (window.EBKFX && EBKFX.streak) try { EBKFX.streak(0, { scene: true, silent: true }); } catch (e) {}
+      if (G._tee != null) G.tee(G._tee); if (G._bd) G.board.apply(G, G._bd); if (o.ready) o.ready(G); G.again();
+      (LK ? LK.ready : Promise.resolve()).then(function () { G.again(); });
+    });
+    if (f === NONE) { app.classList.remove("g2-wait"); app.classList.add("g2-flat"); }
+    var t = 0, was = ""; if ("ResizeObserver" in window) new ResizeObserver(function () { var k = box.clientWidth + "x" + box.clientHeight; if (k === was) return; was = k; clearTimeout(t); t = setTimeout(function () { if (G._bd) G.board.apply(G, G._bd); if (o.layout) o.layout(); G.again(); }, 60); }).observe(box);
+    return G;
+  }
+
+  /* a headshot, else the club badge, else the plain avatar */
+  function face(img, url, logo) {
+    var list = [url, logo, "/img/avatar.svg"].filter(Boolean), i = 0;
+    function go() { img.classList.toggle("is-badge", list[i] !== url); img.src = list[i]; }
+    img.onerror = function () { if (++i < list.length) go(); else img.onerror = null; }; go();
+  }
+
+  /* chalk tallies, five to a bundle: draws n of them from x to the right, between two lines */
+  function tallies(c, X, Z, x, z0, z1, n, w, color) {
+    c.save(); c.strokeStyle = color || CREAM; c.lineCap = "round"; c.lineWidth = Math.abs(X(w) - X(0)) * 0.34; var cx = x, i;
+    for (i = 0; i < n; i++) { c.beginPath(); if (i % 5 === 4) { c.moveTo(X(cx - w * 4.6), Z(z1 - (z1 - z0) * 0.22)); c.lineTo(X(cx), Z(z0 + (z1 - z0) * 0.22)); cx += w * 0.8; } else { c.moveTo(X(cx + w * 0.1), Z(z0)); c.lineTo(X(cx - w * 0.1), Z(z1)); cx += w; } c.stroke(); }
+    c.restore(); return cx;
+  }
+
+  function result(host, o) {
+    if (!window.EBKResult) return null; if (host._rz) { host._rz.destroy(); host._rz = null; }
+    [].forEach.call(host.querySelectorAll(".rz"), function (e) { e.remove(); });
+    var r = EBKResult.show(Object.assign({ host: host }, o)); host._rz = r; return r;
+  }
+  function fail(band, words, again) {
+    band.innerHTML = '<div class="dp-say"><h1 tabindex="-1">' + esc(words) + '</h1><p>Check your connection, then try again. Your bests are safe on this device.</p></div><div class="dp-do"><button type="button" class="btn-main" data-stub="Retry">Try again</button></div>';
+    dress(band); band.querySelector("button").onclick = function () { this.setAttribute("aria-busy", "true"); again(); }; band.querySelector("h1").focus({ preventScroll: true });
+  }
+  var TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l6 6L21 5"/></svg>', CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+  window.EBKG = { stage: stage, short: short, esc: esc, dress: dress, moves: moves, face: face, tallies: tallies, result: result, fail: fail, TICK: TICK, CROSS: CROSS, INK: INK, CREAM: CREAM, GREEN: GREEN, RED: RED, NAVY: NAVY };
+})();
