@@ -242,3 +242,36 @@ test("view gives every question its words, numbers and source", () => {
     if (q.type === "hl") assert.equal(Q.asHigherLower(q).answer, q.opts[1][3] > q.opts[0][3] ? "higher" : "lower");
   }
 });
+
+test("mystery board: never wrong, only tightens, and is right once a clue is a hit", () => {
+  const rnd = Q.rng("board");
+  for (const sp of Q.SPORTS) for (let n = 0; n < 60; n++) {
+    const all = Object.keys(myst.players[sp]).map((i) => myst.players[sp][i][0]), ids = Q.shuffle(all, rnd).slice(0, 8);
+    const target = Q.mysteryPlayer(sp, all[Math.floor(rnd() * all.length)]);
+    let was = Q.mysteryBoard(target, []);
+    assert.ok(was.every((r) => r.state === "open"));
+    for (let k = 1; k <= 8; k++) {
+      const row = Q.mysteryBoard(target, ids.slice(0, k));
+      row.forEach((r, i) => {
+        const why = `${sp} ${target.n} ${r.key} ${r.text} after ${ids.slice(0, k)}`, truth = target[r.key];
+        assert.ok(!/undefined|NaN|Infinity/.test(r.text), why);
+        if (r.state === "range" || (r.state === "hit" && r.lo != null)) assert.ok(r.lo <= truth && truth <= r.hi, why);
+        if (r.state === "hit") assert.ok(r.lo != null || r.text === Q.clueText(target, r.key), why);
+        if (r.state === "not" && truth && r.key !== "val" && r.key !== "draft") assert.ok(!r.text.slice(4).split(" or ").includes(Q.clueText(target, r.key)), why);
+        if (was[i].state === "hit") assert.equal(r.state, "hit", why);
+        if (was[i].state === "range" && r.state === "range") assert.ok(r.lo >= was[i].lo && r.hi <= was[i].hi, why);
+      });
+      was = row;
+    }
+    assert.ok(Q.mysteryBoard(target, [target.id]).every((r) => r.state === "hit"));
+  }
+});
+
+test("slate: the seen mark survives later saves; best total comes from other days", () => {
+  const m = new Map(), store = { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k), key: (i) => [...m.keys()][i], get length() { return m.size; } };
+  const today = Q.etDate(), a = Q.buildSlate(today), b = Q.buildSlate(Q.addDays(today, -1));
+  Q.saveSlate(b, b.questions.map((q) => q.ans), null, store); Q.saveSlate(a, [0], null, store);
+  Q.seeSlate(today, store); Q.saveSlate(a, [0, 1], null, store);
+  assert.equal(Q.loadSlate(today, store).seen, true); assert.equal(Q.loadSlate(today, store).picks.length, 2);
+  assert.equal(Q.bestSlate(today, store), 40);
+});
