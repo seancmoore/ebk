@@ -68,6 +68,9 @@
     dataCache[sport] = EBKD.inflate(await res.json());
     return dataCache[sport];
   }
+  // read the players while nobody is moving yet, so the walk out does not stutter
+  const early = {};
+  function warmData(sport) { return early[sport] || (early[sport] = loadData(sport).catch(() => { early[sport] = null; })); }
   let colleges = null;
   async function loadColleges() {
     if (colleges) return colleges;
@@ -94,6 +97,11 @@
   function authReady(cb) { const tick = () => { (window.EBKF && EBKF.onChange) ? EBKF.onChange(cb) : setTimeout(tick, 60); }; tick(); }
   const uid = () => (window.EBKH && EBKH.uid && EBKH.uid()) || (window.EBKF && EBKF.user && EBKF.user.uid);
   const nameOf = (p) => (p && p.name) || "Player";
+  // what fits across a back: the last name, or as much of a long handle as stays readable (KarlMaloneFan99 plays as Karl; the plate has it all)
+  function backName(n) {
+    const ws = n.trim().split(/\s+/), w = ws[ws.length - 1].length > 2 ? ws[ws.length - 1] : ws[0]; if (w.length <= 9) return w;
+    let s = ""; for (const p of w.split(/(?<=[a-z])(?=[A-Z0-9])|[_.\-]+/)) { if ((s + p).length > 9) break; s += p; } return s.length > 2 ? s : w.slice(0, 8) + ".";
+  }
   function playerList(room) { const ps = room.players || {}; return Object.keys(ps).map((u) => Object.assign({ uid: u }, ps[u])); }
   const others = (room) => playerList(room).filter((p) => p.uid !== uid());
 
@@ -151,7 +159,7 @@
     }
     catch (e) { el.textContent = ""; }
   }
-  function lobbyMsg(t, bad, near) { const el = $("#lobby-msg"), home = $(near === "join" ? ".hh-private" : ".hh-act"); if (el && home && el.parentNode !== home) home.appendChild(el); if (el) { el.textContent = t || ""; el.classList.toggle("bad", !!bad); } }
+  function lobbyMsg(t, bad, near) { const el = $("#lobby-msg"), home = $(near === "join" ? ".hh-private" : ".hh-act"); if (el && home && el.parentNode !== home) home.appendChild(el); if (el) { el.textContent = t || ""; el.classList.toggle("bad", !!bad); if (t && bad) el.scrollIntoView({ block: "nearest" }); } }
 
   async function randomConfig(sport) {
     const data = await loadData(sport);
@@ -172,8 +180,9 @@
     try {
       let res; const sport = V.pick;
       if (kind === "ranked") {
+        warmData(sport);
         res = await EBKH.findRanked(sport);
-        if (!res) { const cfg = await randomConfig(sport); res = await EBKH.createRoom(Object.assign({ rated: true, cap: 2 }, cfg)); }
+        if (!res) { await warmData(sport); const cfg = await randomConfig(sport); res = await EBKH.createRoom(Object.assign({ rated: true, cap: 2 }, cfg)); }
       } else if (kind === "create") {
         res = await EBKH.createRoom({ mode: "higher-lower", sport, cat: "", catLabel: "", rated: false, cap: 8 });
       } else res = await EBKH.joinByCode($("#join-code").value);
@@ -235,6 +244,7 @@
   /* ---------- the locker room ---------- */
   const CIRCLE = '<svg class="mk" viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M3 29C-3 9 36 1 66 2c34 1 55 11 52 26-3 15-42 21-68 19C22 45-3 38 2 21 7 8 28 3 48 2"/></svg>';
   function lockerRoom(room) {
+    if (V.warmed !== room.sport) { V.warmed = room.sport; setTimeout(() => warmData(room.sport), 900); }
     const host = M.role === "host", ps = playerList(room).sort((a, b) => (b.uid === room.hostUid) - (a.uid === room.hostUid)), n = Math.max(room.cap || 8, ps.length);
     if (V.view !== "locker" || V.roomId !== M.id) {
       V.view = "locker"; V.roomId = M.id; stopTick(); V.seats = []; place.hidden = false; place.className = "hh-place hh-off"; match.hidden = true; lobby.hidden = false; lobby.className = "hh-locker"; dropTunnel();
@@ -261,7 +271,7 @@
       const p = seats[i] && ps.find((x) => x.uid === seats[i]), was = li.dataset.u || ""; if ((p ? p.uid : "") === was && li.dataset.on) return; li.dataset.on = 1; li.dataset.u = p ? p.uid : "";
       const me = p && p.uid === uid(), j = $(".jersey", li); if (j) j.remove(); li.className = "stall" + (p ? " on" : "") + (me ? " me" : ""); li.style.setProperty("--d", (V.lit ? 0 : i * 0.14).toFixed(2) + "s");
       $(".plate", li).innerHTML = p ? "<b>" + esc(nameOf(p)) + "</b>" + (p.uid === room.hostUid ? "<span>Host</span>" : me ? "<span>You</span>" : "") : '<span class="sr">Open</span>';
-      if (p) { const ws = nameOf(p).trim().split(/\s+/), w = ws[ws.length - 1].length > 2 ? ws[ws.length - 1] : ws[0]; li.insertAdjacentHTML("beforeend", '<span class="jersey ' + (me ? "mine" : "") + '" aria-hidden="true"><b style="--k:' + Math.max(0.62, Math.min(1, 6.5 / Math.max(4, w.length))).toFixed(2) + '">' + esc(w.slice(0, 10)) + '</b><i class="lk-num">' + (i + 1) + "</i></span>"); if (moves()) setTimeout(() => sfx("thunk"), V.lit ? 0 : i * 140); }
+      if (p) { const w = backName(nameOf(p)); li.insertAdjacentHTML("beforeend", '<span class="jersey ' + (me ? "mine" : "") + '" aria-hidden="true"><b style="--k:' + Math.min(1, 6.5 / Math.max(4, w.length)).toFixed(2) + '">' + esc(w) + '</b><i class="lk-num">' + (i + 1) + "</i></span>"); if (moves()) setTimeout(() => sfx("thunk"), V.lit ? 0 : i * 140); }
     }); V.lit = true;
     // the whiteboard
     $$("#seg-mode input", lobby).forEach((r) => { r.checked = r.value === room.mode; }); $$("#cfg-sport input", lobby).forEach((r) => { r.checked = r.value === room.sport; });
@@ -310,10 +320,10 @@
     M.sport = room.sport; M.mode = room.mode; M.cat = room.cat; V.playing = false;
     // the ground is laid while you are still in the tunnel
     match.innerHTML = '<div class="dp hh-game" id="hh-game"><div class="dp-ground" aria-hidden="true"></div><div class="sb" id="sb"><div id="standings"></div><div class="sb-lamps" aria-hidden="true">' + "<i></i>".repeat(LAMPS) + '</div><p class="sb-say" id="h2h-sub" role="status"></p></div><div class="dp-band dp-q" id="stage"></div></div><div id="result" hidden></div>';
-    match.hidden = false; const walk = walkOut(room); V.floor = window.EBKDepth ? EBKDepth.ground($(".dp-ground", match)) : null; if (V.floor) V.floor.set(room.sport, { under: true });
+    match.hidden = false; const walk = walkOut(room); V.floor = window.EBKDepth ? EBKDepth.ground($(".dp-ground", match)) : null; if (V.floor) { V.floor.set(room.sport, { under: true }); const bl = ground().ball; if (room.sport === "nba" && innerWidth / innerHeight >= 0.85 && bl && bl.home) bl.home(3.45); }
     M.league = window[room.sport.toUpperCase()];
     if (!M.league) throw new Error("Unknown sport \"" + room.sport + "\". Try refreshing.");
-    M.data = await loadData(room.sport);
+    await early[room.sport]; M.data = await loadData(room.sport);
     if (room.mode === "career-path" && CP[room.sport].facts.includes("college")) await loadColleges();
     M.seq = room.mode === "higher-lower" ? genHL(room) : genCP(room);
     M.done = false; M.ended = false; M.eloApplied = false;
@@ -506,7 +516,11 @@
   const when = (p) => [seasonOf(p), teamName(p.team)].filter(Boolean).join(" ");
   const whenH = (p) => esc(when(p)).replace(/\d{4}-\d{2}/, '<span class="nb">$&</span>');   // a season never breaks over two lines
   // the number on the ground is what you have to beat
-  function paint(v, c) { ground().text([{ text: v, size: 1, color: c }]); }
+  // and the ball never sits on it: the lettering stops short of the ball, on the wide court the ball waits beside it
+  const CUT = { nba: [0, 1.15], nhl: [0.4, 0.4], nfl: [0.5, 0.45], cfb: [0.5, 0.45], soccer: [0.5, 0.5], mlb: [0, 0] };
+  // on a phone the scoreboard hangs over the far end, and with a full room it is taller still: the lettering starts below it
+  const LOW = { mlb: [[-1.75, -13.1, 3.5, 2.6], [-1.75, -12.2, 3.5, 2]], nba: [null, [-1.65, -11.45, 3.3, 2.65]] };
+  function paint(v, c) { const low = innerWidth / innerHeight < 0.85 && LOW[M.sport]; ground().text([{ text: v, size: 1, color: c }], { cut: CUT[M.sport], comma: true, rect: low ? low[others(M.room).length > 1 ? 1 : 0] : null }); }
   // a career has five lines of clues, so on a phone there is no ground left to paint on
   function mark(v, c) { if (innerWidth > 820) paint(v, c); else ground().text([]); }
   function renderHL() {
@@ -525,7 +539,7 @@
   function reveal(ok, choice, late) {
     const st = $("#stage"), told = $(".dp-told", st), hint = $(".dp-hint", st); if (!told) return; let fact;
     if (M.mode === "higher-lower") {
-      const c = M.seq[M.idx + 1], a = M.seq[M.idx], k = M._cat.key, v = fmtN(c.stats[k], M._cat.decimals), right = c.stats[k] > a.stats[k] ? "higher" : "lower"; fact = c.name + ", " + v + " " + phrase(M._cat.label) + "."; paint(v, ok ? null : "#ff929b");
+      const c = M.seq[M.idx + 1], a = M.seq[M.idx], k = M._cat.key, v = fmtN(c.stats[k], M._cat.decimals), right = c.stats[k] > a.stats[k] ? "higher" : "lower"; fact = c.name + ", " + v + " " + (v === "1" ? phrase(M._cat.label).replace(/([a-z])s$/, "$1") : phrase(M._cat.label)) + "."; paint(v, ok ? null : "#ff929b");
       $$("[data-dir]", st).forEach((b) => { b.setAttribute("aria-disabled", "true"); b.tabIndex = -1; b.classList.toggle("is-right", b.dataset.dir === right); b.classList.toggle("is-wrong", b.dataset.dir === choice && !ok); });
     } else { const n = M.seq[M.idx].m.name; fact = n + "."; markCP(choice); mark(n.replace(/,? (Jr|Sr|II|III|IV|V)\.?$/i, "").split(" ").slice(1).join(" ") || n, ok ? null : "#ff929b"); }
     told.innerHTML = '<b class="' + (ok ? "ok" : "no") + '">' + (ok ? TICK + "Right." : CROSS + (late ? "Out of time." : "No.")) + "</b> " + esc(fact); if (hint) hint.hidden = true;

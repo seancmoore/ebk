@@ -57,7 +57,7 @@
   const LEAGUE_NAME = { nfl: "NFL", nba: "NBA", mlb: "MLB", nhl: "NHL", cfb: "College FB", soccer: "Premier League" }[SPORT] || SPORT.toUpperCase();
 
   // panel-sized photo (raw headshots are up to 600px / several MB)
-  const photo = (url) => (EBKD.img ? EBKD.img(url, 256) : url);
+  const photo = (url) => EBKG.photo(url, 256);
 
   function bestStore() {
     try { return JSON.parse(localStorage.getItem(BEST_KEY)) || {}; }
@@ -81,7 +81,7 @@
   function preloadImg(src, ms = 1800) {
     return new Promise((resolve) => {
       if (!src) return resolve();
-      const img = new Image();
+      const img = new Image(); if (/mlbstatic/.test(src)) img.crossOrigin = "anonymous";      // the same request as EBKG.face makes
       const done = () => { clearTimeout(to); resolve(); };
       const to = setTimeout(done, ms);
       img.onload = done; img.onerror = done;
@@ -357,7 +357,7 @@
     const badge = $(".tlogo", panel);
     badge.hidden = !logo;
     if (logo) { badge.onerror = () => { badge.hidden = true; }; badge.src = logo; }
-    EBKG.face($(".panel-photo > img", panel), photo(p.headshot), logo);
+    EBKG.face($(".panel-photo > img", panel), photo(p.headshot));
     $(".stat-label", panel).textContent = state.category.label;
     if (revealed) $(".stat-value", panel).textContent = fmt(statValue(p), dec);
   }

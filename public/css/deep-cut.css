@@ -55,7 +55,7 @@ html[data-look="a"] .dc .btn-second { color: var(--navy); border-color: var(--na
 .dc-msg { grid-column: 1 / -1; margin: 0; min-height: 26px; font-size: 19px; font-weight: 600; line-height: 1.35; } .dc-msg.bad { color: var(--red); }
 
 /* the pool of black ice */
-.dc-pool { position: relative; display: grid; place-items: center; height: clamp(270px, 36vh, 360px); padding: 34px 40px; color: #f1f7fa; text-align: center; } .ice-flat .dc-pool { border-radius: 90px; background: radial-gradient(closest-side, #0d3a50, #06202f 80%); }
+.dc-pool { position: relative; display: grid; place-items: center; height: clamp(270px, 36vh, 360px); padding: 34px 40px; color: #f1f7fa; text-align: center; } .ice-flat .dc-pool { clip-path: polygon(2% 12%, 11% 3%, 27% 6%, 44% 0, 61% 5%, 79% 1%, 94% 7%, 100% 26%, 97% 48%, 100% 71%, 95% 92%, 80% 97%, 63% 94%, 46% 100%, 28% 95%, 12% 98%, 3% 87%, 0 64%, 3% 41%, 0 27%); background: radial-gradient(closest-side, #0d3a50, #06202f 80%); }
 .dc-down { align-self: end; margin: 0; font-size: 18px; font-weight: 600; } .dc-pool > * { grid-area: 1 / 1; }
 .dc-answer { margin: 0; max-width: 100%; font: 400 60px/1.04 var(--font-display); letter-spacing: -.014em; text-wrap: balance; text-shadow: 0 2px 0 rgba(2, 16, 28, .7), 0 0 34px rgba(150, 240, 232, .35); } .dc-answer b { display: block; font-weight: inherit; overflow-wrap: anywhere; }
 html.motion-on .dc-answer.dc-up { animation: dc-up .95s cubic-bezier(.16, .8, .24, 1) backwards; } html.motion-on .dc-answer.dc-up.dc-slow { animation-duration: 1.9s; animation-timing-function: cubic-bezier(.3, 0, .3, 1); }

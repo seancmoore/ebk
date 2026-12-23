@@ -1,5 +1,6 @@
 /* EBK · Player Grid — daily immaculate-grid. One board per sport per day
-   (resets midnight ET), one attempt, scored on community rarity. */
+   (resets midnight ET), one attempt, scored on community rarity. The board, the rules, the clock and the
+   saved day are here; what you see is `view` below, games-v2.js (window.EBKG) and /css/games-v2.css. */
 (() => {
   "use strict";
   const $ = (s, r = document) => r.querySelector(s);
@@ -149,58 +150,171 @@
   const ENTRIES = 9;        // every guess — right, wrong or timed out — costs one
   const SHOT_MS = 20000;    // shot clock per entry
 
-  // ---- presentation: LED scoreboard digits (EBKKit, /js/ebk-kit.js) ----
-  const pad2 = (v) => (+v < 10 ? "0" : "") + v;
-  function led(el, v) {
-    if (!el) return;
-    if (window.EBKKit) EBKKit.seg(el, pad2(v), String(v)); else el.textContent = v;
-  }
+  // ---- everything drawn ----
+  // Nine squares marked on the ground. The page holds the words and the taps; the lines, the claimed squares and
+  // the twenty dashes of the shot clock round the outside are painted on the ground under them.
+  const view = (() => {
+    const K = window.EBKG, app = $("#app"), stage = $("#stage"), area = $("#area"), clockEl = $("#clock"), rack = [...$("#rack").children];
+    const CAMS = {
+      nba: [[[0, 12.6, -4.0], [0, 0, -9.7], 0.8], [[0, 14, -4.6], [0, 0, -9.4], 0.9]],
+      nhl: [[[0, 12.4, -3.2], [0, 0, -9.0], 0.8], [[0, 14, -3.4], [0, 0, -8.6], 0.9]],
+      nfl: [[[0, 16.8, -3.6], [0, 0, -13.4], 0.8], [[0, 18, -4], [0, 0, -11.6], 0.94]],
+      cfb: null,
+      mlb: [[[0, 12.6, -1.8], [0, 0, -8.4], 0.8], [[0, 14.4, -3], [0, 0, -8.4], 0.9]],
+      soccer: [[[0, 16, -2.6], [0, 0, -11.9], 0.8], [[0, 18, -3.2], [0, 0, -11.0], 0.94]],
+    }[SPORT];
+    let live = null; const lit = new Promise((r) => { live = r; });
+    const OK = SPORT === "nhl" ? "#128a57" : SPORT === "nba" ? K.GREEN : "#45d45c";      // the lamps outdoors turn the site's green to blue
+    const G = K.stage($("#ground"), SPORT, { cams: { pg: CAMS }, camera: "pg", app: stage, shift: [0, 0], ball: false, tee: false, ready: () => live(), layout: () => place() });
+    G.floor.on("land", () => G.floor.ball.hide());
+    let Q = null, left = 20, row = null, overT = 0, best0 = 0, told = 0, kb = false;
+
+    // the same camera by hand, for a browser without WebGL
+    function own(fn) {
+      const g = $("#ground").getBoundingClientRect(), p = CAMS[G.tall() ? 1 : 0], sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], nor = (a) => { const l = Math.hypot(...a); return a.map((v) => v / l); };
+      const f = nor(sub(p[1], p[0])), r = nor([-f[2], 0, f[0]]), u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]], t = Math.tan(p[2] / 2), a = g.width / g.height, s = G.floor._shift || [0, 0];
+      return fn((x, y) => { const nx = (x / g.width * 2 - 1 - s[0]) * t * a, ny = (1 - y / g.height * 2 - s[1]) * t, d = f.map((v, i) => v + r[i] * nx + u[i] * ny); if (d[1] > -0.02) return null; const k = -p[0][1] / d[1]; return [p[0][0] + d[0] * k, p[0][2] + d[2] * k]; },
+        (q) => { const d = sub(q, p[0]), w = dot(d, f); return { x: ((dot(d, r) / w / t / a + s[0]) + 1) / 2 * g.width, y: (1 - (dot(d, u) / w / t + s[1])) / 2 * g.height }; });
+    }
+
+    /* the board lies on the ground: its near edge as wide as the marked area, its far edge where the area ends */
+    function place() {
+      if ($("#game").hidden || !S.rows.length || !area.offsetWidth) return;
+      const g = $("#ground").getBoundingClientRect(), a = area.getBoundingClientRect(), x0 = a.left - g.left, y0 = a.top - g.top, y1 = a.bottom - g.top;
+      G.shift((x0 + a.width / 2) / g.width * 2 - 1, G.tall() ? 0.13 : 0.12);      // the goal stands over the middle column, just clear of its label
+      Q = (G.live ? (fn) => G.at("pg", fn) : own)((pick, project) => {
+        const n0 = pick(x0, y1), n1 = pick(x0 + a.width, y1), f = pick(x0 + a.width / 2, y0); if (!n0 || !n1 || !f) return null;
+        const X = [0, 1, 2, 3].map((i) => n0[0] + (n1[0] - n0[0]) * i / 3), Z = [0, 1, 2, 3].map((i) => f[1] + (n0[1] - f[1]) * i / 3), P = Z.map((z) => X.map((x) => project([x, 0, z])));
+        return { X, Z, P };
+      });
+      if (!Q) return;
+      const P = Q.P, cells = [...document.querySelectorAll("#grid .gcell")], heads = [...document.querySelectorAll("#grid .gh")], tall = G.tall(), set = (el, l, t, w, h) => { el.style.cssText = `left:${l.toFixed(1)}px;top:${t.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px`; };
+      cells.forEach((el, i) => { const r = (i / 3) | 0, c = i % 3, A = P[r][c], B = P[r][c + 1], C = P[r + 1][c], D = P[r + 1][c + 1], l = (A.x + C.x) / 2, w = (B.x + D.x) / 2 - l; set(el, l, A.y, w, C.y - A.y); });
+      for (let c = 0; c < 3; c++) { const w = P[0][c + 1].x - P[0][c].x; set(heads[c], P[0][c].x - (tall ? 0 : 4), P[0][c].y - (tall ? 94 : 110), w + (tall ? 0 : 8), tall ? 84 : 92); }
+      for (let r = 0; r < 3; r++) { const y = P[r][0].y, h = P[r + 1][0].y - y, x = P[r][0].x + (P[r + 1][0].x - P[r][0].x) * (tall ? 0.6 : 0.76), w = tall ? x - 8 : 156; set(heads[3 + r], x - w - (tall ? 5 : 22), y, w, h); }
+      paint();
+    }
+
+    const sides = () => { const e = (Q.X[3] - Q.X[0]) * 0.028, a = [Q.X[0] - e, Q.Z[0] - e], b = [Q.X[3] + e, Q.Z[0] - e], c = [Q.X[3] + e, Q.Z[3] + e], d = [Q.X[0] - e, Q.Z[3] + e]; return [[a, b], [b, c], [c, d], [d, a]]; };
+    // twenty dashes, clockwise from the top left, one for every second
+    function dashes() { const out = [], pos = (t) => { const s = sides()[Math.min(3, t | 0)], k = t - Math.min(3, t | 0); return [s[0][0] + (s[1][0] - s[0][0]) * k, s[0][1] + (s[1][1] - s[0][1]) * k]; }; for (let i = 20 - left; i < 20; i++) out.push([pos(i / 5 + 0.022), pos((i + 1) / 5 - 0.022)]); return out; }
+    const stain = (s, i) => i === S.active ? (G.ice ? "rgba(18,138,87,.34)" : "rgba(38,120,80,.62)") : !s ? (G.ice ? "rgba(255,255,255,.62)" : "rgba(8,12,10,.5)") : s === "dead" ? (G.ice ? "rgba(120,130,136,.6)" : "rgba(8,9,8,.74)") : (G.ice ? "rgba(12,60,42,.92)" : "rgba(9,52,33,.92)");
+
+    // several changes in one tap are one picture
+    let due = false;
+    function paint() { if (due) return; due = true; queueMicrotask(() => { due = false; draw(); }); }
+    function draw() {
+      if (!Q) return; const X = Q.X, Z = Q.Z, line = G.ice ? K.NAVY : K.CREAM, under = G.ice ? "rgba(255,255,255,.9)" : K.INK, D = S.over ? [] : dashes(), W = X[3] - X[0];
+      G.paint("pg", [], (pick, project, grow) => {
+        grow(X[0] - W * 0.05, Z[0] - W * 0.05); grow(X[3] + W * 0.05, Z[3] + W * 0.05);
+        return (c, x, z, q) => {
+          const R = (i) => { const r = (i / 3) | 0, k = i % 3; return [x(X[k]), z(Z[r]), x(X[k + 1]) - x(X[k]), z(Z[r + 1]) - z(Z[r])]; };
+          for (let i = 0; i < 9; i++) { c.fillStyle = stain(S.cells[i], i); c.fillRect(...R(i)); }
+          const lw = W * 0.0105 * q; c.lineCap = "square";
+          [[lw * 1.9, under], [lw, line]].forEach(([w, col]) => { c.strokeStyle = col; c.lineWidth = w; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(x(X[i]), z(Z[0])); c.lineTo(x(X[i]), z(Z[3])); c.moveTo(x(X[0]), z(Z[i])); c.lineTo(x(X[3]), z(Z[i])); c.stroke(); } });
+          for (let i = 0; i < 9; i++) {
+            const s = S.cells[i], r = R(i), m = lw * 0.5, cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2, a = Math.min(r[2], r[3]);
+            if (s && s !== "dead" || i === S.active) { c.lineWidth = lw * 1.7; c.strokeStyle = OK; c.strokeRect(r[0] + m, r[1] + m, r[2] - 2 * m, r[3] - 2 * m); }
+            c.lineCap = "round";
+            if (s === "dead") [[lw * 3.4, under], [lw * 1.9, G.ice ? "#a3262b" : "#ff7d74"]].forEach(([w, col]) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(cx - a * 0.2, cy - a * 0.2); c.lineTo(cx + a * 0.2, cy + a * 0.2); c.moveTo(cx + a * 0.2, cy - a * 0.2); c.lineTo(cx - a * 0.2, cy + a * 0.2); c.stroke(); });
+            else if (!s && !S.over && i !== S.active) { c.strokeStyle = line; c.lineWidth = lw * 1.1; c.beginPath(); c.moveTo(cx - a * 0.09, cy); c.lineTo(cx + a * 0.09, cy); c.moveTo(cx, cy - a * 0.09); c.lineTo(cx, cy + a * 0.09); c.stroke(); }
+          }
+          // a finished row or column is struck through with one long line of paint
+          if (row) row.forEach(([a, b]) => { c.lineCap = "round"; [[lw * 3.6, under], [lw * 2.2, OK]].forEach(([w, col]) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x(a[0]), z(a[1])); c.lineTo(x(b[0]), z(b[1])); c.stroke(); }); });
+          c.lineCap = "butt"; D.forEach(([a, b]) => [[lw * 2.6, under], [lw * 1.6, left <= 5 ? (G.ice ? "#b3501a" : "#ffb648") : line]].forEach(([w, col]) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x(a[0]), z(a[1])); c.lineTo(x(b[0]), z(b[1])); c.stroke(); }));
+        };
+      });
+      let svg = $("#grid2d"); if (G.live) { if (svg) svg.remove(); return; }
+      if (!svg) { svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.id = "grid2d"; svg.setAttribute("aria-hidden", "true"); $("#game").prepend(svg); }
+      own((pick, project) => {
+        const pt = (x, z) => { const p = project([x, 0, z]); return p.x.toFixed(1) + " " + p.y.toFixed(1); }; let h = "";
+        for (let i = 0; i < 9; i++) { const r = (i / 3) | 0, k = i % 3, s = S.cells[i], fin = s && s !== "dead"; h += `<path d="M${pt(X[k], Z[r])}L${pt(X[k + 1], Z[r])}L${pt(X[k + 1], Z[r + 1])}L${pt(X[k], Z[r + 1])}Z" fill="${fin ? "rgba(9,52,33,.94)" : s === "dead" ? "rgba(8,9,8,.8)" : i === S.active ? "rgba(30,104,68,.86)" : G.ice ? "rgba(255,255,255,.7)" : "rgba(8,12,10,.62)"}" stroke="${fin || i === S.active ? OK : line}" stroke-width="${fin || i === S.active ? 5 : 3.5}"/>`; const c = project([(X[k] + X[k + 1]) / 2, 0, (Z[r] + Z[r + 1]) / 2]), a = s === "dead" ? 26 : 11; if (s === "dead") h += `<path d="M${c.x - a} ${c.y - a}l${2 * a} ${2 * a}M${c.x + a} ${c.y - a}l${-2 * a} ${2 * a}" stroke="#ff7d74" stroke-width="9"/>`; else if (!s && !S.over && i !== S.active) h += `<path d="M${c.x - a} ${c.y}h${2 * a}M${c.x} ${c.y - a}v${2 * a}" stroke="${line}" stroke-width="4"/>`; }
+        D.forEach(([a, b]) => { h += `<path d="M${pt(...a)}L${pt(...b)}" stroke="${left <= 5 ? "#ffb648" : line}" stroke-width="7"/>`; }); svg.innerHTML = h;
+      });
+    }
+
+    // the ball leaves the square that was just answered and goes for goal
+    function shoot(i, act) {
+      const F = G.floor.F, b = G.floor._b; G.floor.ball.show();
+      if (G.live && F && b && Q) { b.mode = "rest"; b.goTo = null; b.p[0] = (Q.X[i % 3] + Q.X[i % 3 + 1]) / 2; b.p[1] = F.S.ballR; b.p[2] = (Q.Z[(i / 3) | 0] + Q.Z[((i / 3) | 0) + 1]) / 2; }
+      G.floor.play(act);
+    }
+    const ORD = [["Top row", "Middle row", "Bottom row"], ["Left column", "Middle column", "Right column"]], filled = (i) => S.cells[i] && S.cells[i] !== "dead";
+    // phones: while a name is being typed the search takes the whole of what is left above the keyboard
+    const vv = () => { const v = window.visualViewport; if (v) { stage.style.setProperty("--vt", v.offsetTop + "px"); stage.style.setProperty("--vh", v.height + "px"); } };
+    if (window.visualViewport) { visualViewport.addEventListener("resize", vv); visualViewport.addEventListener("scroll", vv); }
+    const pop = (el, o) => { if (K.moves() && el && el.animate && !document.hidden) el.animate([{ transform: "translateY(26%) scale(.7)", opacity: 0 }, { transform: "translateY(-4%) scale(1.06)", opacity: 1, offset: 0.6 }, { transform: "none", opacity: 1 }], Object.assign({ duration: 300, easing: "ease-out" }, o)); };
+
+    return {
+      G, place, paint,
+      ready: () => Promise.race([lit, new Promise((r) => setTimeout(r, 1600))]),
+      start() { best0 = S.best; },
+      show() { place(); },
+      clock(k) {
+        const n = Math.max(0, Math.ceil(SHOT_MS / 1000 * (1 - k))); if (n === left && k) return; left = n; clockEl.firstElementChild.textContent = n; stage.classList.toggle("is-low", n <= 5 && !S.over);
+        if (n && n <= 3 && k) sfx("click"); if (S.entries > 1) G.floor.light(n <= 5 ? 0.72 + n * 0.05 : 1); paint();
+      },
+      entries(n) {
+        rack.forEach((b, i) => { const gone = i >= n; if (gone && !b.classList.contains("gone") && K.moves() && b.animate && !document.hidden && told) b.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(-26px) scale(1.15)", opacity: 0.9, offset: 0.4 }, { transform: "translateY(16px) scale(.6)", opacity: 0 }], { duration: 340 }); b.classList.toggle("gone", gone); });
+        $("#entries-k").textContent = n === 1 ? "guess left" : "guesses left"; stage.classList.toggle("is-last", n === 1 && !S.over); if (n === 1 && !S.over) G.floor.light(0.7);
+      },
+      open(i) { stage.classList.add("is-asking"); document.documentElement.classList.toggle("pg-kb", matchMedia("(max-width: 820px), (max-aspect-ratio: 17/20)").matches); vv(); [...document.querySelectorAll("#grid .gcell")].forEach((c, k) => c.classList.toggle("is-on", k === i)); paint(); },
+      close(i) { stage.classList.remove("is-asking"); document.documentElement.classList.remove("pg-kb"); const c = document.querySelectorAll("#grid .gcell"); c.forEach((e) => e.classList.remove("is-on")); if (i != null && kb && c[i]) { const t = [...c.keys()].map((k) => (i + k) % 9).find((k) => !S.cells[k]); if (t != null) c[t].focus({ preventScroll: true }); } paint(); },
+      keys(on) { kb = on; },
+      // the square is claimed or lost; says which lines it finished
+      told(i, ok) {
+        told = 1; let words = ""; const r = (i / 3) | 0, c = i % 3, lines = [];
+        if (ok) {
+          if ([0, 1, 2].every((k) => filled(r * 3 + k))) { words += " " + ORD[0][r] + " done."; lines.push("r"); } if ([0, 1, 2].every((k) => filled(k * 3 + c))) { words += " " + ORD[1][c] + " done."; lines.push("c"); }
+          const X = Q && Q.X, Z = Q && Q.Z; if (lines.length && X) { row = lines.map((l) => l === "r" ? [[X[0], (Z[r] + Z[r + 1]) / 2], [X[3], (Z[r] + Z[r + 1]) / 2]] : [[(X[c] + X[c + 1]) / 2, Z[0]], [(X[c] + X[c + 1]) / 2, Z[3]]]); setTimeout(() => { row = null; paint(); }, 900); }
+        }
+        const cell = document.querySelectorAll("#grid .gcell")[i]; if (ok) { pop($(".cell-ph", cell)); if (lines.length) [0, 1, 2].forEach((k) => { if (lines[0] === "r") pop($(".cell-ph", document.querySelectorAll("#grid .gcell")[r * 3 + k]), { delay: 90 * k }); }); }
+        shoot(i, ok ? "right" : "wrong"); paint();
+        if (window.EBKFX) try { EBKFX[ok ? "right" : "wrong"](null, { silent: true }); if (ok) EBKFX.streak(lines.length ? Math.max(3, S.score) : Math.min(S.score, 2), { scene: true, silent: true }); } catch (e) {}
+        if (ok) G.floor.heat(S.score >= 9 ? 5 : lines.length ? Math.max(3, Math.ceil(S.score / 2)) : Math.ceil(S.score / 2.4));
+        return words;
+      },
+      best0: () => best0,
+      done() { left = 0; stage.classList.remove("is-low", "is-last", "is-asking"); app.classList.add("pg-ended"); paint(); },
+      // the result page comes up over the board; the finished board stays right under it
+      over(total, restored) {
+        clearTimeout(overT); const host = $("#over"); if (!host.hidden && host._rz) return; app.classList.add("pg-done"); host.hidden = false;
+        const r = K.result(host, {
+          game: "player-grid", sport: SPORT, score: S.score, max: 9, best: Math.max(S.best, S.score), isBest: !restored && S.score > best0, prev: best0 || undefined, restored: !!restored,
+          note: (total != null ? `Rarity score ${total} of 900, and rarer picks score more.` : "") + ` New grid in ${hoursToReset()}.`, shareText: shareText(total),
+        });
+        const d = document.createElement("div"); d.className = "hl-last"; const b = document.createElement("button"); b.type = "button"; b.className = "link-quiet"; b.textContent = "Look over your board"; b.onclick = () => stage.scrollIntoView({ behavior: K.moves() ? "smooth" : "auto" }); d.append(b); r.el.querySelector(".rz-say").appendChild(d);
+        if (!restored) scrollTo(0, 0); requestAnimationFrame(place);
+      },
+      later(ms, total) { clearTimeout(overT); overT = setTimeout(() => view.over(total), ms); },
+    };
+  })();
 
   // ---- shot clock ----
-  let rtTO = null, rtLowTO = null, rtEl = null;
-  function rtBar() {
-    if (rtEl) return rtEl;
-    rtEl = document.createElement("div");
-    rtEl.className = "round-timer";
-    rtEl.innerHTML = '<div class="fill"></div>';
-    $("#game").prepend(rtEl);
-    return rtEl;
-  }
+  let rtTO = null, rtTick = null;
   function rtStart() {
-    const fill = $(".fill", rtBar());
-    clearTimeout(rtTO); clearTimeout(rtLowTO);
-    fill.classList.remove("low");
-    fill.style.transition = "none";
-    fill.style.transform = "scaleX(1)";
-    void fill.offsetWidth;
-    fill.style.transition = `transform ${SHOT_MS}ms linear`;
-    fill.style.transform = "scaleX(0)";
-    rtLowTO = setTimeout(() => { if (!S.over) fill.classList.add("low"); }, SHOT_MS - 5000);
+    clearTimeout(rtTO); clearInterval(rtTick);
+    const t0 = performance.now();
+    view.clock(0);
+    rtTick = setInterval(() => { if (!S.over) view.clock(Math.min(1, (performance.now() - t0) / SHOT_MS)); }, 100);
     rtTO = setTimeout(shotClockOut, SHOT_MS);
   }
   function rtStop() {
-    clearTimeout(rtTO); clearTimeout(rtLowTO);
-    if (!rtEl) return;
-    const fill = $(".fill", rtEl);
-    fill.style.transition = "none";
-    fill.style.transform = getComputedStyle(fill).transform;
+    clearTimeout(rtTO); clearInterval(rtTick);
   }
 
   function shotClockOut() {
     if (S.over) return;
     if (S.active != null) closeModal();
     sfx("timeout");
-    flash("Shot clock! That entry is gone.", false);
+    flash("Time. That guess is gone.", false);
     consumeEntry();
   }
 
   function setEntries(n) {
     S.entries = n;
-    const el = $("#entries");
-    if (el) {
-      led(el, n);
-      el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
-    }
+    $("#entries").textContent = n;
+    view.entries(n);
   }
 
   // an entry was used (guess or timeout) — end the game or rearm the clock
@@ -225,7 +339,7 @@
     .replace(/[.'’`]/g, "").replace(/[\s-]+/g, " ").trim();
   const foldC = (s) => s.replace(/ /g, "");
   // cell-sized photo (raw headshots are up to 600px / several MB)
-  const photo = (url) => (EBKD.img ? EBKD.img(url, 128) : url);
+  const photo = (url) => EBKG.photo(url, 128);
   const getBest = () => { try { return +localStorage.getItem(BEST_KEY) || 0; } catch { return 0; } };
   const setBest = (v) => { try { localStorage.setItem(BEST_KEY, v); } catch {} };
   const shuffle = (a, rnd = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -301,26 +415,20 @@
       }
       buildCriteria();
       S.best = getBest();
-      led($("#best"), S.best);
-      // entries-left chip in the header
-      const gs = document.querySelector(".gscore");
-      if (gs && !$("#entries")) {
-        const chip = document.createElement("div");
-        chip.className = "chip";
-        chip.innerHTML = '<span class="k">Entries</span><span class="v w" id="entries">9</span>';
-        gs.insertBefore(chip, gs.firstChild);
-      }
+      $("#best").textContent = S.best;
+      await view.ready();
       $("#loading").hidden = true;
       $("#game").hidden = false;
       startDaily();
     } catch (e) {
-      $("#loading").textContent = "Couldn't load player data. " + e.message;
+      EBKG.fail($("#loading"), "The board didn’t load.", load);
     }
   }
 
   function startDaily() {
     try { window.EBKA && EBKA.send("start"); } catch (e) {}
     S.date = etDate();
+    view.start();
     const saved = loadLocalPlay();
     if (saved && saved.done) { showCompleted(saved); return; }   // already played today
     buildBoard();
@@ -328,7 +436,7 @@
     else {
       setEntries(ENTRIES);
       $("#status-line").textContent =
-        "Daily grid · " + S.date + ". Everyone plays this exact board. One attempt: 9 entries, 20s shot clock.";
+        "Everybody gets this board today. Nine guesses, twenty seconds each, one try.";
     }
     render();
     if (!S.over) rtStart();
@@ -543,7 +651,7 @@
     S.cells = Array(9).fill(null);
     S.used = new Set();
     S.score = 0; S.over = false; S.lastIdx = null; S.pts = null; S.recPs = [];
-    led($("#score"), 0);
+    $("#score").textContent = 0;
     $("#banner").textContent = ""; $("#banner").className = "banner";
     $("#end-row").hidden = true; $("#end-row").innerHTML = "";
   }
@@ -557,10 +665,10 @@
       else if (c === "dead") S.cells[i] = "dead";
     }
     S.score = saved.score || 0;
-    led($("#score"), S.score);
+    $("#score").textContent = S.score;
     setEntries(saved.entries != null ? saved.entries : ENTRIES);
     $("#status-line").textContent =
-      "Daily grid · " + S.date + ", resumed. One attempt: " + S.entries + " entries left.";
+      "Where you left off. Everybody gets this board today, and one try at it.";
     if (S.entries <= 0) { S.over = true; finish(); }
   }
 
@@ -577,41 +685,37 @@
     }
     S.score = saved.score || 0;
     setEntries(0);
-    led($("#score"), S.score);
+    $("#score").textContent = S.score;
     const total = saved.rarity != null ? saved.rarity : (S.pts ? S.pts.reduce((a, b) => a + (b || 0), 0) : 0);
-    $("#status-line").innerHTML = statusStrip("You've played today's " + SPORT.toUpperCase() + " grid", S.score, total);
+    $("#status-line").textContent = doneLine(total);
     render();
+    view.done();
     const row = $("#end-row"); row.hidden = false; row.innerHTML = "";
-    addShareBtn(row, total);
-    addBtn(row, "Back to EBK", "ghost", () => (location.href = "/" + SPORT));
-    // Returning to a grid already played is the highest-value moment to point
-    // at the four still open, not to show a countdown and a way out.
+    addBtn(row, "Back to the result", "primary", () => scrollTo({ top: 0, behavior: EBKG.moves() ? "smooth" : "auto" }));
     try { window.EBKDaily && EBKDaily.markPlayed(S.date); } catch (e) {}
-    showDailyCard();
+    view.over(total, true);
   }
 
+  // a club shows its badge (hotlinked, so a broken one is dropped and the name is enough);
+  // a mark shows the number large and its span small
   function critLabel(c) {
     if (c.type === "team")
-      // Team logos are hotlinked to third-party CDNs and can fail without notice.
-      // Drop the broken image rather than render a broken-image glyph — the axis
-      // name alone is still a complete, playable header.
-      return `<span class="gh-coin"><img class="gh-logo" src="${LEAGUE.logo(c.key)}" alt="${c.label}" loading="lazy" onerror="this.parentNode.remove()" /></span>` +
-             `<span class="gh-name">${c.label}</span>`;
-    return `<span class="gh-name">${c.label}</span>`;
+      return `<img class="gh-logo" src="${LEAGUE.logo(c.key)}" alt="" onerror="this.remove()" /><span class="gh-name">${c.label}</span>`;
+    const m = /^(.*?) \((.*)\)$/.exec(c.label);
+    return m ? `<span class="gh-name">${m[1]}</span><span class="gh-sub">${m[2]}</span>` : `<span class="gh-name">${c.label}</span>`;
   }
 
   function render() {
     const g = $("#grid");
     g.innerHTML = "";
-    g.appendChild(headerCell("corner", '<span class="k-ball auto" aria-hidden="true"></span>'));
-    S.cols.forEach((c) => g.appendChild(headerCell("", critLabel(c))));
+    S.cols.concat(S.rows).forEach((c, i) => g.appendChild(headerCell(i < 3 ? "is-col" : "is-row", critLabel(c))));
     for (let r = 0; r < 3; r++) {
-      g.appendChild(headerCell("", critLabel(S.rows[r])));
       for (let c = 0; c < 3; c++) {
         const idx = r * 3 + c;
         g.appendChild(cellEl(idx, S.cells[idx]));
       }
     }
+    view.show();
   }
 
   function headerCell(extra, html) {
@@ -627,21 +731,23 @@
     if (idx === S.lastIdx) { d.classList.add("just"); S.lastIdx = null; }
     if (state && state !== "dead") {
       d.classList.add("filled");
-      const head = state.headshot
-        ? `<img class="cell-ph" src="${photo(state.headshot)}" alt="" loading="lazy" onerror="this.remove()" />`
-        : `<div class="cell-ph ph-blank"></div>`;
-      const pts = (S.pts && S.pts[idx] != null) ? `<div class="cell-pts">+${S.pts[idx]}</div>` : "";
-      d.innerHTML = head + `<div class="cell-name">${state.name}</div>` + pts;
+      const pts = (S.pts && S.pts[idx] != null) ? `<span class="cell-pts">+${S.pts[idx]}</span>` : "";
+      d.innerHTML = `<img class="cell-ph" alt="" /><span class="cell-name${state.name.length > 15 ? " is-long" : ""}">${EBKG.esc(state.name)}</span>` + pts;
+      EBKG.face($(".cell-ph", d), photo(state.headshot));
     } else if (state === "dead") {
       d.classList.add("dead");
-      d.innerHTML = `<div class="cell-plus">✕</div>`;
+      d.innerHTML = `<span class="g2-sr">Missed</span>`;
     } else {
-      d.innerHTML = `<div class="cell-plus" aria-hidden="true">＋</div>`;
       d.addEventListener("click", () => { if (!S.over) openModal(idx); });
       // keyboard + screen readers: an open square is a button
       d.tabIndex = 0; d.setAttribute("role", "button");
       d.setAttribute("aria-label", "Name a player for " + S.rows[(idx / 3) | 0].label + " and " + S.cols[idx % 3].label);
-      d.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); d.click(); } });
+      d.addEventListener("keydown", (e) => {
+        const step = { ArrowUp: -3, ArrowDown: 3, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); view.keys(true); d.click(); }
+        else if (step) { e.preventDefault(); const c = $("#grid").querySelectorAll(".gcell"); for (let k = idx + step; k >= 0 && k < 9; k += step) if (!S.cells[k]) { c[k].focus(); break; } }
+        else if (/^[a-z]$/i.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); view.keys(true); d.click(); if (S.active === idx) { $("#ac").value = e.key; renderAC(e.key); } }      // just start typing
+      });
     }
     return d;
   }
@@ -650,20 +756,30 @@
   function openModal(idx) {
     S.active = idx;
     const r = S.rows[(idx / 3) | 0], c = S.cols[idx % 3];
-    $("#m-title").textContent = "Name a player";
-    $("#m-sub").innerHTML = `<b>${r.label}</b> &nbsp;×&nbsp; <b>${c.label}</b>`;
+    $("#m-sub").innerHTML = `<b>${r.label}</b> and <b>${c.label}</b>`;
     $("#m-msg").textContent = "";
     const ac = $("#ac"); ac.value = "";
-    $("#ac-list").hidden = true;
+    shutAC();
     $("#modal").hidden = false;
-    setTimeout(() => ac.focus(), 30);
+    view.open(idx);
+    ac.focus({ preventScroll: true });
   }
-  function closeModal() { $("#modal").hidden = true; S.active = null; }
+  function closeModal() { const i = S.active; $("#modal").hidden = true; S.active = null; view.close(i); }
+  // the highlighted name is the one Enter takes
+  let acAt = 0;
+  function shutAC() { $("#ac-list").hidden = true; $("#ac").setAttribute("aria-expanded", "false"); $("#ac").removeAttribute("aria-activedescendant"); }
+  function markAC(i) {
+    const l = [...$("#ac-list").querySelectorAll(".ac-item")]; if (!l.length) return;
+    acAt = (i + l.length) % l.length;
+    l.forEach((e, k) => e.setAttribute("aria-selected", String(k === acAt)));
+    $("#ac").setAttribute("aria-activedescendant", "ac" + acAt); l[acAt].scrollIntoView({ block: "nearest" });
+  }
 
   function renderAC(q) {
     const list = $("#ac-list");
     const qW = foldW(q), qC = foldC(qW);
-    if (qC.length < 2) { list.hidden = true; return; }
+    $("#m-msg").textContent = "";
+    if (qC.length < 2) { shutAC(); return; }
     // name starts with q, then a word starts with q, then q inside a word.
     // The space-free form only matches across words as a prefix or for 4+
     // letters, so "mc" doesn't surface "Adam Clendening".
@@ -680,15 +796,16 @@
     }
     const items = starts.concat(words, has).slice(0, 8);
     S.acItems = items;
-    if (!items.length) { list.innerHTML = `<div class="ac-empty">No players found</div>`; list.hidden = false; return; }
+    list.hidden = false; $("#ac").setAttribute("aria-expanded", "true");
+    if (!items.length) { list.innerHTML = `<div class="ac-empty">Nobody by that name on the list. Try the last name.</div>`; $("#ac").removeAttribute("aria-activedescendant"); return; }
     list.innerHTML = items.map((p, i) =>
-      `<div class="ac-item" data-i="${i}"><span>${p.name}</span><span class="ac-meta">${p.pos} · ${p.min}–${p.max}</span></div>`
+      `<div class="ac-item${S.used.has(p.id) ? " is-used" : ""}" role="option" id="ac${i}" data-i="${i}"><span>${EBKG.esc(p.name)}</span><span class="ac-meta">${S.used.has(p.id) ? "On the grid" : (p.pos && p.pos !== "NA" ? p.pos + ", " : "") + (p.min === p.max ? p.min : p.min + " to " + p.max)}</span></div>`
     ).join("");
     [...list.children].forEach((el) => {
       if (el.dataset.i == null) return;
       el.addEventListener("click", () => submitGuess(S.acItems[+el.dataset.i]));
     });
-    list.hidden = false;
+    list.scrollTop = 0; markAC(0);
   }
 
   function submitGuess(p) {
@@ -706,9 +823,8 @@
         if (window.EBKF)
           S.recPs.push(EBKF.recordGridAnswer(SPORT, S.date, idx, p).catch(() => {}));
       } catch (e) {}
-      const sc = $("#score"); led(sc, S.score);
-      sc.classList.remove("pop"); void sc.offsetWidth; sc.classList.add("pop");
-      if (S.score > S.best) { S.best = S.score; setBest(S.best); led($("#best"), S.best); }
+      $("#score").textContent = S.score;
+      if (S.score > S.best) { S.best = S.score; setBest(S.best); $("#best").textContent = S.best; }
     } else {
       S.cells[idx] = "dead";
     }
@@ -716,7 +832,8 @@
     closeModal();
     render();
     sfx(ok ? "fill" : "wrong");
-    flash(ok ? `✓ ${p.name} fits!` : `✕ ${p.name} doesn't fit that square.`, ok);
+    const more = view.told(idx, ok);
+    flash(ok ? `${p.name} fits.${more}` : `${p.name} doesn’t fit that square.`, ok);
     consumeEntry();
   }
 
@@ -724,16 +841,11 @@
     const b = $("#banner"); b.textContent = msg; b.className = "banner " + (good ? "good" : "bad");
   }
 
-  // finished-grid readout: an LED-style data strip (Filled / Rarity / Resets)
-  // with the full sentence kept for screen readers
-  function statusStrip(lead, score, total) {
-    const reset = hoursToReset();
-    return `<span class="k-sr">${lead}: ${score} of 9 filled, rarity score ${total} of 900 (rarer picks score more), new grid in ${reset}.</span>` +
-      `<span class="g-strip" aria-hidden="true">` +
-      `<span><b class="k-dv">${score}<small>/9</small></b><span class="k-dk">Filled</span></span>` +
-      `<span><b class="k-dv y">${total}<small>/900</small></b><span class="k-dk">Rarity</span></span>` +
-      `<span><b class="k-dv w">${reset}</b><span class="k-dk">New grid in</span></span>` +
-      `</span>`;
+  // the finished day in one sentence, and the streak it belongs to
+  function doneLine(total) {
+    let more = "";
+    try { const c = window.EBKDaily && EBKDaily.card({ exclude: SPORT }).querySelector(".dc-lab-v"); if (c) more = " " + c.textContent; } catch (e) {}
+    return `${S.score} of 9 filled, rarity score ${total} of 900. New grid in ${hoursToReset()}.${more}`;
   }
 
   function finish() {
@@ -741,10 +853,13 @@
     rtStop();
     sfx(S.score === 9 ? "best" : "over");
     ebkRecord(S.score);
-    flash(S.score === 9 ? "Immaculate! 9/9 🎉" : `You filled ${S.score}/9.`, S.score >= 5);
-    $("#status-line").textContent = `Daily grid done: ${S.score}/9 filled. Scoring rarity…`;
+    flash(S.score === 9 ? "All nine. Immaculate." : `That’s the board. ${S.score} of 9.`, S.score >= 5);
+    $("#status-line").textContent = "Checking how rare your picks were.";
+    render();
+    view.done();
     const row = $("#end-row"); row.hidden = false; row.innerHTML = "";
-    addBtn(row, "Back to EBK", "primary", () => (location.href = "/" + SPORT));
+    addBtn(row, "See the result", "primary", () => view.over(S.pts ? S.pts.reduce((a, b) => a + b, 0) : null));
+    S.endAt = performance.now();
     finishDaily();
   }
 
@@ -778,21 +893,19 @@
     S.pts = pts;
     const total = pts.reduce((a, b) => a + b, 0);
     render();
-    $("#status-line").innerHTML = statusStrip("Daily " + S.date, S.score, total);
-    const erow = $("#end-row"); erow.hidden = false; erow.innerHTML = "";
-    addShareBtn(erow, total);
-    addBtn(erow, "Back to EBK", "ghost", () => (location.href = "/" + SPORT));
+    // the last square is watched to the end before the result comes up
+    view.later(Math.max(300, (S.score === 9 ? 3200 : 2300) - (performance.now() - S.endAt)), total);
     // save the finished play first: the daily card counts today's done grids
     // from these local records, so it would still read this one as unfinished
     const cells = serializeCells();
     saveLocalPlay({ cells, board: boardKeys(), score: S.score, rarity: total, pts, done: true, ts: Date.now() });
     try { window.EBKDaily && EBKDaily.markPlayed(S.date); } catch (e) {}
-    showDailyCard();
+    $("#status-line").textContent = doneLine(total);
     try {
       if (window.EBKF)
         EBKF.saveGridPlay(SPORT, S.date, { cells, score: S.score, rarity: total, pts }).catch(() => {
           const el = $("#status-line");
-          if (el) el.innerHTML += ' <span class="muted">· ⚠ couldn\'t sync to the leaderboard</span>';
+          if (el) el.textContent += " It couldn’t be synced to the leaderboard.";
         });
     } catch (e) {}
   }
@@ -825,62 +938,22 @@
            "/player-grid?utm_source=share";
   }
 
-  async function doShare(total) {
-    const text = shareText(total);
-    try {
-      if (navigator.share) { await navigator.share({ text: text }); return; }
-    } catch (e) { if (e && e.name === "AbortError") return; }
-    try {
-      await navigator.clipboard.writeText(text);
-      flash("Result copied. Paste it anywhere.", true);
-      return;
-    } catch (e) {}
-    try {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.setAttribute("readonly", "");
-      ta.style.cssText = "position:fixed;top:-1000px;opacity:0";
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      flash("Result copied. Paste it anywhere.", true);
-    } catch (e) {
-      flash("Couldn't copy. Long-press to select your result.", false);
-    }
-  }
-
-  function addShareBtn(row, total) {
-    addBtn(row, "Share result", "primary", function () { doShare(total); });
-  }
-
-  // Finishing a grid used to dead-end on "Back to EBK" while four other daily
-  // grids sat live and unmentioned. Show what is still open today, and the
-  // streak this play just extended, at the one moment the player is engaged.
-  function showDailyCard() {
-    try {
-      if (!window.EBKDaily) return;
-      const shell = $("#game");
-      if (!shell) return;
-      const old = shell.querySelector(".daily-card");
-      if (old) old.remove();
-      const card = EBKDaily.card({ exclude: SPORT });
-      // sit directly under the end buttons, above the eligibility footnote
-      const foot = shell.querySelector("p.center.muted:last-of-type");
-      if (foot && foot !== $("#status-line")) shell.insertBefore(card, foot);
-      else shell.appendChild(card);
-    } catch (e) {}
-  }
-
   function addBtn(row, label, kind, fn) {
     const b = document.createElement("button");
-    b.className = "gbtn " + kind; b.textContent = label;
+    b.type = "button"; b.className = "btn-second"; b.textContent = label;
     b.addEventListener("click", fn); row.appendChild(b);
+    EBKG.dress(row);
   }
 
   $("#ac").addEventListener("input", (e) => renderAC(e.target.value));
   $("#m-cancel").addEventListener("click", closeModal);
-  $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
+  $("#ac").addEventListener("keydown", (e) => {
+    const open = !$("#ac-list").hidden && S.acItems.length;
+    if (open && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); markAC(acAt + (e.key === "ArrowDown" ? 1 : -1)); }
+    else if (e.key === "Enter") { e.preventDefault(); if (open && !e.repeat) { view.keys(true); submitGuess(S.acItems[acAt]); } }
+  });
+  $("#ac-list").addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") e.preventDefault(); });      // the field keeps the caret
+  $("#grid").addEventListener("pointerdown", () => view.keys(false));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#modal").hidden) closeModal(); });
 
   load();

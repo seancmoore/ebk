@@ -46,7 +46,7 @@
     if (!gl) { still(); } else {
       pr = gl.createProgram(); kh = gl.getExtension("KHR_parallel_shader_compile");
       [[gl.VERTEX_SHADER, "#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}"], [gl.FRAGMENT_SHADER, FS]].forEach(function (s) { var h = gl.createShader(s[0]); gl.shaderSource(h, s[1]); gl.compileShader(h); gl.attachShader(pr, h); if (window.EBK_GLDEBUG && !gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.error("tunnel " + gl.getShaderInfoLog(h)); });
-      gl.linkProgram(pr); setTimeout(function () { if (!ok && !dead) box.classList.add("tn-still"); }, 260); poll(); // a cold shader can take seconds to build: show the photo meanwhile
+      gl.linkProgram(pr); setTimeout(function () { if (!ok && !dead) box.classList.add("tn-still"); }, 130); poll(); // a cold shader can take seconds to build: show the photo meanwhile
     }
     function still() { box.classList.add("tn-still"); cv.style.display = "none"; setTimeout(function () { while (wait.length) wait.shift()(); }, 0); }
     function poll() {

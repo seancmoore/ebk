@@ -9,7 +9,7 @@
      words that are painted stay in the page (colour off), so a screen reader, a test and a browser
      without WebGL all get the same words in the same place.
      short(name)            "Shai Gilgeous-Alexander" -> "S. Gilgeous-Alexander"
-     face(img, url, team)   a headshot; without one the club badge, then the plain avatar
+     face(img, url)   a headshot; without one our own dark figure. photo(url, w) is the address to ask for
      result(host, o)        EBKResult.show, plus the old end ids the page and the tests know
      fail(band, again)      the data did not load
    Needs ebk-floor.js then ebk-surfaces.js, looks.js, ebk-motion.js. CSS: /css/games-v2.css.
@@ -127,11 +127,20 @@
     return G;
   }
 
-  /* a headshot, else the club badge, else the plain avatar */
-  function face(img, url, logo) {
-    var list = [url, logo, "/img/avatar.svg"].filter(Boolean), i = 0;
-    function go() { img.classList.toggle("is-badge", list[i] !== url); img.src = list[i]; }
-    img.onerror = function () { if (++i < list.length) go(); else img.onerror = null; }; go();
+  /* a headshot, else our own dark figure. MLB sends a grey stand-in when a photo is missing: photo() asks without it,
+     so it comes back as missing. It also keeps a blue home plate as the photo of some players: plate() knows it by its corners. */
+  var WHO = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 206"><path d="M8 224c2-48 22-64 58-74 10-3 12-9 11-18-14-12-21-30-21-52C56 42 74 18 100 18s44 24 44 62c0 22-7 40-21 52-1 9 1 15 11 18 36 10 56 26 58 74z" fill="#141d19" stroke="#f7f1e3" stroke-width="5"/></svg>');
+  function photo(url, w) { return url && (window.EBKD && EBKD.img ? EBKD.img(url, w) : url).replace("/d_people:generic:headshot:67:current.png", ""); }
+  function plate(img) {
+    try {
+      var c = document.createElement("canvas"), x = c.getContext("2d"), d, i; c.width = c.height = 10; x.drawImage(img, 0, 0, 10, 10); d = x.getImageData(0, 0, 10, 10).data;
+      for (i = 0; i < 4; i++) { var p = [0, 9, 90, 99][i] * 4; if (d[p] > 90 || d[p + 2] < d[p] + 35) return false; } return true;
+    } catch (e) { return false; }
+  }
+  function face(img, url) {
+    function none() { img.onerror = img.onload = null; img.removeAttribute("crossorigin"); img.classList.add("is-sil"); img.src = WHO; }
+    img.classList.remove("is-sil"); if (!url) return none();
+    img.onerror = none; if (/mlbstatic/.test(url)) { img.crossOrigin = "anonymous"; img.onload = function () { if (plate(img)) none(); }; } img.src = url;
   }
 
   /* chalk tallies, five to a bundle: draws n of them from x to the right, between two lines */
@@ -151,5 +160,5 @@
     dress(band); band.querySelector("button").onclick = function () { this.setAttribute("aria-busy", "true"); again(); }; band.querySelector("h1").focus({ preventScroll: true });
   }
   var TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l6 6L21 5"/></svg>', CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
-  window.EBKG = { stage: stage, short: short, esc: esc, dress: dress, moves: moves, face: face, tallies: tallies, result: result, fail: fail, TICK: TICK, CROSS: CROSS, INK: INK, CREAM: CREAM, GREEN: GREEN, RED: RED, NAVY: NAVY };
+  window.EBKG = { stage: stage, short: short, esc: esc, dress: dress, moves: moves, photo: photo, face: face, tallies: tallies, result: result, fail: fail, TICK: TICK, CROSS: CROSS, INK: INK, CREAM: CREAM, GREEN: GREEN, RED: RED, NAVY: NAVY };
 })();

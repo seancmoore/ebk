@@ -244,6 +244,7 @@
       warm: function () { if (!moves() || soft || shards.length || pk || !poolEl) return; F.setTransform(fk, 0, 0, fk, 0, 0); var b = box(poolEl); chip({ seed: 3, u: 0.5, v: 0.5, size: 1.5 }, true); slash({ x: b.x, y: b.y, w: 200, h: 36 }, 1, true); breakUp(b.x + b.w / 2, b.y + b.h / 2); shards.forEach(function (s) { s.t = 1.175; shard(0, s); }); shards = []; F.globalAlpha = 0.02; if (puckImg.width) F.drawImage(puckImg, b.x, b.y, 40, 40); F.globalAlpha = 1; dead = 1; kick(); },
       forget: function (els) { settle(); kept.clear = kept.clear.filter(function (e) { return e !== els; }); kept.done = kept.done.filter(function (e) { return e !== els; }); },
       // the pool moved (a new row above it): the cracks go with it
+      refit: function () { if (!sweep && !jobs.length && !shards.length) relay(); },   // the words moved without the sheet changing size (fonts arrived)
       recrack: function () { m.globalCompositeOperation = "multiply"; m.fillStyle = "#ff0"; m.fillRect(0, 0, W, H); plain(); kept.hits.forEach(function (h) { chip(h); }); dirtyM = true; },
       relay: relay, grow: function () { size(); kick(); }, settle: settle, get flat() { return soft; },
       destroy: function () { gone = true; if (run) run.stop(); if (ro) ro.disconnect(); [ice, snow, fly].forEach(function (c) { c.remove(); }); }

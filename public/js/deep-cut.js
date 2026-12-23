@@ -463,6 +463,7 @@
     [].forEach.call(document.querySelectorAll("#dc-guesses .no .dc-gtext"), function (e) { ice.gouge(e, { now: true }); });
     if (S.done) { showResult(); ice.wipeCracks(); ice.open({ now: true, soft: !S.win }); ice.blow({ now: true }); ice.grow(); }
     else S.g.forEach(function (g, i) { ice.chipNow(i + 1); });
+    if (S.g.length && !S.done && document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(function () { if (!busy && !S.done) ice.refit(); }, 120); });
   }
 
   // everything the last act needs is drawn once, too faint to see: the first break must not stall

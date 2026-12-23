@@ -8,7 +8,7 @@
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const take = (a) => a.splice((Math.random() * a.length) | 0, 1)[0];
   // reveal-sized photo (raw headshots are up to 600px / several MB)
-  const photo = (url) => (EBKD.img ? EBKD.img(url, 160) : url);
+  const photo = (url) => EBKG.photo(url, 160);
 
   const SPORT = document.body.dataset.sport || "nfl";
   const LEAGUE = window[SPORT.toUpperCase()] || window.NFL;
@@ -64,7 +64,7 @@
   function preloadImg(src, ms = 1800) {
     return new Promise((resolve) => {
       if (!src) return resolve();
-      const img = new Image();
+      const img = new Image(); if (/mlbstatic/.test(src)) img.crossOrigin = "anonymous";      // the same request as EBKG.face makes
       const done = () => { clearTimeout(to); resolve(); };
       const to = setTimeout(done, ms);
       img.onload = done; img.onerror = done;
@@ -447,7 +447,7 @@
     const r = $("#reveal");
     r.innerHTML = `<img alt="" /><div class="cp-plate"><p class="pr-name">${EBKG.esc(c.name)}</p><p class="pr-meta">${CFG.seasonFmt(c.min)}${c.max !== c.min ? " to " + CFG.seasonFmt(c.max) : ""}</p></div>`;
     r.classList.toggle("is-long", c.name.length > 17);
-    EBKG.face($("img", r), photo(c.headshot), LEAGUE.logo(c.path[c.path.length - 1]));
+    EBKG.face($("img", r), photo(c.headshot));
     r.hidden = false;
   }
 

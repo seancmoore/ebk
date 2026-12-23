@@ -112,7 +112,7 @@
   const NF = {};
   const fmt = (v, d = 0) => (NF[d] || (NF[d] = new Intl.NumberFormat("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }))).format(Number(v));
   // reveal-sized photo (raw headshots are up to 600px / several MB)
-  const photo = (url) => (EBKD.img ? EBKD.img(url, 160) : url);
+  const photo = (url) => EBKG.photo(url, 160);
   const rand = (a) => a[(Math.random() * a.length) | 0];
   const take = (a) => a.splice((Math.random() * a.length) | 0, 1)[0];
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -179,7 +179,7 @@
   function preloadImg(src, ms = 1800) {
     return new Promise((resolve) => {
       if (!src) return resolve();
-      const img = new Image();
+      const img = new Image(); if (/mlbstatic/.test(src)) img.crossOrigin = "anonymous";      // the same request as EBKG.face makes
       const done = () => { clearTimeout(to); resolve(); };
       const to = setTimeout(done, ms);
       img.onload = done; img.onerror = done;
@@ -412,7 +412,7 @@
     const r = $("#reveal");
     r.innerHTML = `<img alt="" /><p class="pr-name">${EBKG.esc(m.name)}</p><p class="pr-meta">${posName(m.pos)}</p>`;
     r.classList.toggle("is-long", m.name.length > 20);
-    EBKG.face($("img", r), photo(m.headshot), LEAGUE.logo(m.team));
+    EBKG.face($("img", r), photo(m.headshot));
     r.hidden = false;
     seasonBadge(true);
     $("#team-line").innerHTML = teamLine(m);

@@ -27,7 +27,8 @@
    floor.text(lines, opts)      paint up to four lines into the surface; [] wipes
    floor.board("27.4", tone)    the stadium board; tone "right" | "wrong" | none
    floor.camera(name, ms)       ease to another camera
-   floor.ball                   { show(), hide(), to(x, z), hop(power) }
+   floor.ball                   { show(), hide(), to(x, z), hop(power), home(x, z) = its own waiting place }
+   text opts, both optional     cut: [wide, tall] metres off the near edge (keeps the ball off the lettering); comma: true draws 1,743 with a long comma
    floor.light(k)               house lights, 1 = normal, 0.3 = dark
    floor.lay(el, [x0,z0,x1,z1]) lay a DOM element flat on the floor and keep it there
    floor.on("land"|"hit"|"ready", fn)
@@ -548,6 +549,18 @@
     c.fillStyle = o.color || INK; c.fillText(str, 0, 0); c.restore();
   }
 
+  // a number with thousands, for floors seen at a low angle: the font's comma flattens into a point there, so it is cut by hand with a long tail
+  function fitNumber(c, str, x0, y0, x1, y1, o) {
+    var size = 200, ff = fonts(), parts = str.split(","); c.save(); c.font = ff.w + " " + size + "px " + ff.d; c.textAlign = "left"; c.textBaseline = "alphabetic";
+    var h = c.measureText("H").actualBoundingBoxAscent, tail = 0.34, cw = h * 0.40, W = parts.reduce(function (s, p) { return s + c.measureText(p).width; }, 0) + cw * (parts.length - 1);
+    var sy = (y1 - y0) / (h * (1 + tail)), sx = Math.min((x1 - x0) / W, sy * (o.wide || 0.8)), x = 0; c.translate((x0 + x1 - W * sx) / 2, y1 - h * tail * sy); c.scale(sx, sy); c.fillStyle = o.color || INK;
+    parts.forEach(function (p, i) {
+      if (i) { var a = x + cw * 0.36, w = cw * 0.52; c.beginPath(); c.moveTo(a, -h * 0.24); c.lineTo(a + w, -h * 0.24); c.lineTo(a + w, h * 0.03); c.lineTo(a - cw * 0.02, h * tail); c.lineTo(a - cw * 0.42, h * tail); c.lineTo(a, h * 0.03); c.closePath(); c.fill(); x += cw; }
+      c.fillText(p, x, 0); x += c.measureText(p).width;
+    });
+    c.restore();
+  }
+
   /* ================= mount ================= */
   var ALIAS = { epl: "soccer", pl: "soccer", premier: "soccer", basketball: "nba", hockey: "nhl", football: "nfl", college: "cfb", baseball: "mlb" };
   var loading = null;
@@ -671,11 +684,11 @@
     function size() { if (dead || !F) return; var t = root.clientWidth / Math.max(1, root.clientHeight) < 0.85; if (t !== tall) { tall = t; cam = pose(camName); camK = 1; if (api._text) paintText(); } setCam(T); F.resize(); if (!loop) still(api._out); }
 
     function paintText() {
-      var a = api._text, R = (a.o && a.o.rect) || def.text[tall ? 1 : 0]; S.playR = R; var q = Math.min(200, 2040 / Math.max(R[2], R[3]));
+      var a = api._text, R = (a.o && a.o.rect) || def.text[tall ? 1 : 0]; if (a.o && a.o.cut) { var cut = a.o.cut[tall ? 1 : 0]; if (cut) R = [R[0], R[1], R[2], R[3] - cut]; } S.playR = R; var q = Math.min(200, 2040 / Math.max(R[2], R[3]));
       F.paint("play", function (c, w, h) {
         if (typeof a.t === "function") { a.t(c, function (x) { return (x - R[0]) * q; }, function (z) { return (z - R[1]) * q; }, q); return; }
         var t = a.t.slice(0, 4), n = t.length; if (!n) return; var gap = 0.16, tot = t.reduce(function (s, l) { return s + (l.size || 1); }, 0) + gap * (n - 1) * 1.2, y = 8, u = (h - 16) / tot;
-        t.forEach(function (l) { var s = typeof l === "string" ? l : l.text, z = (l.size || 1) * u; fit(c, String(s).toUpperCase(), 10, y, w - 10, y + z, { color: l.color || (a.o && a.o.color) || def.ink, align: (a.o && a.o.align) || "center", wide: tall ? 0.95 : 0.72 }); y += z + gap * 1.2 * u; });
+        t.forEach(function (l) { var s = typeof l === "string" ? l : l.text, z = (l.size || 1) * u; (a.o && a.o.comma && /\d,\d/.test(s) ? fitNumber : fit)(c, String(s).toUpperCase(), 10, y, w - 10, y + z, { color: l.color || (a.o && a.o.color) || def.ink, align: (a.o && a.o.align) || "center", wide: tall ? 0.95 : 0.72 }); y += z + gap * 1.2 * u; });
       }, Math.round(R[2] * q), Math.round(R[3] * q));
       S.playA = 1;
     }
@@ -713,6 +726,7 @@
       ball: {
         show: function () { b.on = true; later(function () { if (!loop) still(api._out); }); }, hide: function () { b.on = false; later(function () { if (!loop) still(api._out); }); },
         to: function (x, z) { later(function () { if (b.mode === "rest") b.goTo = x == null ? null : [x, z]; }); },
+        home: function (x, z) { later(function () { def.spot = [x, z == null ? def.spot[1] : z]; if (b.mode === "rest") rest(); if (!loop && !api.manual) still(api._out); }); },   // where it waits, comes back to and is played from
         hop: function (p) { later(function () { if (loop && b.mode === "rest") { b.v = [0, 3 * (p || 1), 0]; b.mode = "drop"; b.p[1] += 0.02; } }); },
       },
       destroy: function () { if (dead) return; dead = true; queue = []; if (loop) loop.stop(); if (ro) ro.disconnect(); if (F) F.destroy(); cv.remove(); root.classList.remove("floor-live"); laid.forEach(function (d) { d[0].style.transform = ""; }); },
