@@ -288,7 +288,8 @@
     window.addEventListener("scroll", function () { moved = performance.now(); }, { passive: true });
     function put(src) {
       var w = document.createElement("div"), c = src.cloneNode(true); w.className = src.parentNode.className; w.style.cssText = "position:absolute;inset:0;margin:0;height:auto;background:none"; c.style.cssText = "position:absolute;inset:0;opacity:1";
-      [c].concat($$("[id]", c)).forEach(function (e) { e.removeAttribute("id"); }); $$("img", c).forEach(function (i) { i.loading = "eager"; }); w.appendChild(c); box.textContent = ""; box.appendChild(w); return c;
+      [c].concat($$("[id]", c)).forEach(function (e) { e.removeAttribute("id"); }); $$("img", c).forEach(function (i) { i.loading = "eager"; }); w.appendChild(c); box.style.opacity = 0; box.textContent = ""; box.appendChild(w);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { box.style.opacity = 0.004; }); }); return c;                 // first painted at 0, so it never counts as page content in load timings
     }
     function only(c, keep) { $$(".book, .flap, .bag", c).forEach(function (e) { if (!e.matches(keep)) e.style.display = "none"; }); return c; }
     var steps = [
@@ -304,7 +305,7 @@
       if (!box) { box = document.createElement("div"); box.setAttribute("aria-hidden", "true"); box.inert = true; box.style.cssText = "position:fixed;inset:0;opacity:.004;pointer-events:none;z-index:1;contain:strict;overflow:hidden"; document.body.appendChild(box); }
       var s = steps.shift(); if (s) { s(); return setTimeout(next, 900); } box.remove(); try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
     }
-    (function wait() { var R = window.EBKRun; if (R && R.G && R.G.state === "ask") setTimeout(next, 900); else setTimeout(wait, 600); })();
+    (function wait() { var R = window.EBKRun; if (R && R.G && R.G.state === "ask" && !R.film()) setTimeout(next, 700); else setTimeout(wait, 600); })();
   })();
 
   window.addEventListener("scroll", ask, { passive: true });
