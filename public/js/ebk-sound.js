@@ -13,7 +13,9 @@
 
   var KEY = "ebk_sound";
   var on = true;
-  try { on = localStorage.getItem(KEY) !== "0"; } catch (e) {}
+  // <html data-quiet> (the home film): silent until the visitor asks for sound, and no audio device before a gesture
+  var quiet = document.documentElement.hasAttribute("data-quiet"), UA = navigator.userActivation;
+  try { var kept = localStorage.getItem(KEY); on = quiet ? kept === "1" : kept !== "0"; } catch (e) { on = !quiet; }
 
   var ctx = null;
   function ac() {
@@ -29,7 +31,7 @@
   // which made the first tap on every page slow. Build it (suspended) once the
   // page is idle, so the first gesture below only has to resume() it.
   function warm() {
-    if (!on || ctx) return;
+    if (!on || ctx || quiet) return;
     var AC = window.AudioContext || window.webkitAudioContext;
     if (AC) try { ctx = new AC(); } catch (e) {}
   }
@@ -114,7 +116,7 @@
 
   window.EBKS = {
     get on() { return on; },
-    play: function (name) { try { if (on && SFX[name]) SFX[name](); } catch (e) {} },
+    play: function (name) { try { if (on && SFX[name] && !(quiet && UA && !UA.hasBeenActive)) SFX[name](); } catch (e) {} },
     jingle: function (sport) { try { if (on && JINGLES[sport]) JINGLES[sport](); } catch (e) {} },
     toggle: function () {
       on = !on;

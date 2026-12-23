@@ -1,9 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-quiet>
 <head>
   <meta charset="UTF-8" />
   <script src="/js/ebk-loader.js?v=r2"></script>
-  <link rel="preload" href="/js/ebk-motion.js?v=r2" as="script" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0c0a08" />
   <meta name="description" content="EBK — Elite Ball Knowledge. Prove your sports knowledge across NFL, NBA, MLB, NHL, College Football and Soccer games. Build streaks, climb leaderboards." />
@@ -27,14 +26,13 @@
   <link rel="preconnect" href="https://static.www.nfl.com" crossorigin />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="preload" href="/fonts/alumni-sans-var.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/special-gothic-var.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/css/base.css?v=r2" />
-  <link rel="stylesheet" href="/css/home.css?v=r1" />
-  <link rel="stylesheet" href="/css/rack.css?v=r1" />
-  <link rel="stylesheet" href="/css/home-sections.css?v=r1" />
-  <link rel="stylesheet" href="/css/landing.css?v=r1" />
-  <link rel="stylesheet" href="/css/home-floor.css?v=r2" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=r13" />
+  <link rel="stylesheet" href="/css/home-places.css?v=r13" />
+  <link rel="stylesheet" href="/css/looks.css?v=r13" />
+  <script src="/js/looks.js?v=r13"></script>
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
 <body class="home">
@@ -52,7 +50,7 @@
       <a href="/deep-cut">Deep Cut</a>
       <a href="/deep-bag">Deep Bag</a>
     </nav>
-    <a class="tape header-cta" href="#sports" data-play-today>Today&rsquo;s grid</a>
+    <a class="nav-act header-cta" href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
     <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
   </header>
 
@@ -70,176 +68,185 @@
   </div>
 
   <main>
-    <!-- ONE POSSESSION: tip-off, the shot, the changeover to ice. Everything visual is drawn on
-         #floor by /js/ebk-floor.js and moved by /js/home-run.js; this markup is the copy, the
-         controls and what a screen reader gets. Scroll map at the top of home-run.js. -->
+    <!-- ONE POSSESSION: a ten second film that ends on a playable shot. Everything visual is drawn on
+         #floor by /js/ebk-floor.js and directed by /js/home-run.js (times and scroll map at its top);
+         this markup is the copy, the controls and what a screen reader gets. It is all here from the
+         first paint, film or no film. -->
     <div class="run" id="run">
-      <div class="pin at-tip">
+      <div class="pin at-shot">
         <canvas id="floor" aria-hidden="true"></canvas>
-
-        <section class="tip" aria-labelledby="tip-h">
-          <p class="tip-paint" aria-hidden="true"><span>Prove</span> <span>it<i>.</i></span></p>
-          <div class="tip-copy">
-            <h1 id="tip-h">How elite is your ball knowledge, <span class="hero-name" id="hero-name">guest</span>?</h1>
-            <p>Six leagues. A quarter century of real stat lines. One counted grid a day.</p>
-          </div>
-          <a class="tape tape--big" href="#shot">Take the shot</a>
-        </section>
-
         <section class="shot" aria-labelledby="shot-h">
           <h2 class="sr" id="shot-h">Higher or lower?</h2>
           <div class="shot-board">
             <p><b data-a-n></b> <i data-a-m></i> <strong data-a-v></strong> <span data-stat></span></p>
             <p><b data-b-n></b> <i data-b-m></i> <strong data-b-v>?</strong> <span data-stat></span></p>
           </div>
-          <button class="zone zone--lo" id="shot-lo" type="button"><span>Lower</span></button>
-          <button class="zone zone--hi" id="shot-hi" type="button"><span>Higher</span></button>
+          <div class="answers">
+            <button class="zone answer answer--lo" id="shot-lo" type="button"><span class="lb">Lower</span></button>
+            <button class="zone answer answer--hi" id="shot-hi" type="button"><span class="lb">Higher</span></button>
+          </div>
           <span class="shot-ball" id="shot-ball" aria-hidden="true"></span>
-          <p class="shot-help"><span class="help-fine">Tap a side, flick the ball up or down, or use the arrow keys.</span><span class="help-touch">Tap a side or flick the ball.</span> <a href="/nba/higher-lower">Play the full game</a></p>
           <p class="sr">Streak <span data-streak>0</span></p>
           <p class="sr" role="status" aria-live="polite" data-say></p>
         </section>
-
-        <section class="talk" aria-labelledby="talk-h">
-          <h2 class="talk-h" id="talk-h">Everybody says they know ball.</h2>
-          <p>EBK is the scoreboard that checks. Name the player, call the stat, beat the clock.</p>
-          <div class="talk-links">
-            <a class="tape" href="#sports" data-play-today>Play today&rsquo;s grid</a>
-            <a class="chalk" href="/leaderboard">See the leaderboard</a>
+        <section class="strip" aria-labelledby="tip-h">
+          <div class="strip-copy">
+            <h1 id="tip-h">How elite is your ball knowledge, <span class="hero-name" id="hero-name">guest</span>?</h1>
+            <p class="strip-help"><span class="help-fine">Tap a side, flick the ball, or use the arrow keys.</span><span class="help-touch">Tap a side or flick the ball.</span> <a class="link-quiet" href="/nba/higher-lower">Play the full game</a></p>
+          </div>
+          <div class="strip-do">
+            <button class="link-quiet film-btn" type="button" data-film hidden>Skip the film</button>
+            <a class="btn-main" href="/nba/higher-lower" data-take>Take the shot</a>
           </div>
         </section>
       </div>
-      <span class="run-at" id="shot"></span>
     </div>
 
-    <!-- This Week's Rack: one counted Daily Grid a day, sport rotates weekly.
-         Drawn by /js/ebk-rack.js from EBKDaily.rack(); stays hidden without localStorage. -->
-    <div class="band band--lift rack-band">
-      <div class="band-in">
-        <section id="rack" class="rack" aria-labelledby="rack-h" hidden></section>
+    <!-- THE EQUIPMENT ROOM. One ball a day off the rack = the counted Daily Grid.
+         Slots, scores and today's ball: /js/home-places.js from EBKDaily.rack(). -->
+    <section class="rack" id="rack" aria-labelledby="rack-h">
+      <div class="rack-stage">
+        <picture><source media="(max-width: 900px), (max-aspect-ratio: 1/1)" srcset="/img/home/rack-tall.webp" width="560" height="1064"><img class="rack-bg" src="/img/home/rack-wide.webp" width="1440" height="900" alt="" loading="lazy" decoding="async"></picture>
+        <ol class="rack-days" data-rack aria-label="This week&rsquo;s grids"></ol>
+        <a class="rack-today" href="/nba/player-grid" data-play-today draggable="false"><img src="/img/home/rack-ball-0.webp" width="300" height="300" alt="" draggable="false"><span data-rack-today>Today</span></a>
       </div>
-    </div>
-
-    <!-- Six leagues: scroll-scrubbed focus list -->
-    <section class="band band--deep leagues" aria-labelledby="leagues-h">
-      <div class="band-in leagues-in">
-        <div class="leagues-k">
-          <h2 class="t-sub" id="leagues-h" data-reveal>Know ball in</h2>
-          <p class="t-eyebrow" data-reveal style="--i:1">6 leagues &nbsp;/&nbsp; 1999 to today</p>
-        </div>
-        <ul class="focus" data-focus-list>
-          <li style="--c:#3ddc97"><a href="/nfl">NFL</a></li>
-          <li style="--c:#ff7a3c"><a href="/nba">NBA</a></li>
-          <li style="--c:#4aa3ff"><a href="/mlb">MLB</a></li>
-          <li style="--c:#5fd0e6"><a href="/nhl">NHL</a></li>
-          <li style="--c:#f4a300"><a href="/cfb">College Football</a></li>
-          <li style="--c:#8ee04a"><a href="/soccer">Premier League</a></li>
-        </ul>
+      <div class="rack-say">
+        <h2 id="rack-h">Pull today&rsquo;s ball off the rack</h2>
+        <p data-rack-p>The Daily Grid is nine squares in a different sport every day, and it&rsquo;s the one that counts toward your streak.</p>
+        <a class="link-quiet" href="/nba/player-grid" data-play-today data-rack-go>Play today&rsquo;s grid</a>
       </div>
     </section>
 
-    <div class="band band--glow-t">
-      <div class="band-in">
-        <section class="sport-section" id="sports" aria-labelledby="sports-h">
-          <div class="shd"><span class="shd-n" data-seg="01" aria-hidden="true"></span><h2 class="shd-t grad-head" id="sports-h" data-reveal="lines">Choose Your Sport</h2><span class="shd-rail" aria-hidden="true"></span><span class="shd-r">6 leagues</span></div>
-          <p class="t-lead sec-lead" data-reveal>Every league has its own set of games. <b>Pick a card and it takes the shot.</b></p>
-          <div class="sports-a" id="sport-cards" data-reveal="cards"></div>
-        </section>
+    <!-- SIX LEAGUES: a steel shutter, then one long field that changes surface under you. -->
+    <section class="lots" id="sports" aria-labelledby="sports-h">
+      <div class="lots-pin">
+        <nav class="lots-nav" aria-label="Leagues">
+          <a href="/nfl" data-lot="0">NFL</a><a href="/nba" data-lot="1">NBA</a><a href="/mlb" data-lot="2">MLB</a><a href="/nhl" data-lot="3">NHL</a><a href="/cfb" data-lot="4">College</a><a href="/soccer" data-lot="5">Premier<span> League</span></a>
+        </nav>
+        <div class="lots-strip" tabindex="-1">
+          <article class="lot lot-nfl"><img src="/img/home/field-nfl.webp" width="1040" height="910" alt="" loading="lazy" decoding="async">
+            <div class="lot-say"><h3><a href="/nfl">NFL</a></h3><p>40,154 player-seasons, 1999 to 2025</p>
+            <ul><li><a href="/nfl/higher-lower">Higher or lower</a></li><li><a href="/nfl/stat-line">Guess the stat line</a></li><li><a href="/nfl/career-path">Career path</a></li><li><a href="/nfl/player-grid">Player grid</a></li><li><a href="/nfl/teams">Team study</a></li></ul></div></article>
+          <article class="lot lot-nba"><img src="/img/home/field-nba.webp" width="1040" height="910" alt="" loading="lazy" decoding="async">
+            <div class="lot-say"><h3><a href="/nba">NBA</a></h3><p>12,380 player-seasons, 2002 to 2026</p>
+            <ul><li><a href="/nba/higher-lower">Higher or lower</a></li><li><a href="/nba/stat-line">Guess the stat line</a></li><li><a href="/nba/career-path">Career path</a></li><li><a href="/nba/player-grid">Player grid</a></li><li><a href="/nba/teams">Team study</a></li></ul></div></article>
+          <article class="lot lot-mlb"><img src="/img/home/field-mlb.webp" width="1040" height="910" alt="" loading="lazy" decoding="async">
+            <div class="lot-say"><h3><a href="/mlb">MLB</a></h3><p>46,862 player-seasons, 1990 to 2026</p>
+            <ul><li><a href="/mlb/higher-lower">Higher or lower</a></li><li><a href="/mlb/stat-line">Guess the stat line</a></li><li><a href="/mlb/career-path">Career path</a></li><li><a href="/mlb/player-grid">Player grid</a></li><li><a href="/mlb/teams">Team study</a></li></ul></div></article>
+          <article class="lot lot-nhl"><img src="/img/home/field-nhl.webp" width="1040" height="910" alt="" loading="lazy" decoding="async">
+            <div class="lot-say"><h3><a href="/nhl">NHL</a></h3><p>40,652 player-seasons, 1980 to 2026</p>
+            <ul><li><a href="/nhl/higher-lower">Higher or lower</a></li><li><a href="/nhl/stat-line">Guess the stat line</a></li><li><a href="/nhl/career-path">Career path</a></li><li><a href="/nhl/player-grid">Player grid</a></li><li><a href="/nhl/teams">Team study</a></li></ul></div></article>
+          <article class="lot lot-cfb"><img src="/img/home/field-cfb.webp" width="1040" height="910" alt="" loading="lazy" decoding="async">
+            <div class="lot-say"><h3><a href="/cfb">College football</a></h3><p>83,852 player-seasons, 2014 to 2025</p>
+            <ul><li><a href="/cfb/higher-lower">Higher or lower</a></li><li><a href="/cfb/stat-line">Guess the stat line</a></li><li><a href="/cfb/career-path">Career path</a></li><li><a href="/cfb/teams">Team study</a></li></ul></div></article>
+          <article class="lot lot-soccer"><img src="/img/home/field-soccer.webp" width="1040" height="910" alt="" loading="lazy" decoding="async">
+            <div class="lot-say"><h3><a href="/soccer">Premier League</a></h3><p>5,343 player-seasons, 2017 to 2026</p>
+            <ul><li><a href="/soccer/higher-lower">Higher or lower</a></li><li><a href="/soccer/stat-line">Guess the stat line</a></li><li><a href="/soccer/career-path">Career path</a></li><li><a href="/soccer/player-grid">Player grid</a></li><li><a href="/soccer/teams">Team study</a></li></ul></div></article>
+          <div class="lot-end" aria-hidden="true"><b></b></div>
+        </div>
+        <span class="lots-ball" aria-hidden="true"><i></i></span>
+        <div class="shutter"><h2 id="sports-h">Six leagues out back</h2></div>
       </div>
+    </section>
+
+    <!-- HEAD-TO-HEAD: the players' tunnel. Drawn live on the canvas by /js/home-places.js -->
+    <section class="tunnel" id="h2h" aria-labelledby="h2h-h" data-h2h>
+      <div class="tunnel-pin">
+        <canvas aria-hidden="true"></canvas>
+        <p class="tn-side tn-you"><b data-h2h-name>You</b><span data-h2h-elo>Unranked</span></p>
+        <p class="tn-side tn-them"><b>Next opponent</b><span>Waiting</span></p>
+        <div class="tn-say">
+          <h2 id="h2h-h">Somebody is waiting at the other end</h2>
+          <p>Head-to-Head is live. You both get the same question and the same clock, and your rating moves with the result. Play a stranger, or open a private room for a friend.</p>
+          <a class="btn-main" href="/h2h" data-stub="Live game">Find a match</a>
+        </div>
+        <span class="tn-out" aria-hidden="true"></span>
+      </div>
+    </section>
+
+    <!-- DEEP CUT: today's question under the snow. Filled by /js/ebk-home-sections.js -->
+    <section class="cut" id="deep-cut" aria-labelledby="cut-h" data-dc>
+      <div class="cut-pin">
+        <div class="half half--top">
+          <div class="cut-q"><h2 id="cut-h">Today&rsquo;s Deep Cut</h2><p data-dc-q>One hard question a day, from any sport.</p></div>
+          <canvas aria-hidden="true"></canvas>
+        </div>
+        <div class="half half--low">
+          <div class="cut-do"><p data-dc-tries>You get three guesses.</p><a class="btn-main" href="/deep-cut" data-dc-cta data-stub="One a day">Take a guess</a></div>
+          <canvas aria-hidden="true"></canvas>
+        </div>
+        <span class="cut-line" aria-hidden="true"></span>
+        <canvas class="cut-fly" aria-hidden="true"></canvas>
+      </div>
+    </section>
+
+    <!-- STAT LAB + DEEP BAG: the scorer's table, seen from above. -->
+    <div class="lab-wrap">
+      <section class="lab" id="stat-lab" aria-labelledby="lab-h">
+        <div class="book dpanel">
+          <h2 id="lab-h">Look anybody up</h2>
+          <p class="book-p" data-meta><span data-m="playerSeasons">229,243</span> player-seasons back to <span data-m="first">1980</span>. Every answer on EBK comes out of this book.</p>
+          <label class="field"><span>Team or player</span><input type="search" placeholder="Last name" data-dsearch autocomplete="off" enterkeyhint="search"></label>
+          <ul class="book-try" data-roll aria-label="Names to start with"><li><button type="button" data-try="Mahomes">Mahomes</button></li><li><button type="button" data-try="Ohtani">Ohtani</button></li><li><button type="button" data-try="Packers">Packers</button></li><li><button type="button" data-try="Gretzky">Gretzky</button></li><li><button type="button" data-try="Arsenal">Arsenal</button></li></ul>
+          <div class="dres" data-dres hidden aria-live="polite"></div>
+        </div>
+        <button class="flap" type="button" data-flap><span class="sr" data-flap-say aria-live="polite"></span><span class="flap-rows" aria-hidden="true"></span><span class="flap-go">Flip to another line</span></button>
+        <div class="bag" aria-labelledby="bag-h">
+          <h3 id="bag-h"><a href="/deep-bag">Deep Bag</a></h3>
+          <p>Our own research, written up like a match programme.</p>
+          <ol data-bag-list><li class="bag-none">Fetching the latest issues.</li></ol>
+          <a class="link-quiet" href="/deep-bag">Open the whole bag</a>
+        </div>
+      </section>
     </div>
 
-    <!-- 02 · More Ways to Play: Head-to-Head + Deep Cut. Live bits filled by /js/ebk-home-sections.js -->
-    <div class="band band--lift">
-      <div class="band-in">
-        <section class="sec2" id="modes" aria-labelledby="modes-h">
-          <div class="shd"><span class="shd-n" data-seg="02" aria-hidden="true"></span><h2 class="shd-t grad-head" data-grad="dusk" id="modes-h" data-reveal="lines">More Ways to Play</h2><span class="shd-rail" aria-hidden="true"></span><span class="shd-r">2 modes</span></div>
-          <p class="t-lead sec-lead" data-reveal>Take it to somebody else, live. <b>Or take on the one question most people miss.</b></p>
-          <div class="tiles2" data-reveal="cards">
-            <a class="h2x" href="/h2h">
-              <span class="x-k">Head-to-Head <i>Ranked · private rooms</i></span>
-              <div class="mu">
-                <div class="side"><span class="medal"><span class="mw">E<span>B</span>K</span></span><b data-h2h-name>You</b><span class="mled g" data-h2h-elo>Unranked</span></div>
-                <div class="vs2"><span class="sw" aria-hidden="true"></span><span class="vsx">VS</span><span class="sc" data-seg="0:0" aria-hidden="true"></span></div>
-                <div class="side"><span class="medal q"><svg class="ring2" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/></svg><span class="qm">?</span></span><b>Next opponent</b><span class="mled dim">Live</span></div>
-              </div>
-              <div class="x-foot"><span>Same question, same clock.</span><span class="x-btn">Find a match <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-            </a>
-            <a class="dcx" href="/deep-cut" data-dc>
-              <span class="x-k">Deep Cut <i>No.</i><span class="no" data-dc-no aria-hidden="true"></span></span>
-              <div class="vault cut">
-                <div class="vq"><span class="qmark" aria-hidden="true">&ldquo;</span><span data-dc-q>One deep ball-knowledge question a day, any sport. Only real heads get it in <span class="blur">three guesses.</span></span></div>
-                <span class="slash" aria-hidden="true"></span><span class="sparks" aria-hidden="true"></span><span class="bl" aria-hidden="true"></span>
-              </div>
-              <div class="x-foot"><span class="tries" data-dc-tries aria-label="3 guesses"><i></i><i></i><i></i><small>3 guesses</small></span><span class="x-btn" data-dc-cta>Take a guess <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-            </a>
-          </div>
-        </section>
-      </div>
-    </div>
-
-    <!-- 03 · The Stat Lab: data readout, Deep Bag, team + player search with profiles -->
-    <div class="band">
-      <div class="band-in">
-        <section class="sec2 lab3" id="stat-lab" aria-labelledby="lab-h">
-          <div class="shd"><span class="shd-n" data-seg="03" aria-hidden="true"></span><h2 class="shd-t grad-head" data-grad="steel" id="lab-h" data-reveal="lines">The Stat Lab</h2><span class="shd-rail" aria-hidden="true"></span><code class="q">SELECT * FROM player_seasons;</code></div>
-          <p class="t-lead sec-lead" data-reveal>Every answer on EBK comes out of this table. <b>Search it, or read what we found in it.</b></p>
-          <div class="dstrip" role="list" aria-label="What is in the data" data-meta data-reveal>
-            <div role="listitem"><span class="dv" data-m="playerSeasons">202,506</span><span class="dk">player-seasons</span></div>
-            <div role="listitem"><span class="dv" data-m="categories">62</span><span class="dk">stat categories</span></div>
-            <div role="listitem"><span class="dv" data-m="teams">296</span><span class="dk">teams</span></div>
-            <div role="listitem"><span class="dv" data-m="span">1999&ndash;2026</span><span class="dk">seasons</span></div>
-          </div>
-          <div class="lab-grid" data-reveal="cards">
-            <div class="bagcard">
-              <a class="bc-top" href="/deep-bag"><span class="bagopen" aria-hidden="true"></span><span><span class="bc-k">Deep Bag</span><b>Research, deep dives &amp; hot takes</b></span></a>
-              <ol class="bc-list" data-bag-list><li class="bc-empty">Loading the latest research&hellip;</li></ol>
-              <span class="bc-foot"><span></span><a class="t-cta" href="/deep-bag">Open the Bag <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span>
-            </div>
-            <div class="dpanel">
-              <label class="f-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input type="search" placeholder="Search any team or player: Packers, Mahomes, Arsenal&hellip;" aria-label="Search teams and players" data-dsearch autocomplete="off" /></label>
-              <div class="roll" data-roll></div>
-              <div class="dres" data-dres hidden aria-live="polite"></div>
-            </div>
-          </div>
-        </section>
-      </div>
-    </div>
-
-    <!-- Closing -->
-    <section class="band band--glow-t outro" aria-labelledby="outro-h">
-      <div class="band-in">
-        <h2 class="t-display grad-head" data-grad="accent" id="outro-h" data-reveal="lines">Talk is cheap. Prove it.</h2>
-        <div class="outro-row" data-reveal>
-          <p class="t-lead">One grid a day counts toward your streak. <b>Today&rsquo;s is open until midnight Eastern.</b></p>
-          <a class="arrow-link" href="#sports" data-play-today>Play today&rsquo;s grid</a>
+    <!-- THE RAFTERS: what is coming (no links until the pages exist), and the way back into a game. -->
+    <section class="rafters" id="rafters" aria-labelledby="raft-h">
+      <div class="raft-pin">
+        <picture><source media="(max-width: 900px), (max-aspect-ratio: 1/1)" srcset="/img/home/rafters-tall.webp" width="560" height="1064"><img src="/img/home/rafters-wide.webp" width="1440" height="900" alt="" loading="lazy" decoding="async"></picture>
+        <span class="raft-dark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <ul class="banners" aria-label="Coming soon">
+          <li><div><b>Ball Knowledge Rating</b><span>One number for everything you know.</span><em>Coming soon</em></div></li>
+          <li><div><b>Daily Slate</b><span>A full card of calls, every day.</span><em>Coming soon</em></div></li>
+          <li><div><b>Mystery Player</b><span>Clues first, the name last.</span><em>Coming soon</em></div></li>
+        </ul>
+        <button class="rope" type="button" data-rope><i aria-hidden="true"></i><span>Pull the rope</span></button>
+        <div class="raft-say">
+          <h2 id="raft-h">Three more are going up. Yours starts with today&rsquo;s grid.</h2>
+          <a class="btn-main" href="/nba/player-grid" data-play-today data-stub="Today only">Play today&rsquo;s grid</a>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <p>EBK · Elite Ball Knowledge &nbsp;·&nbsp; stats from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD, FPL</p>
-    <p class="legal-links"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Not affiliated with any league. Logos and trademarks belong to their owners.</p>
-    <!-- the visitor's own motion choice (EBKMotion.set in ebk-loader.js); wired in home.js -->
-    <p class="motion-pick" data-motion-pick hidden><span id="motion-pick-l">Animations</span>
-      <span class="mp-opts" role="group" aria-labelledby="motion-pick-l"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button><button type="button" data-v="auto" title="Follow this device's reduce-motion setting">Auto</button></span></p>
+  <!-- LIGHTS OUT -->
+  <footer class="foot">
+    <span class="foot-ball" aria-hidden="true"></span>
+    <div class="foot-in">
+      <p class="foot-mark"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span><span>Elite Ball Knowledge</span></p>
+      <nav aria-label="Everything else"><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <p>Stats come from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD and FPL. EBK is not affiliated with any league, and logos and trademarks belong to their owners.</p>
+      <!-- the visitor's own motion choice (EBKMotion.set in ebk-loader.js); wired in home.js -->
+      <p class="motion-pick" data-motion-pick hidden><span id="motion-pick-l">Animations</span>
+        <span class="mp-opts" role="group" aria-labelledby="motion-pick-l"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button><button type="button" data-v="auto" title="Follow this device's reduce-motion setting">Auto</button></span></p>
+    </div>
   </footer>
 
   <script src="/js/catalog.js?v=r1"></script>
   <script src="/js/ebk-ui.js?v=r1"></script>
   <script src="/js/ebk-daily.js?v=r1"></script>
-  <script src="/js/ebk-rack.js?v=r1"></script>
   <script src="/js/teams.js?v=r1"></script>
   <script src="/js/nba-teams.js?v=r1"></script>
   <script src="/js/mlb-teams.js?v=r1"></script>
   <script src="/js/nhl-teams.js?v=r1"></script>
   <script src="/js/cfb-teams.js?v=r1"></script>
   <script src="/js/soccer-teams.js?v=r1"></script>
-  <script src="/js/ebk-home-sections.js?v=r1"></script>
-  <script src="/js/home.js?v=r2"></script>
+  <script src="/js/ebk-home-sections.js?v=r3"></script>
+  <script src="/js/home.js?v=r3"></script>
   <script src="/js/fx.js?v=r2"></script>
-  <script src="/js/ebk-sound.js?v=r2"></script>
-  <script src="/js/ebk-floor.js?v=r2"></script>
-  <script src="/js/home-run.js?v=r2"></script>
+  <script src="/js/ebk-sound.js?v=r3"></script>
+  <script src="/js/ebk-floor.js?v=r13"></script>
+  <script src="/js/home-run.js?v=r13"></script>
+  <script src="/js/home-places.js?v=r13"></script>
 </body>
 </html>

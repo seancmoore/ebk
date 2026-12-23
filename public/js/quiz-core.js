@@ -289,7 +289,11 @@
     }).filter(Boolean).sort(function (a, b) { return a.k - b.k; }).slice(0, max || 8).map(function (x) { return x.p; });
   }
 
+  var POS_WORD = { nba: { G: "Guard", F: "Forward", C: "Center" }, nhl: { C: "Center", L: "Left wing", R: "Right wing", D: "Defense", G: "Goalie" },
+    mlb: { P: "Pitcher", C: "Catcher", "1B": "First base", "2B": "Second base", "3B": "Third base", SS: "Shortstop", OF: "Outfield", DH: "Designated hitter" },
+    soccer: { GK: "Goalkeeper", DEF: "Defender", MID: "Midfielder", FWD: "Forward" } };
   function clueText(p, key) {
+    if (key === "pos" && POS_WORD[p.sport]) return POS_WORD[p.sport][p.pos] || p.pos;
     var raw = needMystery().raw, v = p[key];
     if (key === "team") return v ? raw.teams[p.sport][v] : "Several that year";
     if (key === "college") return v ? v.split("; ")[0] : "None listed";
@@ -320,6 +324,61 @@
       return { key: key, label: f[1], text: clueText(guess, key), match: m, dir: dir };
     });
     return { id: guess.id, name: guess.n, correct: guess.id === target.id, clues: clues };
+  }
+  /* What all the guesses together prove, one row per field, worked out only from the clues the player has already
+     been given. state: "open" nothing yet, "not" some values ruled out, "near" something shared, "range" boxed in,
+     "hit" known. Years and totals also carry lo / hi (what is still possible) and min / max (the whole list), so a
+     page can draw them closing in. */
+  var SIDE = { o: "Offense", d: "Defense", i: "Infield", f: "Forward" }, YEAR_KEYS = { draft: 1, first: 1, last: 1, peak: 1 };
+  function span(sport, key, stat) {
+    var a = needMystery().list[sport].filter(function (p) { return p[key] && (!stat || p.stat === stat); }).map(function (p) { return p[key]; });
+    return [Math.min.apply(null, a), Math.max.apply(null, a)];
+  }
+  function mysteryBoard(target, guessIds) {
+    var sp = target.sport, raw = needMystery().raw, gs = guessIds.map(function (id) { return mysteryPlayer(sp, id); });
+    var cs = gs.map(function (g) { return compareMystery(g, target).clues; });
+    return raw.fields[sp].map(function (f, i) {
+      var key = f[0], o = { key: key, label: f[1], state: "open", text: "Not known yet", lo: null, hi: null, min: null, max: null };
+      var year = YEAR_KEYS[key], val = key === "val", ax = null, unit = "", other = [], ruled = [], none = false, some = false;
+      if (year) { ax = span(sp, key); o.min = o.lo = ax[0]; o.max = o.hi = ax[1]; }
+      for (var j = 0; j < gs.length; j++) {
+        var g = gs[j], c = cs[j][i], a = g[key], n = c.match === "near", up = c.dir === "up";
+        if (c.match === "hit" && (!val || g.stat === target.stat)) { o.state = "hit"; o.text = c.text; if (ax || val) o.lo = o.hi = a; if (val && !ax) { ax = span(sp, key, g.stat); o.min = ax[0]; o.max = ax[1]; } return o; }
+        if (year) {
+          if (!c.dir) { if (a) none = true; else some = true; continue; }
+          o.state = "range";
+          if (up) { o.lo = Math.max(o.lo, a + (n ? 1 : CLOSE_YEARS + 1)); if (n) o.hi = Math.min(o.hi, a + CLOSE_YEARS); }
+          else { o.hi = Math.min(o.hi, a - (n ? 1 : CLOSE_YEARS + 1)); if (n) o.lo = Math.max(o.lo, a - CLOSE_YEARS); }
+        } else if (val) {
+          if (!c.dir) { var l = raw.labels[sp][g.stat].toLowerCase(); if (other.indexOf(l) < 0) other.push(l); continue; }
+          if (!ax) { ax = span(sp, key, g.stat); o.min = o.lo = ax[0]; o.max = o.hi = ax[1]; unit = g.stat; }
+          o.state = "range";
+          var m = Math.pow(10, (raw.decimals || {})[g.stat] || 0), rim = up ? a / (1 - CLOSE_SHARE) : a / (1 + CLOSE_SHARE);
+          var dn = Math.floor(rim * m) / m, upv = Math.ceil(rim * m) / m;
+          if (up) { o.lo = Math.max(o.lo, n ? a : dn); if (n) o.hi = Math.min(o.hi, upv); }
+          else { o.hi = Math.min(o.hi, n ? a : upv); if (n) o.lo = Math.max(o.lo, dn); }
+        } else {
+          if (n) {
+            o.state = "near";
+            o.text = key === "pos" ? SIDE[FAMILY[sp][a]] + ", not " + clueText(g, key).toLowerCase().replace(/^(qb|rb|wr|te|dl|lb|db|ath)$/, function (s) { return s.toUpperCase(); }) : "Shared a " + (key === "college" || sp === "cfb" ? "school" : "club") + " with " + g.n;
+          } else if (o.state !== "near") {
+            var fam = key === "pos" && FAMILY[sp][a], w = fam ? SIDE[fam].toLowerCase() : c.text;
+            if (ruled.indexOf(w) < 0) ruled.push(w);
+          }
+        }
+      }
+      if (none) { o.state = "hit"; o.text = clueText({ sport: sp }, key); o.lo = o.hi = null; return o; }
+      if (o.state === "range") {
+        var t = function (v) { return year ? (key === "draft" ? String(v) : seasonLabel(sp, v)) : fmt(unit, v, raw.decimals); }, tail = val ? " " + raw.labels[sp][unit].toLowerCase() : "";
+        o.text = (o.lo === o.hi ? t(o.lo) : o.lo > o.min && o.hi < o.max ? t(o.lo) + " to " + t(o.hi) : o.lo > o.min ? t(o.lo) + (val ? " or more" : " or later") : t(o.hi) + (val ? " or less" : " or earlier")) + tail;
+        if (o.lo === o.hi) o.state = "hit";
+      } else if (o.state === "open") {
+        if (some) { o.state = "not"; o.text = "Was drafted"; }
+        else if (other.length) { o.state = "not"; o.text = "Not in " + other.slice(-2).join(" or "); }
+        else if (ruled.length) { o.state = "not"; o.text = "Not " + ruled.slice(-2).join(" or "); }
+      }
+      return o;
+    });
   }
   function mysteryState(target, guessIds) {
     var win = guessIds.indexOf(target.id) >= 0;
@@ -367,12 +426,19 @@
   /* Save after each answer and whenever the page opens: legs = readLegs(date). A missing legs value never wipes
      the saved one, so a Slate finished before midnight keeps its score afterwards. */
   function saveSlate(slate, picks, legs, store) {
-    var old = loadSlate(slate.date, store), rec = { v: 1, picks: picks, legs: legs || old.legs };
+    var old = loadSlate(slate.date, store), rec = { v: 1, picks: picks, legs: legs || old.legs, seen: old.seen };
     var s = slateScore(slate, picks, rec.legs);
     rec.total = s.total; rec.done = s.done;
     write("ebk_slate_" + slate.date, rec, store);
     prune(null, store);
     return s;
+  }
+  // the result screen has been shown for this day: next time it is just there
+  function seeSlate(date, store) { var r = loadSlate(date, store); r.seen = true; write("ebk_slate_" + date, r, store); }
+  function bestSlate(date, store) {                       // best total on any other day still kept
+    var s = box(store), best = 0; if (!s) return 0;
+    for (var i = 0; i < s.length; i++) { var m = /^ebk_slate_(\d{4}-\d{2}-\d{2})$/.exec(s.key(i) || ""); if (m && m[1] !== date) best = Math.max(best, loadSlate(m[1], store).total || 0); }
+    return best;
   }
   function loadMystery(date, store) { return read("ebk_mystery_" + date, store) || { games: {} }; }
   function saveMystery(date, target, guessIds, store) {
@@ -391,8 +457,8 @@
     buildRating: buildRating, scoreRating: scoreRating, tierOf: tierOf,
     buildSlate: buildSlate, slateScore: slateScore, readLegs: readLegs, readStreak: readStreak, deepCutPoints: deepCutPoints, gridPoints: gridPoints,
     useMystery: useMystery, mysterySport: mysterySport, pickMystery: pickMystery, mysteryPlayer: mysteryPlayer,
-    searchMystery: searchMystery, compareMystery: compareMystery, clueText: clueText, mysteryState: mysteryState,
-    loadRate: loadRate, saveRate: saveRate, loadSlate: loadSlate, saveSlate: saveSlate, loadMystery: loadMystery, saveMystery: saveMystery, prune: prune,
+    searchMystery: searchMystery, compareMystery: compareMystery, clueText: clueText, mysteryBoard: mysteryBoard, mysteryState: mysteryState,
+    loadRate: loadRate, saveRate: saveRate, loadSlate: loadSlate, saveSlate: saveSlate, seeSlate: seeSlate, bestSlate: bestSlate, loadMystery: loadMystery, saveMystery: saveMystery, prune: prune,
   };
   return api;
 });

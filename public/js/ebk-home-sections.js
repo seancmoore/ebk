@@ -1,17 +1,13 @@
-/* EBK · home sections 02-03.
+/* EBK · home: the live words in the sections under the film.
  *
- *  02 More Ways to Play — Head-to-Head shows the signed-in player's best Elo;
- *     Deep Cut shows today's number, question (ending blurred until the blade
- *     cuts) and guesses left, from /data/deep-cuts.json + localStorage.
- *  03 The Stat Lab — headline counts, the latest three Deep Bag studies and posts (each
- *     post shuffles its own paper out of the backpack on hover), rolling team
- *     logos, and a team + player search that opens profile pop-ups.
- *     Search data: /data/stat-lab/index.json (names), loaded on first focus;
- *     /data/stat-lab/<sport>.json (seasons), loaded when a profile opens.
- *     Both are built by tools/build_stat_lab.py.
+ *  Head-to-Head  the signed-in player's name and best rating on the tunnel wall.
+ *  Deep Cut      today's question and guesses left, from /data/deep-cuts.json + localStorage.
+ *  Stat Lab      true counts, and a team + player search that opens profile pop-ups.
+ *                /data/stat-lab/index.json (names) loads on first focus, /data/stat-lab/<sport>.json
+ *                (seasons) when a profile opens. Both are built by tools/build_stat_lab.py.
+ *  Deep Bag      the latest three studies and posts, as programmes on the table.
  *
- * Desktop plays the card animations on hover; touch devices play them once as
- * each card scrolls into view (CSS class .play). Reduced motion is respected.
+ *  How the places look and move: /css/home-places.css and /js/home-places.js.
  */
 (function () {
   "use strict";
@@ -21,16 +17,11 @@
   var HELPER = { nfl: "NFL", cfb: "CFB", nba: "NBA", mlb: "MLB", nhl: "NHL", soccer: "SOCCER" };
   var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var reduce = window.EBKMotion ? !EBKMotion.on : !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);   // switch from ebk-loader.js
-  var touch = window.matchMedia && matchMedia("(hover: none)").matches;
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function pad(n) { return (n < 10 ? "0" : "") + n; }
-  function seg(str) { return window.EBKRack ? EBKRack.seg7(str) : esc(str); }
   function accent(k) { var s = window.EBK && EBK.sport ? EBK.sport(k) : null; return (s && s.accent) || "#3ddc97"; }
-  function ballOf(k) { return { nfl: "football", cfb: "football", nba: "basketball", mlb: "baseball", nhl: "hockey", soccer: "soccer" }[k]; }
   function helper(k) { return window[HELPER[k]] || null; }
   // stat-lab files are rebuilt from players.json: keep ?v=N in step with DATA_URL in the game scripts
   var DATA_V = "?v=18";
@@ -38,26 +29,16 @@
   function ls(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function etDate() { return window.EBKDaily ? EBKDaily.etDate() : new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date()); }
   function whenFirebase(cb, n) { if (window.EBKF && EBKF.ready) EBKF.ready.then(cb).catch(function () {}); else if ((n || 0) < 150) setTimeout(function () { whenFirebase(cb, (n || 0) + 1); }, 120); }
-  /* play once when the element is well inside the viewport (touch only) */
-  function onView(el, cb, ratio) {
-    if (!("IntersectionObserver" in window)) return;
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.disconnect(); cb(); } }); }, { threshold: ratio || 0.6 });
-    io.observe(el);
-  }
   function near(el, cb) {
     if (!("IntersectionObserver" in window)) { setTimeout(cb, 1200); return; }
     var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); cb(); } }, { rootMargin: "500px 0px" });
     io.observe(el);
   }
 
-  /* ---------- scoreboard digits in headings and chips ---------- */
-  function digits() { $$("[data-seg]").forEach(function (el) { el.innerHTML = seg(el.getAttribute("data-seg")); }); }
-
   /* ---------- Head-to-Head: your best rating ---------- */
   function h2h() {
-    var card = $(".h2x");
+    var card = $("[data-h2h]");
     if (!card) return;
-    if (touch && !reduce) onView(card, function () { card.classList.add("play"); });
     whenFirebase(function () {
       if (!EBKF.onChange) return;
       EBKF.onChange(function (u) {
@@ -74,45 +55,30 @@
   }
 
   /* ---------- Deep Cut: today's number, question and guesses ---------- */
-  function sparks() {
-    var s = "";
-    for (var i = 0; i < 14; i++) {
-      var x = 18 + Math.random() * 64, a = (Math.random() * 2 - 1) * Math.PI, d = 18 + Math.random() * 34;
-      s += '<b style="left:' + x.toFixed(1) + "%;top:" + (74 - (x - 50) * 0.07).toFixed(1) + "%;--sx:" + Math.round(Math.cos(a) * d) + "px;--sy:" + Math.round(Math.sin(a) * d - 10) + "px;--d:" + (0.15 + ((100 - x) / 100) * 0.25).toFixed(2) + 's"></b>';
-    }
-    return s;
-  }
   function deepCut() {
     var card = $("[data-dc]");
     if (!card) return;
-    $(".sparks", card).innerHTML = sparks();
-    if (touch && !reduce) onView(card, function () { card.classList.add("play"); });
     near(card, function () {
       getJSON("/data/deep-cuts.json").then(function (data) {
         var date = etDate(), a = data.start.split("-"), b = date.split("-");
         var i = Math.round((Date.UTC(+b[0], +b[1] - 1, +b[2]) - Date.UTC(+a[0], +a[1] - 1, +a[2])) / 864e5);
         var n = data.days.length; if (!n) return;
         var day = data.days[((i % n) + n) % n];
-        $("[data-dc-no]", card).innerHTML = seg(String(i + 1));
-        var words = String(day.q).split(" "), k = Math.max(1, Math.min(3, words.length - 4));
-        $("[data-dc-q]", card).innerHTML = esc(words.slice(0, -k).join(" ")) + ' <span class="blur">' + esc(words.slice(-k).join(" ")) + "</span>";
+        $("[data-dc-q]", card).textContent = String(day.q);
         var saved = ls("ebk_dcut_" + date), used = 0, done = false, win = false;
         if (saved && saved.id === day.id) { used = (saved.g || []).length; done = !!saved.done; win = !!saved.win; }
-        var left = Math.max(0, 3 - used), dots = "";
-        for (var j = 0; j < 3; j++) dots += "<i" + (j >= left ? ' class="used"' : "") + "></i>";
-        var tries = $("[data-dc-tries]", card);
-        tries.innerHTML = dots + "<small>" + (done ? (win ? "Solved in " + used : "Missed today") : left + " guess" + (left === 1 ? "" : "es")) + "</small>";
-        tries.setAttribute("aria-label", done ? (win ? "Solved" : "Missed") : left + " guesses left");
-        if (done) $("[data-dc-cta]", card).innerHTML = "See the answer " + ARROW;
+        var left = Math.max(0, 3 - used), W = ["no guesses", "one guess", "two guesses", "three guesses"];
+        $("[data-dc-tries]", card).textContent = done ? (win ? "You got it in " + (used === 1 ? "one." : used === 2 ? "two." : "three.") : "It got you today. A new one is cut at midnight Eastern.") : used ? "You have " + W[left] + " left." : "You get three guesses.";
+        if (done) { var cta = $("[data-dc-cta]", card); ($(".lb", cta) || cta).textContent = "See the answer"; }
+        card.dispatchEvent(new CustomEvent("ebk:cut", { bubbles: true }));
       }).catch(function () {});
     });
   }
 
-  /* ---------- Deep Bag: latest posts + the opening backpack ---------- */
-  var STRIPS = ["/img/home/bag-0.webp", "/img/home/bag-1.webp", "/img/home/bag-2.webp"];
+  /* ---------- Deep Bag: the latest three, newest on top of the pile ---------- */
   function deepBag() {
-    var card = $(".bagcard"), el = card && $(".bagopen", card), list = card && $("[data-bag-list]", card);
-    if (!card) return;
+    var list = $("[data-bag-list]");
+    if (!list) return;
     /* two sources, newest first, top 3: published static studies from
        /data/deep-bag.json (tools/build_deep_bag.py, live at /deep-bag/<slug>)
        and Firestore posts. Each source re-renders the list as it lands, so a
@@ -123,7 +89,7 @@
       (src.studies || []).forEach(function (a) {
         if (!a || !a.slug || taken[a.slug]) return;
         taken[a.slug] = true;
-        items.push({ title: a.title, date: a.date || "", href: "/deep-bag/" + encodeURIComponent(a.slug) });
+        items.push({ title: a.title, date: a.date || "", dek: a.dek, c: a.accent, href: "/deep-bag/" + encodeURIComponent(a.slug) });
       });
       (src.posts || []).forEach(function (p) {
         if (!p || !p.slug || taken[p.slug]) return; // a static study owns its URL
@@ -135,14 +101,20 @@
       if (!items.length) {
         if (!got.studies || !(got.posts || waited)) return; // a source may still bring something
         list.innerHTML = src.studies === false && src.posts === false
-          ? '<li class="bc-empty">The Bag is closed right now. <a href="/deep-bag">Open it</a>.</li>'
-          : '<li class="bc-empty">New research drops soon.</li>';
+          ? '<li class="bag-none">The Bag is closed right now. <a href="/deep-bag">Open it</a>.</li>'
+          : '<li class="bag-none">New research drops soon.</li>';
         return;
       }
-      list.innerHTML = items.map(function (it, i) {
-        return '<li><a class="art" data-p="' + (i % 3) + '" href="' + esc(it.href) + '"><span class="bc-n">' + pad(i + 1) + '</span><span class="art-t">' + esc(it.title) + "</span>" + ARROW.replace("<svg", '<svg class="art-go"') + "</a></li>";
+      list.innerHTML = items.map(function (it) {
+        var d = it.date ? new Date(it.date.slice(0, 10) + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" }) : "";
+        return '<li><a href="' + esc(it.href) + '" style="--paper:' + stock(it.c) + '"><b>' + esc(it.title) + "</b><span>" + esc(d) + "</span></a></li>";
       }).join("");
-      wireArts();
+    }
+    // cover stock: the article's own colour if ink reads on it, else cream
+    function stock(c) {
+      if (!/^#[0-9a-f]{6}$/i.test(c || "")) return "#f0e5cb";
+      var n = parseInt(c.slice(1), 16), l = 0.2126 * Math.pow((n >> 16) / 255, 2.2) + 0.7152 * Math.pow(((n >> 8) & 255) / 255, 2.2) + 0.0722 * Math.pow((n & 255) / 255, 2.2);
+      return l > 0.30 ? c : "#f0e5cb";
     }
     function done(key, val) { if (got[key]) return; got[key] = true; src[key] = val; show(); }
     getJSON("/data/deep-bag.json").then(function (d) { done("studies", (d && d.articles) || []); }, function () { done("studies", false); });
@@ -152,38 +124,15 @@
     });
     // Firebase slow or blocked: settle the empty state anyway (late posts still render)
     setTimeout(function () { waited = true; show(); }, 8000);
-    near(card, function () { STRIPS.forEach(function (u) { var im = new Image(); im.src = u; }); });
-
-    /* frame-stepped so only one bag is ever on screen; swapping posts tucks
-       the old paper back in and raises the new one */
-    var f = 0, p = 0, want = 0, open = false, timer = null;
-    function paint() { el.style.backgroundImage = 'url("' + STRIPS[p] + '")'; el.style.backgroundPosition = (f / 11 * 100) + "% 0"; }
-    function tick() {
-      var goal = open ? 11 : 0;
-      if (open && want !== p) { if (f > 5) { f--; paint(); return; } p = want; }
-      if (f === goal) { clearInterval(timer); timer = null; return; }
-      f += f < goal ? 1 : -1; paint();
-    }
-    function go() { if (reduce) { f = open ? 11 : 0; if (open) p = want; paint(); return; } if (!timer) timer = setInterval(tick, 34); }
-    card.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { open = true; go(); } });
-    card.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") { open = false; go(); } });
-    card.addEventListener("focusin", function (e) { open = true; var a = e.target.closest(".art"); if (a) want = +a.dataset.p; go(); });
-    card.addEventListener("focusout", function (e) { if (!card.contains(e.relatedTarget)) { open = false; go(); } });
-    function wireArts() { $$(".art", card).forEach(function (a) { a.addEventListener("pointerenter", function () { want = +a.dataset.p; open = true; go(); }); }); }
-    if (touch) onView(card, function () { open = true; go(); }, 0.5);
-    paint();
   }
 
   /* ---------- Stat Lab: counts ---------- */
-  function teamCount() { return SPORTS.reduce(function (n, k) { var h = helper(k); return n + (h && h.franchises ? h.franchises.length : 0); }, 0); }
   function meta() {
     var box = $("[data-meta]");
     if (!box) return;
-    var t = teamCount(); if (t) $('[data-m="teams"]', box).textContent = t.toLocaleString("en-US");
     getJSON("/data/stat-lab/meta.json" + DATA_V).then(function (m) {
       $('[data-m="playerSeasons"]', box).textContent = m.playerSeasons.toLocaleString("en-US");
-      $('[data-m="categories"]', box).textContent = m.categories;
-      $('[data-m="span"]', box).textContent = m.first + "–" + m.last;
+      $('[data-m="first"]', box).textContent = m.first;
     }).catch(function () {});
   }
 
@@ -205,25 +154,6 @@
     return '<span class="tb' + (big ? " big" : "") + '" style="--c:' + accent(k) + '">' +
       (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<b>' + esc(abbr(k, key)) + '</b>\'">' : "<b>" + esc(abbr(k, key)) + "</b>") + "</span>";
   }
-  function roll() {
-    var host = $("[data-roll]");
-    if (!host) return;
-    var h = "";
-    [0, 1, 2].forEach(function (lane) {
-      var items = [];
-      SPORTS.forEach(function (k, si) {
-        var l = franchises(k), n = k === "cfb" ? 12 : 8;
-        l.slice(lane * n, lane * n + n).forEach(function (f, i) { items.push({ k: k, key: f.key, o: i * 6 + si }); });
-      });
-      items.sort(function (a, b) { return a.o - b.o; });
-      var row = items.map(function (x) {
-        return '<button type="button" class="rb2" tabindex="-1" data-team="' + x.k + "|" + esc(String(x.key)) + '">' + badge(x.k, x.key) + "<span>" + esc(tname(x.k, x.key)) + "</span></button>";
-      }).join("");
-      h += '<div class="lane2' + (lane === 1 ? " rev" : "") + (lane === 2 ? " slow" : "") + '" aria-hidden="true">' + row + row + "</div>";
-    });
-    host.innerHTML = h;
-  }
-
   /* ---------- search ---------- */
   var INDEX = null, LOADING = null, SPORTDATA = {};
   function loadIndex() { if (!LOADING) LOADING = getJSON("/data/stat-lab/index.json" + DATA_V).then(function (d) { INDEX = d.map(function (e) { e.push(fold(e[0])); return e; }); return INDEX; }); return LOADING; }
@@ -286,7 +216,7 @@
     var peak = se.reduce(function (a, r) { return (+r[3]) > (+a[3]) ? r : a; }, se[0]);
     var max = Math.max.apply(null, se.map(function (r) { return +r[3] || 0; })) || 1;
     var h = '<div class="pf" style="--c:' + accent(k) + '"><div class="pf-head"><span class="av big">' + esc(initials(p[0])) + '</span><div><span class="pf-k">' + SHORT[k] + " · " + esc(p[1]) + '</span><h3 id="pf-h">' + esc(p[0]) + '</h3><span class="pf-sub">' + slabel(k, se[0][0]) + " to " + slabel(k, se[se.length - 1][0]) + " · " + se.length + " seasons · " + teams.length + " team" + (teams.length > 1 ? "s" : "") + "</span></div></div>";
-    h += '<div class="pf-tot">' + keys.map(function (key, j) { return '<div><span class="lbl">Career ' + esc(lab(key)) + '</span><span class="led">' + seg(String(Math.round(tot[j]))) + "</span></div>"; }).join("") + "</div>";
+    h += '<div class="pf-tot">' + keys.map(function (key, j) { return '<div><span>Career ' + esc(lab(key)) + '</span><b>' + Math.round(tot[j]).toLocaleString("en-US") + "</b></div>"; }).join("") + "</div>";
     h += '<div class="pf-sec"><div class="pf-sk">Team journey</div><div class="pf-teams">' + teams.map(function (t) {
       return '<button type="button" class="drow" data-team="' + k + "|" + esc(String(t[0])) + '">' + badge(k, t[0]) + '<span class="dn"><b>' + esc(tname(k, t[0])) + "</b><small>" + slabel(k, t[1]) + (t[2] !== t[1] ? "–" + slabel(k, t[2]) : "") + "</small></span></button>";
     }).join("") + "</div></div>";
@@ -343,31 +273,20 @@
     var panel = $(".dpanel");
     if (!panel) return;
     var inp = $("[data-dsearch]", panel), res = $("[data-dres]", panel), rollEl = $("[data-roll]", panel);
-    roll();
+    rollEl.addEventListener("click", function (e) { var b = e.target.closest("[data-try]"); if (!b) return; inp.value = b.getAttribute("data-try"); inp.focus(); inp.dispatchEvent(new Event("input", { bubbles: true })); });
     inp.addEventListener("focus", function () { loadIndex().then(function () { if (inp.value) renderResults(inp, res, rollEl); }).catch(function () {}); }, { once: true });
     inp.addEventListener("input", function () { if (!INDEX) loadIndex().then(function () { renderResults(inp, res, rollEl); }).catch(function () {}); renderResults(inp, res, rollEl); });
     panel.addEventListener("click", openFrom);
   }
 
-  /* Looping decorations (logo rows, rack rings, LED blink) keep costing frames
-     even when scrolled away; pause each home section while it is off screen. */
-  function calmOffscreen() {
-    if (!("IntersectionObserver" in window)) return;
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { e.target.classList.toggle("offscreen", !e.isIntersecting); });
-    }, { rootMargin: "100px 0px" });
-    ["rack", "sports", "modes", "stat-lab"].forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
-  }
-
   function init() {
-    calmOffscreen();
-    digits();
     try { h2h(); } catch (e) {}
     try { deepCut(); } catch (e) {}
     try { deepBag(); } catch (e) {}
     try { meta(); } catch (e) {}
     try { statLab(); } catch (e) {}
   }
+  window.EBKLab = { team: tname, abbr: function (k, code) { return abbr(k, canon(k, code)); } };      // for the scorer's board in home-places.js
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();

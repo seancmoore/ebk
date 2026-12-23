@@ -544,7 +544,7 @@
     var T = { noise: bake(P.noise, 256) };
     T.wood = bake(P.wood, def && def.bakeSize ? def.bakeSize : small ? 1024 : 2048, T.noise);
     T.ice = def ? T.wood : bake(P.ice, 1024, T.noise);
-    ["hero", "play", "icep", "clock", "led", "map", "bump", "sign"].forEach(function (k) { T[k] = tex(1, 1, new Uint8Array(k === "map" ? [196, 88, 30, 255] : k === "bump" ? [200, 200, 200, 255] : [0, 0, 0, 0]), k === "led" || k === "map" || k === "bump" || k === "sign"); });
+    ["hero", "play", "icep", "clock", "led", "map", "bump", "sign"].forEach(function (k) { T[k] = tex(1, 1, new Uint8Array(k === "map" ? ({ soccer: [232, 232, 230, 255], baseball: [236, 231, 220, 255], football: [118, 58, 30, 255] }[def && def.ball] || [196, 88, 30, 255]) : k === "bump" ? [200, 200, 200, 255] : [0, 0, 0, 0]), k === "led" || k === "map" || k === "bump" || k === "sign"); });
 
     var layers = {};
     function paint(name, fn, w, h) {
@@ -562,12 +562,13 @@
     }
     function image(key, url, cb) {
       var im = new Image(); im.decoding = "async";
-      im.onload = function () {
+      im.onload = function () { (im.decode ? im.decode() : Promise.resolve()).then(up, up); };      // decoded off the main thread, then handed to the GPU
+      function up() {
         if (gl.isContextLost()) return;
         gl.bindTexture(gl.TEXTURE_2D, T[key]); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); if (cb) cb();
-      };
+      }
       im.src = url;
     }
 

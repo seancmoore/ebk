@@ -17,10 +17,11 @@
        line: "Ball Knower",   optional: replaces the headline (a tier name, for instance)
        note: "…",             optional: replaces the sentence under it
        unit: "in a row",      optional: painted beside a score that has no max
+       kind: "great",         optional: forces zero | miss | fair | great | perfect (a game where low is good)
        gameName: "…", next: { href, title, why }   optional overrides
      }) -> { el, kind, finish(), destroy(), picture() -> Promise(canvas) }
 
-   Never put an answer in line, note or shareText: the picture prints line.
+   Never put an answer in line or shareText: the picture prints line (it does not print note).
    EBKResult.NEW_PAGES = true once /slate/, /rate/ and /mystery/ exist.
    ============================================================ */
 (function () {
@@ -47,8 +48,9 @@
 
   /* ---------- the result, in words ---------- */
   function kindOf(o) {
-    if (!(o.score > 0)) return "zero";
-    if (o.max && o.score >= o.max) return "perfect";
+    if (!o.kind && !(o.score > 0)) return "zero";
+    if (!o.kind && o.max && o.score >= o.max) return "perfect";
+    if (o.kind) return o.kind;
     var p = o.max ? o.score / o.max : o.isBest ? 0.85 : o.best ? 0.9 * o.score / o.best : 0.6;
     return p < 0.4 ? "miss" : p < 0.8 ? "fair" : "great";
   }
@@ -73,7 +75,7 @@
       if (legs.grid.state !== "done" && !(here === "player-grid" && o.sport === legs.grid.sport)) return { href: "/" + legs.grid.sport + "/player-grid", title: (Q.SPORT_NAME && Q.SPORT_NAME[legs.grid.sport] || SPORTS[legs.grid.sport]) + " Grid", why: legs.grid.state === "partial" ? "You started it today" : "Today’s featured grid" };
       if (API.NEW_PAGES && here !== "slate") {
         var s = null; try { s = Q.loadSlate(date); } catch (e) {}
-        if (!(s && s.picks && s.picks.length >= 5)) return { href: "/slate/", title: "Daily Slate", why: "The last leg of today’s slate" };
+        if (!(s && s.picks && s.picks.length >= 5)) return { href: "/slate", title: "Daily Slate", why: "The last leg of today’s slate" };
       }
     }
     var sp = o.sport && SPORTS[o.sport] ? o.sport : "nba", list = ["higher-lower", "stat-line", "career-path", "player-grid"].filter(function (g) { return !E || E.isLive(sp, g); });
@@ -124,11 +126,13 @@
   }
 
   // lay the stencil on the floor of a w x h box; ctx is already scaled to that box
+  var GRID = { nfl: 1, cfb: 1 };   // the yard numbers start 5.3 m from the middle: no word may reach them
+  function dim(sport) { return look() === "c" && sport !== "nba" && sport !== "nhl"; }   // bare cream paint: the grass under it goes darker
   function lay(ctx, plate, sport, st, w, h, px) {
     var C = cover(w, h), G = ground(sport), top = h * (sport === "nba" ? 0.475 : w < 620 ? 0.44 : 0.41), bot = h * 0.945, room = w * (w < 620 ? 0.90 : 0.62), wide = 0.60;
     function pl(y) { return (y - C.y) / C.k; }
     var zb = G.row(pl(bot)).z, kb = G.row(pl(bot)).k * C.k, zt, W;
-    for (var i = 0; i < 40; i++) { zt = G.row(pl(top)).z; W = (zb - zt) * st.w / st.h * wide; if (W * kb <= room) break; top += h * 0.012; }
+    for (var i = 0; i < 40; i++) { zt = G.row(pl(top)).z; W = (zb - zt) * st.w / st.h * wide; if (GRID[sport] && W > 9.2) W = 99; if (W * kb <= room) break; top += h * 0.012; }
     if (w < 620 && top > h * 0.6) { bot -= (top - h * 0.6) * 0.5; top -= (top - h * 0.6) * 0.5; zb = G.row(pl(bot)).z; zt = G.row(pl(top)).z; }
     var cx = w / 2, n = canvas(w * px, h * px), x = n.getContext("2d"), y0 = Math.floor(top * px), y1 = Math.ceil(bot * px), r, v, hh, sy, last = 0; x.imageSmoothingQuality = "high";
     for (var yy = y0; yy < y1; yy++) {
@@ -161,8 +165,9 @@
       (best ? '<span class="rz-banner"><span class="rz-cloth"><b>New best</b><strong style="--rz-n:' + Math.min(1, 2.3 / num(o.score).length).toFixed(2) + '">' + esc(num(o.score)) + "</strong></span></span>" : "") + "</div>" +
       '<div class="rz-band"><div class="rz-say"><h2 id="rzHead" tabindex="-1"><span class="rz-sr">' + esc(full) + ". You scored " + esc(num(o.score)) + (o.max ? " of " + esc(num(o.max)) : o.unit ? " " + esc(o.unit) : "") + ". " + (best ? "New best. " : "") + '</span><span class="rz-line">' + esc(T.head).replace(/([.]) (?=[A-Z])/g, "$1</span> <span class=\"rz-line\">") + "</span></h2>" +
       '<p class="rz-note"><span>' + esc(full) + ".</span> " + esc(T.note) + "</p></div>" +
-      '<div class="rz-act"><div class="rz-next"><a class="btn-main" data-stub="Next" href="' + esc(nx.href) + '">Play ' + esc(nx.title) + '</a><p class="rz-why">' + esc(nx.why || "") + "</p></div>" +
-      '<div class="rz-more">' + (o.onReplay ? '<button type="button" class="btn-second rz-replay">Play again</button>' : "") + (o.shareText ? '<button type="button" class="btn-second rz-share">Share</button>' : "") + '<button type="button" class="link-quiet rz-save">Save the picture</button></div>' +
+      (o.onReplay ? '<div class="rz-act"><div class="rz-next"><button type="button" class="btn-main rz-replay" data-stub="Go">Play again</button></div>'
+        : '<div class="rz-act"><div class="rz-next"><a class="btn-main" data-stub="Next" href="' + esc(nx.href) + '">Play ' + esc(nx.title) + '</a><p class="rz-why">' + esc(nx.why || "") + "</p></div>") +
+      '<div class="rz-more">' + (o.onReplay ? '<a class="btn-second" href="' + esc(nx.href) + '">' + esc(nx.title) + "</a>" : "") + (o.shareText ? '<button type="button" class="btn-second rz-share">Share</button>' : "") + '<button type="button" class="link-quiet rz-save">Save the picture</button></div>' +
       '<p class="rz-said" role="status"></p></div></div>';
     [].forEach.call(o.host.children, function (c) { if (c.classList.contains("rz")) c.remove(); });
     o.host.appendChild(el); if (window.EBKLooks) window.EBKLooks.dress(el);
@@ -277,6 +282,7 @@
         if (a[1]) { var s = canvas(PW, 280), y = s.getContext("2d"); y.drawImage(a[1], 0, 0); y.globalCompositeOperation = "destination-in"; g = y.createLinearGradient(0, 0, 0, 280); g.addColorStop(0.5, "#000"); g.addColorStop(1, "rgba(0,0,0,0)"); y.fillStyle = g; y.fillRect(0, 0, PW, 280); x.drawImage(s, C.x, C.y, PW * C.k, 280 * C.k); }
       }
       g = x.createRadialGradient(W / 2, fh * 0.68, W * 0.2, W / 2, fh * 0.68, W * 0.85); g.addColorStop(0, "rgba(6,9,8,0)"); g.addColorStop(1, "rgba(6,9,8,.62)"); x.fillStyle = g; x.fillRect(0, 0, W, fh);
+      if (dim(r.sport)) { x.fillStyle = "rgba(6,9,8,.30)"; x.fillRect(0, 0, W, fh); }
       var b = lay(x, p, r.sport, stencil(o, r.sport, r.kind, 620), W, fh, 1);
       if (a[2]) { var q = 150, bx = Math.max(q * 0.6, b.left - 20), by = b.bot - q * 0.42; x.save(); x.translate(bx + 10, by + q * 0.40); x.scale(1, 0.3); g = x.createRadialGradient(0, 0, 0, 0, 0, q * 0.55); g.addColorStop(0, "rgba(0,0,0,.6)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(-q, -q, q * 2, q * 2); x.restore(); x.drawImage(a[2], bx - q / 2, by - q * 0.55, q, q); }
       x.fillStyle = "rgba(12,16,14,.88)"; x.fillRect(0, fh, W, H - fh); x.fillStyle = CREAM; x.globalAlpha = 0.92; x.fillRect(0, fh - 5, W, 10); x.globalAlpha = 1;
