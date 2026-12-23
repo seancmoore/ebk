@@ -15,7 +15,7 @@ const only = arg("sport", null);
 
 // the site's own loader and team helpers
 const noop = () => {};
-const el = { classList: { add: noop }, appendChild: noop, style: {} };
+const el = { classList: { add: noop }, appendChild: noop, hasAttribute: () => true, style: {} };
 const win = { matchMedia: () => ({ matches: false }), addEventListener: noop };
 const ctx = vm.createContext({ window: win, location: { search: "", href: "" }, setTimeout: noop, setInterval: noop,
   sessionStorage: { getItem: () => "1", setItem: noop }, localStorage: { getItem: () => null },

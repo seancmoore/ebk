@@ -22,7 +22,7 @@
      }) -> { el, kind, finish(), destroy(), picture() -> Promise(canvas) }
 
    Never put an answer in line or shareText: the picture prints line (it does not print note).
-   EBKResult.NEW_PAGES = true once /slate/, /rate/ and /mystery/ exist.
+   EBKResult.NEW_PAGES (now true): /slate, /rate and /mystery may be the next game.
    ============================================================ */
 (function () {
   "use strict";
@@ -77,6 +77,11 @@
         var s = null; try { s = Q.loadSlate(date); } catch (e) {}
         if (!(s && s.picks && s.picks.length >= 5)) return { href: "/slate", title: "Daily Slate", why: "The last leg of today’s slate" };
       }
+      if (API.NEW_PAGES && here !== "mystery") {
+        var g0 = {}; try { g0 = Q.loadMystery(date).games || {}; } catch (e) {}
+        if (!Object.keys(g0).some(function (k) { return g0[k].win || (g0[k].g || []).length >= Q.MYSTERY_GUESSES; })) return { href: "/mystery", title: "Mystery Player", why: "One player a day, eight guesses" };
+      }
+      if (API.NEW_PAGES && here !== "rate") { var rt = 1; try { rt = Q.loadRate().n; } catch (e) {} if (!rt) return { href: "/rate", title: "Rate my ball knowledge", why: "Ten questions, one rating" }; }
     }
     var sp = o.sport && SPORTS[o.sport] ? o.sport : "nba", list = ["higher-lower", "stat-line", "career-path", "player-grid"].filter(function (g) { return !E || E.isLive(sp, g); });
     var i = list.indexOf(here), g = list[(i + 1) % list.length];
@@ -303,5 +308,5 @@
     x.fillStyle = INK; x.textAlign = "center"; x.font = "400 34px " + F.name; x.fillText("New best", l + w / 2, t + 74); var fs = 150; do { x.font = (F.numW || 400) + " " + fs + "px " + F.num; fs -= 4; } while (x.measureText(n).width > w - 44); x.fillText(n, l + w / 2, t + 74 + 26 + fs * 0.74 + (150 - fs) * 0.3); x.restore();
   }
 
-  var API = window.EBKResult = { NEW_PAGES: false, show: show, next: nextGame, kind: kindOf };
+  var API = window.EBKResult = { NEW_PAGES: true, show: show, next: nextGame, kind: kindOf };
 })();

@@ -34,12 +34,12 @@
   var NONE = {}; ["play", "heat", "text", "board", "camera", "light", "lay", "on", "destroy"].forEach(function (k) { NONE[k] = function () { return NONE; }; });
   NONE.ball = { show: function () {}, hide: function () {}, to: function () {}, hop: function () {} };
   function ground(box) {
-    var cur = null, next = null, key = 0;
+    var cur = null, next = null, key = 0, late = 0, waiting = null;
     function make(sport, o) {
       if (o && o.under) o = Object.assign({ shift: [0, innerWidth / innerHeight < 0.85 ? 0.42 : 0.34] }, o);   // a question covers the near third
       var e = el("div", "dp-layer"); box.appendChild(e);
       var f = NONE; try { if (window.EBKFloor && EBKFloor.mount) f = EBKFloor.mount(e, Object.assign({ surface: sport }, o || {})); else e.classList.add("floor", "floor--" + sport); } catch (x) { e.classList.add("floor", "floor--" + sport); }
-      if (cur && moves() && f.on !== NONE.on) { e.classList.add("dp-gl"); f.on("ready", function () { if (!f.live) e.classList.remove("dp-gl"); }); }   // the still has another framing: no ghost of it
+      if ((cur || (o && (o.camera || o.shift))) && moves() && f.on !== NONE.on) { e.classList.add("dp-gl"); f.on("ready", function () { if (!f.live) e.classList.remove("dp-gl"); }); }   // the still is framed differently: no ghost of it
       return { el: e, f: f, sport: sport, k: ++key };
     }
     function drop(l) { if (!l) return; l.f.destroy(); l.el.remove(); }
@@ -50,17 +50,22 @@
       // the new ground unrolls towards you over the old one
       set: function (sport, o) {
         var n = next && next.sport === sport ? next : make(sport, o), old = cur; if (next && next !== n) drop(next); next = null; cur = n;
-        n.el.classList.remove("dp-off"); n.el.style.zIndex = n.k;
+        n.el.style.zIndex = n.k; clearTimeout(late);
         if (!old) return n.f;
-        if (!moves() || !n.el.animate) { drop(old); return n.f; }
-        var roll = el("i", "dp-roll"); roll.style.zIndex = n.k + 1; box.appendChild(roll);
+        if (!moves() || !n.el.animate) { n.el.classList.remove("dp-off"); drop(old); return n.f; }
+        // the old ground stays until the new one is drawn (it nearly always is: see preload)
+        if (waiting) { drop(old); old = waiting; waiting = null; }
+        if (n.f.ready || n.f === NONE) unroll(n, old); else { n.el.classList.add("dp-off"); waiting = old; var go = function () { if (cur !== n || waiting !== old) return; clearTimeout(late); waiting = null; unroll(n, old); }; n.f.on("ready", function () { requestAnimationFrame(go); }); late = setTimeout(go, 2500); }
+        return n.f;
+      },
+    };
+    function unroll(n, old) {
+        n.el.classList.remove("dp-off"); var roll = el("i", "dp-roll"); roll.style.zIndex = n.k + 1; box.appendChild(roll);
         var t = { duration: 520, easing: "cubic-bezier(.45,0,.25,1)" };
         n.el.animate([{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0 0)" }], t);
         roll.animate([{ transform: "translateY(0) scaleY(.35)" }, { transform: "translateY(" + box.clientHeight + "px) scaleY(1.5)" }], t);
         setTimeout(function () { drop(old); roll.remove(); }, 530);
-        return n.f;
-      },
-    };
+    }
   }
 
   /* ---------- the lamps ---------- */
@@ -80,7 +85,7 @@
     return '<span class="dp-marks" aria-hidden="true">' + s + "</span>";
   }
   function when(p) { return [p.season, p.team].filter(Boolean).join(" "); }
-  function lower(s) { return /^[A-Z]{2}|^[A-Z][a-z]* [A-Z]/.test(s) ? s : s.toLowerCase(); }
+  function lower(s) { return s.replace(/\b[A-Z](?=[a-z])/g, function (c) { return c.toLowerCase(); }); }     // "Pass TD" -> "pass TD"
 
   /* o: band, floor(), q, call (true = higher or lower than the season shown), list (results so far), total, mood,
      seconds (0 = no clock), lamps, last, done(pick, ms) called in the same tick as the answer, next() */

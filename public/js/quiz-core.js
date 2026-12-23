@@ -362,6 +362,7 @@
             o.state = "near";
             o.text = key === "pos" ? SIDE[FAMILY[sp][a]] + ", not " + clueText(g, key).toLowerCase().replace(/^(qb|rb|wr|te|dl|lb|db|ath)$/, function (s) { return s.toUpperCase(); }) : "Shared a " + (key === "college" || sp === "cfb" ? "school" : "club") + " with " + g.n;
           } else if (o.state !== "near") {
+            if (!a) continue;                                  // traded that season: no one club to rule out
             var fam = key === "pos" && FAMILY[sp][a], w = fam ? SIDE[fam].toLowerCase() : c.text;
             if (ruled.indexOf(w) < 0) ruled.push(w);
           }

@@ -48,7 +48,7 @@
     var hits = [], at = 0;
     function list() {
       hits = Q.searchMystery(sport, inp.value, 6); at = 0; ul.hidden = !inp.value.trim(); inp.setAttribute("aria-expanded", String(!ul.hidden));
-      ul.innerHTML = hits.length ? hits.map(function (p, i) { var used = ids.indexOf(p.id) >= 0; return '<li role="option" id="nm' + i + '" data-i="' + i + '"' + (used ? ' aria-disabled="true"' : "") + "><b>" + D.esc(p.n) + "</b><span>" + (used ? "Already guessed" : D.esc([Q.clueText(p, "pos"), Q.clueText(p, "team")].join(", "))) + "</span></li>"; }).join("") : '<li class="none">Nobody by that name on the list. Try the last name.</li>'; mark();
+      ul.innerHTML = hits.length ? hits.map(function (p, i) { var used = ids.indexOf(p.id) >= 0; return '<li role="option" id="nm' + i + '" data-i="' + i + '"' + (used ? ' aria-disabled="true"' : "") + "><b>" + D.esc(p.n) + "</b><span>" + (used ? "Already guessed" : D.esc([Q.clueText(p, "pos"), p.team ? Q.clueText(p, "team") : "several teams that year"].join(", "))) + "</span></li>"; }).join("") : '<li class="none">Nobody by that name on the list. Try the last name.</li>'; mark();
     }
     function mark() { [].forEach.call(ul.children, function (l, i) { l.setAttribute("aria-selected", String(i === at && hits.length > 0)); }); if (hits.length) inp.setAttribute("aria-activedescendant", "nm" + at); else inp.removeAttribute("aria-activedescendant"); }
     function shut() { ul.hidden = true; inp.setAttribute("aria-expanded", "false"); }
@@ -85,7 +85,7 @@
     over = true; typing(false); var all = Q.mysteryBoard(target, [target.id]); was = all.map(function () { return { text: "" }; });
     all.forEach(function (r) { var e = board.querySelector('[data-k="' + r.key + '"]'); if (e) { e.setAttribute("data-s", "hit"); e.querySelector("dd").textContent = r.text; } });
     board.classList.add("my-found"); board.querySelector("h1").textContent = target.n;
-    if (target.headshot) { var i = new Image(); i.alt = ""; i.className = "my-face"; i.onload = function () { board.appendChild(i); board.classList.add("has-face"); }; i.referrerPolicy = "no-referrer"; i.src = target.headshot; }
+    if (target.headshot) { var i = new Image(); i.alt = ""; i.className = "my-face"; i.onload = function () { board.appendChild(i); board.classList.add("has-face"); stage.classList.add("has-photo"); }; i.referrerPolicy = "no-referrer"; i.src = target.headshot; }
     if (!st.win) G.floor().light(0.45);
     band.className = "dp-band my-end";
     band.innerHTML = '<div class="dp-say"><h2 tabindex="-1">' + (st.win ? "You found " + D.esc(target.n) + "." : "It was " + D.esc(target.n) + ".") + "</h2><p>" + (st.win ? "Guess " + ids.length + " of " + N + "." : "Eight guesses gone. The whole file is on the board.") + '</p></div><div class="dp-do"><button type="button" class="btn-main" data-stub="Final">See the result</button></div>';
