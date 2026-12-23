@@ -276,8 +276,35 @@
     place(sec, function (y, on) {
       if (!on) return; var s = y / vh, f = (foot.getBoundingClientRect().top) / vh;      // s 0: the table still covers everything, 1: it has gone
       lamps(f < 0.95 ? Math.max(0, Math.ceil((f - 0.45) / 0.125)) : clamp(Math.floor((s - 0.10) / 0.13), 0, 4));
-      if (s > 0.86 && !down && !timer) timer = setTimeout(pull, 1500); if (s < 0.4 && timer && !down) { clearTimeout(timer); timer = 0; }
+      if (s > 0.5 && !down && !timer) timer = setTimeout(pull, 350); if (s < 0.3 && timer && !down) { clearTimeout(timer); timer = 0; }
     });
+  })();
+
+  /* ---------- rehearsal: the graphics chip builds the rafters and the table once, unseen, while the visitor looks at the shot.
+     Without it their first appearance freezes the scroll twice for about half a second. ---------- */
+  (function () {
+    var lab = $("#stat-lab"), raft = $("#rafters .raft-pin"), KEY = "ebk_rehearsed", box = null, moved = 0; if (!MOVE || !lab || !raft) return;
+    try { if (sessionStorage.getItem(KEY)) return; } catch (e) {}
+    window.addEventListener("scroll", function () { moved = performance.now(); }, { passive: true });
+    function put(src) {
+      var w = document.createElement("div"), c = src.cloneNode(true); w.className = src.parentNode.className; w.style.cssText = "position:absolute;inset:0;margin:0;height:auto;background:none"; c.style.cssText = "position:absolute;inset:0;opacity:1";
+      [c].concat($$("[id]", c)).forEach(function (e) { e.removeAttribute("id"); }); $$("img", c).forEach(function (i) { i.loading = "eager"; }); w.appendChild(c); box.textContent = ""; box.appendChild(w); return c;
+    }
+    function only(c, keep) { $$(".book, .flap, .bag", c).forEach(function (e) { if (!e.matches(keep)) e.style.display = "none"; }); return c; }
+    var steps = [
+      function () { $(".banners", put(raft)).style.display = "none"; },
+      function () { var b = $(".banners", put(raft)); setTimeout(function () { b.classList.add("down"); }, 60); },
+      function () { only(put(lab), ".book"); },
+      function () { only(put(lab), ".bag"); },
+      function () { $$(".flap i", only(put(lab), ".flap")).forEach(function (c, k) { c.textContent = "ABCDEFGHIJ0123456789"[k % 20]; c.className = k & 1 ? "f" : "g"; c.style.animationDuration = ".4s"; }); }
+    ];
+    function next() {
+      if (window.scrollY > 40 && !box) return setTimeout(next, 1500);                                  // already on the way down: leave the scroll alone
+      if (performance.now() - moved < 400) return setTimeout(next, 400);
+      if (!box) { box = document.createElement("div"); box.setAttribute("aria-hidden", "true"); box.inert = true; box.style.cssText = "position:fixed;inset:0;opacity:.004;pointer-events:none;z-index:1;contain:strict;overflow:hidden"; document.body.appendChild(box); }
+      var s = steps.shift(); if (s) { s(); return setTimeout(next, 900); } box.remove(); try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
+    }
+    (function wait() { var R = window.EBKRun; if (R && R.G && R.G.state === "ask") setTimeout(next, 900); else setTimeout(wait, 600); })();
   })();
 
   window.addEventListener("scroll", ask, { passive: true });
