@@ -2,106 +2,112 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js?v=r1"></script>
-  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
+  <script src="/js/ebk-loader.js?v=r3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0e1c" />
-  <meta name="description" content="EBK leaderboards — top scores for every game and sport." />
-  <title>Leaderboards · EBK</title>
+  <meta name="theme-color" content="#0c0a08" />
+  <meta name="description" content="The best runs on EBK, for every game and every sport." />
+  <title>Leaderboards | EBK</title>
   <link rel="canonical" href="https://eliteballknowledge.web.app/leaderboard" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="EBK — Elite Ball Knowledge" />
-  <meta property="og:title" content="Leaderboards · EBK" />
-  <meta property="og:description" content="EBK leaderboards — top scores for every game and sport." />
+  <meta property="og:title" content="Leaderboards | EBK" />
+  <meta property="og:description" content="The best runs on EBK, for every game and every sport." />
   <meta property="og:url" content="https://eliteballknowledge.web.app/leaderboard" />
   <meta property="og:image" content="https://eliteballknowledge.web.app/img/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="EBK — Elite Ball Knowledge. Prove it." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Leaderboards · EBK" />
-  <meta name="twitter:description" content="EBK leaderboards — top scores for every game and sport." />
+  <meta name="twitter:title" content="Leaderboards | EBK" />
+  <meta name="twitter:description" content="The best runs on EBK, for every game and every sport." />
   <meta name="twitter:image" content="https://eliteballknowledge.web.app/img/og.png" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css?v=r1" />
-  <link rel="stylesheet" href="/css/ebk-kit.css?v=r1" />
-  <script src="/js/ebk-kit.js?v=r1"></script>
-  <link rel="stylesheet" href="/css/home.css?v=r1" />
-  <link rel="stylesheet" href="/css/pages.css?v=r1" />
+  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
+  <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" as="image" href="/img/home/rafters-wide.webp" media="(min-width: 901px)" />
+  <link rel="preload" as="image" href="/img/home/rafters-tall.webp" media="(max-width: 900px)" />
+  <link rel="stylesheet" href="/css/base.css?v=r2" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=r20" />
+  <link rel="stylesheet" href="/css/looks.css?v=r17" />
+  <link rel="stylesheet" href="/css/surface.css?v=r1" />
+  <link rel="stylesheet" href="/css/foot.css?v=c1" />
+  <link rel="stylesheet" href="/css/board.css?v=c1" />
+  <script src="/js/looks.js?v=r17"></script>
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body class="pg pg-lb k2">
+<body class="home lbd">
+
   <header class="site-header">
-    <a class="brand" href="/">
-      <span class="wordmark" aria-label="EBK">E<span>B</span>K</span>
+    <a class="brand" href="/" aria-label="EBK, Elite Ball Knowledge">
+      <span class="wordmark" aria-hidden="true">E<span>B</span>K</span>
       <span class="brand-sub">Elite Ball Knowledge</span>
     </a>
+    <nav class="home-nav" aria-label="Ways to play">
+      <a class="nav-w" href="/slate/">Daily Slate</a>
+      <a class="nav-xw" href="/mystery/">Mystery Player</a>
+      <a class="nav-xw" href="/rate/">Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+    </nav>
+    <a class="nav-act header-cta" href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
   </header>
-  <main>
-    <section class="band band--glow-t pg-top">
-      <div class="band-in">
-    <section class="k-hero">
-      <span class="pg-coin lb-coin" aria-hidden="true">
-        <svg viewBox="0 0 64 64"><defs><linearGradient id="lb-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c9"/><stop offset=".5" stop-color="#ffd166"/><stop offset="1" stop-color="#c4841a"/></linearGradient></defs><path d="M21 15h-7.5c0 7.5 3.2 11.5 8.5 12.5M43 15h7.5c0 7.5-3.2 11.5-8.5 12.5" fill="none" stroke="url(#lb-g)" stroke-width="3.6" stroke-linecap="round"/><path d="M20 10h24v13c0 8-5.4 14-12 14s-12-6-12-14z" fill="url(#lb-g)"/><path d="M25.5 14v8.5c0 4 1.4 7 3.4 9" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/><path d="M29 36.5h6v7.5h-6z" fill="#d99a2b"/><rect x="22" y="44" width="20" height="5" rx="2" fill="url(#lb-g)"/><rect x="18" y="49" width="28" height="6.5" rx="2.6" fill="#a86d15"/></svg>
-      </span>
-      <div class="k-hero-t">
-        <span class="k-kick" data-reveal>Leaderboards <i>Every game, every sport</i></span>
-        <h1 data-reveal style="--i:1">Top <em>runs</em></h1>
-        <p data-reveal style="--i:2">The best runs on EBK, ranked. Pick a ranking, a sport and a game.</p>
-      </div>
-    </section>
 
-    <div class="k-card deep lb-bar">
-      <label class="lb-f">
-        <span class="lb-l">Ranking</span>
-        <select id="cat" class="pg-sel">
-          <option value="game">Best run · sport + game</option>
-          <option value="sport">Sport total · all games</option>
-          <option value="game-all">Game total · all sports</option>
-          <option value="overall">Overall total · everything</option>
-          <option value="plays">Most games played</option>
-        </select>
-      </label>
-      <label class="lb-f" id="game-field">
-        <span class="lb-l">Game</span>
-        <select id="game" class="pg-sel"></select>
-      </label>
-      <div class="lb-f lb-sports" id="sport-field">
-        <span class="lb-l" id="sport-l">Sport</span>
-        <div class="k-chips" id="sport-chips" role="group" aria-labelledby="sport-l"></div>
-        <select id="sport" class="pg-sel" hidden aria-hidden="true" tabindex="-1"></select>
+  <div class="menu" id="menu" hidden>
+    <nav class="lane" aria-label="Menu">
+      <span class="lane-ball" aria-hidden="true"></span>
+      <a href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+      <a href="/slate/">Daily Slate</a>
+      <a href="/mystery/">Mystery Player</a>
+      <a href="/rate/">Your Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="lane-arc"><button type="button" class="lane-sign" data-menu-sign>Sign in</button></div>
+  </div>
+
+  <main>
+    <section class="up" aria-labelledby="lb-what">
+      <div class="pick">
+        <h1 id="lb-what">Leaderboard</h1>
+        <p class="pick-n"><span id="metric">Best streak</span><span id="status" role="status" aria-live="polite"></span></p>
+        <div class="balls" id="sport-chips" role="group" aria-label="Sport"><button type="button" data-v="nfl" aria-pressed="false"><img src="/img/home/rack-ball-3.webp" alt="" width="64" height="64"><b>NFL</b></button><button type="button" data-v="nba" aria-pressed="false"><img src="/img/home/rack-ball-0.webp" alt="" width="64" height="64"><b>NBA</b></button><button type="button" data-v="mlb" aria-pressed="false"><img src="/img/home/rack-ball-2.webp" alt="" width="64" height="64"><b>MLB</b></button><button type="button" data-v="nhl" aria-pressed="false"><img src="/img/home/rack-ball-1.webp" alt="" width="64" height="64"><b>NHL</b></button><button type="button" data-v="cfb" aria-pressed="false"><img src="/img/home/rack-ball-6.webp" alt="" width="64" height="64"><b>College</b></button><button type="button" data-v="soccer" aria-pressed="false"><img src="/img/home/rack-ball-4.webp" alt="" width="64" height="64"><b>Premier League</b></button><button type="button" class="all" data-v="" aria-pressed="false"><b>All sports</b></button></div>
+        <div class="games" id="game-chips" role="group" aria-label="Game"><button type="button" data-v="higher-lower" aria-pressed="false">Higher or Lower</button><button type="button" data-v="stat-line" aria-pressed="false">Stat Line</button><button type="button" data-v="career-path" aria-pressed="false">Career Path</button><button type="button" data-v="player-grid" aria-pressed="false">Player Grid</button><button type="button" data-v="" aria-pressed="false">All games</button><button type="button" data-v="plays" aria-pressed="false">Most played</button></div>
+        <div hidden><select id="cat" tabindex="-1" aria-hidden="true"><option value="game"></option><option value="sport"></option><option value="game-all"></option><option value="overall"></option><option value="plays"></option></select><span id="sport-field"><select id="sport" tabindex="-1" aria-hidden="true"></select></span><span id="game-field"><select id="game" tabindex="-1" aria-hidden="true"></select></span></div>
       </div>
-    </div>
-      </div>
+      <ol class="pod" id="podium" aria-label="Top three" aria-busy="true"><li class="b2"><div class="cl"></div></li><li class="b1"><div class="cl"></div></li><li class="b3"><div class="cl"></div></li></ol>
     </section>
-    <section class="band pg-body">
-      <div class="band-in">
-    <div class="lb-res" id="lb-res">
-      <div class="k-shd lb-head">
-        <span class="k-shd-n" data-seg="01" aria-hidden="true"></span>
-        <h2 class="k-shd-t lb-what" id="lb-what">Top runs</h2>
-        <span class="k-shd-rail" aria-hidden="true"></span>
-        <span class="k-shd-r lb-count" id="status" role="status" aria-live="polite"></span>
-      </div>
-      <ol class="lb-pod" id="podium" aria-label="Top three"></ol>
-      <div class="k-tbl-wrap lb-tw" id="lb-tw" hidden>
-        <table class="k-table lb-tbl"><thead><tr><th>#</th><th>Player</th><th id="metric">Best</th><th>Plays</th></tr></thead>
-        <tbody id="board"></tbody></table>
-      </div>
-    </div>
-      </div>
+    <section class="below" id="lb-res" aria-label="The rest of the board">
+      <div class="mine" id="lb-me"></div>
+      <div class="lb-tw" id="lb-tw" hidden><ol id="board" start="4"></ol></div>
     </section>
+    <dialog class="rep" id="rep" aria-labelledby="rep-h"><form method="dialog"><h2 id="rep-h">Report this name?</h2><p id="rep-n"></p><label class="field"><span>What is wrong with it? You can leave this empty.</span><input id="rep-t" type="text" maxlength="200" autocomplete="off" /></label><p class="rep-e" id="rep-e" role="alert"></p><div><button class="btn-second" type="submit" value="send">Send the report</button><button class="btn-second" type="submit" value="no">Cancel</button></div></form></dialog>
   </main>
 
-  <footer class="site-footer">
-    <p>EBK · Elite Ball Knowledge &nbsp;·&nbsp; stats from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD, FPL</p>
-    <p class="legal-links"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Not affiliated with any league. Logos and trademarks belong to their owners.</p>
+  <footer class="foot">
+    <span class="foot-ball" aria-hidden="true"></span>
+    <div class="foot-in">
+      <p class="foot-mark"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span><span>Elite Ball Knowledge</span></p>
+      <nav aria-label="Everything else"><a href="/slate/">Daily Slate</a><a href="/mystery/">Mystery Player</a><a href="/rate/">Ball Knowledge Rating</a><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <p>Stats come from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD and FPL. EBK is not affiliated with any league, and logos and trademarks belong to their owners.</p>
+      <!-- the visitor's own motion choice (EBKMotion.set in ebk-loader.js); wired in home.js -->
+      <p class="motion-pick" data-motion-pick hidden><span id="motion-pick-l">Animations</span>
+        <span class="mp-opts" role="group" aria-labelledby="motion-pick-l"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button><button type="button" data-v="auto" title="Follow this device's reduce-motion setting">Auto</button></span></p>
+    </div>
   </footer>
+
   <script src="/js/catalog.js?v=r1"></script>
   <script src="/js/ebk-ui.js?v=r1"></script>
-  <script src="/js/leaderboard.js?v=r1"></script>
-  <script src="/js/ebk-sound.js?v=r1"></script>
+  <script src="/js/ebk-daily.js?v=r1"></script>
+  <script src="/js/home.js?v=r3"></script>
+  <script src="/js/fx.js?v=r2"></script>
+  <script src="/js/ebk-sound.js?v=r3"></script>
+  <script src="/js/leaderboard.js?v=c1"></script>
 </body>
 </html>

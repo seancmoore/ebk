@@ -246,3 +246,6 @@ html[data-look="c"] .lk-num { font: 800 1em/.8 var(--font-num); letter-spacing: 
   html[data-look="b"] body.home .nav-act.header-cta { padding: 0 13px; }
 }
 @media (max-width: 375px) { html[data-look="b"] .tip h1 { font-size: 27px; } html[data-look="c"] .tip h1 { font-size: 28px; } }
+
+/* the header between 1181 and 1380 px: the Daily Slate is a game, so it keeps its place and the Dashboard steps back (it is in the account menu, the phone menu and the footer) */
+@media (max-width: 1380px) and (min-width: 1181px) { html[data-look] body.home .home-nav .nav-w { display: inline-flex; } html[data-look] body.home .site-header .ebk-nav > a[href="/dashboard"] { display: none; } }

@@ -1,0 +1,12 @@
+/* EBK · lights out: the footer of the sport hubs, the book rooms and the leaderboard. Same as the homepage's (home-places.css). */
+.foot { --cream: #f3ead6; }
+.foot { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(240px, 38%) 1fr; align-items: end; gap: 0 5vw; padding: 90px var(--foot-in, clamp(16px, 3.4vw, 56px)) calc(34px + var(--safe-b, 0px)); background: #050403; color: #d9d0bd; font-family: var(--font-text); font-size: 16px; line-height: 1.5; overflow: hidden; }
+.foot-ball { align-self: stretch; min-height: 300px; margin: -90px 0 calc(-34px - var(--safe-b, 0px)) calc(-1 * var(--foot-in, clamp(16px, 3.4vw, 56px))); background: url("/img/home/foot-ball.webp") 50% 100% / cover no-repeat; -webkit-mask: linear-gradient(90deg, #000 60%, transparent); mask: linear-gradient(90deg, #000 60%, transparent); }
+.foot-mark { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; color: var(--cream); font-size: 18px; font-weight: 600; } .foot-mark .wordmark { font-size: 42px; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 0 26px; margin-bottom: 20px; } .foot nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--cream); font-size: 18px; font-weight: 600; } .foot nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.foot p { max-width: 44em; } .foot a:focus-visible, .foot button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.motion-pick { display: flex; align-items: center; gap: 16px; margin: 14px 0 0; } .mp-opts { display: flex; gap: 4px; } .mp-opts button { min-width: 48px; min-height: 44px; padding: 0 8px; border: 0; border-bottom: 3px solid transparent; background: none; color: inherit; font: 600 16px/1 var(--font-text); cursor: pointer; } .mp-opts button[aria-pressed="true"] { color: var(--cream); border-bottom-color: var(--accent); }
+@media (max-width: 760px) {
+  .foot { grid-template-columns: 1fr; padding-top: 0; } .foot-ball { min-height: 260px; margin: 0 calc(-1 * var(--foot-in, clamp(16px, 3.4vw, 56px))) -40px; -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); } .foot-in { position: relative; }
+}
