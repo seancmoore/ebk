@@ -36,6 +36,19 @@
     EBKFloor.create = function (cv, cb, def) { if (extra && def && def.cams) for (var k in extra) def.cams[k] = extra[k]; return make.call(EBKFloor, cv, cb, def); };
   }
 
+  // ebk-motion.js is loaded async and can come after the ground: until it is here its loop is this one, which hands over to it
+  (function () {
+    var M = window.EBKMotion; if (!M || !M.on || M.loop) return;
+    M.loop = function mine(fn, el) {
+      var h = null, dead = false, t0 = performance.now(), last = 0;
+      (function step(t) {
+        if (dead) return; if (M.loop !== mine) { h = M.loop(fn, el); return; }
+        if (t && t - t0 > 400 && !document.hidden) { fn(last ? Math.min(0.1, (t - last) / 1000) : 0.016, t / 1000); last = t; } requestAnimationFrame(step);
+      })(0);
+      return { stop: function () { dead = true; if (h) h.stop(); } };
+    };
+  })();
+
   function stage(box, sport, o) {
     o = o || {}; var NONE = {}, f = null, root = document.documentElement, app = o.app || document.body;
     ["play", "heat", "text", "board", "camera", "light", "lay", "on", "destroy"].forEach(function (k) { NONE[k] = function () { return NONE; }; });
@@ -115,12 +128,41 @@
     G.tee = function (on) { var S = f._S && f._S(); G._tee = on; if (S) S.tee = on; };
     G.shift = function (x, y) { f._shift = [x, y]; if (o.shift) { o.shift[0] = x; o.shift[1] = y; } };
     f._shift = o.shift || [0, 0];
-    f.on("ready", function () {
-      G.live = !!f.live; if (G.live && f.F) { var dr = f.F.draw; f.F.draw = function () { var S = f._S(); if (G.steady) { S.eye = G.steady.slice(); } var bl = f._b; if (bl && bl.mode === "rest" && bl.goTo) bl.p[1] += (S.ballR * (sport === "nhl" ? 0.3 : 1) - bl.p[1]) * 0.18; if (G.spots) { S.spot[0] = G.spots[0]; S.spot[1] = G.spots[1]; } dr(); }; } app.classList.remove("g2-wait"); app.classList.toggle("g2-paint", G.live); app.classList.toggle("g2-flat", !G.live);
-      if (G.live && f.F) f.F.heat(5);                        // the fire of a long streak is built now, not in the middle of a round
+    /* The ground is shown only when its first picture is really on the screen. The first draw can take the graphics chip a
+       second or two (it builds its programs then), and until it is done the canvas is a black sheet. So: draw, ask for a
+       fence, look at four pixels, and only then switch from the still to the live ground. A chip that never answers, a
+       black picture and a lost context all leave the still with the same marks drawn on it, and the game goes on. */
+    function flat() { if (G.live || !app.classList.contains("g2-wait")) return; app.classList.remove("g2-wait"); app.classList.add("g2-flat"); if (o.layout) o.layout(); }
+    var late = setTimeout(flat, 1500);
+    function lost() { if (!G.live) return; G.live = false; app.classList.remove("g2-paint"); app.classList.add("g2-flat"); if (G._bd) G.board.apply(G, G._bd); if (o.layout) o.layout(); }
+    function black(F) {
+      var gl = F.gl, p = new Uint8Array(4), n = 0; F.draw();
+      [[0.5, 0.2], [0.8, 0.4], [0.3, 0.5], [0.65, 0.7]].forEach(function (a) { gl.readPixels(gl.drawingBufferWidth * a[0] | 0, gl.drawingBufferHeight * a[1] | 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p); n += p[0] + p[1] + p[2]; });
+      return n < 12;
+    }
+    function shown(F, then) {
+      var gl = F.gl, s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), tries = 0; gl.flush();
+      (function look() {
+        if (gl.isContextLost()) return flat();
+        var r = s ? gl.clientWaitSync(s, 0, 0) : gl.ALREADY_SIGNALED; if (r === gl.TIMEOUT_EXPIRED) { setTimeout(look, 30); return; }
+        if (s) { gl.deleteSync(s); s = null; }
+        if (black(F)) { if (++tries < 20) setTimeout(look, 150); else flat(); return; }
+        then();
+      })();
+    }
+    function go() {
+      clearTimeout(late); app.classList.remove("g2-wait", "g2-flat"); app.classList.toggle("g2-paint", G.live); app.classList.toggle("g2-flat", !G.live);
       if (window.EBKFX && EBKFX.streak) try { EBKFX.streak(0, { scene: true, silent: true }); } catch (e) {}
-      if (G._tee != null) G.tee(G._tee); if (G._bd) G.board.apply(G, G._bd); if (o.ready) o.ready(G); G.again();
+      if (G._tee != null) G.tee(G._tee); if (G._bd) G.board.apply(G, G._bd); if (o.ready) o.ready(G); if (o.layout) o.layout(); G.again();
       (LK ? LK.ready : Promise.resolve()).then(function () { G.again(); });
+    }
+    f.on("ready", function () {
+      var F = f.F; if (!f.live || !F) { go(); return; }
+      var dr = F.draw, rs = F.resize; F.draw = function () { var S = f._S(); if (G.steady) { S.eye = G.steady.slice(); } var bl = f._b; if (bl && bl.mode === "rest" && bl.goTo) bl.p[1] += (S.ballR * (sport === "nhl" ? 0.3 : 1) - bl.p[1]) * 0.18; if (G.spots) { S.spot[0] = G.spots[0]; S.spot[1] = G.spots[1]; } dr(); };
+      F.resize = function () { rs(); F.draw(); };             // a new size wipes the canvas: fill it again in the same frame
+      box.querySelector(".floor-cv").addEventListener("webglcontextlost", lost);
+      F.heat(5); var S = f._S(), fl = S.flame; S.flame = [fl[0], fl[1], fl[2], 1]; F.draw(); S.flame = fl;      // the fire of a long streak is built now, not in the middle of a round
+      var t0 = performance.now(); shown(F, function () { G.first = f._first = Math.round(performance.now() - t0); G.live = true; go(); });
     });
     if (f === NONE) { app.classList.remove("g2-wait"); app.classList.add("g2-flat"); }
     var t = 0, was = ""; if ("ResizeObserver" in window) new ResizeObserver(function () { var k = box.clientWidth + "x" + box.clientHeight; if (k === was) return; was = k; clearTimeout(t); t = setTimeout(function () { if (G._bd) G.board.apply(G, G._bd); if (o.layout) o.layout(); G.again(); }, 60); }).observe(box);
@@ -130,7 +172,8 @@
   /* a headshot, else our own dark figure. MLB sends a grey stand-in when a photo is missing: photo() asks without it,
      so it comes back as missing. It also keeps a blue home plate as the photo of some players: plate() knows it by its corners. */
   var WHO = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 206"><path d="M8 224c2-48 22-64 58-74 10-3 12-9 11-18-14-12-21-30-21-52C56 42 74 18 100 18s44 24 44 62c0 22-7 40-21 52-1 9 1 15 11 18 36 10 56 26 58 74z" fill="#141d19" stroke="#f7f1e3" stroke-width="5"/></svg>');
-  function photo(url, w) { return url && (window.EBKD && EBKD.img ? EBKD.img(url, w) : url).replace("/d_people:generic:headshot:67:current.png", ""); }
+  var OLD = "/headshot/67/current.png", CUT = "/headshot/silo/current.png";      // MLB: the same photo cut out, then the one with the grey wall
+  function photo(url, w) { return url && (window.EBKD && EBKD.img ? EBKD.img(url, w) : url).replace("/d_people:generic:headshot:67:current.png", "").replace(OLD, CUT); }
   function plate(img) {
     try {
       var c = document.createElement("canvas"), x = c.getContext("2d"), d, i; c.width = c.height = 10; x.drawImage(img, 0, 0, 10, 10); d = x.getImageData(0, 0, 10, 10).data;
@@ -140,7 +183,7 @@
   function face(img, url) {
     function none() { img.onerror = img.onload = null; img.removeAttribute("crossorigin"); img.classList.add("is-sil"); img.src = WHO; }
     img.classList.remove("is-sil"); if (!url) return none();
-    img.onerror = none; if (/mlbstatic/.test(url)) { img.crossOrigin = "anonymous"; img.onload = function () { if (plate(img)) none(); }; } img.src = url;
+    img.onerror = function () { if (img.src.indexOf(CUT) > 0) img.src = url.replace(CUT, OLD); else none(); }; if (/mlbstatic/.test(url)) { img.crossOrigin = "anonymous"; img.onload = function () { if (plate(img)) none(); }; } img.src = url;
   }
 
   /* chalk tallies, five to a bundle: draws n of them from x to the right, between two lines */

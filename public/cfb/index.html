@@ -2,16 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js?v=r1"></script>
-  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
+  <script src="/js/ebk-loader.js?v=r3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0e1c" />
+  <meta name="theme-color" content="#0c0a08" />
   <meta name="description" content="College football games on EBK: Higher/Lower, Stat Line, Career Path and Team Study." />
-  <title>College Football · EBK</title>
+  <title>College Football | EBK</title>
   <link rel="canonical" href="https://eliteballknowledge.web.app/cfb" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="EBK — Elite Ball Knowledge" />
-  <meta property="og:title" content="College Football · EBK" />
+  <meta property="og:title" content="College Football | EBK" />
   <meta property="og:description" content="College football games on EBK: Higher/Lower, Stat Line, Career Path and Team Study." />
   <meta property="og:url" content="https://eliteballknowledge.web.app/cfb" />
   <meta property="og:image" content="https://eliteballknowledge.web.app/img/og.png" />
@@ -19,102 +18,127 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="EBK — Elite Ball Knowledge. Prove it." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="College Football · EBK" />
+  <meta name="twitter:title" content="College Football | EBK" />
   <meta name="twitter:description" content="College football games on EBK: Higher/Lower, Stat Line, Career Path and Team Study." />
   <meta name="twitter:image" content="https://eliteballknowledge.web.app/img/og.png" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
-  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css?v=r1" />
-  <link rel="stylesheet" href="/css/ebk-kit.css?v=r1" />
-  <script src="/js/ebk-kit.js?v=r1"></script>
-  <link rel="stylesheet" href="/css/home.css?v=r1" />
-  <link rel="stylesheet" href="/css/hub.css?v=r1" />
+  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
+  <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" as="image" href="/img/hub/cfb-wide.webp" media="(min-aspect-ratio: 17/20)" />
+  <link rel="preload" as="image" href="/img/hub/cfb-tall.webp" media="(max-aspect-ratio: 17/20)" />
+  <link rel="stylesheet" href="/css/base.css?v=r2" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=r20" />
+  <link rel="stylesheet" href="/css/looks.css?v=r17" />
+  <link rel="stylesheet" href="/css/surface.css?v=r1" />
+  <link rel="stylesheet" href="/css/hub-v2.css?v=c1" />
+  <script src="/js/looks.js?v=r17"></script>
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body data-sport="cfb" class="hub-page k2">
+<body class="home hub2" data-sport="cfb">
+
   <header class="site-header">
-    <a class="brand" href="/">
-      <span class="wordmark" aria-label="EBK">E<span>B</span>K</span>
+    <a class="brand" href="/" aria-label="EBK, Elite Ball Knowledge">
+      <span class="wordmark" aria-hidden="true">E<span>B</span>K</span>
       <span class="brand-sub">Elite Ball Knowledge</span>
     </a>
-    <a class="header-tag" href="/">← <b>All sports</b></a>
+    <nav class="home-nav" aria-label="Ways to play">
+      <a class="nav-w" href="/slate/">Daily Slate</a>
+      <a class="nav-xw" href="/mystery/">Mystery Player</a>
+      <a class="nav-xw" href="/rate/">Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+    </nav>
+    <a class="nav-act header-cta" href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
   </header>
-  <main class="hub">
-    <section class="band band--glow-t hub-top" aria-labelledby="hub-h">
-      <div class="band-in">
-      <div class="k-hero hub-hero">
-      <div class="k-hero-t">
-        <span class="k-kick" data-reveal><img class="league-logo" src="https://a.espncdn.com/combiner/i?img=/i/espn/misc_logos/500/ncaa_football.png&w=128" alt="" width="22" height="22" onerror="this.remove()" />College FB <i>FBS football, 2014 to 2025</i></span>
-        <h1 id="hub-h" data-reveal style="--i:1">Pick your <em>game</em></h1>
-        <p data-reveal style="--i:2">Four ways to prove you know the FBS. Every player-season since 2014 is in the pool.</p>
-        <a class="arrow-link hub-go" href="/cfb/higher-lower" data-reveal style="--i:3">Play Higher / Lower</a>
+
+  <div class="menu" id="menu" hidden>
+    <nav class="lane" aria-label="Menu">
+      <span class="lane-ball" aria-hidden="true"></span>
+      <a href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+      <a href="/slate/">Daily Slate</a>
+      <a href="/mystery/">Mystery Player</a>
+      <a href="/rate/">Your Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="lane-arc"><button type="button" class="lane-sign" data-menu-sign>Sign in</button></div>
+  </div>
+
+  <main>
+    <!-- The league's own ground. The names are painted on it by /js/hub.js; these links lie over the paint. -->
+    <section class="hg" aria-labelledby="hub-h">
+      <div class="hg-floor" aria-hidden="true"></div>
+      <canvas class="hg-paint" aria-hidden="true"></canvas>
+      <canvas class="hg-fx" aria-hidden="true"></canvas>
+      <h1 id="hub-h">College football</h1>
+      <nav aria-label="College football games">
+        <a data-g="higher-lower" href="/cfb/higher-lower"><b>Higher or Lower</b> <span data-best></span></a>
+        <a data-g="stat-line" href="/cfb/stat-line"><b>Stat Line</b> <span data-best></span></a>
+        <a data-g="career-path" href="/cfb/career-path"><b>Career Path</b> <span data-best></span></a>
+      </nav>
+    </section>
+
+    <!-- The near edge of it: today's grid, then every team -->
+    <section class="hw" aria-labelledby="teams-h">
+      <div class="hw-edge">
+        <p class="hw-lead" data-today><b>Three games on this field</b><span>Pick one off the turf, or start here</span></p>
+        <a class="btn-main" href="/cfb/higher-lower" data-stub="Admit one">Play Higher or Lower</a>
       </div>
-      <div class="k-hero-side" data-reveal style="--i:2">
-        <span class="k-ball auto lift float hub-ball" aria-hidden="true"></span>
-        <div class="k-board hub-board" role="group" aria-label="College FB at a glance">
-          <div class="k-cell"><span class="k-lbl">Schools</span><span class="k-led g" data-seg="137" data-seg-label="137 schools"></span></div>
-          <div class="k-cell"><span class="k-lbl">Since</span><span class="k-led w" data-seg="2014" data-seg-label="Data since 2014"></span></div>
-          <div class="k-cell"><span class="k-lbl">Games</span><span class="k-led w" data-seg="04" data-seg-label="4 games live"></span></div>
+      <div class="hw-teams">
+        <div class="hw-head"><h2 id="teams-h">Study a team</h2><p>83,852 player-seasons from 2014 to 2025, 137 teams.</p><a class="link-quiet" href="/cfb/teams">All 137 schools</a></div>
+        <div class="grps pen">
+          <div class="grp" data-n="16"><h3>SEC</h3><ul><li><a href="/cfb/team?t=Alabama" style="--c:#9f1b32"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/333.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Alabama</span></a></li><li><a href="/cfb/team?t=Arkansas" style="--c:#a12035;--d:#3c0c13"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/8.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Arkansas</span></a></li><li><a href="/cfb/team?t=Auburn" style="--c:#092241;--d:#ea6201"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Auburn</span></a></li><li><a href="/cfb/team?t=Florida" style="--c:#21874c;--d:#0322a2"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/57.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Florida</span></a></li><li><a href="/cfb/team?t=Georgia" style="--c:#000000;--d:#b9082a"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/61.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Georgia</span></a></li><li><a href="/cfb/team?t=Kentucky" style="--c:#0233a0;--d:#9caddb"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/96.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Kentucky</span></a></li><li><a href="/cfb/team?t=LSU" style="--c:#451c76;--d:#825959"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/99.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>LSU</span></a></li><li><a href="/cfb/team?t=Mississippi+State" style="--c:#5a1220;--d:#7d4e58"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/344.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Mississippi State</span></a></li><li><a href="/cfb/team?t=Missouri" style="--c:#020201;--d:#f4ba2c"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/142.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Missouri</span></a></li><li><a href="/cfb/team?t=Oklahoma" style="--c:#990000"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/201.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Oklahoma</span></a></li><li><a href="/cfb/team?t=Ole+Miss" style="--c:#d1142b"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/145.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Ole Miss</span></a></li><li><a href="/cfb/team?t=South+Carolina" style="--c:#6f0009;--d:#b5b3b3"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2579.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>South Carolina</span></a></li><li><a href="/cfb/team?t=Tennessee" style="--c:#ff8200"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2633.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Tennessee</span></a></li><li><a href="/cfb/team?t=Texas" style="--c:#b05c37"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/251.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Texas</span></a></li><li><a href="/cfb/team?t=Texas+A%26M" style="--c:#500000"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/245.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Texas A&amp;M</span></a></li><li><a href="/cfb/team?t=Vanderbilt" style="--c:#cfae70;--d:#272425"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/238.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Vanderbilt</span></a></li></ul></div>
+          <div class="grp" data-n="18"><h3>Big Ten</h3><ul><li><a href="/cfb/team?t=Illinois" style="--c:#ff5f05;--d:#0f284c"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/356.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Illinois</span></a></li><li><a href="/cfb/team?t=Indiana" style="--c:#97020f"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/84.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Indiana</span></a></li><li><a href="/cfb/team?t=Iowa" style="--c:#000000"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2294.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Iowa</span></a></li><li><a href="/cfb/team?t=Maryland" style="--c:#cd0f25;--d:#e48533"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/120.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Maryland</span></a></li><li><a href="/cfb/team?t=Michigan" style="--c:#fecb04;--d:#ac961d"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/130.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Michigan</span></a></li><li><a href="/cfb/team?t=Michigan+State" style="--c:#163f35"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/127.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Michigan State</span></a></li><li><a href="/cfb/team?t=Minnesota" style="--c:#5d092e;--d:#e19b1f"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/135.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Minnesota</span></a></li><li><a href="/cfb/team?t=Nebraska" style="--c:#e31937;--d:#ec6b7e"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/158.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Nebraska</span></a></li><li><a href="/cfb/team?t=Northwestern" style="--c:#482e91;--d:#c4badf"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/77.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Northwestern</span></a></li><li><a href="/cfb/team?t=Ohio+State" style="--c:#ba0b2e;--d:#000000"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/194.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Ohio State</span></a></li><li><a href="/cfb/team?t=Oregon" style="--c:#00934b"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2483.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Oregon</span></a></li><li><a href="/cfb/team?t=Penn+State" style="--c:#051440"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/213.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Penn State</span></a></li><li><a href="/cfb/team?t=Purdue" style="--c:#cdb788;--d:#040404"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2509.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Purdue</span></a></li><li><a href="/cfb/team?t=Rutgers" style="--c:#ce0e2d;--d:#2b0209"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/164.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Rutgers</span></a></li><li><a href="/cfb/team?t=UCLA" style="--c:#2774af"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/26.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>UCLA</span></a></li><li><a href="/cfb/team?t=USC" style="--c:#9d2235;--d:#f4b72c"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/30.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>USC</span></a></li><li><a href="/cfb/team?t=Washington" style="--c:#33006f;--d:#e5cfa2"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/264.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Washington</span></a></li><li><a href="/cfb/team?t=Wisconsin" style="--c:#9f0000;--d:#050404"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/275.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Wisconsin</span></a></li></ul></div>
+          <div class="grp" data-n="17"><h3>ACC</h3><ul><li><a href="/cfb/team?t=Boston+College" style="--c:#8b2131;--d:#070505"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/103.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Boston College</span></a></li><li><a href="/cfb/team?t=California" style="--c:#031e42"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/25.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>California</span></a></li><li><a href="/cfb/team?t=Clemson" style="--c:#f56600"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/228.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Clemson</span></a></li><li><a href="/cfb/team?t=Duke" style="--c:#00539b"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/150.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Duke</span></a></li><li><a href="/cfb/team?t=Florida+State" style="--c:#010101;--d:#782e40"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/52.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Florida State</span></a></li><li><a href="/cfb/team?t=Georgia+Tech" style="--c:#b3a369;--d:#083457"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/59.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Georgia Tech</span></a></li><li><a href="/cfb/team?t=Louisville" style="--c:#c9001f;--d:#030101"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/97.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Louisville</span></a></li><li><a href="/cfb/team?t=Miami" style="--c:#f47321;--d:#035131"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2390.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Miami</span></a></li><li><a href="/cfb/team?t=NC+State" style="--c:#020202;--d:#cc0303"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/152.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>NC State</span></a></li><li><a href="/cfb/team?t=North+Carolina" style="--c:#7bafd4;--d:#142a4c"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/153.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>North Carolina</span></a></li><li><a href="/cfb/team?t=Pittsburgh" style="--c:#003494;--d:#f7b51d"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/221.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Pittsburgh</span></a></li><li><a href="/cfb/team?t=SMU" style="--c:#a90000"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2567.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>SMU</span></a></li><li><a href="/cfb/team?t=Stanford" style="--c:#8b1313;--d:#dbb6b6"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/24.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Stanford</span></a></li><li><a href="/cfb/team?t=Syracuse" style="--c:#fe431a;--d:#0c1154"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/183.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Syracuse</span></a></li><li><a href="/cfb/team?t=Virginia" style="--c:#212d4c;--d:#fa501c"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/258.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Virginia</span></a></li><li><a href="/cfb/team?t=Virginia+Tech" style="--c:#692a3c;--d:#e2aba1"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/259.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Virginia Tech</span></a></li><li><a href="/cfb/team?t=Wake+Forest" style="--c:#000000"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/154.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Wake Forest</span></a></li></ul></div>
+          <div class="grp" data-n="16"><h3>Big 12</h3><ul><li><a href="/cfb/team?t=Arizona" style="--c:#030f39;--d:#be0011"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/12.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Arizona</span></a></li><li><a href="/cfb/team?t=Arizona+State" style="--c:#fecd1b;--d:#ae5727"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/9.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Arizona State</span></a></li><li><a href="/cfb/team?t=BYU" style="--c:#0046b9;--d:#9bb3e2"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/252.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>BYU</span></a></li><li><a href="/cfb/team?t=Baylor" style="--c:#144633"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/239.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Baylor</span></a></li><li><a href="/cfb/team?t=Cincinnati" style="--c:#000000;--d:#e20122"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2132.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Cincinnati</span></a></li><li><a href="/cfb/team?t=Colorado" style="--c:#d0b97d;--d:#010101"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/38.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Colorado</span></a></li><li><a href="/cfb/team?t=Houston" style="--c:#c70c2b;--d:#de7081"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/248.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Houston</span></a></li><li><a href="/cfb/team?t=Iowa+State" style="--c:#822332;--d:#fdca2a"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/66.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Iowa State</span></a></li><li><a href="/cfb/team?t=Kansas" style="--c:#0150ba;--d:#feca2b"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2305.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Kansas</span></a></li><li><a href="/cfb/team?t=Kansas+State" style="--c:#330957"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2306.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Kansas State</span></a></li><li><a href="/cfb/team?t=Oklahoma+State" style="--c:#fd5c00;--d:#030100"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/197.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Oklahoma State</span></a></li><li><a href="/cfb/team?t=TCU" style="--c:#4d197a"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2628.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>TCU</span></a></li><li><a href="/cfb/team?t=Texas+Tech" style="--c:#c8102e;--d:#510612"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2641.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Texas Tech</span></a></li><li><a href="/cfb/team?t=UCF" style="--c:#b3a068;--d:#020201"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2116.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>UCF</span></a></li><li><a href="/cfb/team?t=Utah" style="--c:#be0000"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/254.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Utah</span></a></li><li><a href="/cfb/team?t=West+Virginia" style="--c:#002855"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/277.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>West Virginia</span></a></li></ul></div>
         </div>
-      </div>
-      </div>
       </div>
     </section>
 
-    <div id="sport-banner" class="hub-banner" aria-hidden="true"></div>
-
-    <section class="band hub-sec" aria-labelledby="games-h">
-      <div class="band-in">
-      <div class="k-shd"><span class="k-shd-n" data-seg="01" aria-hidden="true"></span><h2 class="k-shd-t" id="games-h" data-reveal="lines">Games</h2><span class="k-shd-rail" aria-hidden="true"></span><span class="k-shd-r">4 modes</span></div>
-      <div class="hub-games" id="games" data-reveal="cards"></div>
-      </div>
-    </section>
-
-    <section class="band band--lift hub-sec hub-sec-h2h" aria-labelledby="h2h-h">
-      <div class="band-in">
-      <div class="k-shd"><span class="k-shd-n" data-seg="02" aria-hidden="true"></span><h2 class="k-shd-t" id="h2h-h" data-reveal="lines">Head-to-Head</h2><span class="k-shd-rail" aria-hidden="true"></span><span class="k-shd-r">Live vs a friend</span></div>
-      <a class="hub-h2h" id="hub-h2h" data-reveal href="/h2h?sport=cfb">
-        <div class="hub-h2h-t">
-          <span class="k-kick">Head-to-Head <i>Ranked, private rooms</i></span>
-          <h3>Beat a friend at <em>College FB</em></h3>
-          <p>Same question, same clock. College FB Higher/Lower and Career Path, played live against a friend or a ranked stranger.</p>
-          <span class="k-btn hub-h2h-btn">Find a match <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </div>
-        <div class="hub-mu" aria-hidden="true">
-          <div class="hub-side"><span class="hub-medal"><span class="k-ball auto" style="--s:46px"></span></span><b>You</b><span class="k-mled hub-st"><i></i>Ready</span></div>
-          <div class="hub-vs"><span class="hub-sw"></span><span class="hub-vsx">VS</span><span class="hub-sc" data-seg="0:0"></span></div>
-          <div class="hub-side"><span class="hub-medal q"><svg class="hub-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg><span class="hub-qm">?</span></span><b>Next opponent</b><span class="k-mled hub-st live"><i></i>Live</span></div>
-        </div>
-      </a>
-      </div>
-    </section>
-
-    <section class="band band--glow-b hub-out" aria-labelledby="out-h">
-      <div class="band-in">
-        <h2 class="t-head grad-head" data-grad="accent" id="out-h" data-reveal="lines">Know college football?<br>Prove it.</h2>
-        <div class="hub-out-row">
-          <p class="t-lead" data-reveal>All 137 schools have a page of their own, with every player-season ready to filter and sort. <b>Study up, then come back and play.</b></p>
-          <div class="hub-out-links" data-reveal style="--i:1">
-            <a class="arrow-link" href="/cfb/teams">Browse all 137 schools</a>
-            <a class="arrow-link" href="/leaderboard">See the leaderboard</a>
-          </div>
-        </div>
+    <!-- The concourse: the rest of the building -->
+    <section class="hc" aria-labelledby="hall-h">
+      <div class="hc-in">
+        <h2 id="hall-h">Down the hall</h2>
+        <ul>
+          <li><a href="/slate/" data-way="slate"><b>Daily Slate</b><span>Five calls, Deep Cut and the grid on one card.</span></a></li>
+          <li><a href="/mystery/" data-way="mystery"><b>Mystery Player</b><span>One hidden player a day. Eight guesses.</span></a></li>
+          <li><a href="/deep-cut" data-way="dcut"><b>Deep Cut</b><span>One question a day. Three guesses.</span></a></li>
+          <li><a href="/rate/" data-way="rate"><b>Ball Knowledge Rating</b><span>Ten questions, six leagues, one number.</span></a></li>
+          <li><a href="/h2h?sport=cfb"><b>Head-to-Head</b><span>College football, live against a friend.</span></a></li>
+          <li><a href="/leaderboard?sport=cfb"><b>Leaderboard</b><span>Who has the College football bests.</span></a></li>
+        </ul>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <p>EBK · College football data from CollegeFootballData, 2014 to 2025</p>
-    <p class="legal-links"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Not affiliated with any league.</p>
+  <footer class="foot">
+    <span class="foot-ball" aria-hidden="true"></span>
+    <div class="foot-in">
+      <p class="foot-mark"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span><span>Elite Ball Knowledge</span></p>
+      <nav aria-label="Everything else"><a href="/slate/">Daily Slate</a><a href="/mystery/">Mystery Player</a><a href="/rate/">Ball Knowledge Rating</a><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <p>Stats come from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD and FPL. EBK is not affiliated with any league, and logos and trademarks belong to their owners.</p>
+      <!-- the visitor's own motion choice (EBKMotion.set in ebk-loader.js); wired in home.js -->
+      <p class="motion-pick" data-motion-pick hidden><span id="motion-pick-l">Animations</span>
+        <span class="mp-opts" role="group" aria-labelledby="motion-pick-l"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button><button type="button" data-v="auto" title="Follow this device's reduce-motion setting">Auto</button></span></p>
+    </div>
   </footer>
+
   <script src="/js/catalog.js?v=r1"></script>
   <script src="/js/ebk-ui.js?v=r1"></script>
-  <script src="/js/cfb-teams.js?v=r1"></script>
   <script src="/js/ebk-daily.js?v=r1"></script>
-  <script src="/js/sport-page.js?v=r1"></script>
-  <script src="/js/sport-banner.js?v=r1"></script>
-  <script src="/js/ebk-sound.js?v=r1"></script>
+  <script src="/js/home.js?v=r3"></script>
+  <script src="/js/fx.js?v=r2"></script>
+  <script src="/js/ebk-sound.js?v=r3"></script>
+  <script src="/js/ebk-floor.js?v=r19"></script>
+  <script src="/js/ebk-surfaces.js?v=r13"></script>
+  <script src="/js/hub-places.js?v=c1"></script>
+  <script src="/js/hub.js?v=c1"></script>
 </body>
 </html>

@@ -2,16 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js?v=r1"></script>
-  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
+  <script src="/js/ebk-loader.js?v=r3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0e1c" />
+  <meta name="theme-color" content="#0c0a08" />
   <meta name="description" content="Pick an NHL team to study every player-season, filterable and sortable. EBK." />
-  <title>NHL Teams · EBK</title>
+  <title>NHL Teams | EBK</title>
   <link rel="canonical" href="https://eliteballknowledge.web.app/nhl/teams" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="EBK — Elite Ball Knowledge" />
-  <meta property="og:title" content="NHL Teams · EBK" />
+  <meta property="og:title" content="NHL Teams | EBK" />
   <meta property="og:description" content="Pick an NHL team to study every player-season, filterable and sortable. EBK." />
   <meta property="og:url" content="https://eliteballknowledge.web.app/nhl/teams" />
   <meta property="og:image" content="https://eliteballknowledge.web.app/img/og.png" />
@@ -19,103 +18,95 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="EBK — Elite Ball Knowledge. Prove it." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="NHL Teams · EBK" />
+  <meta name="twitter:title" content="NHL Teams | EBK" />
   <meta name="twitter:description" content="Pick an NHL team to study every player-season, filterable and sortable. EBK." />
   <meta name="twitter:image" content="https://eliteballknowledge.web.app/img/og.png" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
-  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css?v=r1" />
-  <link rel="stylesheet" href="/css/ebk-kit.css?v=r1" />
-  <script src="/js/ebk-kit.js?v=r1"></script>
-  <link rel="stylesheet" href="/css/home.css?v=r1" />
-  <link rel="stylesheet" href="/css/hub.css?v=r1" />
+  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
+  <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" as="image" href="/img/hub/shelf.webp" />
+  <link rel="stylesheet" href="/css/base.css?v=r2" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=r20" />
+  <link rel="stylesheet" href="/css/looks.css?v=r17" />
+  <link rel="stylesheet" href="/css/surface.css?v=r1" />
+  <link rel="stylesheet" href="/css/study.css?v=c1" />
+  <script src="/js/looks.js?v=r17"></script>
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body data-sport="nhl" class="hub-page k2">
+<body class="home bkroom" data-sport="nhl">
+
   <header class="site-header">
-    <a class="brand" href="/">
-      <span class="wordmark" aria-label="EBK">E<span>B</span>K</span>
+    <a class="brand" href="/" aria-label="EBK, Elite Ball Knowledge">
+      <span class="wordmark" aria-hidden="true">E<span>B</span>K</span>
       <span class="brand-sub">Elite Ball Knowledge</span>
     </a>
-    <a class="header-tag" href="/nhl">← <b>NHL</b></a>
+    <nav class="home-nav" aria-label="Ways to play">
+      <a class="nav-w" href="/slate/">Daily Slate</a>
+      <a class="nav-xw" href="/mystery/">Mystery Player</a>
+      <a class="nav-xw" href="/rate/">Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+    </nav>
+    <a class="nav-act header-cta" href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
   </header>
 
-  <main class="hub">
-    <section class="band band--glow-t hub-top" aria-labelledby="dir-h">
-      <div class="band-in">
-      <div class="k-hero hub-hero">
-      <div class="k-hero-t">
-        <span class="k-kick" data-reveal><img class="league-logo" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500/nhl.png&w=128" alt="" width="22" height="22" onerror="this.remove()" />NHL <i>Team Study</i></span>
-        <h1 id="dir-h" data-reveal style="--i:1">Pick a <em>team</em></h1>
-        <p data-reveal style="--i:2">Every player-season a franchise has posted since 2000, ready to filter and sort.</p>
-      </div>
-      <div class="k-hero-side" data-reveal style="--i:2">
-        <span class="k-ball auto lift float hub-ball" aria-hidden="true"></span>
-        <div class="k-board hub-board" role="group" aria-label="NHL Team Study">
-          <div class="k-cell"><span class="k-lbl">Teams</span><span class="k-led g" id="team-count" data-seg="33" data-seg-label="33 teams"></span></div>
-          <div class="k-cell"><span class="k-lbl">Since</span><span class="k-led w" data-seg="2000" data-seg-label="Data since 2000"></span></div>
-        </div>
-      </div>
-      </div>
-      </div>
-    </section>
+  <div class="menu" id="menu" hidden>
+    <nav class="lane" aria-label="Menu">
+      <span class="lane-ball" aria-hidden="true"></span>
+      <a href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+      <a href="/slate/">Daily Slate</a>
+      <a href="/mystery/">Mystery Player</a>
+      <a href="/rate/">Your Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="lane-arc"><button type="button" class="lane-sign" data-menu-sign>Sign in</button></div>
+  </div>
 
-    <section class="band hub-sec hub-dir" aria-labelledby="teams-h">
-      <div class="band-in">
-      <div class="k-shd"><span class="k-shd-n" data-seg="01" aria-hidden="true"></span><h2 class="k-shd-t" id="teams-h">Teams</h2><span class="k-shd-rail" aria-hidden="true"></span><span class="k-shd-r">A to Z</span></div>
-      <label class="hub-find">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.6-3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-        <input id="team-q" type="search" autocomplete="off" spellcheck="false" placeholder="Find a team: Bruins, Rangers, Oilers" data-ph-short="Find a team" aria-label="Filter teams" aria-controls="team-grid" />
-        <span class="k-mled dim" id="team-shown" aria-live="polite">33</span>
-      </label>
-      <div class="hub-teams" id="team-grid"></div>
-      <div class="k-empty hub-none" id="team-none" hidden><span class="k-ball auto"></span><b>No team by that name</b><p>Try a nickname, or a team code like TOR.</p></div>
-      </div>
+  <main>
+    <section class="br-top" aria-labelledby="dir-h">
+      <a class="br-back" href="/nhl">NHL</a>
+      <h1 id="dir-h">Which team?</h1>
+      <div class="br-find"><label class="field"><input id="team-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Type a name or a city" aria-label="Find a team" aria-describedby="br-now" aria-controls="team-grid" /></label></div>
+      <p class="br-now" id="br-now" data-idle="33 books. The thicker the book, the more player-seasons in it."><span id="team-count">33</span> books. The thicker the book, the more player-seasons in it.</p>
+      <p class="sr" id="team-shown" aria-live="polite"></p>
     </section>
+    <ul class="found" id="team-found" aria-label="Found" hidden></ul>
+    <div class="shelves" id="team-grid" data-bays="5">
+      <section class="bay" data-n="8" data-g="Atlantic"><ul><li style="--w:76px;--f:27.0;--h:88%;--c:#211e1f;--i:#fbf4e4;--d:#fcb612"><a class="bk" href="/nhl/team?t=BOS" data-k="BOS" data-q="bruins bos atlantic boston" data-r="1,578|619|1979-80|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/bos.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Bruins</b></a></li><li style="--w:74px;--f:27.0;--h:90%;--c:#002a8a;--i:#fbf4e4;--d:#fcbb02"><a class="bk" href="/nhl/team?t=BUF" data-k="BUF" data-q="sabres buf atlantic buffalo" data-r="1,485|508|1979-80|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/buf.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Sabres</b></a></li><li style="--w:74px;--f:27.0;--h:90%;--c:#c70320;--i:#fbf4e4;--d:#f38896"><a class="bk" href="/nhl/team?t=DET" data-k="DET" data-q="red wings det atlantic detroit" data-r="1,445|496|1979-80|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/det.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Red Wings</b></a></li><li style="--w:67px;--f:26.8;--h:86%;--c:#c99957;--i:#0c1207;--d:#031941"><a class="bk" href="/nhl/team?t=FLA" data-k="FLA" data-q="panthers fla atlantic florida" data-r="1,023|453|1993-94|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/fla.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Panthers</b></a></li><li style="--w:74px;--f:27.0;--h:88%;--c:#c30e2d;--i:#fbf4e4;--d:#000a5a"><a class="bk" href="/nhl/team?t=MTL" data-k="MTL" data-q="canadiens mtl atlantic montreal habs" data-r="1,484|534|1979-80|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/mtl.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Canadiens</b></a></li><li style="--w:68px;--f:27.0;--h:92%;--c:#c70524;--i:#fbf4e4;--d:#c79953"><a class="bk" href="/nhl/team?t=OTT" data-k="OTT" data-q="senators ott atlantic ottawa" data-r="1,104|449|1992-93|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/ott.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Senators</b></a></li><li style="--w:67px;--f:26.8;--h:92%;--c:#001a5c;--i:#fbf4e4"><a class="bk" href="/nhl/team?t=TBL" data-k="TBL" data-q="lightning tbl atlantic tampa bay" data-r="1,053|442|1992-93|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/tb.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Lightning</b></a></li><li style="--w:75px;--f:24.2;--h:87%;--c:#001a5c;--i:#fbf4e4;--d:#b2b6ca"><a class="bk" href="/nhl/team?t=TOR" data-k="TOR" data-q="maple leafs tor atlantic toronto" data-r="1,538|650|1979-80|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/tor.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Maple Leafs</b></a></li></ul><h2>Atlantic</h2></section>
+      <section class="bay" data-n="8" data-g="Metropolitan"><ul><li style="--w:74px;--f:26.7;--h:92%;--c:#c70422;--i:#fbf4e4;--d:#010101"><a class="bk" href="/nhl/team?t=CAR" data-k="CAR" data-q="hurricanes car metropolitan carolina" data-r="1,450|569|1979-80|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/car.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Hurricanes</b></a></li><li style="--w:64px;--f:26.7;--h:88%;--c:#01133d;--i:#fbf4e4;--d:#e80326"><a class="bk" href="/nhl/team?t=CBJ" data-k="CBJ" data-q="blue jackets cbj metropolitan columbus" data-r="863|347|2000-01|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/cbj.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Blue Jackets</b></a></li><li style="--w:75px;--f:27.0;--h:92%;--c:#cb0000;--i:#fbf4e4;--d:#030303"><a class="bk" href="/nhl/team?t=NJD" data-k="NJD" data-q="devils njd metropolitan new jersey" data-r="1,508|553|1979-80|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/nj.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Devils</b></a></li><li style="--w:75px;--f:27.0;--h:85%;--c:#02428c;--i:#fbf4e4;--d:#fd6812"><a class="bk" href="/nhl/team?t=NYI" data-k="NYI" data-q="islanders nyi metropolitan new york" data-r="1,519|547|1979-80|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/nyi.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Islanders</b></a></li><li style="--w:74px;--f:27.0;--h:85%;--c:#054b99;--i:#fbf4e4;--d:#e4192e"><a class="bk" href="/nhl/team?t=NYR" data-k="NYR" data-q="rangers nyr metropolitan new york" data-r="1,484|643|1979-80|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/nyr.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Rangers</b></a></li><li style="--w:75px;--f:27.0;--h:85%;--c:#000000;--i:#fbf4e4;--d:#f13f00"><a class="bk" href="/nhl/team?t=PHI" data-k="PHI" data-q="flyers phi metropolitan philadelphia philly" data-r="1,509|591|1979-80|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/phi.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Flyers</b></a></li><li style="--w:75px;--f:27.0;--h:91%;--c:#fdb900;--i:#0c1207;--d:#020201"><a class="bk" href="/nhl/team?t=PIT" data-k="PIT" data-q="penguins pit metropolitan pittsburgh pens" data-r="1,532|641|1979-80|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/pit.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Penguins</b></a></li><li style="--w:75px;--f:27.0;--h:87%;--c:#031d41;--i:#fbf4e4;--d:#c70f2d"><a class="bk" href="/nhl/team?t=WSH" data-k="WSH" data-q="capitals wsh metropolitan washington caps" data-r="1,506|537|1979-80|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/wsh.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Capitals</b></a></li></ul><h2>Metropolitan</h2></section>
+      <section class="bay" data-n="8" data-g="Central"><ul><li style="--w:74px;--f:26.7;--h:84%;--c:#e28b00;--i:#0c1207;--d:#211d1f"><a class="bk" href="/nhl/team?t=CHI" data-k="CHI" data-q="blackhawks chi central chicago" data-r="1,483|579|1979-80|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/chi.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Blackhawks</b></a></li><li style="--w:75px;--f:27.0;--h:88%;--c:#a01d2d;--i:#fbf4e4;--d:#005b93"><a class="bk" href="/nhl/team?t=COL" data-k="COL" data-q="avalanche col central colorado avs" data-r="1,541|617|1979-80|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/col.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Avalanche</b></a></li><li style="--w:74px;--f:27.0;--h:84%;--c:#211f1f;--i:#fbf4e4;--d:#018035"><a class="bk" href="/nhl/team?t=DAL" data-k="DAL" data-q="stars dal central dallas" data-r="1,485|559|1979-80|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/dal.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Stars</b></a></li><li style="--w:63px;--f:25.2;--h:91%;--c:#01412b;--i:#fbf4e4;--d:#cb122b"><a class="bk" href="/nhl/team?t=MIN" data-k="MIN" data-q="wild min central minnesota" data-r="807|330|2000-01|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/min.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Wild</b></a></li><li style="--w:64px;--f:25.6;--h:87%;--c:#012962;--i:#fbf4e4;--d:#9d8341"><a class="bk" href="/nhl/team?t=NSH" data-k="NSH" data-q="predators nsh central nashville preds" data-r="872|348|1998-99|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/nsh.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Predators</b></a></li><li style="--w:74px;--f:27.0;--h:85%;--c:#0265a7;--i:#fbf4e4;--d:#a19f57"><a class="bk" href="/nhl/team?t=STL" data-k="STL" data-q="blues stl central st louis" data-r="1,446|540|1979-80|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/stl.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Blues</b></a></li><li style="--w:50px;--f:20.0;--h:88%;--c:#030606;--i:#fbf4e4;--d:#7cb5e4"><a class="bk" href="/nhl/team?t=UTA" data-k="UTA" data-q="mammoth uta central utah" data-r="57|38|2024-25|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/utah.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Mammoth</b></a></li><li style="--w:63px;--f:25.2;--h:92%;--c:#001841;--i:#fbf4e4;--d:#a1adb1"><a class="bk" href="/nhl/team?t=WPG" data-k="WPG" data-q="jets wpg central winnipeg" data-r="844|327|1999-00|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/wpg.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Jets</b></a></li></ul><h2>Central</h2></section>
+      <section class="bay" data-n="8" data-g="Pacific"><ul><li style="--w:67px;--f:26.8;--h:86%;--c:#211e1f;--i:#fbf4e4;--d:#c79856"><a class="bk" href="/nhl/team?t=ANA" data-k="ANA" data-q="ducks ana pacific anaheim" data-r="1,035|439|1993-94|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/ana.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Ducks</b></a></li><li style="--w:75px;--f:27.0;--h:87%;--c:#c70524;--i:#fbf4e4;--d:#fec53a"><a class="bk" href="/nhl/team?t=CGY" data-k="CGY" data-q="flames cgy pacific calgary" data-r="1,514|605|1979-80|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/cgy.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Flames</b></a></li><li style="--w:75px;--f:27.0;--h:86%;--c:#001156;--i:#fbf4e4;--d:#4d5b8a"><a class="bk" href="/nhl/team?t=EDM" data-k="EDM" data-q="oilers edm pacific edmonton" data-r="1,496|605|1979-80|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/edm.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Oilers</b></a></li><li style="--w:75px;--f:27.0;--h:85%;--c:#a3abae;--i:#0c1207;--d:#0e0e0e"><a class="bk" href="/nhl/team?t=LAK" data-k="LAK" data-q="kings lak pacific los angeles la" data-r="1,497|582|1979-80|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/la.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Kings</b></a></li><li style="--w:67px;--f:26.8;--h:88%;--c:#010101;--i:#fbf4e4;--d:#007588"><a class="bk" href="/nhl/team?t=SJS" data-k="SJS" data-q="sharks sjs pacific san jose" data-r="1,077|445|1991-92|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/sj.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Sharks</b></a></li><li style="--w:52px;--f:20.8;--h:86%;--c:#000a1f;--i:#fbf4e4;--d:#33a1b8"><a class="bk" href="/nhl/team?t=SEA" data-k="SEA" data-q="kraken sea pacific seattle" data-r="152|70|2021-22|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/sea.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Kraken</b></a></li><li style="--w:75px;--f:27.0;--h:86%;--c:#001427;--i:#fbf4e4;--d:#404d73"><a class="bk" href="/nhl/team?t=VAN" data-k="VAN" data-q="canucks van pacific vancouver" data-r="1,514|586|1979-80|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/van.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Canucks</b></a></li><li style="--w:54px;--f:21.9;--h:89%;--c:#c89957;--i:#0c1207;--d:#010100"><a class="bk" href="/nhl/team?t=VGK" data-k="VGK" data-q="golden knights vgk pacific vegas" data-r="297|114|2017-18|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/vgk.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Golden Knights</b></a></li></ul><h2>Pacific</h2></section>
+      <section class="bay" data-n="1" data-g="Gone from the league"><ul><li style="--w:74px;--f:27.0;--h:92%;--c:#9e4b11;--i:#fbf4e4;--d:#7a0022"><a class="bk" href="/nhl/team?t=ARI" data-k="ARI" data-q="coyotes ari gone from the league arizona phoenix" data-r="1,454|629|1979-80|2023-24"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nhl/500/ari.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Coyotes</b></a></li></ul><h2>Gone from the league</h2></section>
+    </div>
+    <div class="br-none" id="team-none" hidden><b>No book by that name</b><p>Try a shorter piece of it, or a code like BOS.</p></div>
   </main>
 
-  <footer class="site-footer">
-    <p>EBK · NHL data from the NHL stats API, 2000 to 2026</p>
-    <p class="legal-links"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Not affiliated with any league.</p>
+  <footer class="foot">
+    <span class="foot-ball" aria-hidden="true"></span>
+    <div class="foot-in">
+      <p class="foot-mark"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span><span>Elite Ball Knowledge</span></p>
+      <nav aria-label="Everything else"><a href="/slate/">Daily Slate</a><a href="/mystery/">Mystery Player</a><a href="/rate/">Ball Knowledge Rating</a><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <p>Stats come from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD and FPL. EBK is not affiliated with any league, and logos and trademarks belong to their owners.</p>
+      <!-- the visitor's own motion choice (EBKMotion.set in ebk-loader.js); wired in home.js -->
+      <p class="motion-pick" data-motion-pick hidden><span id="motion-pick-l">Animations</span>
+        <span class="mp-opts" role="group" aria-labelledby="motion-pick-l"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button><button type="button" data-v="auto" title="Follow this device's reduce-motion setting">Auto</button></span></p>
+    </div>
   </footer>
-  <script src="/js/nhl-teams.js?v=r1"></script>
-  <script>
-    (function () {
-      var grid = document.getElementById("team-grid");
-      if (!grid || !window.NHL) return;
-      var tiles = [];
-      NHL.franchises.slice().sort(function (a, b) { return a.name.localeCompare(b.name); })
-        .forEach(function (f) {
-          var a = document.createElement("a");
-          a.className = "hub-team";
-          a.href = "/nhl/team?t=" + encodeURIComponent(f.key);
-          a.setAttribute("data-q", (f.name + " " + f.key).toLowerCase());
-          a.innerHTML = '<span class="hub-coin"><img src="' + NHL.logo(f.key) + '" alt="" loading="lazy" width="44" height="44" /></span>' +
-                        '<span class="hub-team-n">' + f.name + "</span>";
-          var img = a.querySelector("img");
-          img.addEventListener("load", function () { img.classList.add("ld"); });
-          img.addEventListener("error", function () { img.replaceWith(Object.assign(document.createElement("b"), { textContent: String(f.key).slice(0, 3).toUpperCase() })); });
-          grid.appendChild(a);
-          tiles.push(a);
-        });
-      var count = document.getElementById("team-count");
-      if (count && window.EBKKit) EBKKit.seg(count, String(tiles.length), tiles.length + " teams");
-      var q = document.getElementById("team-q"), shown = document.getElementById("team-shown"), none = document.getElementById("team-none");
-      if (shown) shown.textContent = tiles.length;
-      // phones: the example names do not fit, so keep the placeholder short
-      if (q && window.matchMedia && matchMedia("(max-width: 560px)").matches) q.placeholder = q.getAttribute("data-ph-short");
-      if (q) q.addEventListener("input", function () {
-        var v = q.value.trim().toLowerCase(), n = 0;
-        tiles.forEach(function (t) { var hit = !v || t.getAttribute("data-q").indexOf(v) !== -1; t.hidden = !hit; if (hit) n++; });
-        if (shown) shown.textContent = n;
-        if (none) none.hidden = n > 0;
-      });
-      if (window.EBKKit) EBKKit.calm(".hub-hero");
-    })();
-  </script>
+
+  <script src="/js/catalog.js?v=r1"></script>
   <script src="/js/ebk-ui.js?v=r1"></script>
-  <script src="/js/ebk-sound.js?v=r1"></script>
+  <script src="/js/ebk-daily.js?v=r1"></script>
+  <script src="/js/home.js?v=r3"></script>
+  <script src="/js/fx.js?v=r2"></script>
+  <script src="/js/ebk-sound.js?v=r3"></script>
+  <script src="/js/book-room.js?v=c1"></script>
 </body>
 </html>

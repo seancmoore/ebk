@@ -2,16 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js?v=r1"></script>
-  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
+  <script src="/js/ebk-loader.js?v=r3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0e1c" />
+  <meta name="theme-color" content="#0c0a08" />
   <meta name="description" content="Pick an NFL team to study every player-season, filterable and sortable. EBK." />
-  <title>NFL Teams · EBK</title>
+  <title>NFL Teams | EBK</title>
   <link rel="canonical" href="https://eliteballknowledge.web.app/nfl/teams" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="EBK — Elite Ball Knowledge" />
-  <meta property="og:title" content="NFL Teams · EBK" />
+  <meta property="og:title" content="NFL Teams | EBK" />
   <meta property="og:description" content="Pick an NFL team to study every player-season, filterable and sortable. EBK." />
   <meta property="og:url" content="https://eliteballknowledge.web.app/nfl/teams" />
   <meta property="og:image" content="https://eliteballknowledge.web.app/img/og.png" />
@@ -19,103 +18,98 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="EBK — Elite Ball Knowledge. Prove it." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="NFL Teams · EBK" />
+  <meta name="twitter:title" content="NFL Teams | EBK" />
   <meta name="twitter:description" content="Pick an NFL team to study every player-season, filterable and sortable. EBK." />
   <meta name="twitter:image" content="https://eliteballknowledge.web.app/img/og.png" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
-  <link rel="preconnect" href="https://static.www.nfl.com" crossorigin />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css?v=r1" />
-  <link rel="stylesheet" href="/css/ebk-kit.css?v=r1" />
-  <script src="/js/ebk-kit.js?v=r1"></script>
-  <link rel="stylesheet" href="/css/home.css?v=r1" />
-  <link rel="stylesheet" href="/css/hub.css?v=r1" />
+  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
+  <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" as="image" href="/img/hub/shelf.webp" />
+  <link rel="stylesheet" href="/css/base.css?v=r2" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=r20" />
+  <link rel="stylesheet" href="/css/looks.css?v=r17" />
+  <link rel="stylesheet" href="/css/surface.css?v=r1" />
+  <link rel="stylesheet" href="/css/study.css?v=c1" />
+  <script src="/js/looks.js?v=r17"></script>
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body data-sport="nfl" class="hub-page k2">
+<body class="home bkroom" data-sport="nfl">
+
   <header class="site-header">
-    <a class="brand" href="/">
-      <span class="wordmark" aria-label="EBK">E<span>B</span>K</span>
+    <a class="brand" href="/" aria-label="EBK, Elite Ball Knowledge">
+      <span class="wordmark" aria-hidden="true">E<span>B</span>K</span>
       <span class="brand-sub">Elite Ball Knowledge</span>
     </a>
-    <a class="header-tag" href="/nfl">← <b>NFL</b></a>
+    <nav class="home-nav" aria-label="Ways to play">
+      <a class="nav-w" href="/slate/">Daily Slate</a>
+      <a class="nav-xw" href="/mystery/">Mystery Player</a>
+      <a class="nav-xw" href="/rate/">Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+    </nav>
+    <a class="nav-act header-cta" href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
   </header>
 
-  <main class="hub">
-    <section class="band band--glow-t hub-top" aria-labelledby="dir-h">
-      <div class="band-in">
-      <div class="k-hero hub-hero">
-      <div class="k-hero-t">
-        <span class="k-kick" data-reveal><img class="league-logo" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500/nfl.png&w=128" alt="" width="22" height="22" onerror="this.remove()" />NFL <i>Team Study</i></span>
-        <h1 id="dir-h" data-reveal style="--i:1">Pick a <em>team</em></h1>
-        <p data-reveal style="--i:2">Every player-season a franchise has posted since 1999, ready to filter and sort.</p>
-      </div>
-      <div class="k-hero-side" data-reveal style="--i:2">
-        <span class="k-ball auto lift float hub-ball" aria-hidden="true"></span>
-        <div class="k-board hub-board" role="group" aria-label="NFL Team Study">
-          <div class="k-cell"><span class="k-lbl">Teams</span><span class="k-led g" id="team-count" data-seg="32" data-seg-label="32 teams"></span></div>
-          <div class="k-cell"><span class="k-lbl">Since</span><span class="k-led w" data-seg="1999" data-seg-label="Data since 1999"></span></div>
-        </div>
-      </div>
-      </div>
-      </div>
-    </section>
+  <div class="menu" id="menu" hidden>
+    <nav class="lane" aria-label="Menu">
+      <span class="lane-ball" aria-hidden="true"></span>
+      <a href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+      <a href="/slate/">Daily Slate</a>
+      <a href="/mystery/">Mystery Player</a>
+      <a href="/rate/">Your Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="lane-arc"><button type="button" class="lane-sign" data-menu-sign>Sign in</button></div>
+  </div>
 
-    <section class="band hub-sec hub-dir" aria-labelledby="teams-h">
-      <div class="band-in">
-      <div class="k-shd"><span class="k-shd-n" data-seg="01" aria-hidden="true"></span><h2 class="k-shd-t" id="teams-h">Teams</h2><span class="k-shd-rail" aria-hidden="true"></span><span class="k-shd-r">A to Z</span></div>
-      <label class="hub-find">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.6-3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-        <input id="team-q" type="search" autocomplete="off" spellcheck="false" placeholder="Find a team: Chiefs, Packers, Bills" data-ph-short="Find a team" aria-label="Filter teams" aria-controls="team-grid" />
-        <span class="k-mled dim" id="team-shown" aria-live="polite">32</span>
-      </label>
-      <div class="hub-teams" id="team-grid"></div>
-      <div class="k-empty hub-none" id="team-none" hidden><span class="k-ball auto"></span><b>No team by that name</b><p>Try a nickname, or a team code like KC.</p></div>
-      </div>
+  <main>
+    <section class="br-top" aria-labelledby="dir-h">
+      <a class="br-back" href="/nfl">NFL</a>
+      <h1 id="dir-h">Which team?</h1>
+      <div class="br-find"><label class="field"><input id="team-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Type a name or a city" aria-label="Find a team" aria-describedby="br-now" aria-controls="team-grid" /></label></div>
+      <p class="br-now" id="br-now" data-idle="32 books. The thicker the book, the more player-seasons in it."><span id="team-count">32</span> books. The thicker the book, the more player-seasons in it.</p>
+      <p class="sr" id="team-shown" aria-live="polite"></p>
     </section>
+    <ul class="found" id="team-found" aria-label="Found" hidden></ul>
+    <div class="shelves" id="team-grid" data-bays="8">
+      <section class="bay" data-n="4" data-g="AFC East"><ul><li style="--w:72px;--f:27.0;--h:90%;--c:#00328c;--i:#fbf4e4;--d:#c5062b"><a class="bk" href="/nfl/team?t=BUF" data-k="BUF" data-q="bills buf afc east buffalo" data-r="1,254|525|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/BUF.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Bills</b></a></li><li style="--w:73px;--f:27.0;--h:87%;--c:#1997a0;--i:#0c1207;--d:#fc510b"><a class="bk" href="/nfl/team?t=MIA" data-k="MIA" data-q="dolphins mia afc east miami" data-r="1,260|593|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/MIA.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Dolphins</b></a></li><li style="--w:75px;--f:27.0;--h:91%;--c:#001f41;--i:#fbf4e4;--d:#c40328"><a class="bk" href="/nfl/team?t=NE" data-k="NE" data-q="patriots ne afc east new england boston" data-r="1,279|547|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/NE.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Patriots</b></a></li><li style="--w:76px;--f:27.0;--h:86%;--c:#030404;--i:#fbf4e4;--d:#6c716a"><a class="bk" href="/nfl/team?t=NYJ" data-k="NYJ" data-q="jets nyj afc east new york ny" data-r="1,286|611|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/NYJ.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Jets</b></a></li></ul><h2>AFC East</h2></section>
+      <section class="bay" data-n="4" data-g="AFC North"><ul><li style="--w:72px;--f:27.0;--h:88%;--c:#1f0f58;--i:#fbf4e4;--d:#96720a"><a class="bk" href="/nfl/team?t=BAL" data-k="BAL" data-q="ravens bal afc north baltimore" data-r="1,255|495|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/BAL.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Ravens</b></a></li><li style="--w:69px;--f:27.0;--h:84%;--c:#fb4e13;--i:#0c1207;--d:#000000"><a class="bk" href="/nfl/team?t=CIN" data-k="CIN" data-q="bengals cin afc north cincinnati" data-r="1,223|456|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/CIN.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Bengals</b></a></li><li style="--w:77px;--f:27.0;--h:87%;--c:#fe450d;--i:#0c1207;--d:#d1cdc7"><a class="bk" href="/nfl/team?t=CLE" data-k="CLE" data-q="browns cle afc north cleveland" data-r="1,297|659|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/CLE.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Browns</b></a></li><li style="--w:66px;--f:26.4;--h:91%;--c:#a4abae;--i:#0c1207;--d:#00519a"><a class="bk" href="/nfl/team?t=PIT" data-k="PIT" data-q="steelers pit afc north pittsburgh" data-r="1,198|418|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/PIT.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Steelers</b></a></li></ul><h2>AFC North</h2></section>
+      <section class="bay" data-n="4" data-g="AFC South"><ul><li style="--w:62px;--f:24.8;--h:87%;--c:#c90020;--i:#fbf4e4;--d:#021018"><a class="bk" href="/nfl/team?t=HOU" data-k="HOU" data-q="texans hou afc south houston" data-r="1,164|540|2002|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/HOU.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Texans</b></a></li><li style="--w:77px;--f:27.0;--h:91%;--c:#013369;--i:#fbf4e4;--d:#7a96b4"><a class="bk" href="/nfl/team?t=IND" data-k="IND" data-q="colts ind afc south indianapolis" data-r="1,292|588|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/IND.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Colts</b></a></li><li style="--w:78px;--f:27.0;--h:84%;--c:#030303;--i:#fbf4e4;--d:#cd9a28"><a class="bk" href="/nfl/team?t=JAX" data-k="JAX" data-q="jaguars jax afc south jacksonville" data-r="1,302|628|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/JAX.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Jaguars</b></a></li><li style="--w:75px;--f:27.0;--h:88%;--c:#4294d1;--i:#0c1207;--d:#db0404"><a class="bk" href="/nfl/team?t=TEN" data-k="TEN" data-q="titans ten afc south tennessee nashville" data-r="1,274|568|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/TEN.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Titans</b></a></li></ul><h2>AFC South</h2></section>
+      <section class="bay" data-n="4" data-g="AFC West"><ul><li style="--w:70px;--f:27.0;--h:84%;--c:#072040;--i:#fbf4e4;--d:#fd4c01"><a class="bk" href="/nfl/team?t=DEN" data-k="DEN" data-q="broncos den afc west denver" data-r="1,236|556|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/DEN.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Broncos</b></a></li><li style="--w:69px;--f:27.0;--h:86%;--c:#c5152f;--i:#fbf4e4;--d:#060505"><a class="bk" href="/nfl/team?t=KC" data-k="KC" data-q="chiefs kc afc west kansas city" data-r="1,228|504|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/KC.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Chiefs</b></a></li><li style="--w:72px;--f:27.0;--h:91%;--c:#080807;--i:#fbf4e4;--d:#cbcaca"><a class="bk" href="/nfl/team?t=LV" data-k="LV" data-q="raiders lv afc west las vegas oakland" data-r="1,254|606|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/LV.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Raiders</b></a></li><li style="--w:70px;--f:27.0;--h:86%;--c:#fec20b;--i:#0c1207;--d:#037fcb"><a class="bk" href="/nfl/team?t=LAC" data-k="LAC" data-q="chargers lac afc west los angeles la san diego" data-r="1,232|503|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/LAC.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Chargers</b></a></li></ul><h2>AFC West</h2></section>
+      <section class="bay" data-n="4" data-g="NFC East"><ul><li style="--w:71px;--f:27.0;--h:84%;--c:#001f42;--i:#fbf4e4;--d:#3d5670"><a class="bk" href="/nfl/team?t=DAL" data-k="DAL" data-q="cowboys dal nfc east dallas" data-r="1,241|527|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/DAL.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Cowboys</b></a></li><li style="--w:76px;--f:27.0;--h:92%;--c:#a4122a;--i:#fbf4e4;--d:#ce707f"><a class="bk" href="/nfl/team?t=NYG" data-k="NYG" data-q="giants nyg nfc east new york ny" data-r="1,288|598|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/NYG.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Giants</b></a></li><li style="--w:70px;--f:27.0;--h:85%;--c:#b2b2b2;--i:#0c1207;--d:#3b3b3b"><a class="bk" href="/nfl/team?t=PHI" data-k="PHI" data-q="eagles phi nfc east philadelphia philly" data-r="1,236|513|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/PHI.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Eagles</b></a></li><li style="--w:76px;--f:26.7;--h:89%;--c:#581214;--i:#fbf4e4;--d:#fcb511"><a class="bk" href="/nfl/team?t=WAS" data-k="WAS" data-q="commanders was nfc east washington redskins" data-r="1,282|597|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/WAS.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Commanders</b></a></li></ul><h2>NFC East</h2></section>
+      <section class="bay" data-n="4" data-g="NFC North"><ul><li style="--w:72px;--f:27.0;--h:84%;--c:#081429;--i:#fbf4e4;--d:#e64000"><a class="bk" href="/nfl/team?t=CHI" data-k="CHI" data-q="bears chi nfc north chicago" data-r="1,253|554|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/CHI.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Bears</b></a></li><li style="--w:82px;--f:27.0;--h:90%;--c:#00639b;--i:#fbf4e4;--d:#9ac9e2"><a class="bk" href="/nfl/team?t=DET" data-k="DET" data-q="lions det nfc north detroit" data-r="1,338|637|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/DET.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Lions</b></a></li><li style="--w:74px;--f:27.0;--h:87%;--c:#203732;--i:#fbf4e4;--d:#ebab14"><a class="bk" href="/nfl/team?t=GB" data-k="GB" data-q="packers gb nfc north green bay" data-r="1,267|485|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/GB.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Packers</b></a></li><li style="--w:67px;--f:26.8;--h:91%;--c:#9c83b6;--i:#0c1207;--d:#4d2381"><a class="bk" href="/nfl/team?t=MIN" data-k="MIN" data-q="vikings min nfc north minnesota" data-r="1,205|486|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/MIN.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Vikings</b></a></li></ul><h2>NFC North</h2></section>
+      <section class="bay" data-n="4" data-g="NFC South"><ul><li style="--w:67px;--f:26.8;--h:85%;--c:#030101;--i:#fbf4e4;--d:#afb3b5"><a class="bk" href="/nfl/team?t=ATL" data-k="ATL" data-q="falcons atl nfc south atlanta" data-r="1,208|529|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/ATL.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Falcons</b></a></li><li style="--w:73px;--f:27.0;--h:92%;--c:#000001;--i:#fbf4e4;--d:#0085cf"><a class="bk" href="/nfl/team?t=CAR" data-k="CAR" data-q="panthers car nfc south carolina charlotte" data-r="1,264|566|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/CAR.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Panthers</b></a></li><li style="--w:77px;--f:27.0;--h:92%;--c:#d2bb8c;--i:#0c1207;--d:#040403"><a class="bk" href="/nfl/team?t=NO" data-k="NO" data-q="saints no nfc south new orleans" data-r="1,292|559|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/NO.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Saints</b></a></li><li style="--w:73px;--f:26.7;--h:85%;--c:#a61830;--i:#fbf4e4;--d:#3e0810"><a class="bk" href="/nfl/team?t=TB" data-k="TB" data-q="buccaneers tb nfc south tampa bay bucs" data-r="1,261|511|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/TB.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Buccaneers</b></a></li></ul><h2>NFC South</h2></section>
+      <section class="bay" data-n="4" data-g="NFC West"><ul><li style="--w:73px;--f:27.0;--h:92%;--c:#98233f;--i:#fbf4e4;--d:#020101"><a class="bk" href="/nfl/team?t=ARI" data-k="ARI" data-q="cardinals ari nfc west arizona phoenix" data-r="1,259|554|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/ARI.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Cardinals</b></a></li><li style="--w:69px;--f:27.0;--h:92%;--c:#000616;--i:#fbf4e4;--d:#fcd200"><a class="bk" href="/nfl/team?t=LAR" data-k="LAR" data-q="rams lar nfc west los angeles la st louis" data-r="1,224|519|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/LAR.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Rams</b></a></li><li style="--w:74px;--f:27.0;--h:85%;--c:#aa0000;--i:#fbf4e4;--d:#020202"><a class="bk" href="/nfl/team?t=SF" data-k="SF" data-q="49ers sf nfc west san francisco niners" data-r="1,270|552|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/SF.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>49ers</b></a></li><li style="--w:70px;--f:27.0;--h:86%;--c:#017433;--i:#fbf4e4;--d:#68a285"><a class="bk" href="/nfl/team?t=SEA" data-k="SEA" data-q="seahawks sea nfc west seattle" data-r="1,232|508|1999|2025"><img src="https://static.www.nfl.com/league/api/clubs/logos/SEA.png" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Seahawks</b></a></li></ul><h2>NFC West</h2></section>
+    </div>
+    <div class="br-none" id="team-none" hidden><b>No book by that name</b><p>Try a shorter piece of it, or a code like BUF.</p></div>
   </main>
 
-  <footer class="site-footer">
-    <p>EBK · NFL data from <a href="https://github.com/nflverse/nflverse-data">nflverse</a>, 1999 to 2025</p>
-    <p class="legal-links"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Not affiliated with any league.</p>
+  <footer class="foot">
+    <span class="foot-ball" aria-hidden="true"></span>
+    <div class="foot-in">
+      <p class="foot-mark"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span><span>Elite Ball Knowledge</span></p>
+      <nav aria-label="Everything else"><a href="/slate/">Daily Slate</a><a href="/mystery/">Mystery Player</a><a href="/rate/">Ball Knowledge Rating</a><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <p>Stats come from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD and FPL. EBK is not affiliated with any league, and logos and trademarks belong to their owners.</p>
+      <!-- the visitor's own motion choice (EBKMotion.set in ebk-loader.js); wired in home.js -->
+      <p class="motion-pick" data-motion-pick hidden><span id="motion-pick-l">Animations</span>
+        <span class="mp-opts" role="group" aria-labelledby="motion-pick-l"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button><button type="button" data-v="auto" title="Follow this device's reduce-motion setting">Auto</button></span></p>
+    </div>
   </footer>
-  <script src="/js/teams.js?v=r1"></script>
-  <script>
-    (function () {
-      var grid = document.getElementById("team-grid");
-      if (!grid || !window.NFL) return;
-      var tiles = [];
-      NFL.franchises.slice().sort(function (a, b) { return a.name.localeCompare(b.name); })
-        .forEach(function (f) {
-          var a = document.createElement("a");
-          a.className = "hub-team";
-          a.href = "/nfl/team?t=" + encodeURIComponent(f.key);
-          a.setAttribute("data-q", (f.name + " " + f.key).toLowerCase());
-          a.innerHTML = '<span class="hub-coin"><img src="' + NFL.logo(f.key) + '" alt="" loading="lazy" width="44" height="44" /></span>' +
-                        '<span class="hub-team-n">' + f.name + "</span>";
-          var img = a.querySelector("img");
-          img.addEventListener("load", function () { img.classList.add("ld"); });
-          img.addEventListener("error", function () { img.replaceWith(Object.assign(document.createElement("b"), { textContent: String(f.key).slice(0, 3).toUpperCase() })); });
-          grid.appendChild(a);
-          tiles.push(a);
-        });
-      var count = document.getElementById("team-count");
-      if (count && window.EBKKit) EBKKit.seg(count, String(tiles.length), tiles.length + " teams");
-      var q = document.getElementById("team-q"), shown = document.getElementById("team-shown"), none = document.getElementById("team-none");
-      if (shown) shown.textContent = tiles.length;
-      // phones: the example names do not fit, so keep the placeholder short
-      if (q && window.matchMedia && matchMedia("(max-width: 560px)").matches) q.placeholder = q.getAttribute("data-ph-short");
-      if (q) q.addEventListener("input", function () {
-        var v = q.value.trim().toLowerCase(), n = 0;
-        tiles.forEach(function (t) { var hit = !v || t.getAttribute("data-q").indexOf(v) !== -1; t.hidden = !hit; if (hit) n++; });
-        if (shown) shown.textContent = n;
-        if (none) none.hidden = n > 0;
-      });
-      if (window.EBKKit) EBKKit.calm(".hub-hero");
-    })();
-  </script>
+
+  <script src="/js/catalog.js?v=r1"></script>
   <script src="/js/ebk-ui.js?v=r1"></script>
-  <script src="/js/ebk-sound.js?v=r1"></script>
+  <script src="/js/ebk-daily.js?v=r1"></script>
+  <script src="/js/home.js?v=r3"></script>
+  <script src="/js/fx.js?v=r2"></script>
+  <script src="/js/ebk-sound.js?v=r3"></script>
+  <script src="/js/book-room.js?v=c1"></script>
 </body>
 </html>

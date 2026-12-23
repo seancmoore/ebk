@@ -2,16 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js?v=r1"></script>
-  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
+  <script src="/js/ebk-loader.js?v=r3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0e1c" />
+  <meta name="theme-color" content="#0c0a08" />
   <meta name="description" content="NHL team study — browse, filter and sort every player-season for a team." />
-  <title>NHL Team Study · EBK</title>
+  <title>NHL Team Study | EBK</title>
   <link rel="canonical" href="https://eliteballknowledge.web.app/nhl/team" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="EBK — Elite Ball Knowledge" />
-  <meta property="og:title" content="NHL Team Study · EBK" />
+  <meta property="og:title" content="NHL Team Study | EBK" />
   <meta property="og:description" content="NHL team study — browse, filter and sort every player-season for a team." />
   <meta property="og:url" content="https://eliteballknowledge.web.app/nhl/team" />
   <meta property="og:image" content="https://eliteballknowledge.web.app/img/og.png" />
@@ -19,66 +18,105 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="EBK — Elite Ball Knowledge. Prove it." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="NHL Team Study · EBK" />
+  <meta name="twitter:title" content="NHL Team Study | EBK" />
   <meta name="twitter:description" content="NHL team study — browse, filter and sort every player-season for a team." />
   <meta name="twitter:image" content="https://eliteballknowledge.web.app/img/og.png" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
-  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css?v=r1" />
-  <link rel="stylesheet" href="/css/ebk-kit.css?v=r1" />
-  <script src="/js/ebk-kit.js?v=r1"></script>
-  <link rel="stylesheet" href="/css/home.css?v=r1" />
-  <link rel="stylesheet" href="/css/team.css?v=r1" />
+  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
+  <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" as="image" href="/img/home/table-wide.webp" media="(min-width: 761px)" />
+  <link rel="preload" as="image" href="/img/hub/cover.webp" />
+  <link rel="stylesheet" href="/css/base.css?v=r2" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=r20" />
+  <link rel="stylesheet" href="/css/looks.css?v=r17" />
+  <link rel="stylesheet" href="/css/surface.css?v=r1" />
+  <link rel="stylesheet" href="/css/study.css?v=c1" />
+  <script src="/js/looks.js?v=r17"></script>
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body data-sport="nhl" class="k2">
+<body class="home bkroom desk" data-sport="nhl">
+
   <header class="site-header">
-    <a class="brand" href="/">
-      <span class="wordmark" aria-label="EBK">E<span>B</span>K</span>
+    <a class="brand" href="/" aria-label="EBK, Elite Ball Knowledge">
+      <span class="wordmark" aria-hidden="true">E<span>B</span>K</span>
       <span class="brand-sub">Elite Ball Knowledge</span>
     </a>
-    <a class="k-back ts-back" href="/nhl/teams">&larr; <b>NHL</b> <span>teams</span></a>
+    <nav class="home-nav" aria-label="Ways to play">
+      <a class="nav-w" href="/slate/">Daily Slate</a>
+      <a class="nav-xw" href="/mystery/">Mystery Player</a>
+      <a class="nav-xw" href="/rate/">Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+    </nav>
+    <a class="nav-act header-cta" href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
   </header>
 
-  <main class="k-wrap ts-main">
-    <p id="loading" class="ts-loading" role="status" aria-live="polite">Loading…</p>
+  <div class="menu" id="menu" hidden>
+    <nav class="lane" aria-label="Menu">
+      <span class="lane-ball" aria-hidden="true"></span>
+      <a href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+      <a href="/slate/">Daily Slate</a>
+      <a href="/mystery/">Mystery Player</a>
+      <a href="/rate/">Your Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="lane-arc"><button type="button" class="lane-sign" data-menu-sign>Sign in</button></div>
+  </div>
 
-    <div id="content" hidden>
-      <section class="k-card panel ts-hero" id="team-head"></section>
-
-      <div class="k-card deep ts-bar">
-        <div class="ts-f ts-pos">
-          <span class="ts-l" id="pos-l">Position</span>
-          <div class="k-chips chip-row2" id="pos-chips" role="group" aria-labelledby="pos-l"></div>
-        </div>
-        <div class="ts-f ts-yrs">
-          <span class="ts-l">Seasons</span>
-          <span class="field"><select id="from" aria-label="From season"></select><i aria-hidden="true">to</i><select id="to" aria-label="To season"></select></span>
-        </div>
-        <label class="ts-f ts-q">
-          <span class="ts-l">Search</span>
-          <input class="search" id="search" type="search" placeholder="Search player…"
-                 autocomplete="off" autocapitalize="off" spellcheck="false" />
-        </label>
-      </div>
-
-      <div class="k-shd ts-head">
-        <span class="k-shd-n" data-seg="01" aria-hidden="true"></span>
-        <h2 class="k-shd-t">Player-seasons</h2>
-        <span class="k-shd-rail" aria-hidden="true"></span>
-        <span class="ts-hint">Tap a column to sort</span>
-        <span class="k-mled count" id="count" role="status"></span>
-      </div>
-      <div class="table-wrap k-tbl-wrap">
-        <table class="tbl k-table"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
-      </div>
-    </div>
+  <script type="application/json" id="shelf">{"g":[["Atlantic",["BOS","BUF","DET","FLA","MTL","OTT","TBL","TOR"]],["Metropolitan",["CAR","CBJ","NJD","NYI","NYR","PHI","PIT","WSH"]],["Central",["CHI","COL","DAL","MIN","NSH","STL","UTA","WPG"]],["Pacific",["ANA","CGY","EDM","LAK","SJS","SEA","VAN","VGK"]],["Gone from the league",["ARI"]]],"t":{"BOS":["211e1f","fbf4e4","fcb612","211e1f",1578,26.4],"BUF":["002a8a","fbf4e4","fcbb02","002a8a",1485,26.4],"DET":["c70320","fbf4e4","f38896","c70320",1445,26.4],"FLA":["c99957","0c1207","031941","785c34",1023,26.4],"MTL":["c30e2d","fbf4e4","000a5a","c30e2d",1484,26.4],"OTT":["c70524","fbf4e4","c79953","c70524",1104,26.4],"TBL":["001a5c","fbf4e4","","001a5c",1053,26.4],"TOR":["001a5c","fbf4e4","b2b6ca","001a5c",1538,24.2],"CAR":["c70422","fbf4e4","010101","c70422",1450,26.4],"CBJ":["01133d","fbf4e4","e80326","01133d",863,27],"NJD":["cb0000","fbf4e4","030303","c10000",1508,26.4],"NYI":["02428c","fbf4e4","fd6812","02428c",1519,26.4],"NYR":["054b99","fbf4e4","e4192e","054b99",1484,26.4],"PHI":["000000","fbf4e4","f13f00","000000",1509,26.4],"PIT":["fdb900","0c1207","020201","7b5a00",1532,26.4],"WSH":["031d41","fbf4e4","c70f2d","031d41",1506,26.4],"CHI":["e28b00","0c1207","211d1f","875300",1483,26.4],"COL":["a01d2d","fbf4e4","005b93","a01d2d",1541,26.4],"DAL":["211f1f","fbf4e4","018035","211f1f",1485,26.4],"MIN":["01412b","fbf4e4","cb122b","01412b",807,26.4],"NSH":["012962","fbf4e4","9d8341","012962",872,26.4],"STL":["0265a7","fbf4e4","a19f57","0265a7",1446,26.4],"UTA":["030606","fbf4e4","7cb5e4","030606",57,26.4],"WPG":["001841","fbf4e4","a1adb1","001841",844,26.4],"ANA":["211e1f","fbf4e4","c79856","211e1f",1035,26.4],"CGY":["c70524","fbf4e4","fec53a","c70524",1514,26.4],"EDM":["001156","fbf4e4","4d5b8a","001156",1496,26.4],"LAK":["a3abae","0c1207","0e0e0e","5d6163",1497,26.4],"SJS":["010101","fbf4e4","007588","010101",1077,26.4],"SEA":["000a1f","fbf4e4","33a1b8","000a1f",152,26.4],"VAN":["001427","fbf4e4","404d73","001427",1514,26.4],"VGK":["c89957","0c1207","010100","785c34",297,27],"ARI":["9e4b11","fbf4e4","7a0022","9e4b11",1454,26.4]}}</script>
+  <main>
+    <section class="bo">
+      <a class="br-back" href="/nhl/teams">All NHL teams</a>
+      <article class="book is-shut" id="book">
+        <header class="pg-id" id="team-head" hidden><img data-logo alt="" width="96" height="96" hidden><h1 data-name>NHL team</h1><p id="sum"></p></header>
+        <section class="pg-years" aria-labelledby="years-h"><h2 id="years-h">Season by season</h2><p id="years-say" class="say"></p><div class="bars" id="bars" aria-hidden="true"></div></section>
+        <section class="pg-tab" id="content" aria-label="Player-seasons" hidden>
+          <div class="tabs" id="pos-chips" role="group" aria-label="Position"></div>
+          <div class="tools">
+            <span class="yrs"><label for="from">Seasons</label><select id="from" aria-label="From season"></select><label for="to">to</label><select id="to" aria-label="To season"></select></span>
+            <input class="find" id="search" type="search" placeholder="Find a player" aria-label="Find a player" autocomplete="off" autocapitalize="off" spellcheck="false" />
+            <span class="cnt"><span id="count" role="status"></span><button type="button" id="clear" hidden>Show all</button></span>
+          </div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Player-seasons table"><div class="hl" id="hl" aria-hidden="true"></div><table class="tbl"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+        </section>
+        <section class="pg-tops" id="tops" aria-labelledby="tops-h" hidden><h2 id="tops-h">Best in these pages</h2><ol id="top-list"></ol></section>
+        <div class="leaf" id="leaf" aria-hidden="true"></div>
+        <div class="lid" id="lid"><img data-logo alt="" width="120" height="120" hidden><b data-name></b><p id="loading" role="status" aria-live="polite">Getting the pages</p></div>
+      </article>
+    </section>
+    <section class="bo-shelf" id="shelf-sec" aria-labelledby="near-h" hidden>
+      <div class="bay"><ul id="near"></ul><h2 id="near-h"></h2></div>
+      <p class="bo-on"><a class="btn-second" href="/nhl">Play the NHL games</a></p>
+    </section>
   </main>
 
+  <footer class="foot">
+    <span class="foot-ball" aria-hidden="true"></span>
+    <div class="foot-in">
+      <p class="foot-mark"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span><span>Elite Ball Knowledge</span></p>
+      <nav aria-label="Everything else"><a href="/slate/">Daily Slate</a><a href="/mystery/">Mystery Player</a><a href="/rate/">Ball Knowledge Rating</a><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <p>Stats come from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD and FPL. EBK is not affiliated with any league, and logos and trademarks belong to their owners.</p>
+      <!-- the visitor's own motion choice (EBKMotion.set in ebk-loader.js); wired in home.js -->
+      <p class="motion-pick" data-motion-pick hidden><span id="motion-pick-l">Animations</span>
+        <span class="mp-opts" role="group" aria-labelledby="motion-pick-l"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button><button type="button" data-v="auto" title="Follow this device's reduce-motion setting">Auto</button></span></p>
+    </div>
+  </footer>
+
+  <script src="/js/catalog.js?v=r1"></script>
+  <script src="/js/ebk-ui.js?v=r1"></script>
+  <script src="/js/ebk-daily.js?v=r1"></script>
   <script src="/js/nhl-teams.js?v=r1"></script>
-  <script src="/js/team.js?v=r1"></script>
-  <script src="/js/ebk-sound.js?v=r1"></script>
+  <script src="/js/home.js?v=r3"></script>
+  <script src="/js/fx.js?v=r2"></script>
+  <script src="/js/ebk-sound.js?v=r3"></script>
+  <script src="/js/team.js?v=c1"></script>
 </body>
 </html>

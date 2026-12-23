@@ -1,0 +1,136 @@
+/* ============================================================
+   EBK · the sport hubs. The ground (.hg), its wall with the teams (.hw), the concourse (.hc), lights out (.foot).
+   The paint and the links' places come from /js/hub.js; type and buttons from looks.css.
+   ============================================================ */
+body.hub2 { --cream: #f3ead6; --ink: #0c1613; --gut: clamp(20px, 3.4vw, 56px); --in: var(--gut); margin: 0; overflow-x: hidden; background: #0c0f0d; color: var(--cream); }
+.hub2 [hidden] { display: none !important; }
+
+/* ---------- the ground ---------- */
+.hg { position: relative; height: calc(100svh - 150px); min-height: 520px; overflow: hidden; background: var(--hg-ground); isolation: isolate; }
+.hg-floor { position: absolute !important; inset: 0; z-index: -2; background: var(--hg-ground) var(--hg-still) 50% 50% / auto 135% no-repeat !important; }
+@media (max-aspect-ratio: 16/10) { .hg-floor { background-size: var(--hg-w) auto !important; } }
+.hg > canvas { position: absolute; left: 0; top: 0; pointer-events: none; } .hg-paint { transform-origin: 0 0; z-index: -1; } .hg-fx { width: 100%; height: 100%; z-index: 0; }
+.hg.is-live .hg-turf { visibility: hidden; } .hg .floor-cv { opacity: 0 !important; transition: none !important; } .hg.is-live .floor-cv { opacity: 1 !important; }
+.hg::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 130px; pointer-events: none; background: linear-gradient(rgba(6, 8, 7, .74), rgba(6, 8, 7, .5) 55%, transparent); }
+.hg h1, .hg nav a { position: absolute; margin: 0; color: transparent; overflow: hidden; font-size: 20px; line-height: 1.2; white-space: nowrap; user-select: none; }
+.hg h1 { pointer-events: none; } .hg nav a { z-index: 2; min-height: 44px; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; } .hg nav a span { display: block; }
+.hg:not(.is-laid) nav { visibility: hidden; }
+.hg nav a:focus-visible { outline: 4px solid #fff; outline-offset: -2px; box-shadow: inset 0 0 0 5px #0c1613; }
+.hg .hg-lead { position: absolute; z-index: 1; left: var(--gut); bottom: 18px; margin: 0; max-width: 24em; font-size: 18px; line-height: 1.35; }
+.hg::after { content: ""; position: absolute; inset: 0; z-index: 3; background: var(--hg-ground); opacity: 0; pointer-events: none; } html.motion-on .hg::after { transition: opacity .2s linear; } .hg.is-gone::after { opacity: 1; }
+html.motion-on .hg.is-going:not(.is-live) :is(.hg-floor, .hg-paint) { transition: scale .64s cubic-bezier(.5, 0, .8, .4); transform-origin: var(--ox) var(--oy); } html.motion-on .hg.is-going:not(.is-live) .hg-floor { scale: 1.7; }
+.hg.is-going .hg-fx { opacity: 0; transition: opacity .15s linear .2s; }
+.hub2[data-sport="nfl"] .hg { --hg-ground: #1c3d17; --hg-still: url("/img/hub/nfl-wide.webp"); }
+.hub2[data-sport="nba"] .hg { --hg-ground: #3b210d; --hg-still: url("/img/hub/nba-wide.webp"); }
+.hub2[data-sport="mlb"] .hg { --hg-ground: #3c5a22; --hg-still: url("/img/hub/mlb-wide.webp"); }
+.hub2[data-sport="nhl"] .hg { --hg-ground: #c3d6de; --hg-still: url("/img/hub/nhl-wide.webp"); }
+.hub2[data-sport="cfb"] .hg { --hg-ground: #5d6a1c; --hg-still: url("/img/hub/cfb-wide.webp"); }
+.hub2[data-sport="soccer"] .hg { --hg-ground: #16401a; --hg-still: url("/img/hub/soccer-wide.webp"); }
+/* the still is 1.35 views tall (16:9), the way /js/hub.js widens the view on a box that is not wide enough */
+.hg { --hg-w: 150%; }
+@media (max-aspect-ratio: 17/20) {
+  .hub2[data-sport="nfl"] .hg { --hg-still: url("/img/hub/nfl-tall.webp"); }
+  .hub2[data-sport="nba"] .hg { --hg-still: url("/img/hub/nba-tall.webp"); }
+  .hub2[data-sport="mlb"] .hg { --hg-still: url("/img/hub/mlb-tall.webp"); }
+  .hub2[data-sport="nhl"] .hg { --hg-still: url("/img/hub/nhl-tall.webp"); }
+  .hub2[data-sport="cfb"] .hg { --hg-still: url("/img/hub/cfb-tall.webp"); }
+  .hub2[data-sport="soccer"] .hg { --hg-still: url("/img/hub/soccer-tall.webp"); }
+}
+.hg-turf { z-index: -2 !important; } .hg.is-live .hg-paint:not(.hg-turf) { visibility: var(--hg-keep, hidden); } .hub2[data-sport="soccer"] .hg { --hg-keep: visible; }
+@keyframes sheet { 0% { translate: 0 0; } 25% { translate: 0 -5px; } 55% { translate: 0 3px; } 100% { translate: 0 0; } } html.motion-on .hg.is-hit .hg-paint { animation: sheet .4s ease-out; }
+
+/* ---------- the near edge: today's grid, then the teams, each league on its own thing ---------- */
+.hw { position: relative; z-index: 1; font-family: var(--font-text); background: var(--hw-bg, #12201a); color: var(--hw-ink, var(--cream)); }
+.hw-edge { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px 40px; min-height: 150px; padding: 18px var(--gut); }
+.hw-lead { margin: 0; } .hw-lead b { display: block; font: 400 clamp(26px, 2.7vw, 42px)/1.05 var(--font-display); letter-spacing: -.01em; } .hw-lead span { display: block; margin-top: 8px; font-size: 19px; line-height: 1.3; }
+.hw-lead .sq { display: inline-grid; grid-template-columns: repeat(3, 13px); gap: 3px; margin-right: 14px; vertical-align: -14px; } .hw-lead .sq i { width: 13px; height: 13px; border: 2px solid currentColor; } .hw-lead .sq i.on { background: #17a869; }
+.hw-teams { padding: 58px var(--gut) 74px; } .hw-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 6px 34px; margin-bottom: 36px; }
+.hw-head h2, .hc h2 { margin: 0; font: 400 clamp(34px, 4.2vw, 64px)/1 var(--font-display); letter-spacing: -.015em; text-transform: none; color: inherit; } .hw-head p { margin: 0; font-size: 19px; line-height: 1.35; }
+.grps ul { list-style: none; margin: 0; padding: 0; } .grp h3 { margin: 0; font: 400 24px/1.1 var(--font-display); letter-spacing: -.005em; text-transform: none; color: inherit; }
+.grps a { position: relative; display: block; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; } .grps img { display: block; object-fit: contain; } .grps a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 7px #0c1613; }
+
+/* NFL: the white border of the field, then the padded wall behind the bench. A pad per division */
+.hub2[data-sport="nfl"] .hw { --hw-bg: linear-gradient(#0d1a12, #14251b 40%, #0b130e); }
+.hub2[data-sport="nfl"] .hw-edge { background: #e2dfd2 url("/img/hub/chalk.webp") 0 0 / 460px; color: #0c1613; box-shadow: 0 16px 26px rgba(0, 0, 0, .5); z-index: 1; }
+.hub2[data-sport="nfl"] .grps { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); margin: 0 calc(var(--gut) * -.6); }
+.hub2[data-sport="nfl"] .grp { padding: 74px 4% 66px; background: url("/img/hub/pad.webp") 50% 50% / 112% 100% no-repeat; } .hub2[data-sport="nfl"] .grp h3 { text-align: center; font-size: clamp(17px, 1.35vw, 22px); margin: 0 0 6px; }
+.hub2[data-sport="nfl"] .grp a { display: grid; justify-items: center; gap: 2px; padding: 8px 2px; font-size: 16px; font-weight: 600; } .hub2[data-sport="nfl"] .grp img { width: 66%; height: 74px; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
+html.motion-on .hub2[data-sport="nfl"] .grp img { transition: transform .3s cubic-bezier(.3, 1.9, .5, 1); } .hub2[data-sport="nfl"] .grp a:is(:hover, :focus-visible) img { transform: scale(1.16); } .hub2[data-sport="nfl"] .grp a:active img { transform: scale(.92, .86); }
+
+/* NHL: the ice goes on under you. A blue line, and every team is a puck lying on it */
+.hub2[data-sport="nhl"] .hw { --hw-ink: #0c2238; --hw-bg: #c9dbe4 url("/img/hub/ice.webp") 50% 0 / 1600px; }
+.hub2[data-sport="nhl"] .hw-edge { border-bottom: 34px solid #2a57a0; min-height: 184px; background: linear-gradient(#c3d6de, rgba(195, 214, 222, 0)); }
+.hub2[data-sport="nhl"] .hw-edge::after { content: ""; position: absolute; left: 0; right: 0; bottom: -34px; height: 34px; background: url("/img/home/ice.webp") 30% 20% / 700px; mix-blend-mode: soft-light; }
+.hub2[data-sport="nhl"] .grps { display: grid; gap: 34px; } .hub2[data-sport="nhl"] .grp { display: grid; grid-template-columns: 252px minmax(0, 1fr); align-items: center; } .hub2[data-sport="nhl"] .grp h3 { font-size: clamp(22px, 2vw, 30px); }
+.hub2[data-sport="nhl"] .grp ul { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0 1.4vw; }
+.hub2[data-sport="nhl"] .grp a { text-align: center; font-size: 17px; font-weight: 600; line-height: 1.15; } .hub2[data-sport="nhl"] .grp a::before { content: ""; display: block; aspect-ratio: 1; background: url("/img/hub/puck.webp") 50% / contain no-repeat; filter: drop-shadow(0 12px 9px rgba(12, 34, 56, .38)); }
+.hub2[data-sport="nhl"] .grp img { position: absolute; left: 23%; top: 0; width: 54%; height: auto; aspect-ratio: 1; margin-top: 15%; } .hub2[data-sport="nhl"] .grp span { display: block; margin-top: 4px; }
+html.motion-on .hub2[data-sport="nhl"] .grp a:is(:hover, :focus-visible)::before, html.motion-on .hub2[data-sport="nhl"] .grp a:is(:hover, :focus-visible) img { animation: puck .55s cubic-bezier(.2, .7, .3, 1); } @keyframes puck { 0% { transform: none; } 45% { transform: translateY(-13px) rotate(9deg); } 100% { transform: none; } }
+
+/* NBA: the apron, then the seats along the baseline. A chair per team */
+.hub2[data-sport="nba"] .hw { --hw-ink: #fff4dd; --hw-bg: linear-gradient(rgba(20, 9, 2, .30), rgba(20, 9, 2, .62)), #8a5426 url("/img/hub/wood.webp") 50% 0 / 880px; }
+.hub2[data-sport="nba"] .hw-edge { background: linear-gradient(rgba(10, 50, 34, .90), rgba(8, 40, 27, .93)), url("/img/hub/wood.webp") 50% 0 / 880px; border-bottom: 7px solid #f3ead6; }
+.hub2[data-sport="nba"] .grps { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 6vw; } .hub2[data-sport="nba"] .grp ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 10px; } .hub2[data-sport="nba"] .grp h3 { font-size: clamp(22px, 2vw, 30px); }
+.hub2[data-sport="nba"] .grp a { text-align: center; font-size: 16px; font-weight: 600; line-height: 1.15; } .hub2[data-sport="nba"] .grp a::before { content: ""; display: block; aspect-ratio: 280 / 308; margin: 0 -5%; background: url("/img/hub/chair.webp") 50% / contain no-repeat; filter: brightness(1.5) drop-shadow(0 16px 9px rgba(20, 8, 0, .55)); }
+.hub2[data-sport="nba"] .grp img { position: absolute; left: 34%; top: 0; width: 32%; height: auto; aspect-ratio: 1; margin-top: 11.5%; }
+html.motion-on .hub2[data-sport="nba"] .grp a:is(:hover, :focus-visible)::before, html.motion-on .hub2[data-sport="nba"] .grp a:is(:hover, :focus-visible) img { animation: chair .42s cubic-bezier(.3, .7, .3, 1); } @keyframes chair { 0%, 100% { transform: none; } 40% { transform: translateY(-10px); } 75% { transform: translateY(2px); } }
+
+/* MLB: the warning track, then the hand-worked board in the outfield wall. The hung number is that club's player-seasons */
+.hub2[data-sport="mlb"] .hw { --hw-bg: #14402b url("/img/hub/slat.webp") 50% 0 / cover; }
+.hub2[data-sport="mlb"] .hw-edge { background: #b97f4d url("/img/hub/clay.webp") 0 0 / 640px; color: #160d05; box-shadow: 0 14px 22px rgba(0, 0, 0, .4); z-index: 1; }
+.hub2[data-sport="mlb"] .grps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 30px; } .hub2[data-sport="mlb"] .grp { background: #0c2a1c; box-shadow: inset 0 0 0 5px #0a2016, inset 0 0 0 7px #e9e0c8, 0 12px 20px rgba(0, 0, 0, .35); padding: 20px 20px 18px; } .hub2[data-sport="mlb"] .grp h3 { margin-bottom: 8px; font-size: 27px; }
+.hub2[data-sport="mlb"] .grp li + li { border-top: 2px solid rgba(233, 224, 200, .3); } .hub2[data-sport="mlb"] .grp a { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 62px; font: 400 22px/1 var(--font-display); } .hub2[data-sport="mlb"] .grp img { width: 46px; height: 46px; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
+.hub2[data-sport="mlb"] .grp b { display: grid; place-items: center; min-width: 78px; height: 46px; padding: 0 8px; background: linear-gradient(#f4ecd8 49%, #d9cfb7 50%, #efe6d0 54%); color: #13211a; font: 400 25px/1 var(--font-num, var(--font-display)); font-variant-numeric: tabular-nums; box-shadow: 0 3px 0 #06130c; transform-origin: 50% 0; -webkit-text-stroke: 0; }
+html.motion-on .hub2[data-sport="mlb"] .grp a:is(:hover, :focus-visible) b { animation: plate .5s cubic-bezier(.3, .6, .4, 1); } @keyframes plate { 0% { transform: perspective(300px) rotateX(0); } 40% { transform: perspective(300px) rotateX(-62deg); } 75% { transform: perspective(300px) rotateX(16deg); } 100% { transform: perspective(300px) rotateX(0); } } .hub2[data-sport="mlb"] .grp a:is(:hover, :focus-visible) { color: #fff; }
+
+/* College: felt pennants on a line over the stand, at the end of the afternoon */
+.hub2[data-sport="cfb"] .hw { --hw-bg: linear-gradient(#2b1d35, #6a3040 34%, #b1552f 72%, #d98a35); }
+.hub2[data-sport="cfb"] .hw-edge { background: #e2dcc6 url("/img/hub/chalk.webp") 0 0 / 460px; color: #0c1613; box-shadow: 0 16px 26px rgba(0, 0, 0, .4); z-index: 1; }
+.hub2[data-sport="cfb"] .grp + .grp { margin-top: 40px; } .hub2[data-sport="cfb"] .grp h3 { font-size: clamp(24px, 2.2vw, 34px); text-shadow: 0 1px 6px rgba(30, 10, 20, .6); } .hub2[data-sport="cfb"] .grp ul { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 14px 0; margin-top: 12px; }
+.pen li { border-top: 5px solid #f3ead6; border-image: repeating-linear-gradient(90deg, #f3ead6 0 9px, #cdbf9f 9px 12px) 5; } .pen a { padding: 0 5px; text-align: center; } .pen a::before { content: ""; display: block; aspect-ratio: 1 / 1.02; clip-path: polygon(0 0, 100% 0, 50% 100%); background: radial-gradient(rgba(255, 255, 255, .12) 1px, transparent 1.4px) 0 0 / 4px 4px, linear-gradient(90deg, rgba(0, 0, 0, .24), rgba(255, 255, 255, .12) 45%, rgba(0, 0, 0, .28)), linear-gradient(#f7f1e2 7px, transparent 7px), var(--c, #0e6a43); }
+.pen a img { position: absolute; left: 27%; top: 14px; width: 46%; height: auto; aspect-ratio: 1; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); } .pen a span { display: block; margin-top: 3px; padding: 0 2px; font-size: 16px; font-weight: 700; line-height: 1.1; color: #fff; text-shadow: 0 1px 3px rgba(30, 10, 10, .9), 0 0 8px rgba(30, 10, 10, .7); }
+.pen a::before, .pen a img { transform-origin: 50% 0; } html.motion-on .pen a:is(:hover, :focus-visible)::before, html.motion-on .pen a:is(:hover, :focus-visible) img { animation: flap .7s ease-in-out; } @keyframes flap { 0%, 100% { transform: none; } 25% { transform: perspective(300px) rotateX(26deg) skewX(3deg); } 60% { transform: perspective(300px) rotateX(-14deg) skewX(-2deg); } }
+
+/* Premier League: the touchline, then scarves over the rail in front of the shutters */
+.hub2[data-sport="soccer"] .hw { --hw-bg: linear-gradient(rgba(5, 14, 9, .62), rgba(5, 14, 9, .74)), #0f3323 url("/img/home/shutter.webp") 50% 0 / 1440px; }
+.hub2[data-sport="soccer"] .hw-edge { background: linear-gradient(rgba(6, 26, 8, .5), rgba(6, 26, 8, .62)), url("/img/hub/grass.webp") 0 0 / 900px; border-top: 8px solid #f1ede0; }
+.hub2[data-sport="soccer"] .grp + .grp { margin-top: 34px; } .hub2[data-sport="soccer"] .grp h3 { font-size: clamp(22px, 2vw, 30px); } .hub2[data-sport="soccer"] .grp ul { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 20px 0; margin-top: 16px; }
+.scarf li { position: relative; } .scarf li::before { content: ""; position: absolute; left: 0; right: 0; top: -5px; height: 11px; background: linear-gradient(#6b6f6c, #e6e6df 30%, #83857f 60%, #3b3d3a); z-index: 0; } .scarf a { padding: 0 7px; text-align: center; font-size: 16px; font-weight: 600; line-height: 1.12; }
+.scarf a::before { content: ""; display: block; aspect-ratio: 1 / 1.95; margin-top: -6px; background: url("/img/hub/scarf.webp") 50% 100% / 113% auto, repeating-linear-gradient(var(--c) 0 26px, var(--d, #f1ede0) 26px 35px, var(--c) 35px 61px); background-blend-mode: multiply; -webkit-mask: url("/img/hub/scarf.webp") 50% 100% / 113% auto; mask: url("/img/hub/scarf.webp") 50% 100% / 113% auto; transform-origin: 50% 0; }
+.scarf a img { position: absolute; left: 26%; top: 0; width: 48%; height: auto; aspect-ratio: 1; margin-top: 44%; padding: 5px; box-sizing: border-box; background: #f4eedf; border-radius: 50%; box-shadow: 0 2px 4px rgba(0, 0, 0, .4); } .scarf a span { display: block; margin-top: 6px; }
+html.motion-on .scarf a:is(:hover, :focus-visible)::before { animation: sway .8s ease-in-out; } @keyframes sway { 0%, 100% { transform: none; } 30% { transform: skewX(4deg) scaleY(1.02); } 70% { transform: skewX(-3deg); } }
+
+/* ---------- the concourse ---------- */
+.hc { position: relative; background: #17130e url("/img/hub/wall-wide.webp") 50% 0 / cover no-repeat; color: #13211a; font-family: var(--font-text); }
+.hc-in { min-height: max(41vw, 560px); padding: max(12.6vw, 128px) calc(var(--gut) + 1vw) 0; box-sizing: border-box; }
+.hc ul { list-style: none; margin: 1.6vw 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 2.4vw; } .hc h2 { font-size: clamp(30px, 3vw, 46px); }
+.hc a { position: relative; display: block; padding: 12px 18px 14px 14px; margin-left: -14px; color: inherit; text-decoration: none; isolation: isolate; -webkit-tap-highlight-color: transparent; } .hc a b { display: block; font: 400 clamp(22px, 1.95vw, 34px)/1.05 var(--font-display); letter-spacing: -.02em; white-space: nowrap; } .hc a span { display: block; margin-top: 7px; font-size: 18px; line-height: 1.3; }
+.hc a b::after { content: ""; display: inline-block; vertical-align: -.02em; margin-left: .36em; width: 1.05em; height: .8em; background: #0e6a43; clip-path: polygon(0 34%, 54% 31%, 50% 0, 100% 47%, 52% 100%, 55% 68%, 1% 71%); } .hc a::before { content: ""; position: absolute; z-index: -1; inset: 0; background: #0e6a43; clip-path: polygon(0 9%, 30% 2%, 66% 7%, 99% 0, 100% 90%, 72% 98%, 35% 93%, 1% 100%); transform: scaleX(0); transform-origin: 0 50%; }
+.hc a:is(:hover, :focus-visible) { color: #f7f1e3; } .hc a:is(:hover, :focus-visible)::before { transform: none; } .hc a:is(:hover, :focus-visible) b::after { background: #f7f1e3; transform: translateX(7px); } .hc a:focus-visible { outline: 3px solid #0c1613; outline-offset: 4px; } .hc a:active b::after { transform: translateX(16px); }
+html.motion-on .hc a::before { transition: transform .26s cubic-bezier(.3, .8, .3, 1); } html.motion-on .hc a b::after { transition: transform .26s cubic-bezier(.3, 1.6, .5, 1), background .12s; } html.motion-on .hc a { transition: color .12s .04s; }
+
+/* ---------- lights out: as on the homepage ---------- */
+.foot { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(240px, 38%) 1fr; align-items: end; gap: 0 5vw; padding: 90px var(--in) calc(34px + var(--safe-b, 0px)); background: #050403; color: #d9d0bd; font-family: var(--font-text); font-size: 16px; line-height: 1.5; overflow: hidden; }
+.foot-ball { align-self: stretch; min-height: 300px; margin: -90px 0 calc(-34px - var(--safe-b, 0px)) calc(-1 * var(--in)); background: url("/img/home/foot-ball.webp") 50% 100% / cover no-repeat; -webkit-mask: linear-gradient(90deg, #000 60%, transparent); mask: linear-gradient(90deg, #000 60%, transparent); }
+.foot-mark { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; color: var(--cream); font-size: 18px; font-weight: 600; } .foot-mark .wordmark { font-size: 42px; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 0 26px; margin-bottom: 20px; } .foot nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--cream); font-size: 18px; font-weight: 600; } .foot nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.foot p { max-width: 44em; } .foot a:focus-visible, .foot button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.motion-pick { display: flex; align-items: center; gap: 16px; margin: 14px 0 0; } .mp-opts { display: flex; gap: 4px; } .mp-opts button { min-width: 48px; min-height: 44px; padding: 0 8px; border: 0; border-bottom: 3px solid transparent; background: none; color: inherit; font: 600 16px/1 var(--font-text); cursor: pointer; } .mp-opts button[aria-pressed="true"] { color: var(--cream); border-bottom-color: var(--accent); }
+
+@media (max-width: 1100px) {
+  .hub2[data-sport="nfl"] .grps { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 10px; } .hub2[data-sport="nhl"] .grp { grid-template-columns: 1fr; gap: 10px; } .hub2[data-sport="nba"] .grps { grid-template-columns: 1fr; } .hub2[data-sport="mlb"] .grps { grid-template-columns: 1fr 1fr; gap: 22px; }
+  .hub2[data-sport="cfb"] .grp ul { grid-template-columns: repeat(6, minmax(0, 1fr)); } .hub2[data-sport="soccer"] .grp ul { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .hc { background-size: auto 860px; } .hc-in { min-height: 660px; padding-top: 170px; } .hc ul { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 760px) {
+  .hub2 { --gut: 16px; } .hg { height: calc(100svh - 176px); } .hw-edge { flex-direction: column; align-items: stretch; justify-content: center; min-height: 176px; gap: 12px; padding: 16px; box-sizing: border-box; } .hw-edge .btn-main { min-width: 0; width: 100%; } .hub2 .hw-lead span { margin-top: 4px; font-size: 17px; } .hub2:is([data-sport="soccer"], [data-sport="cfb"]) .hw-lead b { font-size: 22px; }
+  .hw-teams { padding: 40px var(--gut) 54px; } .hw-head { grid-template-columns: 1fr; margin-bottom: 22px; } .hw-head p { font-size: 17px; }
+  .hub2[data-sport="nfl"] .grps { grid-template-columns: 1fr 1fr; margin: 0 -8px; row-gap: 14px; } .hub2[data-sport="nfl"] .grp h3 { font-size: 20px; } .hub2[data-sport="nfl"] .grp img { height: 62px; } .hub2[data-sport="nfl"] .grp { padding: 42px 8px 40px; background-size: 108% 100%; } .hub2[data-sport="nfl"] .grp ul { display: grid; grid-template-columns: 1fr 1fr; }
+  .hub2[data-sport="nhl"] .grp ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 10px; } .hub2[data-sport="nhl"] .grp a { font-size: 15px; } .hub2[data-sport="nhl"] .hw-edge { min-height: 210px; }
+  .hub2[data-sport="nba"] .grp ul { margin: 6px -6px 0; } .hub2[data-sport="nba"] .grp a { font-size: 15px; letter-spacing: -.02em; } .hub2[data-sport="mlb"] .grps { grid-template-columns: 1fr; margin: 0 -6px; }
+  .hub2[data-sport="cfb"] .grp ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pen a { padding: 0 2px; } .pen a span { font-size: 15px; letter-spacing: -.01em; } .hub2[data-sport="soccer"] .grp ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } .scarf a { font-size: 15px; }
+  .hc { background: #cdbfa3 url("/img/hub/wall-tall.webp") 50% 0 / auto 1000px no-repeat; } .hc-in { min-height: 740px; padding: 196px 20px 0; } .hc ul { grid-template-columns: 1fr; gap: 0; margin-top: 8px; } .hc a b { font-size: 25px; } .hc a span { margin-top: 2px; font-size: 16px; } .hc a { padding: 7px 14px 8px; }
+  .foot { grid-template-columns: 1fr; padding-top: 0; } .foot-ball { min-height: 260px; margin: 0 calc(-1 * var(--in)) -40px; -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); } .foot-in { position: relative; }
+}
+@media (max-width: 760px) and (max-width: 374px) { .hc a b { font-size: 23px; } }

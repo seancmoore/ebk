@@ -2,16 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js?v=r1"></script>
-  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
+  <script src="/js/ebk-loader.js?v=r3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0e1c" />
+  <meta name="theme-color" content="#0c0a08" />
   <meta name="description" content="Pick an MLB team to study every player-season, filterable and sortable. EBK." />
-  <title>MLB Teams · EBK</title>
+  <title>MLB Teams | EBK</title>
   <link rel="canonical" href="https://eliteballknowledge.web.app/mlb/teams" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="EBK — Elite Ball Knowledge" />
-  <meta property="og:title" content="MLB Teams · EBK" />
+  <meta property="og:title" content="MLB Teams | EBK" />
   <meta property="og:description" content="Pick an MLB team to study every player-season, filterable and sortable. EBK." />
   <meta property="og:url" content="https://eliteballknowledge.web.app/mlb/teams" />
   <meta property="og:image" content="https://eliteballknowledge.web.app/img/og.png" />
@@ -19,103 +18,96 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="EBK — Elite Ball Knowledge. Prove it." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="MLB Teams · EBK" />
+  <meta name="twitter:title" content="MLB Teams | EBK" />
   <meta name="twitter:description" content="Pick an MLB team to study every player-season, filterable and sortable. EBK." />
   <meta name="twitter:image" content="https://eliteballknowledge.web.app/img/og.png" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
-  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css?v=r1" />
-  <link rel="stylesheet" href="/css/ebk-kit.css?v=r1" />
-  <script src="/js/ebk-kit.js?v=r1"></script>
-  <link rel="stylesheet" href="/css/home.css?v=r1" />
-  <link rel="stylesheet" href="/css/hub.css?v=r1" />
+  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
+  <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" as="image" href="/img/hub/shelf.webp" />
+  <link rel="stylesheet" href="/css/base.css?v=r2" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=r20" />
+  <link rel="stylesheet" href="/css/looks.css?v=r17" />
+  <link rel="stylesheet" href="/css/surface.css?v=r1" />
+  <link rel="stylesheet" href="/css/study.css?v=c1" />
+  <script src="/js/looks.js?v=r17"></script>
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body data-sport="mlb" class="hub-page k2">
+<body class="home bkroom" data-sport="mlb">
+
   <header class="site-header">
-    <a class="brand" href="/">
-      <span class="wordmark" aria-label="EBK">E<span>B</span>K</span>
+    <a class="brand" href="/" aria-label="EBK, Elite Ball Knowledge">
+      <span class="wordmark" aria-hidden="true">E<span>B</span>K</span>
       <span class="brand-sub">Elite Ball Knowledge</span>
     </a>
-    <a class="header-tag" href="/mlb">← <b>MLB</b></a>
+    <nav class="home-nav" aria-label="Ways to play">
+      <a class="nav-w" href="/slate/">Daily Slate</a>
+      <a class="nav-xw" href="/mystery/">Mystery Player</a>
+      <a class="nav-xw" href="/rate/">Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+    </nav>
+    <a class="nav-act header-cta" href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
   </header>
 
-  <main class="hub">
-    <section class="band band--glow-t hub-top" aria-labelledby="dir-h">
-      <div class="band-in">
-      <div class="k-hero hub-hero">
-      <div class="k-hero-t">
-        <span class="k-kick" data-reveal><img class="league-logo" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500/mlb.png&w=128" alt="" width="22" height="22" onerror="this.remove()" />MLB <i>Team Study</i></span>
-        <h1 id="dir-h" data-reveal style="--i:1">Pick a <em>team</em></h1>
-        <p data-reveal style="--i:2">Every player-season a franchise has posted since 2000, ready to filter and sort.</p>
-      </div>
-      <div class="k-hero-side" data-reveal style="--i:2">
-        <span class="k-ball auto lift float hub-ball" aria-hidden="true"></span>
-        <div class="k-board hub-board" role="group" aria-label="MLB Team Study">
-          <div class="k-cell"><span class="k-lbl">Teams</span><span class="k-led g" id="team-count" data-seg="30" data-seg-label="30 teams"></span></div>
-          <div class="k-cell"><span class="k-lbl">Since</span><span class="k-led w" data-seg="2000" data-seg-label="Data since 2000"></span></div>
-        </div>
-      </div>
-      </div>
-      </div>
-    </section>
+  <div class="menu" id="menu" hidden>
+    <nav class="lane" aria-label="Menu">
+      <span class="lane-ball" aria-hidden="true"></span>
+      <a href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+      <a href="/slate/">Daily Slate</a>
+      <a href="/mystery/">Mystery Player</a>
+      <a href="/rate/">Your Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="lane-arc"><button type="button" class="lane-sign" data-menu-sign>Sign in</button></div>
+  </div>
 
-    <section class="band hub-sec hub-dir" aria-labelledby="teams-h">
-      <div class="band-in">
-      <div class="k-shd"><span class="k-shd-n" data-seg="01" aria-hidden="true"></span><h2 class="k-shd-t" id="teams-h">Teams</h2><span class="k-shd-rail" aria-hidden="true"></span><span class="k-shd-r">A to Z</span></div>
-      <label class="hub-find">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.6-3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-        <input id="team-q" type="search" autocomplete="off" spellcheck="false" placeholder="Find a team: Yankees, Dodgers, Cubs" data-ph-short="Find a team" aria-label="Filter teams" aria-controls="team-grid" />
-        <span class="k-mled dim" id="team-shown" aria-live="polite">30</span>
-      </label>
-      <div class="hub-teams" id="team-grid"></div>
-      <div class="k-empty hub-none" id="team-none" hidden><span class="k-ball auto"></span><b>No team by that name</b><p>Try a nickname, or a team code like NYY.</p></div>
-      </div>
+  <main>
+    <section class="br-top" aria-labelledby="dir-h">
+      <a class="br-back" href="/mlb">MLB</a>
+      <h1 id="dir-h">Which team?</h1>
+      <div class="br-find"><label class="field"><input id="team-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Type a name or a city" aria-label="Find a team" aria-describedby="br-now" aria-controls="team-grid" /></label></div>
+      <p class="br-now" id="br-now" data-idle="30 books. The thicker the book, the more player-seasons in it."><span id="team-count">30</span> books. The thicker the book, the more player-seasons in it.</p>
+      <p class="sr" id="team-shown" aria-live="polite"></p>
     </section>
+    <ul class="found" id="team-found" aria-label="Found" hidden></ul>
+    <div class="shelves" id="team-grid" data-bays="6">
+      <section class="bay" data-n="5" data-g="AL East"><ul><li style="--w:80px;--f:27.0;--h:88%;--c:#fe4400;--i:#0c1207;--d:#010000"><a class="bk" href="/mlb/team?t=BAL" data-k="BAL" data-q="orioles bal al east baltimore" data-r="1,634|754|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/bal.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Orioles</b></a></li><li style="--w:78px;--f:27.0;--h:88%;--c:#bd262e;--i:#fbf4e4;--d:#032758"><a class="bk" href="/mlb/team?t=BOS" data-k="BOS" data-q="red sox bos al east boston" data-r="1,601|748|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/bos.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Red Sox</b></a></li><li style="--w:76px;--f:27.0;--h:92%;--c:#001f48;--i:#fbf4e4"><a class="bk" href="/mlb/team?t=NYY" data-k="NYY" data-q="yankees nyy al east new york" data-r="1,553|677|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/nyy.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Yankees</b></a></li><li style="--w:62px;--f:24.8;--h:84%;--c:#082b5b;--i:#fbf4e4;--d:#618bb9"><a class="bk" href="/mlb/team?t=TBD" data-k="TBD" data-q="rays tbd al east tampa bay" data-r="1,286|612|1998|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/tb.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Rays</b></a></li><li style="--w:77px;--f:27.0;--h:87%;--c:#c00226;--i:#fbf4e4;--d:#024a91"><a class="bk" href="/mlb/team?t=TOR" data-k="TOR" data-q="blue jays tor al east toronto" data-r="1,576|728|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/tor.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Blue Jays</b></a></li></ul><h2>AL East</h2></section>
+      <section class="bay" data-n="5" data-g="AL Central"><ul><li style="--w:75px;--f:27.0;--h:89%;--c:#211d1e;--i:#fbf4e4;--d:#858485"><a class="bk" href="/mlb/team?t=CHW" data-k="CHW" data-q="white sox chw al central chicago" data-r="1,530|682|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/chw.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>White Sox</b></a></li><li style="--w:77px;--f:27.0;--h:87%;--c:#fe3d5a;--i:#0c1207;--d:#02295d"><a class="bk" href="/mlb/team?t=CLE" data-k="CLE" data-q="guardians cle al central cleveland indians" data-r="1,575|674|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/cle.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Guardians</b></a></li><li style="--w:77px;--f:27.0;--h:90%;--c:#032040;--i:#fbf4e4;--d:#3e566f"><a class="bk" href="/mlb/team?t=DET" data-k="DET" data-q="tigers det al central detroit" data-r="1,575|709|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/det.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Tigers</b></a></li><li style="--w:79px;--f:27.0;--h:84%;--c:#092973;--i:#fbf4e4"><a class="bk" href="/mlb/team?t=KCR" data-k="KCR" data-q="royals kcr al central kansas city" data-r="1,623|737|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/kc.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Royals</b></a></li><li style="--w:76px;--f:27.0;--h:91%;--c:#00193f;--i:#fbf4e4;--d:#fe052e"><a class="bk" href="/mlb/team?t=MIN" data-k="MIN" data-q="twins min al central minnesota" data-r="1,550|630|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/min.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Twins</b></a></li></ul><h2>AL Central</h2></section>
+      <section class="bay" data-n="5" data-g="AL West"><ul><li style="--w:74px;--f:27.0;--h:87%;--c:#002c62;--i:#fbf4e4;--d:#fc6f08"><a class="bk" href="/mlb/team?t=HOU" data-k="HOU" data-q="astros hou al west houston" data-r="1,517|644|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/hou.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Astros</b></a></li><li style="--w:82px;--f:27.0;--h:86%;--c:#c70017;--i:#fbf4e4;--d:#012a62"><a class="bk" href="/mlb/team?t=ANA" data-k="ANA" data-q="angels ana al west los angeles anaheim la" data-r="1,672|762|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/laa.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Angels</b></a></li><li style="--w:79px;--f:27.0;--h:88%;--c:#006140;--i:#fbf4e4;--d:#b4cfc6"><a class="bk" href="/mlb/team?t=OAK" data-k="OAK" data-q="athletics oak al west oakland sacramento" data-r="1,612|756|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/oak.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Athletics</b></a></li><li style="--w:79px;--f:27.0;--h:86%;--c:#c1cfd5;--i:#0c1207;--d:#00585b"><a class="bk" href="/mlb/team?t=SEA" data-k="SEA" data-q="mariners sea al west seattle" data-r="1,611|760|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/sea.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Mariners</b></a></li><li style="--w:81px;--f:27.0;--h:89%;--c:#c10715;--i:#fbf4e4;--d:#002e7b"><a class="bk" href="/mlb/team?t=TEX" data-k="TEX" data-q="rangers tex al west texas" data-r="1,652|791|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/tex.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Rangers</b></a></li></ul><h2>AL West</h2></section>
+      <section class="bay" data-n="5" data-g="NL East"><ul><li style="--w:74px;--f:27.0;--h:85%;--c:#c70327;--i:#fbf4e4;--d:#021e40"><a class="bk" href="/mlb/team?t=ATL" data-k="ATL" data-q="braves atl nl east atlanta" data-r="1,525|686|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/atl.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Braves</b></a></li><li style="--w:75px;--f:27.0;--h:86%;--c:#000101;--i:#fbf4e4;--d:#0496ce"><a class="bk" href="/mlb/team?t=FLA" data-k="FLA" data-q="marlins fla nl east miami florida" data-r="1,543|764|1993|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/mia.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Marlins</b></a></li><li style="--w:80px;--f:27.0;--h:89%;--c:#002c73;--i:#fbf4e4;--d:#fb590e"><a class="bk" href="/mlb/team?t=NYM" data-k="NYM" data-q="mets nym nl east new york" data-r="1,628|812|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/nym.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Mets</b></a></li><li style="--w:76px;--f:27.0;--h:85%;--c:#ff3d4d;--i:#0c1207"><a class="bk" href="/mlb/team?t=PHI" data-k="PHI" data-q="phillies phi nl east philadelphia philly" data-r="1,555|690|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/phi.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Phillies</b></a></li><li style="--w:80px;--f:27.0;--h:84%;--c:#ca0000;--i:#fbf4e4;--d:#061c5b"><a class="bk" href="/mlb/team?t=WSN" data-k="WSN" data-q="nationals wsn nl east washington montreal expos" data-r="1,624|756|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/wsh.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Nationals</b></a></li></ul><h2>NL East</h2></section>
+      <section class="bay" data-n="5" data-g="NL Central"><ul><li style="--w:76px;--f:27.0;--h:87%;--c:#00308a;--i:#fbf4e4;--d:#ed3231"><a class="bk" href="/mlb/team?t=CHC" data-k="CHC" data-q="cubs chc nl central chicago" data-r="1,557|747|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/chc.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Cubs</b></a></li><li style="--w:80px;--f:27.0;--h:84%;--c:#c70015;--i:#fbf4e4;--d:#040000"><a class="bk" href="/mlb/team?t=CIN" data-k="CIN" data-q="reds cin nl central cincinnati" data-r="1,635|769|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/cin.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Reds</b></a></li><li style="--w:76px;--f:27.0;--h:89%;--c:#00234b;--i:#fbf4e4;--d:#fec900"><a class="bk" href="/mlb/team?t=MIL" data-k="MIL" data-q="brewers mil nl central milwaukee" data-r="1,553|725|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/mil.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Brewers</b></a></li><li style="--w:80px;--f:27.0;--h:91%;--c:#ffb900;--i:#0c1207"><a class="bk" href="/mlb/team?t=PIT" data-k="PIT" data-q="pirates pit nl central pittsburgh" data-r="1,643|761|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/pit.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Pirates</b></a></li><li style="--w:74px;--f:27.0;--h:85%;--c:#c9020b;--i:#fbf4e4"><a class="bk" href="/mlb/team?t=STL" data-k="STL" data-q="cardinals stl nl central st louis" data-r="1,514|631|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/stl.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Cardinals</b></a></li></ul><h2>NL Central</h2></section>
+      <section class="bay" data-n="5" data-g="NL West"><ul><li style="--w:62px;--f:22.2;--h:92%;--c:#be0f25;--i:#fbf4e4;--d:#00c5d1"><a class="bk" href="/mlb/team?t=ARI" data-k="ARI" data-q="diamondbacks ari nl west arizona dbacks" data-r="1,289|597|1998|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/ari.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Diamondbacks</b></a></li><li style="--w:73px;--f:27.0;--h:88%;--c:#010101;--i:#fbf4e4;--d:#c5d3d9"><a class="bk" href="/mlb/team?t=COL" data-k="COL" data-q="rockies col nl west colorado denver" data-r="1,489|668|1993|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/col.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Rockies</b></a></li><li style="--w:75px;--f:27.0;--h:87%;--c:#005aa1;--i:#fbf4e4"><a class="bk" href="/mlb/team?t=LAD" data-k="LAD" data-q="dodgers lad nl west los angeles la" data-r="1,543|676|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/lad.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Dodgers</b></a></li><li style="--w:79px;--f:27.0;--h:88%;--c:#2e1e15;--i:#fbf4e4"><a class="bk" href="/mlb/team?t=SDP" data-k="SDP" data-q="padres sdp nl west san diego" data-r="1,620|826|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/sd.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Padres</b></a></li><li style="--w:77px;--f:27.0;--h:87%;--c:#ff5a10;--i:#0c1207"><a class="bk" href="/mlb/team?t=SFG" data-k="SFG" data-q="giants sfg nl west san francisco" data-r="1,577|683|1990|2026"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/sf.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Giants</b></a></li></ul><h2>NL West</h2></section>
+    </div>
+    <div class="br-none" id="team-none" hidden><b>No book by that name</b><p>Try a shorter piece of it, or a code like BAL.</p></div>
   </main>
 
-  <footer class="site-footer">
-    <p>EBK · MLB data from the Lahman databank and MLB Stats API, 2000 to 2026</p>
-    <p class="legal-links"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Not affiliated with any league.</p>
+  <footer class="foot">
+    <span class="foot-ball" aria-hidden="true"></span>
+    <div class="foot-in">
+      <p class="foot-mark"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span><span>Elite Ball Knowledge</span></p>
+      <nav aria-label="Everything else"><a href="/slate/">Daily Slate</a><a href="/mystery/">Mystery Player</a><a href="/rate/">Ball Knowledge Rating</a><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <p>Stats come from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD and FPL. EBK is not affiliated with any league, and logos and trademarks belong to their owners.</p>
+      <!-- the visitor's own motion choice (EBKMotion.set in ebk-loader.js); wired in home.js -->
+      <p class="motion-pick" data-motion-pick hidden><span id="motion-pick-l">Animations</span>
+        <span class="mp-opts" role="group" aria-labelledby="motion-pick-l"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button><button type="button" data-v="auto" title="Follow this device's reduce-motion setting">Auto</button></span></p>
+    </div>
   </footer>
-  <script src="/js/mlb-teams.js?v=r1"></script>
-  <script>
-    (function () {
-      var grid = document.getElementById("team-grid");
-      if (!grid || !window.MLB) return;
-      var tiles = [];
-      MLB.franchises.slice().sort(function (a, b) { return a.name.localeCompare(b.name); })
-        .forEach(function (f) {
-          var a = document.createElement("a");
-          a.className = "hub-team";
-          a.href = "/mlb/team?t=" + encodeURIComponent(f.key);
-          a.setAttribute("data-q", (f.name + " " + f.key).toLowerCase());
-          a.innerHTML = '<span class="hub-coin"><img src="' + MLB.logo(f.key) + '" alt="" loading="lazy" width="44" height="44" /></span>' +
-                        '<span class="hub-team-n">' + f.name + "</span>";
-          var img = a.querySelector("img");
-          img.addEventListener("load", function () { img.classList.add("ld"); });
-          img.addEventListener("error", function () { img.replaceWith(Object.assign(document.createElement("b"), { textContent: String(f.key).slice(0, 3).toUpperCase() })); });
-          grid.appendChild(a);
-          tiles.push(a);
-        });
-      var count = document.getElementById("team-count");
-      if (count && window.EBKKit) EBKKit.seg(count, String(tiles.length), tiles.length + " teams");
-      var q = document.getElementById("team-q"), shown = document.getElementById("team-shown"), none = document.getElementById("team-none");
-      if (shown) shown.textContent = tiles.length;
-      // phones: the example names do not fit, so keep the placeholder short
-      if (q && window.matchMedia && matchMedia("(max-width: 560px)").matches) q.placeholder = q.getAttribute("data-ph-short");
-      if (q) q.addEventListener("input", function () {
-        var v = q.value.trim().toLowerCase(), n = 0;
-        tiles.forEach(function (t) { var hit = !v || t.getAttribute("data-q").indexOf(v) !== -1; t.hidden = !hit; if (hit) n++; });
-        if (shown) shown.textContent = n;
-        if (none) none.hidden = n > 0;
-      });
-      if (window.EBKKit) EBKKit.calm(".hub-hero");
-    })();
-  </script>
+
+  <script src="/js/catalog.js?v=r1"></script>
   <script src="/js/ebk-ui.js?v=r1"></script>
-  <script src="/js/ebk-sound.js?v=r1"></script>
+  <script src="/js/ebk-daily.js?v=r1"></script>
+  <script src="/js/home.js?v=r3"></script>
+  <script src="/js/fx.js?v=r2"></script>
+  <script src="/js/ebk-sound.js?v=r3"></script>
+  <script src="/js/book-room.js?v=c1"></script>
 </body>
 </html>

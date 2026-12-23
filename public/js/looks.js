@@ -86,6 +86,13 @@
       answer: SVG + 'bx bx-box" viewBox="0 0 30 30"><path class="sq" d="M3 3h23v23H3z"/><path class="pencil" pathLength="100" d="M6 14c3 3 5 6 7 9C16 14 21 6 29 1"/></svg>' + SVG + 'bx bx-ring" viewBox="0 0 200 80" preserveAspectRatio="none"><path class="pencil" pathLength="100" d="M52 12C96 1 170 5 190 30c14 24-34 44-92 45C44 76 4 62 6 40 8 20 62 5 128 9c18 1 30 4 41 8"/></svg>' + SVG + 'bx bx-way" viewBox="0 0 30 34"><path d="M15 0 30 17l-9-1.5V34H9V15.5L0 17z"/></svg>'
     }
   };
+  // the ball in the court button is the page's own (body[data-sport]); basketball where there is none
+  var SEAM = {
+    nfl: "M5.5 30C5 15 15 5 34.5 5.500C35 25 25 35 5.500 34.500zM14 26L26 14M15 20.500l4.500 4.500M18 17.500l4.500 4.500M21 14.500l4.500 4.500",
+    mlb: "M8 5.500C17 13 17 27 8 34.500M32 5.500C23 13 23 27 32 34.500M10 13l5.500-1.500M11 20h5.500M10 27l5.500 1.500M30 13l-5.500-1.500M29 20h-5.500M30 27l-5.500 1.500",
+    nhl: "M20 8.500a11.500 11.500 0 1 0 .1 0M20 14a6 6 0 1 0 .1 0",
+    soccer: "M20 12l7.600 5.500-2.900 9h-9.400l-2.900-9zM20 12V1M27.600 17.500L38 14M24.700 26.500L31 35.500M15.300 26.500L9 35.500M12.400 17.500L2 14"
+  }; SEAM.cfb = SEAM.nfl;
   function dress(scope) {
     if (!look) return;
     ["btn-main", "btn-second", "nav-act", "answer"].forEach(function (k) {
@@ -93,6 +100,7 @@
         if (el.hasAttribute("data-dressed")) return; el.setAttribute("data-dressed", "");
         if (!el.querySelector(".lb")) { var s = document.createElement("span"); s.className = "lb"; while (el.firstChild) s.appendChild(el.firstChild); el.appendChild(s); }
         if (PART[look][k]) el.insertAdjacentHTML("beforeend", PART[look][k]);
+        var sm = look === "a" && k === "btn-main" && SEAM[document.body.dataset.sport]; if (sm) el.querySelector(".bx-ball path").setAttribute("d", sm);
         var d = el.querySelector(".bx-day"); if (d) { var n = new Date(); d.innerHTML = "<b>" + n.toLocaleDateString("en-US", { weekday: "short" }) + "</b><b>" + n.getDate() + "</b>"; }
         var t = el.querySelector(".bx-stub"); if (t) t.textContent = el.getAttribute("data-stub") || "Admit one";
       });

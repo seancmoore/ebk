@@ -2,16 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js?v=r1"></script>
-  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
+  <script src="/js/ebk-loader.js?v=r3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0e1c" />
+  <meta name="theme-color" content="#0c0a08" />
   <meta name="description" content="CFB team study — browse, filter and sort every player-season for a school." />
-  <title>CFB Team Study · EBK</title>
+  <title>CFB Team Study | EBK</title>
   <link rel="canonical" href="https://eliteballknowledge.web.app/cfb/team" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="EBK — Elite Ball Knowledge" />
-  <meta property="og:title" content="CFB Team Study · EBK" />
+  <meta property="og:title" content="CFB Team Study | EBK" />
   <meta property="og:description" content="CFB team study — browse, filter and sort every player-season for a school." />
   <meta property="og:url" content="https://eliteballknowledge.web.app/cfb/team" />
   <meta property="og:image" content="https://eliteballknowledge.web.app/img/og.png" />
@@ -19,66 +18,105 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="EBK — Elite Ball Knowledge. Prove it." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="CFB Team Study · EBK" />
+  <meta name="twitter:title" content="CFB Team Study | EBK" />
   <meta name="twitter:description" content="CFB team study — browse, filter and sort every player-season for a school." />
   <meta name="twitter:image" content="https://eliteballknowledge.web.app/img/og.png" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
-  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css?v=r1" />
-  <link rel="stylesheet" href="/css/ebk-kit.css?v=r1" />
-  <script src="/js/ebk-kit.js?v=r1"></script>
-  <link rel="stylesheet" href="/css/home.css?v=r1" />
-  <link rel="stylesheet" href="/css/team.css?v=r1" />
+  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
+  <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" as="image" href="/img/home/table-wide.webp" media="(min-width: 761px)" />
+  <link rel="preload" as="image" href="/img/hub/cover.webp" />
+  <link rel="stylesheet" href="/css/base.css?v=r2" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=r20" />
+  <link rel="stylesheet" href="/css/looks.css?v=r17" />
+  <link rel="stylesheet" href="/css/surface.css?v=r1" />
+  <link rel="stylesheet" href="/css/study.css?v=c1" />
+  <script src="/js/looks.js?v=r17"></script>
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body data-sport="cfb" class="k2">
+<body class="home bkroom desk" data-sport="cfb">
+
   <header class="site-header">
-    <a class="brand" href="/">
-      <span class="wordmark" aria-label="EBK">E<span>B</span>K</span>
+    <a class="brand" href="/" aria-label="EBK, Elite Ball Knowledge">
+      <span class="wordmark" aria-hidden="true">E<span>B</span>K</span>
       <span class="brand-sub">Elite Ball Knowledge</span>
     </a>
-    <a class="k-back ts-back" href="/cfb/teams">&larr; <b>CFB</b> <span>teams</span></a>
+    <nav class="home-nav" aria-label="Ways to play">
+      <a class="nav-w" href="/slate/">Daily Slate</a>
+      <a class="nav-xw" href="/mystery/">Mystery Player</a>
+      <a class="nav-xw" href="/rate/">Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+    </nav>
+    <a class="nav-act header-cta" href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
   </header>
 
-  <main class="k-wrap ts-main">
-    <p id="loading" class="ts-loading" role="status" aria-live="polite">Loading…</p>
+  <div class="menu" id="menu" hidden>
+    <nav class="lane" aria-label="Menu">
+      <span class="lane-ball" aria-hidden="true"></span>
+      <a href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+      <a href="/slate/">Daily Slate</a>
+      <a href="/mystery/">Mystery Player</a>
+      <a href="/rate/">Your Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="lane-arc"><button type="button" class="lane-sign" data-menu-sign>Sign in</button></div>
+  </div>
 
-    <div id="content" hidden>
-      <section class="k-card panel ts-hero" id="team-head"></section>
-
-      <div class="k-card deep ts-bar">
-        <div class="ts-f ts-pos">
-          <span class="ts-l" id="pos-l">Position</span>
-          <div class="k-chips chip-row2" id="pos-chips" role="group" aria-labelledby="pos-l"></div>
-        </div>
-        <div class="ts-f ts-yrs">
-          <span class="ts-l">Seasons</span>
-          <span class="field"><select id="from" aria-label="From season"></select><i aria-hidden="true">to</i><select id="to" aria-label="To season"></select></span>
-        </div>
-        <label class="ts-f ts-q">
-          <span class="ts-l">Search</span>
-          <input class="search" id="search" type="search" placeholder="Search player…"
-                 autocomplete="off" autocapitalize="off" spellcheck="false" />
-        </label>
-      </div>
-
-      <div class="k-shd ts-head">
-        <span class="k-shd-n" data-seg="01" aria-hidden="true"></span>
-        <h2 class="k-shd-t">Player-seasons</h2>
-        <span class="k-shd-rail" aria-hidden="true"></span>
-        <span class="ts-hint">Tap a column to sort</span>
-        <span class="k-mled count" id="count" role="status"></span>
-      </div>
-      <div class="table-wrap k-tbl-wrap">
-        <table class="tbl k-table"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
-      </div>
-    </div>
+  <script type="application/json" id="shelf">{"g":[["SEC",["Alabama","Arkansas","Auburn","Florida","Georgia","Kentucky","LSU","Mississippi State","Missouri","Oklahoma","Ole Miss","South Carolina","Tennessee","Texas","Texas A&M","Vanderbilt"]],["Big Ten",["Illinois","Indiana","Iowa","Maryland","Michigan","Michigan State","Minnesota","Nebraska","Northwestern","Ohio State","Oregon","Penn State","Purdue","Rutgers","UCLA","USC","Washington","Wisconsin"]],["ACC",["Boston College","California","Clemson","Duke","Florida State","Georgia Tech","Louisville","Miami","NC State","North Carolina","Pittsburgh","SMU","Stanford","Syracuse","Virginia","Virginia Tech","Wake Forest"]],["Big 12",["Arizona","Arizona State","BYU","Baylor","Cincinnati","Colorado","Houston","Iowa State","Kansas","Kansas State","Oklahoma State","TCU","Texas Tech","UCF","Utah","West Virginia"]],["Sun Belt",["App State","Arkansas State","Coastal Carolina","Georgia Southern","Georgia State","Idaho","James Madison","Louisiana","Marshall","Old Dominion","South Alabama","Southern Miss","Texas State","Troy","UL Monroe"]],["American Athletic",["Army","Charlotte","East Carolina","Florida Atlantic","Memphis","Navy","North Texas","Rice","South Florida","Temple","Tulane","Tulsa","UAB","UTSA"]],["Mid-American",["Akron","Ball State","Bowling Green","Buffalo","Central Michigan","Eastern Michigan","Kent State","Massachusetts","Miami (OH)","Northern Illinois","Ohio","Toledo","Western Michigan"]],["Mountain West",["Air Force","Boise State","Colorado State","Fresno State","Hawai'i","Nevada","New Mexico","San Diego State","San José State","UNLV","Utah State","Wyoming"]],["Conference USA",["Delaware","Florida International","Jacksonville State","Kennesaw State","Liberty","Louisiana Tech","Middle Tennessee","Missouri State","New Mexico State","Sam Houston","UTEP","Western Kentucky"]],["FBS Independents",["Notre Dame","UConn"]],["Pac-12",["Oregon State","Washington State"]]],"t":{"Alabama":["9f1b32","fbf4e4","","9f1b32",626,26.4],"Arkansas":["a12035","fbf4e4","3c0c13","a12035",639,26.4],"Auburn":["092241","fbf4e4","ea6201","092241",638,26.4],"Florida":["1b6e3e","fbf4e4","0322a2","1b6e3e",669,26.4],"Georgia":["000000","fbf4e4","b9082a","000000",705,26.4],"Kentucky":["0233a0","fbf4e4","9caddb","0233a0",632,26.4],"LSU":["451c76","fbf4e4","825959","451c76",622,26.4],"Mississippi State":["5a1220","fbf4e4","7d4e58","5a1220",635,24.2],"Missouri":["020201","fbf4e4","f4ba2c","020201",629,26.4],"Oklahoma":["990000","fbf4e4","","990000",642,26.4],"Ole Miss":["bd1227","fbf4e4","","bd1227",649,26.4],"South Carolina":["6f0009","fbf4e4","b5b3b3","6f0009",632,27],"Tennessee":["ff8200","0c1207","","994e00",701,26.4],"Texas":["974f2f","fbf4e4","","974f2f",622,26.4],"Texas A&M":["500000","fbf4e4","","500000",630,26.4],"Vanderbilt":["cfae70","0c1207","272425","705e3d",612,26.4],"Illinois":["ff5f05","0c1207","0f284c","a93f03",626,26.4],"Indiana":["97020f","fbf4e4","","97020f",606,26.4],"Iowa":["000000","fbf4e4","","000000",590,26.4],"Maryland":["c30e23","fbf4e4","e48533","c30e23",652,26.4],"Michigan":["fecb04","0c1207","ac961d","765e02",670,26.4],"Michigan State":["163f35","fbf4e4","","163f35",653,27],"Minnesota":["5d092e","fbf4e4","e19b1f","5d092e",556,26.4],"Nebraska":["c3152f","fbf4e4","ec6b7e","c3152f",668,26.4],"Northwestern":["482e91","fbf4e4","c4badf","482e91",630,22.2],"Ohio State":["ba0b2e","fbf4e4","000000","ba0b2e",654,26.4],"Oregon":["199e5d","0c1207","","00723a",659,26.4],"Penn State":["051440","fbf4e4","","051440",640,26.4],"Purdue":["cdb788","0c1207","040404","695e46",599,26.4],"Rutgers":["c40d2b","fbf4e4","2b0209","c40d2b",616,26.4],"UCLA":["216396","fbf4e4","","216396",632,26.4],"USC":["9d2235","fbf4e4","f4b72c","9d2235",629,26.4],"Washington":["33006f","fbf4e4","e5cfa2","33006f",609,26.4],"Wisconsin":["9f0000","fbf4e4","050404","9f0000",625,26.4],"Boston College":["8b2131","fbf4e4","070505","8b2131",623,27],"California":["031e42","fbf4e4","","031e42",613,26.4],"Clemson":["f56600","0c1207","","a34400",767,26.4],"Duke":["00539b","fbf4e4","","00539b",632,26.4],"Florida State":["010101","fbf4e4","782e40","010101",657,27],"Georgia Tech":["b3a369","0c1207","083457","6b623f",614,27],"Louisville":["c9001f","fbf4e4","030101","bf001d",658,26.4],"Miami":["f47321","0c1207","035131","9a4815",633,26.4],"NC State":["020202","fbf4e4","cc0303","020202",638,26.4],"North Carolina":["7bafd4","0c1207","142a4c","466479",614,27],"Pittsburgh":["003494","fbf4e4","f7b51d","003494",633,26.4],"SMU":["a90000","fbf4e4","","a90000",650,26.4],"Stanford":["8b1313","fbf4e4","dbb6b6","8b1313",601,26.4],"Syracuse":["fe431a","0c1207","0c1154","b12f12",621,26.4],"Virginia":["212d4c","fbf4e4","fa501c","212d4c",602,26.4],"Virginia Tech":["692a3c","fbf4e4","e2aba1","692a3c",624,27],"Wake Forest":["000000","fbf4e4","","000000",591,24.2],"Arizona":["030f39","fbf4e4","be0011","030f39",599,26.4],"Arizona State":["fecd1b","0c1207","ae5727","765f0d",566,27],"BYU":["0046b9","fbf4e4","9bb3e2","0046b9",733,26.4],"Baylor":["144633","fbf4e4","","144633",647,26.4],"Cincinnati":["000000","fbf4e4","e20122","000000",629,26.4],"Colorado":["d0b97d","0c1207","010101","6b5f40",618,26.4],"Houston":["c70c2b","fbf4e4","de7081","bd0b29",606,26.4],"Iowa State":["822332","fbf4e4","fdca2a","822332",630,26.4],"Kansas":["0150ba","fbf4e4","feca2b","0150ba",633,26.4],"Kansas State":["330957","fbf4e4","","330957",627,27],"Oklahoma State":["fd5c00","0c1207","030100","a83d00",664,27],"TCU":["4d197a","fbf4e4","","4d197a",634,26.4],"Texas Tech":["be0f2c","fbf4e4","510612","be0f2c",653,26.4],"UCF":["b3a068","0c1207","020201","6b603e",633,26.4],"Utah":["be0000","fbf4e4","","be0000",623,26.4],"West Virginia":["002855","fbf4e4","","002855",630,27],"App State":["000000","fbf4e4","ffd005","000000",650,26.4],"Arkansas State":["010000","fbf4e4","ca082e","010000",641,27],"Coastal Carolina":["006e70","fbf4e4","101010","006e70",552,27],"Georgia Southern":["051d40","fbf4e4","a4abae","051d40",641,27],"Georgia State":["0037a5","fbf4e4","829ad1","0037a5",635,27],"Idaho":["f3b519","0c1207","272321","7d5d0d",391,26.4],"James Madison":["cbb675","0c1207","410082","6e623f",359,27],"Louisiana":["54090b","fbf4e4","e09c9e","54090b",682,26.4],"Marshall":["00b03e","0c1207","020202","006f27",623,26.4],"Old Dominion":["033768","fbf4e4","80888d","033768",577,27],"South Alabama":["21386d","fbf4e4","cdd1dd","21386d",606,27],"Southern Miss":["010100","fbf4e4","fdc92c","010100",634,27],"Texas State":["4f1113","fbf4e4","","4f1113",645,24.2],"Troy":["8b2a38","fbf4e4","b0b1b1","8b2a38",628,26.4],"UL Monroe":["840329","fbf4e4","f6b114","840329",634,26.4],"Army":["d1ba8b","0c1207","221e1f","6b5f47",680,26.4],"Charlotte":["005035","fbf4e4","","005035",611,26.4],"East Carolina":["572b83","fbf4e4","7f6815","572b83",627,27],"Florida Atlantic":["023366","fbf4e4","cdcdcd","023366",655,27],"Memphis":["01498e","fbf4e4","5783b2","01498e",617,26.4],"Navy":["b4a57c","0c1207","334363","665e47",607,26.4],"North Texas":["047027","fbf4e4","","047027",630,24.2],"Rice":["00205e","fbf4e4","","00205e",600,26.4],"South Florida":["006545","fbf4e4","d1c696","006545",666,27],"Temple":["a41d35","fbf4e4","","a41d35",659,26.4],"Tulane":["006646","fbf4e4","408ede","006646",632,26.4],"Tulsa":["103597","fbf4e4","d0152d","103597",600,26.4],"UAB":["222120","fbf4e4","e80133","222120",563,26.4],"UTSA":["0a2240","fbf4e4","f85b21","0a2240",686,26.4],"Akron":["031c41","fbf4e4","c9ba84","031c41",635,26.4],"Ball State":["b80b2e","fbf4e4","020101","b80b2e",583,26.4],"Bowling Green":["4e2b1c","fbf4e4","fb5000","4e2b1c",603,27],"Buffalo":["005bbb","fbf4e4","","005bbb",597,26.4],"Central Michigan":["4c0027","fbf4e4","fcac18","4c0027",621,27],"Eastern Michigan":["156837","fbf4e4","79aa8c","156837",631,27],"Kent State":["002564","fbf4e4","eaab00","002564",592,26.4],"Massachusetts":["881c1c","fbf4e4","e3c5c5","881c1c",623,20.5],"Miami (OH)":["c51230","fbf4e4","020000","bb112e",596,26.4],"Northern Illinois":["020202","fbf4e4","c90d2b","020202",614,27],"Ohio":["134633","fbf4e4","87a197","134633",629,26.4],"Toledo":["fccf01","0c1207","0a2240","756000",666,26.4],"Western Michigan":["511c03","fbf4e4","f6d000","511c03",565,27],"Air Force":["003595","fbf4e4","","003595",662,26.4],"Boise State":["0132a0","fbf4e4","dd4303","0132a0",613,24.2],"Colorado State":["014b22","fbf4e4","cbc473","014b22",582,27],"Fresno State":["b20f2a","fbf4e4","3f4e6c","b20f2a",621,27],"Hawai'i":["015636","fbf4e4","b2b3b3","015636",642,26.4],"Nevada":["031e42","fbf4e4","","031e42",649,26.4],"New Mexico":["040404","fbf4e4","aeafb1","040404",627,26.4],"San Diego State":["a6182d","fbf4e4","000000","a6182d",589,27],"San José State":["0038ab","fbf4e4","feb81a","0038ab",605,27],"UNLV":["c5092a","fbf4e4","030000","c5092a",608,26.4],"Utah State":["0f2439","fbf4e4","","0f2439",614,26.4],"Wyoming":["492e24","fbf4e4","c99b25","492e24",585,26.4],"Delaware":["01529e","fbf4e4","fdd201","01529e",300,26.4],"Florida International":["081e3f","fbf4e4","c59a3e","081e3f",625,20.5],"Jacksonville State":["c30303","fbf4e4","030000","c30303",391,22.2],"Kennesaw State":["fdbc30","0c1207","030201","7b5c17",257,27],"Liberty":["08244e","fbf4e4","b71f24","08244e",587,26.4],"Louisiana Tech":["003087","fbf4e4","cb333b","003087",643,27],"Middle Tennessee":["0267ad","fbf4e4","539ace","0261a4",643,27],"Missouri State":["5c0006","fbf4e4","b7999b","5c0006",359,27],"New Mexico State":["7f141b","fbf4e4","050405","7f141b",555,26.7],"Sam Houston":["f76423","0c1207","","a44217",282,24.2],"UTEP":["0b1b40","fbf4e4","f98621","0b1b40",624,26.4],"Western Kentucky":["b82f32","fbf4e4","050202","b82f32",630,27],"Notre Dame":["052240","fbf4e4","c69502","052240",635,26.4],"UConn":["0a213e","fbf4e4","4c5b70","0a213e",547,26.4],"Oregon State":["b53704","fbf4e4","020000","ac3504",605,27],"Washington State":["a60e2c","fbf4e4","","a60e2c",593,26.7]}}</script>
+  <main>
+    <section class="bo">
+      <a class="br-back" href="/cfb/teams">All schools</a>
+      <article class="book is-shut" id="book">
+        <header class="pg-id" id="team-head" hidden><img data-logo alt="" width="96" height="96" hidden><h1 data-name>College football team</h1><p id="sum"></p></header>
+        <section class="pg-years" aria-labelledby="years-h"><h2 id="years-h">Season by season</h2><p id="years-say" class="say"></p><div class="bars" id="bars" aria-hidden="true"></div></section>
+        <section class="pg-tab" id="content" aria-label="Player-seasons" hidden>
+          <div class="tabs" id="pos-chips" role="group" aria-label="Position"></div>
+          <div class="tools">
+            <span class="yrs"><label for="from">Seasons</label><select id="from" aria-label="From season"></select><label for="to">to</label><select id="to" aria-label="To season"></select></span>
+            <input class="find" id="search" type="search" placeholder="Find a player" aria-label="Find a player" autocomplete="off" autocapitalize="off" spellcheck="false" />
+            <span class="cnt"><span id="count" role="status"></span><button type="button" id="clear" hidden>Show all</button></span>
+          </div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Player-seasons table"><div class="hl" id="hl" aria-hidden="true"></div><table class="tbl"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+        </section>
+        <section class="pg-tops" id="tops" aria-labelledby="tops-h" hidden><h2 id="tops-h">Best in these pages</h2><ol id="top-list"></ol></section>
+        <div class="leaf" id="leaf" aria-hidden="true"></div>
+        <div class="lid" id="lid"><img data-logo alt="" width="120" height="120" hidden><b data-name></b><p id="loading" role="status" aria-live="polite">Getting the pages</p></div>
+      </article>
+    </section>
+    <section class="bo-shelf" id="shelf-sec" aria-labelledby="near-h" hidden>
+      <div class="bay"><ul id="near"></ul><h2 id="near-h"></h2></div>
+      <p class="bo-on"><a class="btn-second" href="/cfb">Play the college football games</a></p>
+    </section>
   </main>
 
+  <footer class="foot">
+    <span class="foot-ball" aria-hidden="true"></span>
+    <div class="foot-in">
+      <p class="foot-mark"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span><span>Elite Ball Knowledge</span></p>
+      <nav aria-label="Everything else"><a href="/slate/">Daily Slate</a><a href="/mystery/">Mystery Player</a><a href="/rate/">Ball Knowledge Rating</a><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <p>Stats come from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD and FPL. EBK is not affiliated with any league, and logos and trademarks belong to their owners.</p>
+      <!-- the visitor's own motion choice (EBKMotion.set in ebk-loader.js); wired in home.js -->
+      <p class="motion-pick" data-motion-pick hidden><span id="motion-pick-l">Animations</span>
+        <span class="mp-opts" role="group" aria-labelledby="motion-pick-l"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button><button type="button" data-v="auto" title="Follow this device's reduce-motion setting">Auto</button></span></p>
+    </div>
+  </footer>
+
+  <script src="/js/catalog.js?v=r1"></script>
+  <script src="/js/ebk-ui.js?v=r1"></script>
+  <script src="/js/ebk-daily.js?v=r1"></script>
   <script src="/js/cfb-teams.js?v=r1"></script>
-  <script src="/js/team.js?v=r1"></script>
-  <script src="/js/ebk-sound.js?v=r1"></script>
+  <script src="/js/home.js?v=r3"></script>
+  <script src="/js/fx.js?v=r2"></script>
+  <script src="/js/ebk-sound.js?v=r3"></script>
+  <script src="/js/team.js?v=c1"></script>
 </body>
 </html>

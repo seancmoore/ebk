@@ -1,5 +1,6 @@
-/* EBK · Team Study — browse / filter / sort every player-season for a team.
-   Sport-aware via <body data-sport>. */
+/* EBK · Team Study: the open book. Every player-season for a team, to filter, sort and read.
+   Sport-aware via <body data-sport>; the team list, colours and shelf come from #shelf in the page (built by
+   the generator from /data/team-index.json). Filtering, sorting and the columns are as they were. */
 (() => {
   "use strict";
   const $ = (s, r = document) => r.querySelector(s);
@@ -109,8 +110,28 @@
     },
   }[SPORT];
 
+  // whole words, for the left page and for anyone who does not know the heading
+  const WORDS = {
+    nfl: { games: "Games", passing_yards: "Passing yards", passing_tds: "Passing touchdowns", rushing_yards: "Rushing yards", rushing_tds: "Rushing touchdowns", receptions: "Receptions", receiving_yards: "Receiving yards", receiving_tds: "Receiving touchdowns", fantasy_points: "Fantasy points", fantasy_points_ppr: "PPR fantasy points", def_sacks: "Sacks", tackles: "Tackles", def_interceptions: "Interceptions", def_pass_defended: "Passes defended", def_fumbles_forced: "Fumbles forced" },
+    nba: { games: "Games", pts: "Points", ppg: "Points per game", reb: "Rebounds", rpg: "Rebounds per game", ast: "Assists", apg: "Assists per game", stl: "Steals", blk: "Blocks", tpm: "Threes made" },
+    mlb: { games: "Games", hr: "Home runs", rbi: "Runs batted in", hits: "Hits", runs: "Runs", sb: "Stolen bases", avg: "Batting average", w: "Wins", k: "Strikeouts", sv: "Saves", era: "Earned run average" },
+    nhl: { games: "Games", g: "Goals", a: "Assists", pts: "Points", plus: "Plus-minus", shots: "Shots", ppg_g: "Power-play goals", ppg: "Points per game", w: "Wins", sv: "Saves", svpct: "Save percentage", gaa: "Goals-against average", so: "Shutouts" },
+    cfb: { pyd: "Passing yards", ptd: "Passing touchdowns", pint: "Interceptions thrown", ryd: "Rushing yards", rtd: "Rushing touchdowns", car: "Carries", recyd: "Receiving yards", rec: "Receptions", rectd: "Receiving touchdowns", tkl: "Tackles", sk: "Sacks", tfl: "Tackles for loss" },
+    soccer: { goals: "Goals", assists: "Assists (FPL count)", minutes: "Minutes", cs: "Clean sheets", saves: "Saves", gc: "Goals conceded", bonus: "Bonus points", pts: "FPL points" },
+  }[SPORT];
+  // the best of the book when no position is picked. Never a rate (no minimum games in the data) and never a stat where less is better
+  const BEST_ALL = { nfl: ["passing_yards", "rushing_yards", "receiving_yards", "def_sacks", "def_interceptions", "fantasy_points_ppr"], nba: ["pts", "reb", "ast", "stl", "blk", "tpm"], mlb: ["hr", "rbi", "hits", "sb", "w", "k"], nhl: ["g", "a", "pts", "w", "so"], cfb: ["pyd", "ryd", "recyd", "tkl", "sk"], soccer: ["goals", "assists", "cs", "saves", "pts"] }[SPORT];
+  const NOT_BEST = /^(games|pint|gc|gaa|era|avg|svpct|ppg|rpg|apg|minutes)$/;
+  const TAB = { nba: { G: "Guards", F: "Forwards", C: "Centers" }, mlb: { H: "Hitters", P: "Pitchers" }, nhl: { F: "Forwards", D: "Defense", G: "Goalies" }, soccer: { GK: "Keepers", DEF: "Defenders", MID: "Midfield", FWD: "Forwards" } }[SPORT] || {};
+  const LEAGUE_LABEL = { nfl: "NFL", nba: "NBA", mlb: "MLB", nhl: "NHL", cfb: "college football", soccer: "Premier League" };
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  const MOVE = !!(window.EBKMotion && EBKMotion.on), snd = (n) => { try { EBKS.play(n); } catch (e) {} };
+  const SHELF = JSON.parse($("#shelf").textContent), BOOK = $("#book");
+
   const S = { rows: [], teamKey: "", group: "all", from: 0, to: 9999, q: "",
               sortKey: "season", sortDir: -1 };
+  let Y0 = 0, Y1 = 0, LABEL = {};
+  const yl = (y) => LABEL[y] || String(y);
 
   function val(r, key) {
     if (key === "season") return r.season;
@@ -120,96 +141,107 @@
     return r.stats[key];
   }
 
-  async function load() {
+  // the closed book: whose it is, before a single row has arrived
+  const headLogo = (u) => u.replace("&w=128", "&w=192").replace(/(\/badges\/100\/t\d+)\.png$/, "$1@x2.png");
+  function cloth(el, t) { ["--c", "--i", "--d", "--p"].forEach((k, n) => { if (t && t[n]) el.style.setProperty(k, "#" + t[n]); }); }
+  function shut() {
     S.teamKey = new URLSearchParams(location.search).get("t") || "";
+    const t = SHELF.t[S.teamKey]; if (!t) return;
+    cloth(document.body, t); const nm = LEAGUE.name(S.teamKey);
+    document.querySelectorAll("[data-name]").forEach((e) => { e.textContent = nm; });
+    document.querySelectorAll("img[data-logo]").forEach((i) => { i.onerror = () => i.remove(); i.src = headLogo(LEAGUE.logo(S.teamKey)); i.hidden = false; });
+    $("#loading").textContent = `Getting ${fmt(t[4])} player-seasons`;
+    document.title = nm + " | Team Study | EBK";
+    neighbours();
+  }
+
+  function stop(title, text, link, label) {
+    const el = $("#loading"); BOOK.classList.add("is-stuck");
+    el.innerHTML = `<b>${title}</b><span>${text}</span><a class="btn-main" href="${link}">${label}</a>`;
+    if (window.EBKLooks) EBKLooks.dress(el);
+  }
+
+  async function load() {
     try {
       const res = await fetch(DATA_URL);
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = EBKD.inflate(await res.json());
       S.rows = data.players.filter((p) => LEAGUE.keyOf(p.team) === S.teamKey);
-      if (!S.rows.length) {
-        const el = $("#loading");
-        el.className = "k-empty ts-unknown";
-        el.innerHTML = `<span class="k-ball auto" aria-hidden="true"></span><b>Unknown team.</b>` +
-          `<p>That team is not in the EBK pool. Pick one from the list.</p>` +
-          `<a class="k-btn pill" href="/${SPORT}/teams">All ${LEAGUE_LABEL[SPORT] || SPORT.toUpperCase()} teams</a>`;
-        return;
-      }
+      if (!S.rows.length) { stop("Unknown team", "There is no book by that code. Pick one off the shelf.", `/${SPORT}/teams`, "Back to the shelf"); return; }
+      S.rows.forEach((r) => { if (r.seasonLabel) LABEL[r.season] = r.seasonLabel; });
       const seasons = S.rows.map((r) => r.season);
-      S.from = Math.min(...seasons); S.to = Math.max(...seasons);
+      Y0 = S.from = Math.min(...seasons); Y1 = S.to = Math.max(...seasons);
       buildHead();
-      buildControls(Math.min(...seasons), Math.max(...seasons));
-      $("#loading").hidden = true;
-      $("#content").hidden = false;
-      render();
+      buildControls(Y0, Y1);
+      $("#content").hidden = false; $("#team-head").hidden = false; $("#tops").hidden = false;
+      render(); open();
     } catch (e) {
-      $("#loading").textContent = "Couldn't load data. " + e.message;
+      stop("Couldn't load the pages", esc(e.message), location.href, "Try again");
     }
   }
-
-  // the 60px header logo needs more than the 128px list size on 3x phones
-  const headLogo = (u) => u.replace("&w=128", "&w=192").replace(/(\/badges\/100\/t\d+)\.png$/, "$1@x2.png");
-  // hero: logo coin, name, and a Stat Lab style readout of this team's pool
-  const LEAGUE_LABEL = { nfl: "NFL", nba: "NBA", mlb: "MLB", nhl: "NHL", cfb: "College FB", soccer: "Premier League" };
-  function buildHead() {
-    const seasons = new Set(S.rows.map((r) => r.season));
-    const players = new Set(S.rows.map((r) => r.name));
-    const lo = Math.min(...seasons), hi = Math.max(...seasons);
-    const cell = (v, k, cls = "") => `<div><span class="k-dv ${cls}">${v}</span><span class="k-dk">${k}</span></div>`;
-    $("#team-head").innerHTML =
-      `<div class="ts-id"><span class="ts-coin"><img src="${headLogo(LEAGUE.logo(S.teamKey))}" alt="" /></span>` +
-      `<div class="ts-t"><span class="k-kick">${LEAGUE_LABEL[SPORT] || SPORT.toUpperCase()} <i>Team Study</i></span>` +
-      `<h1>${LEAGUE.name(S.teamKey)}</h1>` +
-      `<p>Every player-season in the EBK pool. Filter it, sort it, study it.</p></div></div>` +
-      `<div class="k-dstrip ts-strip">` +
-      cell(fmt(S.rows.length), "player-seasons") +
-      cell(fmt(players.size), "players", "w") +
-      cell(seasons.size, "seasons", "w") +
-      cell(lo === hi ? lo : `${lo}–${String(hi).slice(-2)}`, "span", "w") +
-      `</div>`;
-    document.title = LEAGUE.name(S.teamKey) + " · Team Study · EBK";
+  function open() {
+    const lid = $("#lid"), done = () => { lid.hidden = true; BOOK.classList.remove("is-shut", "is-opening"); BOOK.classList.add("is-open"); hl(); };
+    if (!MOVE) return done();
+    BOOK.classList.add("is-opening"); snd("scrape"); setTimeout(done, 720);
   }
+
+  function buildHead() {
+    const players = new Set(S.rows.map((r) => r.id || r.name));
+    $("#sum").textContent = `${fmt(S.rows.length)} player-seasons by ${fmt(players.size)} players, ` + (Y0 === Y1 ? yl(Y0) : `${yl(Y0)} to ${yl(Y1)}`) + ".";
+  }
+
+  function pick(g) {
+    if (g === S.group) return; S.group = g; S.sortKey = "season"; S.sortDir = -1;
+    [...$("#pos-chips").children].forEach((c) => { const on = c.dataset.g === g; c.classList.toggle("active", on); c.setAttribute("aria-pressed", String(on)); if (on && c.scrollIntoView) { const p = $("#pos-chips"); p.scrollLeft = c.offsetLeft - 40; } });
+    render(); turn();
+  }
+  function turn() { if (!MOVE || !BOOK.classList.contains("is-open")) return; const l = $("#leaf"); l.classList.remove("is-turning"); void l.offsetWidth; l.classList.add("is-turning"); snd("swish"); }
+  $("#leaf").addEventListener("animationend", (e) => e.currentTarget.classList.remove("is-turning"));
+
+  let qTO = null;   // a full re-render per keystroke froze phones for 1-2s
+  function seek(name) { const s = $("#search"); s.value = name; S.q = name.trim().toLowerCase(); render(); }
+  function years(a, b) { S.from = a; S.to = b; $("#from").value = a; $("#to").value = b; render(); }
 
   function buildControls(minY, maxY) {
     const chips = $("#pos-chips");
     chips.innerHTML = "";
     CFG.groups.forEach((g) => {
       const b = document.createElement("button");
-      b.type = "button";
-      b.className = "chip-btn k-chip" + (g === S.group ? " active" : "");
+      b.type = "button"; b.dataset.g = g;
+      b.className = "tab" + (g === S.group ? " active" : "");
       b.setAttribute("aria-pressed", String(g === S.group));
-      b.textContent = g === "all" ? "All" : g;
-      b.addEventListener("click", () => {
-        S.group = g; S.sortKey = "season"; S.sortDir = -1;
-        [...chips.children].forEach((c) => { c.classList.remove("active"); c.setAttribute("aria-pressed", "false"); });
-        b.classList.add("active"); b.setAttribute("aria-pressed", "true");
-        render();
-      });
+      b.textContent = g === "all" ? "All" : TAB[g] || g;
+      b.addEventListener("click", () => pick(g));
       chips.appendChild(b);
     });
 
     const from = $("#from"), to = $("#to");
-    for (let y = maxY; y >= minY; y--) { from.add(new Option(y, y)); to.add(new Option(y, y)); }
+    for (let y = maxY; y >= minY; y--) { from.add(new Option(yl(y), y)); to.add(new Option(yl(y), y)); }
     from.value = minY; to.value = maxY;
     from.addEventListener("change", () => { S.from = +from.value; if (S.from > S.to) { to.value = from.value; S.to = S.from; } render(); });
     to.addEventListener("change", () => { S.to = +to.value; if (S.to < S.from) { from.value = to.value; S.from = S.to; } render(); });
-    let qTO = null;   // a full re-render per keystroke froze phones for 1-2s
     $("#search").addEventListener("input", (e) => {
       clearTimeout(qTO);
       qTO = setTimeout(() => { S.q = e.target.value.trim().toLowerCase(); render(); }, 150);
     });
+    $("#clear").addEventListener("click", () => { $("#search").value = ""; S.q = ""; years(Y0, Y1); $("#search").focus({ preventScroll: true }); });
     // rows are painted in batches; fill in more as the table scrolls
     const wrap = $(".table-wrap");
     wrap.addEventListener("scroll", () => {
       if (wrap.scrollTop + wrap.clientHeight > wrap.scrollHeight - 600) more();
+      wrap.classList.toggle("is-x", wrap.scrollLeft > 4);
     }, { passive: true });
+    $("#tbody").addEventListener("click", (e) => { const b = e.target.closest(".pname"); if (b) { seek(b.textContent); snd("click"); } });
+    $("#top-list").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k; if (CFG.colsets[S.group].includes(k)) { S.sortKey = k; S.sortDir = -1; render(); } else seek(b.dataset.n); snd("click"); });
+    scrub();
+    if ("ResizeObserver" in window) new ResizeObserver(() => hl()).observe(wrap);
   }
 
   function columns() {
-    const cols = [{ key: "name", label: "Player", type: "text" }];
-    if (S.group === "all") cols.push({ key: "pos", label: "Pos", type: "text" });
-    cols.push({ key: "season", label: "Season", type: "num" });
-    for (const k of CFG.colsets[S.group]) cols.push({ key: k, label: CFG.labels[k], type: "num", dec: CFG.dec[k] || 0 });
+    const cols = [{ key: "name", label: "Player", type: "text", word: "Player" }];
+    if (S.group === "all") cols.push({ key: "pos", label: "Pos", type: "text", word: "Position" });
+    cols.push({ key: "season", label: "Season", type: "num", word: "Season" });
+    for (const k of CFG.colsets[S.group]) cols.push({ key: k, label: CFG.labels[k], type: "num", dec: CFG.dec[k] || 0, word: WORDS[k] });
     return cols;
   }
 
@@ -239,27 +271,25 @@
     thead.innerHTML = "<tr>" + cols.map((c) => {
       const cls = c.key === S.sortKey ? (S.sortDir > 0 ? "sort-asc" : "sort-desc") : "";
       const aria = cls ? ` aria-sort="${S.sortDir > 0 ? "ascending" : "descending"}"` : "";
-      return `<th class="${cls}" data-k="${c.key}"${aria} tabindex="0">${c.label}</th>`;
+      return `<th scope="col" class="${cls}${c.type === "text" ? " tx" : ""}" data-k="${c.key}"${aria}><button type="button" title="${c.word}">${c.label}${c.word !== c.label ? `<span class="sr">, ${c.word}</span>` : ""}</button></th>`;
     }).join("") + "</tr>";
     [...thead.querySelectorAll("th")].forEach((th) => {
-      th.addEventListener("keydown", (e) => {
-        if (e.key !== "Enter" && e.key !== " ") return;
-        e.preventDefault(); const k = th.dataset.k; th.click();
-        const again = $(`#thead th[data-k="${k}"]`); if (again) again.focus();
-      });
-      th.addEventListener("click", () => {
+      th.firstChild.addEventListener("click", () => {
         const k = th.dataset.k;
         if (S.sortKey === k) S.sortDir = -S.sortDir;
         else { S.sortKey = k; S.sortDir = (k === "name") ? 1 : -1; }
-        render();
+        snd("click"); render();
+        const again = $(`#thead th[data-k="${k}"] button`); if (again) again.focus({ preventScroll: true });
       });
     });
 
     const rows = sortRows(filtered());
-    $("#count").innerHTML = `${rows.length.toLocaleString()}<span class="k-sr"> player-season${rows.length === 1 ? "" : "s"}</span>`;
+    $("#count").innerHTML = `<b>${rows.length.toLocaleString()}</b> player-season${rows.length === 1 ? "" : "s"}`;
+    $("#clear").hidden = !S.q && S.from === Y0 && S.to === Y1;
     const tbody = $("#tbody");
     S.list = rows; S.cols = cols; S.shown = 0;
-    if (!rows.length) { tbody.innerHTML = `<tr><td class="empty" colspan="${cols.length}">No players match these filters.</td></tr>`; return; }
+    marks(); tops(rows);
+    if (!rows.length) { tbody.innerHTML = `<tr><td class="empty" colspan="${cols.length}">No players match these filters.</td></tr>`; hl(); return; }
     tbody.innerHTML = "";
     $(".table-wrap").scrollTop = 0;   // new order or filter starts at its top
     more();
@@ -267,21 +297,65 @@
 
   // Append the next batch of rows. Laying out all 400-1,200 rows on every
   // sort, filter or keystroke cost 1-4s on phones; the first batch fills the
-  // 70vh table box and the scroll handler adds the rest as it is reached.
+  // table box and the scroll handler adds the rest as it is reached.
   const BATCH = 100;
+  function lit(n) { if (!S.q) return esc(n); const i = n.toLowerCase().indexOf(S.q); return i < 0 ? esc(n) : esc(n.slice(0, i)) + "<mark>" + esc(n.slice(i, i + S.q.length)) + "</mark>" + esc(n.slice(i + S.q.length)); }
   function more() {
     if (!S.list || S.shown >= S.list.length) return;
     const cols = S.cols, part = S.list.slice(S.shown, S.shown + BATCH);
     S.shown += part.length;
     $("#tbody").insertAdjacentHTML("beforeend", part.map((r) =>
       "<tr>" + cols.map((c) => {
-        if (c.key === "name") return `<td><span class="pname">${r.name}</span></td>`;
-        if (c.key === "pos") return `<td class="ppos">${r.pos}</td>`;
+        if (c.key === "name") return `<td class="tx"><button type="button" class="pname">${lit(r.name)}</button></td>`;
+        if (c.key === "pos") return `<td class="tx ppos">${r.pos}</td>`;
         if (c.key === "season") return `<td>${r.seasonLabel || r.season}</td>`;
         return `<td>${fmt(val(r, c.key), c.dec)}</td>`;
       }).join("") + "</tr>"
     ).join(""));
+    hl();
   }
 
-  load();
+  // the highlighter: one stroke down the column you sorted by
+  let hlKey = "";
+  function hl() {
+    const th = $("#thead th.sort-asc, #thead th.sort-desc"), h = $("#hl"); if (!th) return; const t = $(".tbl"); h.style.left = th.offsetLeft + "px"; h.style.width = th.offsetWidth + "px"; h.style.height = t.offsetHeight + "px";
+    const k = S.group + S.sortKey; if (k !== hlKey) { hlKey = k; if (MOVE) { h.classList.remove("is-new"); void h.offsetWidth; h.classList.add("is-new"); } }
+  }
+
+  /* ---------- the left page ---------- */
+  // the best mark of each season, for the column being read
+  let bars = [], barKey = "";
+  function marks() {
+    const k = S.sortKey !== "season" && S.sortKey !== "name" && S.sortKey !== "pos" ? S.sortKey : S.group === "all" ? BEST_ALL[0] : CFG.colsets[S.group].find((x) => !NOT_BEST.test(x)); barKey = k;
+    const low = /^(era|gaa)$/.test(k), by = {}; S.rows.forEach((r) => { if ((S.group !== "all" && r.grp !== S.group) || (S.q && !r.name.toLowerCase().includes(S.q))) return; const v = val(r, k); if (v == null) return; const b = by[r.season]; if (!b || v > val(b, k)) by[r.season] = r; });
+    const box = $("#bars"), n = Y1 - Y0 + 1; if (box.children.length !== n) { box.innerHTML = ""; for (let y = Y0; y <= Y1; y++) box.appendChild(document.createElement("i")); }
+    let top = 0; bars = []; for (let y = Y0; y <= Y1; y++) { const r = by[y] || null; bars.push(r); if (r) top = Math.max(top, val(r, k)); }
+    let hi = null; bars.forEach((r, i) => { const v = r ? Math.max(0, val(r, k)) : 0, e = box.children[i]; e.style.setProperty("--v", top > 0 ? (v / top).toFixed(3) : 0); e.className = (Y0 + i < S.from || Y0 + i > S.to ? "off" : "") + (r && v === top && top > 0 ? " hi" : ""); if (r && v === top && !hi) hi = r; });
+    $("#years-h").textContent = low ? "Highest " + WORDS[k].toLowerCase() + " each season" : "Best " + (/^[A-Z]{2}/.test(WORDS[k]) ? WORDS[k] : WORDS[k].toLowerCase()) + " each season"; S.hi = hi; say(S.from === S.to ? bars[S.from - Y0] : hi, S.from === S.to ? S.from : 0);
+  }
+  function say(r, y) { $("#years-say").innerHTML = r ? `<b>${fmt(val(r, barKey), CFG.dec[barKey] || 0)}</b> ${esc(r.name)}, ${r.seasonLabel || r.season}` : y ? `Nobody in ${yl(y)}` : "Nothing to show"; }
+  function scrub() {
+    const box = $("#bars"), at = (e) => { const b = box.getBoundingClientRect(); return Math.max(0, Math.min(Y1 - Y0, Math.floor((e.clientX - b.left) / b.width * (Y1 - Y0 + 1)))); }; let last = -1;
+    const show = (i) => { if (i === last) return; if (last >= 0 && box.children[last]) box.children[last].classList.remove("at"); last = i; if (i >= 0) { box.children[i].classList.add("at"); say(bars[i], Y0 + i); } else say(S.from === S.to ? bars[S.from - Y0] : S.hi, S.from === S.to ? S.from : 0); };
+    box.addEventListener("pointermove", (e) => show(at(e))); box.addEventListener("pointerdown", (e) => show(at(e))); box.addEventListener("pointerleave", () => show(-1)); box.addEventListener("pointercancel", () => show(-1));
+    box.addEventListener("click", (e) => { const y = Y0 + at(e); last = -1; if (S.from === y && S.to === y) years(Y0, Y1); else years(y, y); snd("click"); });
+  }
+  function tops(rows) {
+    const keys = S.group === "all" ? BEST_ALL : CFG.colsets[S.group].filter((k) => !NOT_BEST.test(k));
+    $("#top-list").innerHTML = keys.map((k) => { let b = null; rows.forEach((r) => { const v = val(r, k); if (v > 0 && (!b || v > val(b, k))) b = r; }); return b ? `<li><button type="button" data-k="${k}" data-n="${esc(b.name)}"><span>${WORDS[k]}</span><b>${fmt(val(b, k), CFG.dec[k] || 0)}</b><em>${esc(b.name)}, ${b.seasonLabel || b.season}</em></button></li>` : ""; }).join("");
+    $("#tops").classList.toggle("is-empty", !$("#top-list").children.length);
+  }
+
+  /* ---------- the gap on the shelf, and the books either side of it ---------- */
+  function neighbours() {
+    const g = SHELF.g.find((x) => x[1].includes(S.teamKey)); if (!g) return; const lo = Math.min(...Object.values(SHELF.t).map((t) => t[4])), hi = Math.max(...Object.values(SHELF.t).map((t) => t[4]));
+    $("#near-h").textContent = g[0]; $("#near").innerHTML = g[1].map((k) => { const t = SHELF.t[k], w = Math.round(56 + 22 * (hi > lo ? (t[4] - lo) / (hi - lo) : 0.5)), h = 84 + [...k].reduce((a, b) => (a * 31 + b.charCodeAt(0)) >>> 0, 7) % 9, n = LEAGUE.name(k), f = t[5];
+      return k === S.teamKey ? `<li class="gap" style="--w:${w}px" aria-hidden="true"></li>` : `<li style="--w:${w}px;--h:${h}%;--c:#${t[0]};--i:#${t[1]};--d:#${t[2] || t[1]};--f:${f}"><a class="bk" href="/${SPORT}/team?t=${encodeURIComponent(k)}"><img src="${esc(LEAGUE.logo(k))}" alt="" width="64" height="64" loading="lazy"><b>${esc(n)}</b></a></li>`; }).join("");
+    $("#near").addEventListener("error", (e) => { if (e.target.tagName === "IMG") e.target.remove(); }, true);
+    $("#shelf-sec").hidden = false;
+  }
+  document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest(".bk"); if (!a || !MOVE || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); a.classList.add("is-out"); document.body.classList.add("is-going"); snd("scrape"); setTimeout(() => { location.href = a.href; }, 380); });
+  window.addEventListener("pageshow", () => { document.body.classList.remove("is-going"); document.querySelectorAll(".is-out").forEach((a) => a.classList.remove("is-out")); });
+
+  shut(); load();
 })();

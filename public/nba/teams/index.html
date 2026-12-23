@@ -2,16 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js?v=r1"></script>
-  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
+  <script src="/js/ebk-loader.js?v=r3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0e1c" />
+  <meta name="theme-color" content="#0c0a08" />
   <meta name="description" content="Pick an NBA team to study every player-season, filterable and sortable. EBK." />
-  <title>NBA Teams · EBK</title>
+  <title>NBA Teams | EBK</title>
   <link rel="canonical" href="https://eliteballknowledge.web.app/nba/teams" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="EBK — Elite Ball Knowledge" />
-  <meta property="og:title" content="NBA Teams · EBK" />
+  <meta property="og:title" content="NBA Teams | EBK" />
   <meta property="og:description" content="Pick an NBA team to study every player-season, filterable and sortable. EBK." />
   <meta property="og:url" content="https://eliteballknowledge.web.app/nba/teams" />
   <meta property="og:image" content="https://eliteballknowledge.web.app/img/og.png" />
@@ -19,103 +18,96 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="EBK — Elite Ball Knowledge. Prove it." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="NBA Teams · EBK" />
+  <meta name="twitter:title" content="NBA Teams | EBK" />
   <meta name="twitter:description" content="Pick an NBA team to study every player-season, filterable and sortable. EBK." />
   <meta name="twitter:image" content="https://eliteballknowledge.web.app/img/og.png" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
-  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css?v=r1" />
-  <link rel="stylesheet" href="/css/ebk-kit.css?v=r1" />
-  <script src="/js/ebk-kit.js?v=r1"></script>
-  <link rel="stylesheet" href="/css/home.css?v=r1" />
-  <link rel="stylesheet" href="/css/hub.css?v=r1" />
+  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
+  <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" as="image" href="/img/hub/shelf.webp" />
+  <link rel="stylesheet" href="/css/base.css?v=r2" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=r20" />
+  <link rel="stylesheet" href="/css/looks.css?v=r17" />
+  <link rel="stylesheet" href="/css/surface.css?v=r1" />
+  <link rel="stylesheet" href="/css/study.css?v=c1" />
+  <script src="/js/looks.js?v=r17"></script>
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body data-sport="nba" class="hub-page k2">
+<body class="home bkroom" data-sport="nba">
+
   <header class="site-header">
-    <a class="brand" href="/">
-      <span class="wordmark" aria-label="EBK">E<span>B</span>K</span>
+    <a class="brand" href="/" aria-label="EBK, Elite Ball Knowledge">
+      <span class="wordmark" aria-hidden="true">E<span>B</span>K</span>
       <span class="brand-sub">Elite Ball Knowledge</span>
     </a>
-    <a class="header-tag" href="/nba">← <b>NBA</b></a>
+    <nav class="home-nav" aria-label="Ways to play">
+      <a class="nav-w" href="/slate/">Daily Slate</a>
+      <a class="nav-xw" href="/mystery/">Mystery Player</a>
+      <a class="nav-xw" href="/rate/">Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+    </nav>
+    <a class="nav-act header-cta" href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
   </header>
 
-  <main class="hub">
-    <section class="band band--glow-t hub-top" aria-labelledby="dir-h">
-      <div class="band-in">
-      <div class="k-hero hub-hero">
-      <div class="k-hero-t">
-        <span class="k-kick" data-reveal><img class="league-logo" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500/nba.png&w=128" alt="" width="22" height="22" onerror="this.remove()" />NBA <i>Team Study</i></span>
-        <h1 id="dir-h" data-reveal style="--i:1">Pick a <em>team</em></h1>
-        <p data-reveal style="--i:2">Every player-season a franchise has posted since 2002, ready to filter and sort.</p>
-      </div>
-      <div class="k-hero-side" data-reveal style="--i:2">
-        <span class="k-ball auto lift float hub-ball" aria-hidden="true"></span>
-        <div class="k-board hub-board" role="group" aria-label="NBA Team Study">
-          <div class="k-cell"><span class="k-lbl">Teams</span><span class="k-led g" id="team-count" data-seg="30" data-seg-label="30 teams"></span></div>
-          <div class="k-cell"><span class="k-lbl">Since</span><span class="k-led w" data-seg="2002" data-seg-label="Data since 2002"></span></div>
-        </div>
-      </div>
-      </div>
-      </div>
-    </section>
+  <div class="menu" id="menu" hidden>
+    <nav class="lane" aria-label="Menu">
+      <span class="lane-ball" aria-hidden="true"></span>
+      <a href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+      <a href="/slate/">Daily Slate</a>
+      <a href="/mystery/">Mystery Player</a>
+      <a href="/rate/">Your Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="lane-arc"><button type="button" class="lane-sign" data-menu-sign>Sign in</button></div>
+  </div>
 
-    <section class="band hub-sec hub-dir" aria-labelledby="teams-h">
-      <div class="band-in">
-      <div class="k-shd"><span class="k-shd-n" data-seg="01" aria-hidden="true"></span><h2 class="k-shd-t" id="teams-h">Teams</h2><span class="k-shd-rail" aria-hidden="true"></span><span class="k-shd-r">A to Z</span></div>
-      <label class="hub-find">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.6-3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-        <input id="team-q" type="search" autocomplete="off" spellcheck="false" placeholder="Find a team: Lakers, Celtics, Knicks" data-ph-short="Find a team" aria-label="Filter teams" aria-controls="team-grid" />
-        <span class="k-mled dim" id="team-shown" aria-live="polite">30</span>
-      </label>
-      <div class="hub-teams" id="team-grid"></div>
-      <div class="k-empty hub-none" id="team-none" hidden><span class="k-ball auto"></span><b>No team by that name</b><p>Try a nickname, or a team code like BOS.</p></div>
-      </div>
+  <main>
+    <section class="br-top" aria-labelledby="dir-h">
+      <a class="br-back" href="/nba">NBA</a>
+      <h1 id="dir-h">Which team?</h1>
+      <div class="br-find"><label class="field"><input id="team-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Type a name or a city" aria-label="Find a team" aria-describedby="br-now" aria-controls="team-grid" /></label></div>
+      <p class="br-now" id="br-now" data-idle="30 books. The thicker the book, the more player-seasons in it."><span id="team-count">30</span> books. The thicker the book, the more player-seasons in it.</p>
+      <p class="sr" id="team-shown" aria-live="polite"></p>
     </section>
+    <ul class="found" id="team-found" aria-label="Found" hidden></ul>
+    <div class="shelves" id="team-grid" data-bays="6">
+      <section class="bay" data-n="5" data-g="Atlantic"><ul><li style="--w:68px;--f:27.0;--h:88%;--c:#007038;--i:#fbf4e4;--d:#9dcdb3"><a class="bk" href="/nba/team?t=BOS" data-k="BOS" data-q="celtics bos atlantic boston" data-r="401|200|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/bos.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Celtics</b></a></li><li style="--w:80px;--f:27.0;--h:85%;--c:#010101;--i:#fbf4e4;--d:#3b3b3b"><a class="bk" href="/nba/team?t=BKN" data-k="BKN" data-q="nets bkn atlantic brooklyn new jersey" data-r="438|258|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/bkn.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Nets</b></a></li><li style="--w:70px;--f:27.0;--h:84%;--c:#fd860f;--i:#0c1207;--d:#08408a"><a class="bk" href="/nba/team?t=NY" data-k="NY" data-q="knicks ny atlantic new york" data-r="408|216|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/ny.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Knicks</b></a></li><li style="--w:74px;--f:27.0;--h:85%;--c:#00408d;--i:#fbf4e4;--d:#e9062b"><a class="bk" href="/nba/team?t=PHI" data-k="PHI" data-q="76ers phi atlantic philadelphia philly sixers" data-r="418|234|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/phi.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>76ers</b></a></li><li style="--w:75px;--f:27.0;--h:87%;--c:#c40734;--i:#fbf4e4"><a class="bk" href="/nba/team?t=TOR" data-k="TOR" data-q="raptors tor atlantic toronto" data-r="421|218|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/tor.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Raptors</b></a></li></ul><h2>Atlantic</h2></section>
+      <section class="bay" data-n="5" data-g="Central"><ul><li style="--w:67px;--f:26.8;--h:84%;--c:#c60734;--i:#fbf4e4;--d:#030001"><a class="bk" href="/nba/team?t=CHI" data-k="CHI" data-q="bulls chi central chicago" data-r="396|190|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/chi.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Bulls</b></a></li><li style="--w:77px;--f:27.0;--h:87%;--c:#cc9758;--i:#0c1207;--d:#9d0135"><a class="bk" href="/nba/team?t=CLE" data-k="CLE" data-q="cavaliers cle central cleveland cavs" data-r="428|218|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/cle.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Cavaliers</b></a></li><li style="--w:68px;--f:27.0;--h:90%;--c:#c70322;--i:#fbf4e4;--d:#003e8c"><a class="bk" href="/nba/team?t=DET" data-k="DET" data-q="pistons det central detroit" data-r="399|197|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/det.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Pistons</b></a></li><li style="--w:73px;--f:27.0;--h:91%;--c:#0a233e;--i:#fbf4e4;--d:#fcd41f"><a class="bk" href="/nba/team?t=IND" data-k="IND" data-q="pacers ind central indiana indianapolis" data-r="416|182|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/ind.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Pacers</b></a></li><li style="--w:70px;--f:27.0;--h:89%;--c:#024b25;--i:#fbf4e4;--d:#cecbad"><a class="bk" href="/nba/team?t=MIL" data-k="MIL" data-q="bucks mil central milwaukee" data-r="408|202|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/mil.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Bucks</b></a></li></ul><h2>Central</h2></section>
+      <section class="bay" data-n="5" data-g="Southeast"><ul><li style="--w:75px;--f:27.0;--h:85%;--c:#c70423;--i:#fbf4e4;--d:#f7aeb7"><a class="bk" href="/nba/team?t=ATL" data-k="ATL" data-q="hawks atl southeast atlanta" data-r="423|225|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/atl.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Hawks</b></a></li><li style="--w:64px;--f:25.6;--h:85%;--c:#1c0c63;--i:#fbf4e4;--d:#574d84"><a class="bk" href="/nba/team?t=CHA" data-k="CHA" data-q="hornets cha southeast charlotte bobcats" data-r="388|194|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/cha.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Hornets</b></a></li><li style="--w:71px;--f:27.0;--h:87%;--c:#b4002b;--i:#fbf4e4;--d:#230008"><a class="bk" href="/nba/team?t=MIA" data-k="MIA" data-q="heat mia southeast miami" data-r="409|183|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/mia.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Heat</b></a></li><li style="--w:71px;--f:27.0;--h:85%;--c:#1e53a4;--i:#fbf4e4;--d:#b4c6e2"><a class="bk" href="/nba/team?t=ORL" data-k="ORL" data-q="magic orl southeast orlando" data-r="411|196|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/orl.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Magic</b></a></li><li style="--w:77px;--f:27.0;--h:87%;--c:#00255c;--i:#fbf4e4;--d:#c1ced5"><a class="bk" href="/nba/team?t=WSH" data-k="WSH" data-q="wizards wsh southeast washington" data-r="428|220|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/wsh.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Wizards</b></a></li></ul><h2>Southeast</h2></section>
+      <section class="bay" data-n="5" data-g="Northwest"><ul><li style="--w:67px;--f:26.8;--h:84%;--c:#011c3f;--i:#fbf4e4;--d:#feca00"><a class="bk" href="/nba/team?t=DEN" data-k="DEN" data-q="nuggets den northwest denver" data-r="396|170|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/den.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Nuggets</b></a></li><li style="--w:69px;--f:22.2;--h:91%;--c:#1a428a;--i:#fbf4e4;--d:#009841"><a class="bk" href="/nba/team?t=MIN" data-k="MIN" data-q="timberwolves min northwest minnesota wolves" data-r="402|205|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/min.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Timberwolves</b></a></li><li style="--w:72px;--f:27.0;--h:84%;--c:#fd4b32;--i:#0c1207;--d:#022763"><a class="bk" href="/nba/team?t=OKC" data-k="OKC" data-q="thunder okc northwest oklahoma city seattle sonics" data-r="414|183|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/okc.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Thunder</b></a></li><li style="--w:71px;--f:27.0;--h:86%;--c:#030101;--i:#fbf4e4;--d:#fd393e"><a class="bk" href="/nba/team?t=POR" data-k="POR" data-q="trail blazers por northwest portland" data-r="410|201|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/por.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Trail Blazers</b></a></li><li style="--w:73px;--f:27.0;--h:91%;--c:#502c87;--i:#fbf4e4"><a class="bk" href="/nba/team?t=UTAH" data-k="UTAH" data-q="jazz utah northwest utah salt lake" data-r="415|194|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/utah.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Jazz</b></a></li></ul><h2>Northwest</h2></section>
+      <section class="bay" data-n="5" data-g="Pacific"><ul><li style="--w:73px;--f:27.0;--h:86%;--c:#01408c;--i:#fbf4e4;--d:#fbba02"><a class="bk" href="/nba/team?t=GS" data-k="GS" data-q="warriors gs pacific golden state san francisco" data-r="416|204|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/gs.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Warriors</b></a></li><li style="--w:75px;--f:27.0;--h:86%;--c:#040d3b;--i:#fbf4e4;--d:#80849b"><a class="bk" href="/nba/team?t=LAC" data-k="LAC" data-q="clippers lac pacific los angeles la" data-r="422|225|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/lac.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Clippers</b></a></li><li style="--w:70px;--f:27.0;--h:86%;--c:#fdba00;--i:#0c1207;--d:#360571"><a class="bk" href="/nba/team?t=LAL" data-k="LAL" data-q="lakers lal pacific los angeles la" data-r="407|209|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/lal.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Lakers</b></a></li><li style="--w:68px;--f:27.0;--h:91%;--c:#fea300;--i:#0c1207;--d:#b75712"><a class="bk" href="/nba/team?t=PHX" data-k="PHX" data-q="suns phx pacific phoenix" data-r="399|218|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/phx.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Suns</b></a></li><li style="--w:70px;--f:27.0;--h:90%;--c:#642782;--i:#fbf4e4;--d:#b89bc6"><a class="bk" href="/nba/team?t=SAC" data-k="SAC" data-q="kings sac pacific sacramento" data-r="408|205|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/sac.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Kings</b></a></li></ul><h2>Pacific</h2></section>
+      <section class="bay" data-n="5" data-g="Southwest"><ul><li style="--w:73px;--f:27.0;--h:84%;--c:#0064b6;--i:#fbf4e4;--d:#020203"><a class="bk" href="/nba/team?t=DAL" data-k="DAL" data-q="mavericks dal southwest dallas mavs" data-r="416|221|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/dal.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Mavericks</b></a></li><li style="--w:71px;--f:27.0;--h:87%;--c:#c50c2b;--i:#fbf4e4;--d:#ed9024"><a class="bk" href="/nba/team?t=HOU" data-k="HOU" data-q="rockets hou southwest houston" data-r="409|214|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/hou.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Rockets</b></a></li><li style="--w:82px;--f:27.0;--h:92%;--c:#060f3d;--i:#fbf4e4;--d:#4e76ab"><a class="bk" href="/nba/team?t=MEM" data-k="MEM" data-q="grizzlies mem southwest memphis" data-r="444|227|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/mem.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Grizzlies</b></a></li><li style="--w:72px;--f:27.0;--h:92%;--c:#031e3e;--i:#fbf4e4;--d:#c99a57"><a class="bk" href="/nba/team?t=NO" data-k="NO" data-q="pelicans no southwest new orleans" data-r="413|224|2002-03|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/no.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Pelicans</b></a></li><li style="--w:73px;--f:27.0;--h:89%;--c:#030303;--i:#fbf4e4;--d:#c6d4da"><a class="bk" href="/nba/team?t=SA" data-k="SA" data-q="spurs sa southwest san antonio" data-r="417|177|2001-02|2025-26"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/sa.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><b>Spurs</b></a></li></ul><h2>Southwest</h2></section>
+    </div>
+    <div class="br-none" id="team-none" hidden><b>No book by that name</b><p>Try a shorter piece of it, or a code like BOS.</p></div>
   </main>
 
-  <footer class="site-footer">
-    <p>EBK · NBA data from ESPN box scores via sportsdataverse, 2002 to 2026</p>
-    <p class="legal-links"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Not affiliated with any league.</p>
+  <footer class="foot">
+    <span class="foot-ball" aria-hidden="true"></span>
+    <div class="foot-in">
+      <p class="foot-mark"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span><span>Elite Ball Knowledge</span></p>
+      <nav aria-label="Everything else"><a href="/slate/">Daily Slate</a><a href="/mystery/">Mystery Player</a><a href="/rate/">Ball Knowledge Rating</a><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <p>Stats come from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD and FPL. EBK is not affiliated with any league, and logos and trademarks belong to their owners.</p>
+      <!-- the visitor's own motion choice (EBKMotion.set in ebk-loader.js); wired in home.js -->
+      <p class="motion-pick" data-motion-pick hidden><span id="motion-pick-l">Animations</span>
+        <span class="mp-opts" role="group" aria-labelledby="motion-pick-l"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button><button type="button" data-v="auto" title="Follow this device's reduce-motion setting">Auto</button></span></p>
+    </div>
   </footer>
-  <script src="/js/nba-teams.js?v=r1"></script>
-  <script>
-    (function () {
-      var grid = document.getElementById("team-grid");
-      if (!grid || !window.NBA) return;
-      var tiles = [];
-      NBA.franchises.slice().sort(function (a, b) { return a.name.localeCompare(b.name); })
-        .forEach(function (f) {
-          var a = document.createElement("a");
-          a.className = "hub-team";
-          a.href = "/nba/team?t=" + encodeURIComponent(f.key);
-          a.setAttribute("data-q", (f.name + " " + f.key).toLowerCase());
-          a.innerHTML = '<span class="hub-coin"><img src="' + NBA.logo(f.key) + '" alt="" loading="lazy" width="44" height="44" /></span>' +
-                        '<span class="hub-team-n">' + f.name + "</span>";
-          var img = a.querySelector("img");
-          img.addEventListener("load", function () { img.classList.add("ld"); });
-          img.addEventListener("error", function () { img.replaceWith(Object.assign(document.createElement("b"), { textContent: String(f.key).slice(0, 3).toUpperCase() })); });
-          grid.appendChild(a);
-          tiles.push(a);
-        });
-      var count = document.getElementById("team-count");
-      if (count && window.EBKKit) EBKKit.seg(count, String(tiles.length), tiles.length + " teams");
-      var q = document.getElementById("team-q"), shown = document.getElementById("team-shown"), none = document.getElementById("team-none");
-      if (shown) shown.textContent = tiles.length;
-      // phones: the example names do not fit, so keep the placeholder short
-      if (q && window.matchMedia && matchMedia("(max-width: 560px)").matches) q.placeholder = q.getAttribute("data-ph-short");
-      if (q) q.addEventListener("input", function () {
-        var v = q.value.trim().toLowerCase(), n = 0;
-        tiles.forEach(function (t) { var hit = !v || t.getAttribute("data-q").indexOf(v) !== -1; t.hidden = !hit; if (hit) n++; });
-        if (shown) shown.textContent = n;
-        if (none) none.hidden = n > 0;
-      });
-      if (window.EBKKit) EBKKit.calm(".hub-hero");
-    })();
-  </script>
+
+  <script src="/js/catalog.js?v=r1"></script>
   <script src="/js/ebk-ui.js?v=r1"></script>
-  <script src="/js/ebk-sound.js?v=r1"></script>
+  <script src="/js/ebk-daily.js?v=r1"></script>
+  <script src="/js/home.js?v=r3"></script>
+  <script src="/js/fx.js?v=r2"></script>
+  <script src="/js/ebk-sound.js?v=r3"></script>
+  <script src="/js/book-room.js?v=c1"></script>
 </body>
 </html>

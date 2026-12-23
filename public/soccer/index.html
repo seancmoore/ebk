@@ -2,16 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js?v=r1"></script>
-  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
+  <script src="/js/ebk-loader.js?v=r3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0e1c" />
+  <meta name="theme-color" content="#0c0a08" />
   <meta name="description" content="Premier League games on EBK: Higher/Lower, Stat Line, Career Path, Player Grid and Team Study." />
-  <title>Soccer · EBK</title>
+  <title>Soccer | EBK</title>
   <link rel="canonical" href="https://eliteballknowledge.web.app/soccer" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="EBK — Elite Ball Knowledge" />
-  <meta property="og:title" content="Soccer · EBK" />
+  <meta property="og:title" content="Soccer | EBK" />
   <meta property="og:description" content="Premier League games on EBK: Higher/Lower, Stat Line, Career Path, Player Grid and Team Study." />
   <meta property="og:url" content="https://eliteballknowledge.web.app/soccer" />
   <meta property="og:image" content="https://eliteballknowledge.web.app/img/og.png" />
@@ -19,102 +18,126 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="EBK — Elite Ball Knowledge. Prove it." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Soccer · EBK" />
+  <meta name="twitter:title" content="Soccer | EBK" />
   <meta name="twitter:description" content="Premier League games on EBK: Higher/Lower, Stat Line, Career Path, Player Grid and Team Study." />
   <meta name="twitter:image" content="https://eliteballknowledge.web.app/img/og.png" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
-  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css?v=r1" />
-  <link rel="stylesheet" href="/css/ebk-kit.css?v=r1" />
-  <script src="/js/ebk-kit.js?v=r1"></script>
-  <link rel="stylesheet" href="/css/home.css?v=r1" />
-  <link rel="stylesheet" href="/css/hub.css?v=r1" />
+  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
+  <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" as="image" href="/img/hub/soccer-wide.webp" media="(min-aspect-ratio: 17/20)" />
+  <link rel="preload" as="image" href="/img/hub/soccer-tall.webp" media="(max-aspect-ratio: 17/20)" />
+  <link rel="stylesheet" href="/css/base.css?v=r2" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=r20" />
+  <link rel="stylesheet" href="/css/looks.css?v=r17" />
+  <link rel="stylesheet" href="/css/surface.css?v=r1" />
+  <link rel="stylesheet" href="/css/hub-v2.css?v=c1" />
+  <script src="/js/looks.js?v=r17"></script>
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body data-sport="soccer" class="hub-page k2">
+<body class="home hub2" data-sport="soccer">
+
   <header class="site-header">
-    <a class="brand" href="/">
-      <span class="wordmark" aria-label="EBK">E<span>B</span>K</span>
+    <a class="brand" href="/" aria-label="EBK, Elite Ball Knowledge">
+      <span class="wordmark" aria-hidden="true">E<span>B</span>K</span>
       <span class="brand-sub">Elite Ball Knowledge</span>
     </a>
-    <a class="header-tag" href="/">← <b>All sports</b></a>
+    <nav class="home-nav" aria-label="Ways to play">
+      <a class="nav-w" href="/slate/">Daily Slate</a>
+      <a class="nav-xw" href="/mystery/">Mystery Player</a>
+      <a class="nav-xw" href="/rate/">Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+    </nav>
+    <a class="nav-act header-cta" href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
   </header>
-  <main class="hub">
-    <section class="band band--glow-t hub-top" aria-labelledby="hub-h">
-      <div class="band-in">
-      <div class="k-hero hub-hero">
-      <div class="k-hero-t">
-        <span class="k-kick" data-reveal><img class="league-logo" src="https://a.espncdn.com/combiner/i?img=/i/leaguelogos/soccer/500/23.png&w=128" alt="" width="22" height="22" onerror="this.remove()" />Soccer <i>Premier League, 2016 to 2026</i></span>
-        <h1 id="hub-h" data-reveal style="--i:1">Pick your <em>game</em></h1>
-        <p data-reveal style="--i:2">Five ways to prove you know the Premier League. Every player-season since 2016 is in the pool.</p>
-        <a class="arrow-link hub-go" href="/soccer/player-grid" data-reveal style="--i:3">Play today's grid</a>
+
+  <div class="menu" id="menu" hidden>
+    <nav class="lane" aria-label="Menu">
+      <span class="lane-ball" aria-hidden="true"></span>
+      <a href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+      <a href="/slate/">Daily Slate</a>
+      <a href="/mystery/">Mystery Player</a>
+      <a href="/rate/">Your Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="lane-arc"><button type="button" class="lane-sign" data-menu-sign>Sign in</button></div>
+  </div>
+
+  <main>
+    <!-- The league's own ground. The names are painted on it by /js/hub.js; these links lie over the paint. -->
+    <section class="hg" aria-labelledby="hub-h">
+      <div class="hg-floor" aria-hidden="true"></div>
+      <canvas class="hg-paint" aria-hidden="true"></canvas>
+      <canvas class="hg-fx" aria-hidden="true"></canvas>
+      <h1 id="hub-h">Premier League</h1>
+      <nav aria-label="Premier League games">
+        <a data-g="higher-lower" href="/soccer/higher-lower"><b>Higher or Lower</b> <span data-best></span></a>
+        <a data-g="stat-line" href="/soccer/stat-line"><b>Stat Line</b> <span data-best></span></a>
+        <a data-g="career-path" href="/soccer/career-path"><b>Career Path</b> <span data-best></span></a>
+        <a data-g="player-grid" href="/soccer/player-grid"><b>Player Grid</b> <span data-best></span></a>
+      </nav>
+    </section>
+
+    <!-- The near edge of it: today's grid, then every team -->
+    <section class="hw" aria-labelledby="teams-h">
+      <div class="hw-edge">
+        <p class="hw-lead" data-today><b>Today’s Premier League grid</b><span>Nine squares, one try a day</span></p>
+        <a class="btn-main" href="/soccer/player-grid" data-stub="Today only">Play today’s grid</a>
       </div>
-      <div class="k-hero-side" data-reveal style="--i:2">
-        <span class="k-ball auto lift float hub-ball" aria-hidden="true"></span>
-        <div class="k-board hub-board" role="group" aria-label="Soccer at a glance">
-          <div class="k-cell"><span class="k-lbl">Clubs</span><span class="k-led g" data-seg="34" data-seg-label="34 clubs"></span></div>
-          <div class="k-cell"><span class="k-lbl">Since</span><span class="k-led w" data-seg="2016" data-seg-label="Data since 2016"></span></div>
-          <div class="k-cell" id="hub-today"><span class="k-lbl">Today</span><span class="k-led hub-today-led"><span class="off" data-seg="0" data-seg-label="Today's grid not played yet"></span><span class="hub-of" aria-hidden="true">/9</span></span></div>
+      <div class="hw-teams">
+        <div class="hw-head"><h2 id="teams-h">Study a team</h2><p>5,343 player-seasons from 2016-17 to 2025-26, 34 teams.</p><a class="link-quiet" href="/soccer/teams">Look one up by name</a></div>
+        <div class="grps scarf">
+          <div class="grp" data-n="20"><h3>In the league this season</h3><ul><li><a href="/soccer/team?t=3" style="--c:#e2040f;--d:#9c8238"><img src="https://resources.premierleague.com/premierleague/badges/100/t3.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Arsenal</span></a></li><li><a href="/soccer/team?t=7" style="--c:#93bee5;--d:#fee705"><img src="https://resources.premierleague.com/premierleague/badges/100/t7.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Aston Villa</span></a></li><li><a href="/soccer/team?t=91" style="--c:#ca080d;--d:#101d1b"><img src="https://resources.premierleague.com/premierleague/badges/100/t91.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Bournemouth</span></a></li><li><a href="/soccer/team?t=94" style="--c:#c10303;--d:#e6b0b0"><img src="https://resources.premierleague.com/premierleague/badges/100/t94.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Brentford</span></a></li><li><a href="/soccer/team?t=36" style="--c:#0053a4;--d:#b4cae3"><img src="https://resources.premierleague.com/premierleague/badges/100/t36.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Brighton</span></a></li><li><a href="/soccer/team?t=90" style="--c:#5b013d;--d:#ad829d"><img src="https://resources.premierleague.com/premierleague/badges/100/t90.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Burnley</span></a></li><li><a href="/soccer/team?t=8" style="--c:#020e87;--d:#fcd237"><img src="https://resources.premierleague.com/premierleague/badges/100/t8.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Chelsea</span></a></li><li><a href="/soccer/team?t=31" style="--c:#044fa2;--d:#b4cce5"><img src="https://resources.premierleague.com/premierleague/badges/100/t31.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Crystal Palace</span></a></li><li><a href="/soccer/team?t=11" style="--c:#014492;--d:#b5c8df"><img src="https://resources.premierleague.com/premierleague/badges/100/t11.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Everton</span></a></li><li><a href="/soccer/team?t=54" style="--c:#0a0601;--d:#f7231c"><img src="https://resources.premierleague.com/premierleague/badges/100/t54.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Fulham</span></a></li><li><a href="/soccer/team?t=2" style="--c:#fee20c;--d:#273e99"><img src="https://resources.premierleague.com/premierleague/badges/100/t2.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Leeds</span></a></li><li><a href="/soccer/team?t=14" style="--c:#bb001f"><img src="https://resources.premierleague.com/premierleague/badges/100/t14.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Liverpool</span></a></li><li><a href="/soccer/team?t=43" style="--c:#0c2352;--d:#3f6d9d"><img src="https://resources.premierleague.com/premierleague/badges/100/t43.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Man City</span></a></li><li><a href="/soccer/team?t=1" style="--c:#da0812;--d:#fde300"><img src="https://resources.premierleague.com/premierleague/badges/100/t1.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Man Utd</span></a></li><li><a href="/soccer/team?t=4" style="--c:#6b5639;--d:#00c6fb"><img src="https://resources.premierleague.com/premierleague/badges/100/t4.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Newcastle</span></a></li><li><a href="/soccer/team?t=17" style="--c:#e8000b;--d:#f3707d"><img src="https://resources.premierleague.com/premierleague/badges/100/t17.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Nott'm Forest</span></a></li><li><a href="/soccer/team?t=6" style="--c:#0b1139;--d:#50536b"><img src="https://resources.premierleague.com/premierleague/badges/100/t6.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Spurs</span></a></li><li><a href="/soccer/team?t=56" style="--c:#f5232a;--d:#211e1d"><img src="https://resources.premierleague.com/premierleague/badges/100/t56.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Sunderland</span></a></li><li><a href="/soccer/team?t=21" style="--c:#7c2b3a;--d:#fce442"><img src="https://resources.premierleague.com/premierleague/badges/100/t21.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>West Ham</span></a></li><li><a href="/soccer/team?t=39" style="--c:#fab800;--d:#1d1d1b"><img src="https://resources.premierleague.com/premierleague/badges/100/t39.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Wolves</span></a></li></ul></div>
+          <div class="grp" data-n="14"><h3>No longer in the league</h3><ul><li><a href="/soccer/team?t=97" style="--c:#0459ae;--d:#6b99c9"><img src="https://resources.premierleague.com/premierleague/badges/100/t97.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Cardiff</span></a></li><li><a href="/soccer/team?t=38" style="--c:#0669b3;--d:#b4b7c9"><img src="https://resources.premierleague.com/premierleague/badges/100/t38.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Huddersfield</span></a></li><li><a href="/soccer/team?t=88" style="--c:#f5a12d;--d:#030200"><img src="https://resources.premierleague.com/premierleague/badges/100/t88.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Hull</span></a></li><li><a href="/soccer/team?t=40" style="--c:#fd8085;--d:#093e94"><img src="https://resources.premierleague.com/premierleague/badges/100/t40.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Ipswich</span></a></li><li><a href="/soccer/team?t=13" style="--c:#052382;--d:#c6cee3"><img src="https://resources.premierleague.com/premierleague/badges/100/t13.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Leicester</span></a></li><li><a href="/soccer/team?t=102" style="--c:#091f54;--d:#cad1dc"><img src="https://resources.premierleague.com/premierleague/badges/100/t102.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Luton</span></a></li><li><a href="/soccer/team?t=25" style="--c:#cc1e21;--d:#e4b3b3"><img src="https://resources.premierleague.com/premierleague/badges/100/t25.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Middlesbrough</span></a></li><li><a href="/soccer/team?t=45" style="--c:#038a40;--d:#fef600"><img src="https://resources.premierleague.com/premierleague/badges/100/t45.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Norwich</span></a></li><li><a href="/soccer/team?t=49" style="--c:#ec1c24;--d:#010101"><img src="https://resources.premierleague.com/premierleague/badges/100/t49.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Sheffield Utd</span></a></li><li><a href="/soccer/team?t=20" style="--c:#d0060c;--d:#040301"><img src="https://resources.premierleague.com/premierleague/badges/100/t20.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Southampton</span></a></li><li><a href="/soccer/team?t=110" style="--c:#e03a3e;--d:#0f3795"><img src="https://resources.premierleague.com/premierleague/badges/100/t110.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Stoke</span></a></li><li><a href="/soccer/team?t=80" style="--c:#000000;--d:#525252"><img src="https://resources.premierleague.com/premierleague/badges/100/t80.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Swansea</span></a></li><li><a href="/soccer/team?t=57" style="--c:#e40a18;--d:#fee900"><img src="https://resources.premierleague.com/premierleague/badges/100/t57.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Watford</span></a></li><li><a href="/soccer/team?t=35" style="--c:#071050;--d:#532607"><img src="https://resources.premierleague.com/premierleague/badges/100/t35.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span>West Brom</span></a></li></ul></div>
         </div>
-      </div>
-      </div>
       </div>
     </section>
 
-    <div id="sport-banner" class="hub-banner" aria-hidden="true"></div>
-
-    <section class="band hub-sec" aria-labelledby="games-h">
-      <div class="band-in">
-      <div class="k-shd"><span class="k-shd-n" data-seg="01" aria-hidden="true"></span><h2 class="k-shd-t" id="games-h" data-reveal="lines">Games</h2><span class="k-shd-rail" aria-hidden="true"></span><span class="k-shd-r">5 modes</span></div>
-      <div class="hub-games" id="games" data-reveal="cards"></div>
-      </div>
-    </section>
-
-    <section class="band band--lift hub-sec hub-sec-h2h" aria-labelledby="h2h-h">
-      <div class="band-in">
-      <div class="k-shd"><span class="k-shd-n" data-seg="02" aria-hidden="true"></span><h2 class="k-shd-t" id="h2h-h" data-reveal="lines">Head-to-Head</h2><span class="k-shd-rail" aria-hidden="true"></span><span class="k-shd-r">Live vs a friend</span></div>
-      <a class="hub-h2h" id="hub-h2h" data-reveal href="/h2h?sport=soccer">
-        <div class="hub-h2h-t">
-          <span class="k-kick">Head-to-Head <i>Ranked, private rooms</i></span>
-          <h3>Beat a friend at <em>Soccer</em></h3>
-          <p>Same question, same clock. Soccer Higher/Lower and Career Path, played live against a friend or a ranked stranger.</p>
-          <span class="k-btn hub-h2h-btn">Find a match <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </div>
-        <div class="hub-mu" aria-hidden="true">
-          <div class="hub-side"><span class="hub-medal"><span class="k-ball auto" style="--s:46px"></span></span><b>You</b><span class="k-mled hub-st"><i></i>Ready</span></div>
-          <div class="hub-vs"><span class="hub-sw"></span><span class="hub-vsx">VS</span><span class="hub-sc" data-seg="0:0"></span></div>
-          <div class="hub-side"><span class="hub-medal q"><svg class="hub-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg><span class="hub-qm">?</span></span><b>Next opponent</b><span class="k-mled hub-st live"><i></i>Live</span></div>
-        </div>
-      </a>
-      </div>
-    </section>
-
-    <section class="band band--glow-b hub-out" aria-labelledby="out-h">
-      <div class="band-in">
-        <h2 class="t-head grad-head" data-grad="accent" id="out-h" data-reveal="lines">Know the Premier League?<br>Prove it.</h2>
-        <div class="hub-out-row">
-          <p class="t-lead" data-reveal>All 34 clubs have a page of their own, with every player-season ready to filter and sort. <b>Study up, then come back and play.</b></p>
-          <div class="hub-out-links" data-reveal style="--i:1">
-            <a class="arrow-link" href="/soccer/teams">Browse all 34 clubs</a>
-            <a class="arrow-link" href="/leaderboard">See the leaderboard</a>
-          </div>
-        </div>
+    <!-- The concourse: the rest of the building -->
+    <section class="hc" aria-labelledby="hall-h">
+      <div class="hc-in">
+        <h2 id="hall-h">Down the hall</h2>
+        <ul>
+          <li><a href="/slate/" data-way="slate"><b>Daily Slate</b><span>Five calls, Deep Cut and the grid on one card.</span></a></li>
+          <li><a href="/mystery/" data-way="mystery"><b>Mystery Player</b><span>One hidden player a day. Eight guesses.</span></a></li>
+          <li><a href="/deep-cut" data-way="dcut"><b>Deep Cut</b><span>One question a day. Three guesses.</span></a></li>
+          <li><a href="/rate/" data-way="rate"><b>Ball Knowledge Rating</b><span>Ten questions, six leagues, one number.</span></a></li>
+          <li><a href="/h2h?sport=soccer"><b>Head-to-Head</b><span>Premier League, live against a friend.</span></a></li>
+          <li><a href="/leaderboard?sport=soccer"><b>Leaderboard</b><span>Who has the Premier League bests.</span></a></li>
+        </ul>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <p>EBK · Premier League data from Fantasy Premier League, 2016 to 2026</p>
-    <p class="legal-links"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Not affiliated with any league.</p>
+  <footer class="foot">
+    <span class="foot-ball" aria-hidden="true"></span>
+    <div class="foot-in">
+      <p class="foot-mark"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span><span>Elite Ball Knowledge</span></p>
+      <nav aria-label="Everything else"><a href="/slate/">Daily Slate</a><a href="/mystery/">Mystery Player</a><a href="/rate/">Ball Knowledge Rating</a><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <p>Stats come from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD and FPL. EBK is not affiliated with any league, and logos and trademarks belong to their owners.</p>
+      <!-- the visitor's own motion choice (EBKMotion.set in ebk-loader.js); wired in home.js -->
+      <p class="motion-pick" data-motion-pick hidden><span id="motion-pick-l">Animations</span>
+        <span class="mp-opts" role="group" aria-labelledby="motion-pick-l"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button><button type="button" data-v="auto" title="Follow this device's reduce-motion setting">Auto</button></span></p>
+    </div>
   </footer>
+
   <script src="/js/catalog.js?v=r1"></script>
   <script src="/js/ebk-ui.js?v=r1"></script>
-  <script src="/js/soccer-teams.js?v=r1"></script>
   <script src="/js/ebk-daily.js?v=r1"></script>
-  <script src="/js/sport-page.js?v=r1"></script>
-  <script src="/js/sport-banner.js?v=r1"></script>
-  <script src="/js/ebk-sound.js?v=r1"></script>
+  <script src="/js/home.js?v=r3"></script>
+  <script src="/js/fx.js?v=r2"></script>
+  <script src="/js/ebk-sound.js?v=r3"></script>
+  <script src="/js/ebk-floor.js?v=r19"></script>
+  <script src="/js/ebk-surfaces.js?v=r13"></script>
+  <script src="/js/hub-places.js?v=c1"></script>
+  <script src="/js/hub.js?v=c1"></script>
 </body>
 </html>

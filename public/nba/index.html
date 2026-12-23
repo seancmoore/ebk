@@ -2,16 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js?v=r1"></script>
-  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
+  <script src="/js/ebk-loader.js?v=r3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0e1c" />
+  <meta name="theme-color" content="#0c0a08" />
   <meta name="description" content="NBA games on EBK: Higher/Lower, Stat Line, Career Path, Player Grid and Team Study." />
-  <title>NBA · EBK</title>
+  <title>NBA | EBK</title>
   <link rel="canonical" href="https://eliteballknowledge.web.app/nba" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="EBK — Elite Ball Knowledge" />
-  <meta property="og:title" content="NBA · EBK" />
+  <meta property="og:title" content="NBA | EBK" />
   <meta property="og:description" content="NBA games on EBK: Higher/Lower, Stat Line, Career Path, Player Grid and Team Study." />
   <meta property="og:url" content="https://eliteballknowledge.web.app/nba" />
   <meta property="og:image" content="https://eliteballknowledge.web.app/img/og.png" />
@@ -19,102 +18,130 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="EBK — Elite Ball Knowledge. Prove it." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="NBA · EBK" />
+  <meta name="twitter:title" content="NBA | EBK" />
   <meta name="twitter:description" content="NBA games on EBK: Higher/Lower, Stat Line, Career Path, Player Grid and Team Study." />
   <meta name="twitter:image" content="https://eliteballknowledge.web.app/img/og.png" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
-  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css?v=r1" />
-  <link rel="stylesheet" href="/css/ebk-kit.css?v=r1" />
-  <script src="/js/ebk-kit.js?v=r1"></script>
-  <link rel="stylesheet" href="/css/home.css?v=r1" />
-  <link rel="stylesheet" href="/css/hub.css?v=r1" />
+  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
+  <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" as="image" href="/img/hub/nba-wide.webp" media="(min-aspect-ratio: 17/20)" />
+  <link rel="preload" as="image" href="/img/hub/nba-tall.webp" media="(max-aspect-ratio: 17/20)" />
+  <link rel="stylesheet" href="/css/base.css?v=r2" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=r20" />
+  <link rel="stylesheet" href="/css/looks.css?v=r17" />
+  <link rel="stylesheet" href="/css/surface.css?v=r1" />
+  <link rel="stylesheet" href="/css/hub-v2.css?v=c1" />
+  <script src="/js/looks.js?v=r17"></script>
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body data-sport="nba" class="hub-page k2">
+<body class="home hub2" data-sport="nba">
+
   <header class="site-header">
-    <a class="brand" href="/">
-      <span class="wordmark" aria-label="EBK">E<span>B</span>K</span>
+    <a class="brand" href="/" aria-label="EBK, Elite Ball Knowledge">
+      <span class="wordmark" aria-hidden="true">E<span>B</span>K</span>
       <span class="brand-sub">Elite Ball Knowledge</span>
     </a>
-    <a class="header-tag" href="/">← <b>All sports</b></a>
+    <nav class="home-nav" aria-label="Ways to play">
+      <a class="nav-w" href="/slate/">Daily Slate</a>
+      <a class="nav-xw" href="/mystery/">Mystery Player</a>
+      <a class="nav-xw" href="/rate/">Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+    </nav>
+    <a class="nav-act header-cta" href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
   </header>
-  <main class="hub">
-    <section class="band band--glow-t hub-top" aria-labelledby="hub-h">
-      <div class="band-in">
-      <div class="k-hero hub-hero">
-      <div class="k-hero-t">
-        <span class="k-kick" data-reveal><img class="league-logo" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500/nba.png&w=128" alt="" width="22" height="22" onerror="this.remove()" />NBA <i>Pro basketball, 2002 to 2026</i></span>
-        <h1 id="hub-h" data-reveal style="--i:1">Pick your <em>game</em></h1>
-        <p data-reveal style="--i:2">Five ways to prove you know the league. Every player-season since 2002 is in the pool.</p>
-        <a class="arrow-link hub-go" href="/nba/player-grid" data-reveal style="--i:3">Play today's grid</a>
+
+  <div class="menu" id="menu" hidden>
+    <nav class="lane" aria-label="Menu">
+      <span class="lane-ball" aria-hidden="true"></span>
+      <a href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+      <a href="/slate/">Daily Slate</a>
+      <a href="/mystery/">Mystery Player</a>
+      <a href="/rate/">Your Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="lane-arc"><button type="button" class="lane-sign" data-menu-sign>Sign in</button></div>
+  </div>
+
+  <main>
+    <!-- The league's own ground. The names are painted on it by /js/hub.js; these links lie over the paint. -->
+    <section class="hg" aria-labelledby="hub-h">
+      <div class="hg-floor" aria-hidden="true"></div>
+      <canvas class="hg-paint" aria-hidden="true"></canvas>
+      <canvas class="hg-fx" aria-hidden="true"></canvas>
+      <h1 id="hub-h">NBA</h1>
+      <nav aria-label="NBA games">
+        <a data-g="higher-lower" href="/nba/higher-lower"><b>Higher or Lower</b> <span data-best></span></a>
+        <a data-g="stat-line" href="/nba/stat-line"><b>Stat Line</b> <span data-best></span></a>
+        <a data-g="career-path" href="/nba/career-path"><b>Career Path</b> <span data-best></span></a>
+        <a data-g="player-grid" href="/nba/player-grid"><b>Player Grid</b> <span data-best></span></a>
+      </nav>
+    </section>
+
+    <!-- The near edge of it: today's grid, then every team -->
+    <section class="hw" aria-labelledby="teams-h">
+      <div class="hw-edge">
+        <p class="hw-lead" data-today><b>Today’s NBA grid</b><span>Nine squares, one try a day</span></p>
+        <a class="btn-main" href="/nba/player-grid" data-stub="Today only">Play today’s grid</a>
       </div>
-      <div class="k-hero-side" data-reveal style="--i:2">
-        <span class="k-ball auto lift float hub-ball" aria-hidden="true"></span>
-        <div class="k-board hub-board" role="group" aria-label="NBA at a glance">
-          <div class="k-cell"><span class="k-lbl">Teams</span><span class="k-led g" data-seg="30" data-seg-label="30 teams"></span></div>
-          <div class="k-cell"><span class="k-lbl">Since</span><span class="k-led w" data-seg="2002" data-seg-label="Data since 2002"></span></div>
-          <div class="k-cell" id="hub-today"><span class="k-lbl">Today</span><span class="k-led hub-today-led"><span class="off" data-seg="0" data-seg-label="Today's grid not played yet"></span><span class="hub-of" aria-hidden="true">/9</span></span></div>
+      <div class="hw-teams">
+        <div class="hw-head"><h2 id="teams-h">Study a team</h2><p>12,380 player-seasons from 2001-02 to 2025-26, 30 teams.</p><a class="link-quiet" href="/nba/teams">Look one up by name</a></div>
+        <div class="grps">
+          <div class="grp" data-n="5"><h3>Atlantic</h3><ul><li><a href="/nba/team?t=BOS" style="--c:#008341;--d:#9dcdb3"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/bos.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Celtics</span></a></li><li><a href="/nba/team?t=BKN" style="--c:#010101;--d:#3b3b3b"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/bkn.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Nets</span></a></li><li><a href="/nba/team?t=NY" style="--c:#fd860f;--d:#08408a"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/ny.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Knicks</span></a></li><li><a href="/nba/team?t=PHI" style="--c:#00408d;--d:#e9062b"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/phi.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>76ers</span></a></li><li><a href="/nba/team?t=TOR" style="--c:#f10840"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/tor.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Raptors</span></a></li></ul></div>
+          <div class="grp" data-n="5"><h3>Central</h3><ul><li><a href="/nba/team?t=CHI" style="--c:#f30840;--d:#030001"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/chi.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Bulls</span></a></li><li><a href="/nba/team?t=CLE" style="--c:#cc9758;--d:#9d0135"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/cle.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Cavaliers</span></a></li><li><a href="/nba/team?t=DET" style="--c:#e80428;--d:#003e8c"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/det.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Pistons</span></a></li><li><a href="/nba/team?t=IND" style="--c:#0a233e;--d:#fcd41f"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/ind.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Pacers</span></a></li><li><a href="/nba/team?t=MIL" style="--c:#024b25;--d:#cecbad"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/mil.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Bucks</span></a></li></ul></div>
+          <div class="grp" data-n="5"><h3>Southeast</h3><ul><li><a href="/nba/team?t=ATL" style="--c:#e80529;--d:#f7aeb7"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/atl.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Hawks</span></a></li><li><a href="/nba/team?t=CHA" style="--c:#1c0c63;--d:#574d84"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/cha.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Hornets</span></a></li><li><a href="/nba/team?t=MIA" style="--c:#b4002b;--d:#230008"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/mia.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Heat</span></a></li><li><a href="/nba/team?t=ORL" style="--c:#1e53a4;--d:#b4c6e2"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/orl.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Magic</span></a></li><li><a href="/nba/team?t=WSH" style="--c:#00255c;--d:#c1ced5"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/wsh.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Wizards</span></a></li></ul></div>
+          <div class="grp" data-n="5"><h3>Northwest</h3><ul><li><a href="/nba/team?t=DEN" style="--c:#011c3f;--d:#feca00"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/den.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Nuggets</span></a></li><li><a href="/nba/team?t=MIN" style="--c:#1a428a;--d:#009841"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/min.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Timberwolves</span></a></li><li><a href="/nba/team?t=OKC" style="--c:#fd371c;--d:#022763"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/okc.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Thunder</span></a></li><li><a href="/nba/team?t=POR" style="--c:#030101;--d:#fd393e"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/por.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Trail Blazers</span></a></li><li><a href="/nba/team?t=UTAH" style="--c:#502c87"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/utah.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Jazz</span></a></li></ul></div>
+          <div class="grp" data-n="5"><h3>Pacific</h3><ul><li><a href="/nba/team?t=GS" style="--c:#01408c;--d:#fbba02"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/gs.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Warriors</span></a></li><li><a href="/nba/team?t=LAC" style="--c:#040d3b;--d:#80849b"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/lac.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Clippers</span></a></li><li><a href="/nba/team?t=LAL" style="--c:#fdba00;--d:#360571"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/lal.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Lakers</span></a></li><li><a href="/nba/team?t=PHX" style="--c:#fea300;--d:#b75712"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/phx.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Suns</span></a></li><li><a href="/nba/team?t=SAC" style="--c:#642782;--d:#b89bc6"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/sac.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Kings</span></a></li></ul></div>
+          <div class="grp" data-n="5"><h3>Southwest</h3><ul><li><a href="/nba/team?t=DAL" style="--c:#0064b6;--d:#020203"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/dal.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Mavericks</span></a></li><li><a href="/nba/team?t=HOU" style="--c:#cf0d2d;--d:#ed9024"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/hou.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Rockets</span></a></li><li><a href="/nba/team?t=MEM" style="--c:#060f3d;--d:#4e76ab"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/mem.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Grizzlies</span></a></li><li><a href="/nba/team?t=NO" style="--c:#031e3e;--d:#c99a57"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/no.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Pelicans</span></a></li><li><a href="/nba/team?t=SA" style="--c:#030303;--d:#c6d4da"><img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/sa.png&amp;w=128" alt="" width="64" height="64" loading="lazy" decoding="async"><span>Spurs</span></a></li></ul></div>
         </div>
-      </div>
-      </div>
       </div>
     </section>
 
-    <div id="sport-banner" class="hub-banner" aria-hidden="true"></div>
-
-    <section class="band hub-sec" aria-labelledby="games-h">
-      <div class="band-in">
-      <div class="k-shd"><span class="k-shd-n" data-seg="01" aria-hidden="true"></span><h2 class="k-shd-t" id="games-h" data-reveal="lines">Games</h2><span class="k-shd-rail" aria-hidden="true"></span><span class="k-shd-r">5 modes</span></div>
-      <div class="hub-games" id="games" data-reveal="cards"></div>
-      </div>
-    </section>
-
-    <section class="band band--lift hub-sec hub-sec-h2h" aria-labelledby="h2h-h">
-      <div class="band-in">
-      <div class="k-shd"><span class="k-shd-n" data-seg="02" aria-hidden="true"></span><h2 class="k-shd-t" id="h2h-h" data-reveal="lines">Head-to-Head</h2><span class="k-shd-rail" aria-hidden="true"></span><span class="k-shd-r">Live vs a friend</span></div>
-      <a class="hub-h2h" id="hub-h2h" data-reveal href="/h2h?sport=nba">
-        <div class="hub-h2h-t">
-          <span class="k-kick">Head-to-Head <i>Ranked, private rooms</i></span>
-          <h3>Beat a friend at <em>NBA</em></h3>
-          <p>Same question, same clock. NBA Higher/Lower and Career Path, played live against a friend or a ranked stranger.</p>
-          <span class="k-btn hub-h2h-btn">Find a match <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </div>
-        <div class="hub-mu" aria-hidden="true">
-          <div class="hub-side"><span class="hub-medal"><span class="k-ball auto" style="--s:46px"></span></span><b>You</b><span class="k-mled hub-st"><i></i>Ready</span></div>
-          <div class="hub-vs"><span class="hub-sw"></span><span class="hub-vsx">VS</span><span class="hub-sc" data-seg="0:0"></span></div>
-          <div class="hub-side"><span class="hub-medal q"><svg class="hub-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg><span class="hub-qm">?</span></span><b>Next opponent</b><span class="k-mled hub-st live"><i></i>Live</span></div>
-        </div>
-      </a>
-      </div>
-    </section>
-
-    <section class="band band--glow-b hub-out" aria-labelledby="out-h">
-      <div class="band-in">
-        <h2 class="t-head grad-head" data-grad="accent" id="out-h" data-reveal="lines">Know the NBA?<br>Prove it.</h2>
-        <div class="hub-out-row">
-          <p class="t-lead" data-reveal>All 30 teams have a page of their own, with every player-season ready to filter and sort. <b>Study up, then come back and play.</b></p>
-          <div class="hub-out-links" data-reveal style="--i:1">
-            <a class="arrow-link" href="/nba/teams">Browse all 30 teams</a>
-            <a class="arrow-link" href="/leaderboard">See the leaderboard</a>
-          </div>
-        </div>
+    <!-- The concourse: the rest of the building -->
+    <section class="hc" aria-labelledby="hall-h">
+      <div class="hc-in">
+        <h2 id="hall-h">Down the hall</h2>
+        <ul>
+          <li><a href="/slate/" data-way="slate"><b>Daily Slate</b><span>Five calls, Deep Cut and the grid on one card.</span></a></li>
+          <li><a href="/mystery/" data-way="mystery"><b>Mystery Player</b><span>One hidden player a day. Eight guesses.</span></a></li>
+          <li><a href="/deep-cut" data-way="dcut"><b>Deep Cut</b><span>One question a day. Three guesses.</span></a></li>
+          <li><a href="/rate/" data-way="rate"><b>Ball Knowledge Rating</b><span>Ten questions, six leagues, one number.</span></a></li>
+          <li><a href="/h2h?sport=nba"><b>Head-to-Head</b><span>NBA, live against a friend.</span></a></li>
+          <li><a href="/leaderboard?sport=nba"><b>Leaderboard</b><span>Who has the NBA bests.</span></a></li>
+        </ul>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <p>EBK · NBA data from ESPN box scores via sportsdataverse, 2002 to 2026</p>
-    <p class="legal-links"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Not affiliated with any league.</p>
+  <footer class="foot">
+    <span class="foot-ball" aria-hidden="true"></span>
+    <div class="foot-in">
+      <p class="foot-mark"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span><span>Elite Ball Knowledge</span></p>
+      <nav aria-label="Everything else"><a href="/slate/">Daily Slate</a><a href="/mystery/">Mystery Player</a><a href="/rate/">Ball Knowledge Rating</a><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <p>Stats come from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD and FPL. EBK is not affiliated with any league, and logos and trademarks belong to their owners.</p>
+      <!-- the visitor's own motion choice (EBKMotion.set in ebk-loader.js); wired in home.js -->
+      <p class="motion-pick" data-motion-pick hidden><span id="motion-pick-l">Animations</span>
+        <span class="mp-opts" role="group" aria-labelledby="motion-pick-l"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button><button type="button" data-v="auto" title="Follow this device's reduce-motion setting">Auto</button></span></p>
+    </div>
   </footer>
+
   <script src="/js/catalog.js?v=r1"></script>
   <script src="/js/ebk-ui.js?v=r1"></script>
-  <script src="/js/nba-teams.js?v=r1"></script>
   <script src="/js/ebk-daily.js?v=r1"></script>
-  <script src="/js/sport-page.js?v=r1"></script>
-  <script src="/js/sport-banner.js?v=r1"></script>
-  <script src="/js/ebk-sound.js?v=r1"></script>
+  <script src="/js/home.js?v=r3"></script>
+  <script src="/js/fx.js?v=r2"></script>
+  <script src="/js/ebk-sound.js?v=r3"></script>
+  <script src="/js/ebk-floor.js?v=r19"></script>
+  <script src="/js/ebk-surfaces.js?v=r13"></script>
+  <script src="/js/hub-places.js?v=c1"></script>
+  <script src="/js/hub.js?v=c1"></script>
 </body>
 </html>
