@@ -99,7 +99,7 @@
   /* ---------- six leagues: the scroll carries you along the field ---------- */
   (function () {
     var sec = $("#sports"); if (!sec || !MOVE) return;
-    var strip = $(".lots-strip"), lots = $$(".lot", strip), end = $(".lot-end"), shut = $(".shutter"), ball = $(".lots-ball"), face = $("i", ball), nav = $$(".lots-nav a");
+    var strip = $(".lots-strip"), hall = $(".lots-pin"), lots = $$(".lot", strip), end = $(".lot-end"), shut = $(".shutter"), ball = $(".lots-ball"), face = $("i", ball), nav = $$(".lots-nav a");
     var L = 1, sv = 1, travel = 1, OPEN = 80, rate = 0.6, size = 78, at = -1, who = -1, rolled = 0, lastX = 0, up = false;
     var KIND = ["kick", "basketball", "baseball", "hockey", "football", "soccer"], GOALY = [0.20, 0.235, 0.40, 0.37, 0.20, 0.35], SMALL = [0.62, 0.62, 0.8, 0.8, 0.62, 0.7];
     function size0() {
@@ -108,13 +108,14 @@
     }
     function yFor(x) { var o = OPEN * sv; return o + x * rate; }        // page offset inside the section for a strip position
     place(sec, function (y, on) {
-      if (!on) return;
+      if (!on) { if (y > 0) hall.style.visibility = "hidden"; return; }
       var o = OPEN * sv, lift = ss(0.18 * o, o, y), x = clamp((y - o) / rate, 0, travel), door = clamp((y - o - travel * rate) / (78 * sv), 0, 1);
       shut.style.transform = "translate3d(0," + (-102 * lift).toFixed(2) + "%,0)"; shut.style.visibility = lift >= 1 ? "hidden" : "";
       if (lift > 0.02 !== up) { up = lift > 0.02; if (up) snd("scrape"); }
       strip.style.transform = "translate3d(" + (-x).toFixed(1) + "px,0,0)";
       // through the door: only the end wall is on screen here, so only it grows
       var z = 1 + Math.pow(door, 2.2) * 9; end.style.transformOrigin = "50% 72%"; end.style.transform = door > 0 ? "scale(" + z.toFixed(3) + ")" : "";
+      hall.style.opacity = door > 0.42 ? (1 - ss(0.42, 0.82, door)).toFixed(3) : ""; hall.style.visibility = door > 0.82 ? "hidden" : "";      // the tunnel is right behind it
       nav[0].parentNode.style.opacity = door > 0.1 ? 0 : 1; nav[0].parentNode.style.visibility = door > 0.3 ? "hidden" : "";
       // the ball stays with you, clears every seam, and goes for every goal
       var bx = x + vw / 2, i = clamp(Math.floor(bx / L), 0, 5), u = bx / L - i, H = strip.offsetHeight, h = 0, s = 1, gy = 0.535 * H, py = gy;
@@ -168,15 +169,16 @@
     if (!MOVE) return;                                         // the still in the stylesheet
     root.classList.add("tn"); $$(".tn-side, .tn-say", sec).forEach(function (e) { e.classList.add("tn-late"); });
     function step(d) {                                          // lamps bang on one after another, then the tunnel only redraws as you walk
-      if (!visible) return false; t0 += d; var was = Math.floor(lamps * 1); if (P > 0.03 && (ok || gl === false)) lamps = Math.min(12, lamps + d * 5.2); if (Math.floor(lamps) > was && lamps < 7 && lamps > 0) snd("thunk");
+      if (!visible) return false; t0 += d; var was = Math.floor(lamps * 1); if (P > -0.30 && (ok || gl === false)) lamps = Math.min(12, lamps + d * 5.2); if (Math.floor(lamps) > was && lamps < 7 && lamps > 0) snd("thunk");
       if (d > 0.026) { if (++slow > 30 && scale > 0.5) { scale -= 0.12; slow = 0; } } else slow = Math.max(0, slow - 1);
       if (lamps > 1.5 && said < 1) { said = 1; $(".tn-you", sec).classList.remove("tn-late"); $(".tn-say", sec).classList.remove("tn-late"); } if (lamps > 3.5 && said < 2) { said = 2; $(".tn-them", sec).classList.remove("tn-late"); }
       draw();
     }
     place(sec, function (y, on) {
-      visible = on; if (!on) { if (y < 0) { lamps = -1; if (y > -6 * vh && gl === null) boot(); } return; }
-      P = clamp(y / vh, -1, 3); var q = clamp(y / Math.max(1, sec.offsetHeight - pin.offsetHeight), 0, 1);
-      z = 14.5 * ss(0, 1, q * 0.9 + 0.05); out = 0.35 + 0.65 * ss(0.1, 0.9, q); white.style.opacity = ss(0.80, 0.97, q).toFixed(3); pin.classList.toggle("tn-gone", q > 0.80); run(step);
+      visible = on && y > 0 && y < sec.offsetHeight - pin.offsetHeight; if (!on) { if (y > 0) pin.style.visibility = "hidden"; if (y < 0) { lamps = -1; if (y > -6 * vh && gl === null) boot(); } return; }
+      if (y <= 0) return;                              // still behind the league wall
+      var D = 0.34 * vh; P = clamp((y - D) / vh, -1, 3); var q = clamp((y - D) / Math.max(1, sec.offsetHeight - pin.offsetHeight - D), 0, 1);      // D: the door is still opening
+      z = 14.5 * ss(0, 1, q * 0.9 + 0.05); out = 0.35 + 0.65 * ss(0.1, 0.9, q); white.style.opacity = ss(0.80, 0.97, q).toFixed(3); pin.classList.toggle("tn-gone", q > 0.80); pin.style.visibility = q >= 1 ? "hidden" : ""; run(step);
     }, null, 5);
   })();
 
@@ -230,7 +232,7 @@
     place(sec, function (y, on) {
       if (!snow.src && y > -5 * vh) snow.src = "/img/home/snow.webp"; if (!on) { lab.classList.remove("lab-under"); if (y > 0) sec.classList.add("cut-gone"); return; } if (!ready) return;
       var s = y / (strip100() || 1); if (dirty) { lay(); }
-      var k = clamp((s + 0.10) / 0.92, 0, 1); if (s > -0.10) { var guard = 0; while (did < k && guard++ < 9) go(Math.min(k, did + (k - did > 0.2 ? 0.03 : 0.012))); if (did < k) setTimeout(ask, 0); }      // a jump is caught up over a few frames
+      pin.style.setProperty("--white", s < 0.2 ? (1 - ss(0.01, 0.2, s)).toFixed(3) : 0); var k = clamp((s + 0.06) / 0.86, 0, 1); if (s > -0.06) { var guard = 0; while (did < k && guard++ < 9) go(Math.min(k, did + (k - did > 0.2 ? 0.03 : 0.012))); if (did < k) setTimeout(ask, 0); }      // a jump is caught up over a few frames
       lab.classList.toggle("lab-under", s > 0.02 && s < 0.98);                // nothing of the table shows yet: do not paint it
       var c = ss(1.16, 1.34, s), part = ss(1.36, 1.84, s); if (c > 0 && cutS === 0) snd("scrape"); cutS = c; line.style.setProperty("--cut", c.toFixed(3)); line.style.opacity = part > 0 ? 0 : 1;
       if (c > 0 && c < 1 && bits.length < 200) { for (var i = 0; i < 9; i++) bits.push([W * c, H * lerp(A0, B0, c), 80 + Math.random() * 360, -80 - Math.random() * 380, 0.3 + Math.random() * 0.4, 1 + Math.random() * 2.6]); run(flies); }
@@ -265,6 +267,7 @@
     $$("li", B).forEach(function (li) { li.style.setProperty("--roll", li.firstElementChild.offsetHeight + "px"); });
     function pull() { if (down) return; down = true; clearTimeout(timer); rope.classList.add("pulled"); setTimeout(function () { rope.classList.remove("pulled"); }, 260); B.classList.add("down"); snd("whistle"); }
     rope.addEventListener("click", function () { if (down) { down = false; B.classList.remove("down"); setTimeout(pull, 700); } else pull(); });
+    B.addEventListener("focusin", pull);                                                    // tabbing to a furled banner lets it down
     rope.addEventListener("pointerdown", function (e) { g = e.clientY; rope.classList.add("held"); });
     window.addEventListener("pointermove", function (e) { if (g === null) return; var d = clamp(e.clientY - g, 0, 90); rope.style.setProperty("--pull", d + "px"); if (d > 55) { drop(); pull(); } }, { passive: true });
     function drop() { g = null; rope.classList.remove("held"); rope.style.removeProperty("--pull"); }

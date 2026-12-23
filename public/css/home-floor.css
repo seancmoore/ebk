@@ -40,14 +40,16 @@ body.home .home-nav a::after, body.home .site-header .ebk-nav > a::after {
 html.motion-on body.home .home-nav a::after, html.motion-on body.home .site-header .ebk-nav > a::after { transition: transform .22s cubic-bezier(.4, 0, .2, 1); }
 body.home .home-nav a:hover, body.home .site-header .ebk-nav > a:hover { color: #fff; }
 body.home .home-nav a:hover::after, body.home .site-header .ebk-nav > a:hover::after, body.home .home-nav a:focus-visible::after { transform: none; }
-body.home .site-header .ebk-signin { min-height: 44px; padding: 3px 0 0; border-radius: 0; box-shadow: none; background: none; color: var(--paint-cream); font: 800 22px/1 var(--font-display); text-transform: uppercase; letter-spacing: .012em; }
+body.home .site-header .ebk-signin { min-height: 44px; white-space: nowrap; padding: 3px 0 0; border-radius: 0; box-shadow: none; background: none; color: var(--paint-cream); font: 800 22px/1 var(--font-display); text-transform: uppercase; letter-spacing: .012em; }
 body.home .site-header .ebk-signin:hover { color: var(--accent); background: none; box-shadow: none; }
 body.home .site-header #ebk-mute { width: 44px; height: 44px; border: 0; color: var(--paint-cream); }
 body.home .site-header #ebk-mute::before { width: 21px; height: 21px; }
 body.home .site-header #ebk-mute.off { opacity: .75; }
 .burger { display: none; }
 
-@media (max-width: 1180px) { body.home .brand .brand-sub { display: none; } }
+body.home .home-nav a { white-space: nowrap; }
+@media (max-width: 1660px) { body.home .home-nav .nav-xw { display: none; } } @media (max-width: 1380px) { body.home .home-nav .nav-w { display: none; } }
+@media (max-width: 1300px) { body.home .brand .brand-sub { display: none; } }
 @media (max-width: 1040px) { body.home .site-header .ebk-nav > a { display: none; } }
 @media (max-width: 900px) {
   body.home .home-nav, body.home .site-header .ebk-acct, body.home .site-header .ebk-nav { display: none; }
@@ -63,6 +65,8 @@ body.home .site-header #ebk-mute.off { opacity: .75; }
   .menu-open .burger i:nth-child(2) { transform: translateY(-6.5px) rotate(-45deg); }
 }
 
+@media (max-width: 380px) { html[data-look="c"] body.home .site-header { gap: 2px; } html[data-look="c"] body.home .site-header .nav-act.header-cta { margin-right: 0; font-size: 15px; } html[data-look="c"] body.home .site-header .nav-act .lb { padding-left: 6px; } }
+
 /* ---- phone menu: the free-throw lane, painted ---- */
 .menu {
   position: fixed; inset: 0; z-index: 25; display: flex; flex-direction: column; padding: calc(76px + var(--safe-t)) 18px calc(18px + var(--safe-b)); overflow-y: auto; transform: translate3d(0, -103%, 0);
@@ -77,7 +81,7 @@ html.motion-on .menu { transition: transform .3s var(--leave); }
 html.motion-on.menu-open .menu { transition: transform .5s cubic-bezier(.2, 1.12, .35, 1); }
 html.menu-open, .menu-open body { overflow: hidden !important; }
 .lane { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-evenly; background: var(--paint-ink); border: 5px solid var(--paint-cream); padding: 10px 0; margin: 0 16px; }
-.lane a { position: relative; display: flex; align-items: center; min-height: 56px; padding: 6px 12px 0 62px; color: var(--paint-cream); white-space: nowrap; font: 900 clamp(40px, 13.8vw, 66px)/.84 var(--font-display); text-transform: uppercase; }
+.lane a { position: relative; display: flex; align-items: center; min-height: 48px; padding: 0 10px 0 56px; color: var(--paint-cream); white-space: nowrap; font: 400 clamp(21px, 6.7vw, 34px)/1.05 var(--font-display); }
 /* lane blocks: the marks rebounders line up on */
 .lane a::before, .lane a::after { content: ""; position: absolute; top: 50%; width: 16px; height: 11px; margin-top: -5px; background: var(--paint-cream); }
 .lane a::before { left: -21px; } .lane a::after { right: -21px; }
@@ -85,7 +89,7 @@ html.menu-open, .menu-open body { overflow: hidden !important; }
 .lane-ball { position: absolute; left: 14px; top: -18px; width: 36px; height: 36px; border-radius: 50%; background: url("/img/balls/basketball.webp") center / cover; }
 html.motion-on .lane-ball { transition: transform .5s cubic-bezier(.2, 1.2, .4, 1); }
 .lane-arc { flex: none; position: relative; height: 112px; margin: -5px 16px 0; border: 5px solid var(--paint-cream); border-radius: 0 0 50% 50% / 0 0 100% 100%; background: var(--paint-ink); display: grid; place-items: center; }
-.lane-sign { min-height: 48px; padding: 0 22px; border: 0; background: none; color: var(--accent); font: 900 32px/1 var(--font-display); text-transform: uppercase; }
+.lane-sign { min-height: 48px; padding: 0 22px; border: 0; background: none; color: var(--accent); font: 400 26px/1 var(--font-display); }
 
 /* ---- one possession: the film, then the shot ---- */
 .run { position: relative; height: 245vh; height: 245lvh; background: #0c0a08; }
@@ -95,6 +99,24 @@ html.motion-off .run { height: 200vh; height: 200lvh; }
 .pin.floor-wait { background: #050403 url("/img/home/film-first-wide.webp") center / cover; }
 .pin::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 128px; pointer-events: none; background: linear-gradient(180deg, rgba(8, 5, 3, .82), rgba(8, 5, 3, .62) 45%, rgba(8, 5, 3, 0)); }
 html:not(.has-floor) #floor, .floor-wait #floor { visibility: hidden; }
+/* from the first paint until the live floor takes over: the film's first frame, printed, with a ball already bouncing on it */
+html.motion-on:not(.no-floor) .pin:not(.live) { background: #050403 url("/img/home/film-first-wide.webp") center / cover; }
+.cover { display: none; } html.motion-on:not(.no-floor) .pin:not(.live) .cover { display: block; position: absolute; left: 50%; top: 50%; height: max(100%, 62.5vw); aspect-ratio: 1.6; transform: translate(-50%, -50%); pointer-events: none; }
+.cover::before { content: ""; position: absolute; inset: 0; background: #050302; opacity: 0; animation: cover-lamp 3.1s linear infinite; }
+.cover-ball { position: absolute; left: 50%; top: 53.1%; width: 16.75%; aspect-ratio: 1; margin: -8.37% 0 0 -8.37%; background: url("/img/home/film-ball.webp") center / contain no-repeat; animation: cover-ball 1.3s infinite; }
+.cover i { position: absolute; left: 50%; top: 66.1%; width: 14%; height: 5%; margin: -2.5% 0 0 -7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(20, 8, 0, .85), rgba(20, 8, 0, .4) 55%, transparent); animation: cover-shade 1.3s infinite; }
+@keyframes cover-ball { 0%, 100% { transform: translateY(-430%) rotate(-24deg); } 0% { animation-timing-function: cubic-bezier(.40, 0, .85, .62); } 48% { transform: none; } 50% { transform: translateY(5%) scale(1.06, .90); } 52% { transform: none; animation-timing-function: cubic-bezier(.15, .38, .60, 1); } }
+@keyframes cover-shade { 0%, 100% { opacity: 0; transform: scale(2.1); } 0% { animation-timing-function: cubic-bezier(.40, 0, .85, .62); } 50% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.15, .38, .60, 1); } }
+@keyframes cover-lamp { 0%, 21%, 24%, 58%, 60.5%, 63%, 100% { opacity: 0; } 22%, 23% { opacity: .42; } 59%, 60% { opacity: .5; } 62% { opacity: .2; } }
+@media (max-aspect-ratio: 85/100) {
+  html.motion-on:not(.no-floor) .pin:not(.live) { background-image: url("/img/home/film-first-tall.webp"); } html.motion-on:not(.no-floor) .pin:not(.live) .cover { height: max(100%, 216.4vw); aspect-ratio: .462; }
+  .cover-ball { top: 52.2%; width: 40.5%; margin: -20.2% 0 0 -20.2%; } .cover i { top: 61.3%; width: 34%; height: 3%; margin: -3% 0 0 -17%; }
+}
+/* back again in the same visit: lights up on the shot in two seconds, so the court is printed instead */
+html.motion-on.film-seen:not(.no-floor) .pin:not(.live) { background-image: linear-gradient(rgba(5, 3, 2, .55), rgba(5, 3, 2, .55)), url("/img/surface/nba-wide.webp"); } html.film-seen .cover > * { display: none; }
+@media (max-aspect-ratio: 85/100) { html.motion-on.film-seen:not(.no-floor) .pin:not(.live) { background-image: linear-gradient(rgba(5, 3, 2, .55), rgba(5, 3, 2, .55)), url("/img/surface/nba-tall.webp"); } }
+/* how to play is only said where there is something to tap */
+html.motion-on:not(.no-floor) .pin:not(.at-shot) .strip-help, html.motion-on:not(.no-floor) .pin:not(.live) .strip-help { visibility: hidden; }
 @media (max-aspect-ratio: 85/100) { .pin.floor-wait { background-image: url("/img/home/film-first-tall.webp"); } }
 /* motion off (or no script at all): the same court with the lights on, never the dark first frame of a film that will not play */
 html:not(.motion-on):not(.has-floor):not(.no-floor) .pin, html:not(.motion-on) .pin.floor-wait { background: #050403 url("/img/surface/nba-wide.webp") center / cover; }
@@ -141,7 +163,7 @@ html.motion-on .call .answer { animation: call .42s cubic-bezier(.3, 0, .3, 1) 2
   @media (max-height: 780px) { html[data-look="a"] .answers .answer--lo .bx-arrow { translate: 0 -12px; } }
   .strip-do { display: block; }
   .strip-do .btn-main { width: 100%; min-width: 0 !important; }
-  .film-btn { position: absolute; right: 18px; bottom: calc(100px + var(--safe-b)); }
+  .film-btn { position: absolute; right: 18px; bottom: calc(93px + var(--safe-b)); }
   .shot-ball { left: -48px; top: -48px; width: 96px; height: 96px; }
 }
 

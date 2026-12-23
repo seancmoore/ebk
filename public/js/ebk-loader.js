@@ -203,27 +203,24 @@ var HL_MIN = {};
   if (document.body) initScroll();
   else document.addEventListener("DOMContentLoaded", initScroll);
 
-  // ---------- branded preloader (once per session) ----------
-  var seen = false;
-  try { seen = !!sessionStorage.getItem("ebk_seen"); } catch (e) {}
+  // ---------- waiting for a slow page (once per session) ----------
+  // The home page (<html data-quiet>) opens on its own first frame and never shows this. Elsewhere: the dark gym and the
+  // wordmark with its ball bouncing. The mark only appears if the page really takes a moment (0.35 s).
+  var seen = document.documentElement.hasAttribute("data-quiet");
+  try { if (seen) sessionStorage.setItem("ebk_seen", "1"); else seen = !!sessionStorage.getItem("ebk_seen"); } catch (e) {}
   if (seen) return;
 
-  var MIN = 500, MAX = 7000, start = Date.now();
+  var MIN = 0, MAX = 7000, start = Date.now();
   var css =
-    '#ebk-load{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;' +
-    'align-items:center;justify-content:center;gap:20px;' +
-    'background:radial-gradient(120% 80% at 50% -20%,#121a32,#0a0e1c 60%);' +
-    'opacity:1;transition:opacity .45s ease;}' +
+    '#ebk-load{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#0c0a08;transition:opacity .25s;}' +
     '#ebk-load.ebk-hide{opacity:0;pointer-events:none;}' +
-    '#ebk-load .wm{font-family:"Bricolage Grotesque","Segoe UI",system-ui,-apple-system,Arial,sans-serif;font-weight:800;' +
-    'font-size:clamp(2.6rem,9vw,4.4rem);letter-spacing:-.03em;color:#f3f6ff;line-height:1;}' +
-    '#ebk-load .wm b{color:#3ddc97;}' +
-    '#ebk-load .ring{width:40px;height:40px;border-radius:50%;border:3px solid rgba(255,255,255,.15);' +
-    'border-top-color:#3ddc97;animation:ebkspin .8s linear infinite;}' +
-    '#ebk-load .sub{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;color:#9aa6cc;font-size:.72rem;' +
-    'letter-spacing:.28em;text-transform:uppercase;}' +
-    '@keyframes ebkspin{to{transform:rotate(360deg);}}' +
-    'html.motion-off #ebk-load .ring{animation:none;}';
+    '#ebk-load svg{width:min(56vw,250px);height:auto;overflow:visible;animation:ebk-in .2s .35s both;}' +
+    '#ebk-load .b{transform-box:fill-box;transform-origin:50% 100%;animation:ebk-bounce .84s infinite;}' +
+    '#ebk-load .s{transform-box:fill-box;transform-origin:50% 50%;animation:ebk-shade .84s infinite;}' +
+    '@keyframes ebk-in{from{opacity:0}}' +
+    '@keyframes ebk-bounce{0%,100%{transform:scale(1.06,.92);animation-timing-function:cubic-bezier(.15,.5,.5,1)}8%{transform:none;animation-timing-function:cubic-bezier(.2,.5,.55,1)}50%{transform:translateY(-78px);animation-timing-function:cubic-bezier(.45,0,.8,.5)}92%{transform:none}}' +
+    '@keyframes ebk-shade{50%{opacity:.25;transform:scale(.6,1)}}' +
+    'html.motion-off #ebk-load *{animation:none;}';
 
   var st = document.createElement("style");
   st.textContent = css;
@@ -232,7 +229,9 @@ var HL_MIN = {};
   var o = document.createElement("div");
   o.id = "ebk-load";
   o.setAttribute("aria-hidden", "true");
-  o.innerHTML = '<div class="wm">E<b>B</b>K</div><div class="ring"></div><div class="sub">Elite Ball Knowledge</div>';
+  o.innerHTML = '<svg viewBox="0 0 306 140"><path fill="#f3ead6" d="M0 12h64v25H29v13h28v22H29v15h35v25H0zM204 12h30v33l27-33h36l-37 45 40 55h-36l-23-35-7 8v27h-30z"/>' +
+    '<ellipse class="s" cx="134" cy="126" rx="42" ry="6" fill="#3a2a18"/><g class="b"><circle cx="134" cy="62" r="56" fill="#3ddc97"/>' +
+    '<path fill="#06251a" fill-rule="evenodd" d="M108 32h32c16 0 25 7 25 18 0 7-4 11-10 13 8 2 13 7 13 15 0 12-10 18-26 18h-34zM125 45v12h11c6 0 9-2 9-6s-3-6-9-6zM125 69v14h13c6 0 9-2 9-7s-3-7-9-7z"/></g></svg>';
   (document.body || document.documentElement).appendChild(o);
 
   function intoBody() { if (document.body && o.parentNode !== document.body) document.body.appendChild(o); }

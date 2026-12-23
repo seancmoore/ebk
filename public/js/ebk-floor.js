@@ -812,7 +812,7 @@
       if (u.uBank) gl.uniform4fv(u.uBank, S.bank);
       if (u.uSpot) gl.uniform4fv(u.uSpot, [].concat(S.spot[0], S.spot[1], S.spot[2]));
       if (u.uSpotC) gl.uniform3fv(u.uSpotC, [].concat(S.spotC[0], S.spotC[1], S.spotC[2]));
-      if (u.uBall) gl.uniform4f(u.uBall, S.ball[0], S.ballOn ? S.ball[1] : -50, S.ball[2], S.bodyR || S.ballR * (1 - 0.45 * S.morph));
+      if (u.uBall) gl.uniform4f(u.uBall, S.ballOn ? S.ball[0] : 900, S.ballOn ? S.ball[1] : -50, S.ball[2], S.bodyR || S.ballR * (1 - 0.45 * S.morph));
       if (u.uBallC) gl.uniform3f(u.uBallC, 0.42 * (1 - S.morph) + 0.01, 0.12 * (1 - S.morph) + 0.01, 0.022 + 0.0 * S.morph);
       if (u.uHeat) gl.uniform4fv(u.uHeat, S.heat);
       if (u.uHeatK) gl.uniform2fv(u.uHeatK, S.heatK);

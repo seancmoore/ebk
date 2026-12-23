@@ -36,6 +36,8 @@
   function mix3(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
   function snd(n) { if (window.EBKS) EBKS.play(n); }
 
+  // a tap, key or wheel before the floor is even there still means: skip the film
+  var early = 0; ["pointerdown", "keydown", "wheel", "touchmove"].forEach(function (n) { window.addEventListener(n, function (e) { if (n === "keydown" ? /^(Tab|Shift|Control|Alt|Meta)$/.test(e.key) : e.target && e.target.closest && e.target.closest("a,button,.menu")) return; early = 1; }, { passive: true, once: false, capture: true }); });
   // a slow first compile: show the printed court meanwhile, and skip the blackout when the floor arrives
   var late = setTimeout(function () { pin.classList.add("floor-wait"); }, 700);
   if (window.EBKFloor && cv) EBKFloor.create(cv, begin); else begin(null);
@@ -249,26 +251,20 @@
   }
 
   var PUCK = { x0: 0, x1: 1, rows: [0, 0], end: 0 };
+  // the line in the ice: two passes of the puck, two lines of type each, every line as wide as the face really is
+  function iceLines(c, L, W, H, max) {
+    var end = 0, half = H / 2; c.save(); c.fillStyle = "#0c2238"; c.textAlign = "left"; c.textBaseline = "alphabetic"; if ("letterSpacing" in c) c.letterSpacing = "0px";
+    L.forEach(function (two, h) {
+      var S = two.map(function (t) { c.font = "900 200px " + DISP; return Math.min(max, 200 * W / c.measureText(t).width); }), cap = 0.74, gap = 0.387, tot = S[0] * cap + S[1] * (cap + gap), y = h * half + (half - tot) / 2;
+      two.forEach(function (t, i) { y += S[i] * (cap + (i ? gap : 0)); c.font = "900 " + S[i] + "px " + DISP; c.fillText(t, 0, y); end = c.measureText(t).width; });
+    });
+    c.restore(); return end;
+  }
   function layIce() {
-    if (!tall) {
-      var R = S.iceR = [-6.2, -11.9, 12.4, 6.4], q = 165;
-      F.paint("ice", function (c) {
-        var X = function (x) { return (x + 6.2) * q; }, Z = function (z) { return (z + 11.9) * q; };
-        fit(c, UP("Everybody says"), X(-5.9), Z(-11.55), X(5.9), Z(-8.95), { fill: true, color: "#0c2238" });
-        PUCK.end = (fit(c, UP("they know ball"), X(-5.9), Z(-8.35), X(5.15), Z(-5.75), { fill: true, color: "#0c2238" })[1]) / q - 6.2 + 0.48;
-      }, 2046, 1056);
-      PUCK.x0 = R[0]; PUCK.x1 = R[0] + R[2]; PUCK.rows = [-10.1, -6.15];
-    } else {
-      var Q = S.iceR = [-2.1, -13.2, 4.2, 7.2], k = 230;
-      F.paint("ice", function (c) {
-        var X = function (x) { return (x + 2.1) * k; }, Z = function (z) { return (z + 13.2) * k; };
-        fit(c, UP("Everybody"), X(-1.95), Z(-12.9), X(1.95), Z(-11.45), { fill: true, color: "#0c2238" });
-        fit(c, UP("says"), X(-1.95), Z(-11.1), X(0.6), Z(-9.65), { fill: true, color: "#0c2238" });
-        fit(c, UP("they know"), X(-1.95), Z(-9.3), X(1.95), Z(-7.85), { fill: true, color: "#0c2238" });
-        PUCK.end = (fit(c, UP("ball"), X(-1.95), Z(-7.5), X(0.75), Z(-6.05), { fill: true, color: "#0c2238" })[1]) / k - 2.1 + 0.5;
-      }, 966, 1656);
-      PUCK.x0 = Q[0]; PUCK.x1 = Q[0] + Q[2]; PUCK.rows = [-11.3, -6.45];
-    }
+    var R, q, w, end;
+    if (!tall) { R = S.iceR = [-6.2, -11.9, 12.4, 6.4]; q = 165; F.paint("ice", function (c) { c.translate(1.1 * q, 0); end = iceLines(c, [[UP("Everybody"), UP("says they")], [UP("know"), UP("ball.")]], 11.8 * q, 6.4 * q, 1.42 * q); }, 2046, 1056); PUCK.rows = [-10.1, -6.75]; }
+    else { R = S.iceR = [-2.1, -13.2, 4.2, 7.2]; q = 230; F.paint("ice", function (c) { c.translate(0.15 * q, 0); end = iceLines(c, [[UP("Everybody"), UP("says")], [UP("they know"), UP("ball.")]], 3.9 * q, 7.2 * q, 1.5 * q); }, 966, 1656); PUCK.rows = [-11.3, -6.9]; }
+    PUCK.x0 = R[0]; PUCK.x1 = R[0] + R[2]; PUCK.end = Math.min(R[0] + R[2] - 0.35, R[0] + end / q + (tall ? 0.55 : 1.9));
   }
   function layLed() {
     F.paint("led", function (c, w, h) {
@@ -417,7 +413,7 @@
       { s: 0.52, e: [-0.4, 2.6, 0.6], a: [0.1, 0.8, -8.6], f: 0.92, r: -0.03 },
       { s: 1, e: [0, 8.0, -0.45], a: [0, -0.80, -10.35], f: 0.87 }],
   };
-  var OVER = { wide: { e: [0, 10.9, -6.9], a: [0, 0, -7.9], f: 0.80 }, tall: { e: [0, 12.6, -7.3], a: [0, 0, -8.0], f: 0.86 } };      // straight down on the ice
+  var OVER = { wide: { e: [0, 12.4, -6.65], a: [0, 0, -7.65], f: 0.80 }, tall: { e: [0, 12.6, -7.3], a: [0, 0, -8.0], f: 0.86 } };      // straight down on the ice
   var mouse = [0, 0], mTo = [0, 0], shake = 0;
   function poseAt(s) {
     var P = tall ? POSE.tall : POSE.wide, i = 0; s = Math.max(0, s); while (i < P.length - 2 && s > P[i + 1].s) i++;
@@ -515,7 +511,7 @@
   }
   // the end state, whether it played out or was cut short
   function cutTo() {
-    if (!film) return; film = null; pin.classList.remove("filming"); if (skipB) skipB.textContent = "Replay the film";
+    if (!film) return; film = null; go(); pin.classList.remove("filming"); if (skipB) skipB.textContent = "Replay the film";
     S.bank = [1, 1, 1, 1]; S.morph = S.carve = S.lift = S.cold = S.hoist = 0; ball.mode = "carry"; ball.u = 0; ball.amp = 0.05; shake = 0; sNow = sLast = 1 - raw();
     var p = place(sNow); ball.p = [p[0], S.ballR, p[1]];
   }
@@ -583,7 +579,7 @@
   }
   function frame(dt, now, force) {
     if (api.manual && !force) return;
-    var d = Math.min(dt, film ? 0.1 : 0.05), i;
+    var d = Math.min(dt, film ? 0.2 : 0.05), i;
     // measured over real frames: drop the canvas resolution before dropping frames
     if (dt < 0.1 && t0 && now - t0 > (film ? 0.6 : 2.5)) {
       perf.ms += (dt * 1000 - perf.ms) * (film ? 0.08 : 0.04); if (perf.log) perf.frames.push(dt * 1000);
@@ -600,9 +596,11 @@
     L.exc *= Math.exp(-d * 1.6); shake *= Math.exp(-d * 7);
     var filming = !!film, over = false, ft = null, dark = 0;
     if (film) {
-      film.t += d;
+      film.t += d * (film.rate || 1);
+      // a late start: two of the bounces on the spot are left out, so the shot still comes about twelve seconds after the first paint
+      if (film.cut && film.t >= 2.42 && film.t - d * film.rate < 2.42) { film.t += 0.92; film.i += 2; film.cut = false; }
       // the ice is still compiling: he takes one more dribble on the spot, as often as it takes
-      if (!film.brief && film.t >= 3.34 && film.t - d < 3.34 && (film.more || 0) < 12 && F.deep && !F.deep()) { film.more = (film.more || 0) + 1; film.t -= 0.46; step1(); }
+      if (!film.brief && film.t >= 3.34 && film.t - 1.3 * d < 3.34 && (film.more || 0) < 12 && F.deep && !F.deep()) { film.more = (film.more || 0) + 1; film.t = 2.90; step1(); }
       dark = film.brief ? (film.t < 0.12 ? 1 : 0) : film.t < 0.80 ? 1 : 0; over = filmStep(film.t, d); if (over) { cutTo(); s = sNow; } }
     else {
       world(s); for (i = 0; i < 4; i++) S.bank[i] = 1 + 0.012 * Math.sin(T * 1.7 + i);
@@ -636,11 +634,11 @@
     if (ck.t < 1) { ck.t = Math.min(1, ck.t + d / 0.42); ck.f = (ck.f || 0) + d; if (ck.f > 0.045 || ck.t === 1) { ck.f = 0; clockDraw(); } }
     if (L.lay && L.lay++ > 1) { L.lay = 0; layPlay(); }
     F.step(d); F.camera(); dom(s); F.draw();
-    if (!frame.shown) { frame.shown = 1; pin.classList.remove("floor-wait"); }
+    if (!frame.shown) { frame.shown = 1; pin.classList.remove("floor-wait"); pin.classList.add("live"); }
   }
   // motion off: two composed stills, lights up, ball at rest on its mark
   function still() {
-    pin.classList.remove("floor-wait");
+    pin.classList.remove("floor-wait"); pin.classList.add("live");
     var s = raw() < 0.5 ? 1 : 0, p = place(s); S.t = 8;
     world(s); S.bank = [1, 1, 1, 1]; S.spot = [[-3.4, s ? -10.4 : -1.4, 2.6, 0.55], [3.2, s ? -9.6 : 0.4, 2.3, 0.5], [s ? 0 : DOT[0], s ? -8.6 : DOT[1], 1.7, 0.9]];
     S.crowd = 0; S.morph = 0; S.carve = 0; ball.p = [p[0], S.ballR, p[1]]; S.rot = new Float32Array([0.80, 0.14, -0.58, -0.32, 0.92, -0.22, 0.51, 0.36, 0.78]); ortho(S.rot);
@@ -662,7 +660,7 @@
   else if (document.fonts && document.fonts.load) Promise.all([document.fonts.load("900 100px " + DISP, "PROVE"), document.fonts.load("400 100px " + JERSEY, "0123")]).then(function () { layAll(); if (!MOVE) still(); }, function () {});
   var seen = false; try { seen = sessionStorage.getItem("ebk_film") === "1"; } catch (e) {}
   var p0 = place(sNow); ball.p = [p0[0], S.ballR, p0[1]];
-  if (MOVE && raw() < 0.05 && !/[?&]film=off/.test(location.search)) roll(seen && !/[?&]film=full/.test(location.search)); else { S.bank = [1, 1, 1, 1]; if (skipB) skipB.textContent = "Replay the film"; }
+  if (MOVE && !early && raw() < 0.05 && !/[?&]film=off/.test(location.search)) roll(seen && !/[?&]film=full/.test(location.search)); else { S.bank = [1, 1, 1, 1]; if (skipB) skipB.textContent = "Replay the film"; }
   // the shared loop; if an older cached ebk-motion.js has none, run our own after two seconds
   function start() {
     if (MOVE) (function wait(n) {
@@ -672,7 +670,16 @@
     })(0);
     else { still(); window.addEventListener("scroll", function () { requestAnimationFrame(still); }, { passive: true }); }
   }
-  pin.classList.add("floor-wait"); start();
+  // From the first paint a ball already bounces on the printed first frame (.cover in the stylesheet). The film takes over
+  // while that ball is above the picture, which is also where the film's own ball starts, so nothing jumps.
+  var going = 0, hold = 0, tries = 0, LOOP = 1300, cover = $(".cover-ball"), an = cover && cover.getAnimations && cover.getAnimations()[0];
+  function go() { if (going) return; going = 1; clearTimeout(hold); if (film && !film.brief) pace(); start(); }
+  function pace() {
+    var P = window.performance && performance.getEntriesByType ? performance.getEntriesByType("paint")[0] : 0, left = 11.3 - (performance.now() - (P ? P.startTime : 0)) / 1000;
+    film.cut = left < 10.3; film.rate = clamp((film.cut ? 9.58 : 10.5) / Math.max(1, left), 1, 1.45);
+  }
+  function takeOver() { var at = (+an.currentTime || 0) % LOOP; if (at < 130 || tries++ > 3) go(); else hold = setTimeout(takeOver, LOOP - at + 12); }
+  pin.classList.add("floor-wait"); if (film && !film.brief && an) { F.camera(); F.draw(); takeOver(); } else go();
   var boot = function () { load().then(function () { if (!MOVE) still(); }).catch(function (e) { if (window.console) console.warn("home-run: no question, showing the way to the full game", e);
     run.classList.add("no-data"); S.zone = [[99, 99, 1, 1], [99, 99, 1, 1]]; S.playR = [-1.7, -13.4, 3.4, 4.4];
     F.paint("play", function (c, w, h) { fit(c, UP("Higher"), w * 0.06, h * 0.05, w * 0.94, h * 0.46, { color: CREAM, align: "center", wide: 0.9 }); fit(c, UP("or lower?"), w * 0.06, h * 0.54, w * 0.94, h * 0.92, { color: CREAM, align: "center", wide: 0.9 }); }, 680, 880); clockSpin(null); if (!MOVE) still();

@@ -2,7 +2,7 @@
 <html lang="en" data-quiet>
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js?v=r2"></script>
+  <script src="/js/ebk-loader.js?v=r3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0c0a08" />
   <meta name="description" content="EBK — Elite Ball Knowledge. Prove your sports knowledge across NFL, NBA, MLB, NHL, College Football and Soccer games. Build streaks, climb leaderboards." />
@@ -28,11 +28,14 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
   <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/special-gothic-var.woff2" as="font" type="font/woff2" crossorigin />
+  <script>try { if (sessionStorage.getItem("ebk_film")) document.documentElement.classList.add("film-seen"); } catch (e) {}</script>
+  <link rel="preload" as="image" href="/img/home/film-first-wide.webp" media="(min-aspect-ratio: 85/100)" />
+  <link rel="preload" as="image" href="/img/home/film-first-tall.webp" media="(max-aspect-ratio: 85/100)" />
   <link rel="stylesheet" href="/css/base.css?v=r2" />
-  <link rel="stylesheet" href="/css/home-floor.css?v=r13" />
-  <link rel="stylesheet" href="/css/home-places.css?v=r13" />
-  <link rel="stylesheet" href="/css/looks.css?v=r13" />
-  <script src="/js/looks.js?v=r13"></script>
+  <link rel="stylesheet" href="/css/home-floor.css?v=r20" />
+  <link rel="stylesheet" href="/css/home-places.css?v=r19" />
+  <link rel="stylesheet" href="/css/looks.css?v=r17" />
+  <script src="/js/looks.js?v=r17"></script>
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
 <body class="home">
@@ -46,6 +49,9 @@
       <span class="brand-sub">Elite Ball Knowledge</span>
     </a>
     <nav class="home-nav" aria-label="Ways to play">
+      <a class="nav-w" href="/slate/">Daily Slate</a>
+      <a class="nav-xw" href="/mystery/">Mystery Player</a>
+      <a class="nav-xw" href="/rate/">Rating</a>
       <a href="/h2h">Head-to-Head</a>
       <a href="/deep-cut">Deep Cut</a>
       <a href="/deep-bag">Deep Bag</a>
@@ -58,6 +64,9 @@
     <nav class="lane" aria-label="Menu">
       <span class="lane-ball" aria-hidden="true"></span>
       <a href="#sports" data-play-today>Today&rsquo;s grid</a>
+      <a href="/slate/">Daily Slate</a>
+      <a href="/mystery/">Mystery Player</a>
+      <a href="/rate/">Your Rating</a>
       <a href="/h2h">Head-to-Head</a>
       <a href="/deep-cut">Deep Cut</a>
       <a href="/deep-bag">Deep Bag</a>
@@ -74,6 +83,7 @@
          first paint, film or no film. -->
     <div class="run" id="run">
       <div class="pin at-shot">
+        <div class="cover" aria-hidden="true"><i></i><b class="cover-ball"></b></div>
         <canvas id="floor" aria-hidden="true"></canvas>
         <section class="shot" aria-labelledby="shot-h">
           <h2 class="sr" id="shot-h">Higher or lower?</h2>
@@ -200,19 +210,19 @@
       </section>
     </div>
 
-    <!-- THE RAFTERS: what is coming (no links until the pages exist), and the way back into a game. -->
+    <!-- THE RAFTERS: the three daily and rating games on their banners, and the way back into a game. -->
     <section class="rafters" id="rafters" aria-labelledby="raft-h">
       <div class="raft-pin">
         <picture><source media="(max-width: 900px), (max-aspect-ratio: 1/1)" srcset="/img/home/rafters-tall.webp" width="560" height="1064"><img src="/img/home/rafters-wide.webp" width="1440" height="900" alt="" loading="lazy" decoding="async"></picture>
         <span class="raft-dark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <ul class="banners" aria-label="Coming soon">
-          <li><div><b>Ball Knowledge Rating</b><span>One number for everything you know.</span><em>Coming soon</em></div></li>
-          <li><div><b>Daily Slate</b><span>A full card of calls, every day.</span><em>Coming soon</em></div></li>
-          <li><div><b>Mystery Player</b><span>Clues first, the name last.</span><em>Coming soon</em></div></li>
+        <ul class="banners" aria-label="More ways to play">
+          <li><a href="/rate/"><b>Ball Knowledge Rating</b><span>Ten questions, six leagues, one number for what you know.</span><em>Get rated</em></a></li>
+          <li><a href="/slate/"><b>Daily Slate</b><span>Five calls, Deep Cut and the grid on one card.</span><em>Play today</em></a></li>
+          <li><a href="/mystery/"><b>Mystery Player</b><span>One hidden player a day. Eight guesses.</span><em>Guess now</em></a></li>
         </ul>
         <button class="rope" type="button" data-rope><i aria-hidden="true"></i><span>Pull the rope</span></button>
         <div class="raft-say">
-          <h2 id="raft-h">Three more are going up. Yours starts with today&rsquo;s grid.</h2>
+          <h2 id="raft-h">Pick a banner, or start with today&rsquo;s grid.</h2>
           <a class="btn-main" href="/nba/player-grid" data-play-today data-stub="Today only">Play today&rsquo;s grid</a>
         </div>
       </div>
@@ -224,7 +234,7 @@
     <span class="foot-ball" aria-hidden="true"></span>
     <div class="foot-in">
       <p class="foot-mark"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span><span>Elite Ball Knowledge</span></p>
-      <nav aria-label="Everything else"><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <nav aria-label="Everything else"><a href="/slate/">Daily Slate</a><a href="/mystery/">Mystery Player</a><a href="/rate/">Ball Knowledge Rating</a><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
       <p>Stats come from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD and FPL. EBK is not affiliated with any league, and logos and trademarks belong to their owners.</p>
       <!-- the visitor's own motion choice (EBKMotion.set in ebk-loader.js); wired in home.js -->
       <p class="motion-pick" data-motion-pick hidden><span id="motion-pick-l">Animations</span>
@@ -232,6 +242,8 @@
     </div>
   </footer>
 
+  <script src="/js/ebk-floor.js?v=r19"></script>
+  <script src="/js/home-run.js?v=r17"></script>
   <script src="/js/catalog.js?v=r1"></script>
   <script src="/js/ebk-ui.js?v=r1"></script>
   <script src="/js/ebk-daily.js?v=r1"></script>
@@ -245,8 +257,6 @@
   <script src="/js/home.js?v=r3"></script>
   <script src="/js/fx.js?v=r2"></script>
   <script src="/js/ebk-sound.js?v=r3"></script>
-  <script src="/js/ebk-floor.js?v=r13"></script>
-  <script src="/js/home-run.js?v=r13"></script>
-  <script src="/js/home-places.js?v=r13"></script>
+  <script src="/js/home-places.js?v=r18"></script>
 </body>
 </html>

@@ -525,7 +525,7 @@
   /* ---------- small helpers the defs share ---------- */
   function turnY(a) { var c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, 0, -s, 0, 1, 0, s, 0, c]); }
   function shake(S) { var a = S.shakeA || 0; if (Math.abs(a) < 0.0004) return null; return new Float32Array([1, 0, 0, 0, a, 1, a * 0.35, 0, 0, 0, 1, 0, 0, 0, 0, 1]); }   // the frame leans and rings
-  function tee(k) { return { arr: k.lathe([[0.20, 0], [0.17, 0.03], [0.09, 0.05], [0.09, 0.10], [0, 0.10]], 12), col: [0.80, 0.26, 0.02, 0.3], kind: 0, model: function (S) { return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -7.3, 1]); } }; }
+  function tee(k) { return { arr: k.lathe([[0.20, 0], [0.17, 0.03], [0.09, 0.05], [0.09, 0.10], [0, 0.10]], 12), col: [0.80, 0.26, 0.02, 0.3], kind: 0, show: function (S) { return S.tee !== false; }, model: function (S) { return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -7.3, 1]); } }; }
   function upright(b, t, dt, m) { b.p[1] = m.r + 0.055; m.F.S.rot = TILT; }
   var TILT = (function () { var a = 0.16, c = Math.cos(a), s = Math.sin(a), y = 0.55, cy = Math.cos(y), sy = Math.sin(y); return new Float32Array([cy, sy * s, -sy * c, 0, c, s, sy, -cy * s, cy * c]); })();
   function kickOff(m, b) { m.burst("grass", b.p[0], 0.05, b.p[2], 26, 1.0); m.burst("dust", b.p[0], 0.05, b.p[2], 8, 0.7); }
@@ -726,7 +726,7 @@
       X.create(cv, function (f) {
         if (dead) { if (f) f.destroy(); return; }
         if (!f) { cv.remove(); queue = []; api.ready = true; emit("ready"); return; }
-        F = f; S = F.S; api.F = F; m.r = def.half || def.ballR; S.ballR = def.ballR; S.bodyR = def.bodyR || 0; S.morph = def.morph || 0;
+        F = f; S = F.S; api.F = F; m.r = def.half || def.ballR; S.ballR = def.ballR; S.bodyR = def.bodyR || 0; S.morph = def.morph || 0; S.tee = o.tee !== false;
         if (o.quality === "low") S.scale = 0.72;
         def.setup(F, S); ledText(); heatTo(L.hn); snapHeat(); tall = root.clientWidth / Math.max(1, root.clientHeight) < 0.85; cam = pose(camName);
         rest(); paintBoard(); if (api._text) paintText();
