@@ -49,6 +49,17 @@
   var INK = "#0c1613", CREAM = "#f3ead6", GREEN = "#3ddc97", RED = "#ff929b", AMBER = "#ffb648";
   // painted words use the page's own type: --font-display and --font-display-weight on <html>, nothing is fixed here
   function fonts() { var s = getComputedStyle(document.documentElement); return { d: s.getPropertyValue("--font-display").trim() || "Impact, sans-serif", w: s.getPropertyValue("--font-display-weight").trim() || "900" }; }
+  // ebk-motion.js loads async and can come after the ground. Until its loop is here this one draws, then hands over
+  function frames(fn, el) {
+    if (EBKMotion.loop) return EBKMotion.loop(fn, el);
+    var h = null, dead = false, t0 = performance.now(), last = 0;
+    (function step(t) {
+      if (dead) return; if (EBKMotion.loop) { h = EBKMotion.loop(fn, el); return; }
+      if (t && t - t0 > 400 && !document.hidden) { fn(last ? Math.min(0.1, (t - last) / 1000) : 0.016, t / 1000); last = t; }
+      requestAnimationFrame(step);
+    })(0);
+    return { stop: function () { dead = true; if (h) h.stop(); } };
+  }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function ss(a, b, v) { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }
@@ -750,7 +761,7 @@
         root.classList.add("floor-live");
         F.onload = function () { if (!loop && !api.manual) still(api._out); };
         if (document.fonts && document.fonts.load) document.fonts.load(fonts().w + ' 40px ' + fonts().d).then(function () { if (dead) return; if (o.ribbon) ledText(); paintBoard(); if (api._text) paintText(); if (!loop && !api.manual) still(api._out); }).catch(function () {});
-        if (MOVE && !o.manual) loop = EBKMotion.loop(tick, root);
+        if (MOVE && !o.manual) loop = frames(tick, root);
         if (o.manual) api.manual = true;
         if ("ResizeObserver" in window) { ro = new ResizeObserver(size); ro.observe(root); }
         emit("ready");
