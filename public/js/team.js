@@ -176,12 +176,16 @@
     if (window.EBKLooks) EBKLooks.dress(el);
   }
 
+  // this team's own small file (tools/build_team_index.cjs); the whole league's only when that one is missing
+  async function pages() {
+    const slug = S.teamKey.normalize("NFD").replace(/[^A-Za-z0-9]+/g, "-").toLowerCase(), one = await fetch(`/data/team/${SPORT}/${slug}.json?${DATA_URL.split("?")[1]}`);
+    if (one.ok) { const { f, s, r } = await one.json(); return r.map((a) => { const p = { stats: {} }; a.forEach((v, i) => { if (v !== null) { if (i < f.length) p[f[i]] = v; else p.stats[s[i - f.length]] = v; } }); return p; }); }
+    const res = await fetch(DATA_URL); if (!res.ok) throw new Error("HTTP " + res.status);
+    return EBKD.inflate(await res.json()).players.filter((p) => LEAGUE.keyOf(p.team) === S.teamKey);
+  }
   async function load() {
     try {
-      const res = await fetch(DATA_URL);
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const data = EBKD.inflate(await res.json());
-      S.rows = data.players.filter((p) => LEAGUE.keyOf(p.team) === S.teamKey);
+      S.rows = SHELF.t[S.teamKey] ? await pages() : [];
       if (!S.rows.length) { stop("Unknown team", "There is no book by that code. Pick one off the shelf.", `/${SPORT}/teams`, "All " + ({ cfb: "schools", soccer: "clubs" }[SPORT] || "teams")); return; }
       S.rows.forEach((r) => { if (r.seasonLabel) LABEL[r.season] = r.seasonLabel; });
       const seasons = S.rows.map((r) => r.season);

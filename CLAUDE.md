@@ -8,7 +8,7 @@ NFL 1999 (nflverse; nothing earlier is free), CFB 2014 (plus lazy pre-window and
 ## Build order
 1. `python data/build_<sport>.py` (NFL: build_players.py, which also applies `raw/espn_def_overlay.json` made by `python data/build_espn_overlay.py`; ESPN caches in raw/espn_def and raw/espn_off come from tools/espn_def_fetch.cjs and espn_off_fetch.cjs).
 2. NHL/MLB only: `python data/nhl_headshots.py` / `python data/mlb_headshots.py` (verified photos for old players), then `python tools/slim_v4.py` (browser copy `players.slim.json`).
-3. `node tools/build_grid_roster.cjs`, `python tools/build_stat_lab.py`, `node tools/solvable.cjs` (must be 0 errors; run several --date values).
+3. `node tools/build_team_index.cjs` (team counts for the hubs, and one small file per team in `public/data/team/`, which the team pages read), `node tools/build_grid_roster.cjs`, `python tools/build_stat_lab.py`, `node tools/solvable.cjs` (must be 0 errors; run several --date values).
 4. Bump the data version: `EBKD.dataUrl` in public/js/ebk-loader.js, ROSTER_URL in player-grid.js, DATA_V in ebk-home-sections.js.
 5. Tests: tools/smoke.cjs needs full playwright; on this PC run a copy with `require("playwright-core")` and `chromium.launch({channel:"msedge"})`; list a throwaway sport first (the first sport can hit a server-start race). tools/deep-cut-smoke.cjs works as is.
 
