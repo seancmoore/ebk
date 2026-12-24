@@ -90,8 +90,7 @@
     nba: {
       seasonFmt: (y) => (y - 1) + "-" + String(y).slice(2),
       facts: ["position", "career", "teampath"],
-      posNames: { PG: "Point Guard", SG: "Shooting Guard", SF: "Small Forward",
-                  PF: "Power Forward", C: "Center", G: "Guard", F: "Forward" },
+      posNames: { PG: "Guard", SG: "Guard", G: "Guard", SF: "Forward", PF: "Forward", F: "Forward", C: "Center" },
       notable: [["ppg", 10], ["pts", 500], ["rpg", 6], ["apg", 4]],
     },
     mlb: {

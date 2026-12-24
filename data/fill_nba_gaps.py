@@ -8,6 +8,9 @@ plus a few games in 2012-13, 2013-14, 2016-17, 2017-18 and 2018-19.
 Usage:  python fill_nba_gaps.py              # audit + patch every season (cached; re-run is cheap)
         python fill_nba_gaps.py 2023         # one season
 Also re-fetches 'hollow' games (present but with no minutes/points for a team).
+Ten games are hollow at ESPN too (every line is zeros: Christmas 2012 MIA-OKC, four games on 29 Jan 2013,
+27 Nov 2013 IND-CHA, 29 Jan 2017 ATL-NY, three PHI/BOS/NO/CHI games of 2017-18). fill_zero_games() gives each player
+who appeared his official ESPN season total minus the games we have, and checks each team's sum against the final score.
 Writes data/raw/nba/player_box_{y}_patch.parquet (same columns as the source); build_nba.py uses the patched
 copy of any game it contains in place of the source rows.
 """
@@ -18,6 +21,8 @@ import time
 import urllib.request
 
 import pandas as pd
+
+from build_nba import VALID_TEAMS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, "raw", "nba")
@@ -33,7 +38,7 @@ def get(url, cache_name=None):
                 return json.load(f)
     for attempt in range(4):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "ebk/1.0"}), timeout=60) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "sports-data-build/1.0"}), timeout=60) as r:
                 d = json.loads(r.read())
             break
         except Exception:  # noqa: BLE001
@@ -99,9 +104,55 @@ def box_rows(season, gid, date):
     return rows
 
 
+TOTALS = ("https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete"
+          "?season={y}&seasontype=2&limit=300&page={p}&isqualified=false&sort=offensive.points%3Adesc")
+FIELDS = {"points": "points", "rebounds": "rebounds", "assists": "assists", "steals": "steals", "blocks": "blocks",
+          "three_point_field_goals_made": "threePointFieldGoalsMade"}
+
+
+def season_totals(season):
+    """Official regular-season totals per athlete id, from ESPN's season table."""
+    out, page = {}, 1
+    while True:
+        d = get(TOTALS.format(y=season, p=page), f"totals_{season}_{page}.json")
+        where = {n: (c["name"], i) for c in d["categories"] for i, n in enumerate(c.get("names") or [])}
+        for a in d["athletes"]:
+            cats = {c["name"]: c.get("totals") or [] for c in a["categories"]}
+            out[int(a["athlete"]["id"])] = {
+                ours: float(str(cats[where[n][0]][where[n][1]]).replace(",", "")) for ours, n in FIELDS.items()}
+        if page >= d["pagination"]["pages"]:
+            return out
+        page += 1
+
+
+def fill_zero_games(season, src, df):
+    """Fill the games ESPN itself only has as zeros. A player's line is his season total minus his other games; if he
+    has two such games, the first one carries both (only season totals are published)."""
+    # a zero game: nobody has any minutes
+    mins = pd.to_numeric(df["minutes"], errors="coerce").groupby(df["game_id"]).sum()
+    zero = set(mins[mins == 0].index)
+    if not zero:
+        return df
+    total = season_totals(season)
+    rest = pd.concat([src[~src["game_id"].isin(df["game_id"])], df[~df["game_id"].isin(zero)]])
+    rest = rest[rest["team_abbreviation"].isin(VALID_TEAMS)]
+    for c in FIELDS:
+        rest = rest.assign(**{c: pd.to_numeric(rest[c], errors="coerce").fillna(0)})
+    have = rest.groupby("athlete_id")[list(FIELDS)].sum()
+    df = df.copy()
+    played = df["game_id"].isin(zero) & (df["did_not_play"] != True) & df["points"].notna()  # noqa: E712
+    for aid, rows in df[played].groupby("athlete_id"):
+        for c in FIELDS:
+            left = total[aid][c] - (have.loc[aid, c] if aid in have.index else 0)
+            if left < 0:
+                raise SystemExit(f"{season}: {aid} {c}: our games already exceed the official total by {-left}")
+            df.loc[rows.index[0], c] = left
+    return df
+
+
 def patch(season):
     src = pd.read_parquet(os.path.join(RAW, f"player_box_{season}.parquet"),
-                          columns=["game_id", "season_type", "team_abbreviation", "minutes", "points"])
+                          columns=["game_id", "season_type", "team_abbreviation", "minutes", "athlete_id", *FIELDS])
     src = src[src["season_type"] == 2]
     have = set(src["game_id"].astype(int))
     # "hollow" games: present, but one team's rows carry no minutes and no points (2013, 2014, 2017 had these)
@@ -128,6 +179,7 @@ def patch(season):
     df = pd.DataFrame(rows)
     for c in ("season", "season_type", "game_id", "athlete_id"):
         df[c] = df[c].astype("int32")
+    df = fill_zero_games(season, src, df)
     df.to_parquet(out, index=False)
     print(f"  {season}: {len(sched)} scheduled, {len(missing)} missing or hollow -> patched {len(df)} player rows")
     return len(missing)

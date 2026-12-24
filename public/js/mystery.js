@@ -78,7 +78,7 @@
     if (st.done) return finish(st);
     told.innerHTML = '<b class="no">' + D.CROSS + "Not " + D.esc(p.n) + ".</b> " + (fresh.length ? D.esc(news(fresh)) : "Nothing new from that one.") + ' <span class="sr">' + st.left + " guesses left.</span>";
   }
-  function news(a) { return a.slice(0, 2).map(function (r) { return r.label + ": " + r.text.charAt(0).toLowerCase() + r.text.slice(1); }).join(". ").replace(/: not known yet/g, "") + "." + (a.length > 2 ? " " + (a.length - 2) + " more on the board." : ""); }
+  function news(a) { return a.slice(0, 2).map(function (r) { return r.label + ": " + r.text.replace(/^(Not|Was|Shared|None|Undrafted)\b/, function (w) { return w.toLowerCase(); }); }).join(". ").replace(/: not known yet/g, "") + "." + (a.length > 2 ? " " + (a.length - 2) + " more on the board." : ""); }
 
   /* ---------- who it was ---------- */
   function finish(st) {

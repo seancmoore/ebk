@@ -197,11 +197,18 @@ OFFICIAL_FIXES = {
     # Adewale Ogunleye 2003 MIA: 15 sacks, led the AFC (nflverse 16). ESPN + https://en.wikipedia.org/wiki/Adewale_Ogunleye
     ("00-0019246", "2003"): {"def_sacks": 15},
 }
+# Offence, every season: official totals where nflverse's play-by-play sums drift or miss a game, with their sources
+# (24 Dec 2026: 12 NFL.com season pages agreed with this table on 601 of 601 cells, nflverse on 536).
+with open(os.path.join(HERE, "nfl_official_offense.json"), encoding="utf-8") as _f:
+    for _k, _v in json.load(_f)["fixes"].items():
+        _k = tuple(_k.split("|"))
+        OFFICIAL_FIXES[_k] = {**{c: x[1] for c, x in _v.items() if c != "name"}, **OFFICIAL_FIXES.get(_k, {})}
 # ESPN reconciliation of early-era defensive rows (see build_espn_overlay.py)
 _OV = os.path.join(RAW_DIR, "espn_def_overlay.json")
 ESPN_OVERLAY = json.load(open(_OV)) if os.path.exists(_OV) else {}
-# fantasy points per unit, keeps fantasy_points(_ppr) consistent with a pinned stat
-FIX_FANTASY = {"passing_yards": 0.04, "rushing_yards": 0.1, "receiving_yards": 0.1}
+# fantasy points per unit, keeps fantasy_points(_ppr) consistent with a pinned stat (a catch counts 1 in PPR only)
+FIX_FANTASY = {"passing_yards": 0.04, "rushing_yards": 0.1, "receiving_yards": 0.1,
+               "passing_tds": 4, "rushing_tds": 6, "receiving_tds": 6, "passing_interceptions": -2}
 # Defense in depth for years we haven't individually audited: across the
 # other 25 seasons (1999-2025 minus the two above), the real single-season
 # max is 3 different teams (e.g. Randy Moss's NE->MIN->TEN 2010). Anything
@@ -527,9 +534,10 @@ def build():
             fix = OFFICIAL_FIXES.get(key)
             if fix:
                 dfp = sum((fix[c] - (to_num(row.get(c)) or 0)) * w for c, w in FIX_FANTASY.items() if c in fix)
-                for col in ("fantasy_points", "fantasy_points_ppr"):
+                catches = fix["receptions"] - (to_num(row.get("receptions")) or 0) if "receptions" in fix else 0
+                for col, d in (("fantasy_points", dfp), ("fantasy_points_ppr", dfp + catches)):
                     if row.get(col) not in (None, ""):
-                        row[col] = str((to_num(row.get(col)) or 0) + dfp)
+                        row[col] = str(round((to_num(row.get(col)) or 0) + d, 2))
                 for col, val in fix.items():
                     row[col] = str(val)
                 games = to_num(row.get("games")) or 0

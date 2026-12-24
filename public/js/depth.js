@@ -93,8 +93,8 @@
     var q = o.q, v = Q.view(q), n = v.options.length, body, ended = false, moved = false, t0 = performance.now(), tick = 0, auto = 0, band = o.band, small = innerWidth < 620;
     var a = v.options[0], b = v.options[1], stat = v.stat ? lower(v.stat.label) : "";
     var head = '<p class="dp-where"><b>' + esc(v.sportName) + "</b> " + esc(o.mood || "") + marks(o.list, o.total) + '<span class="sr">Question ' + (o.list.length + 1) + " of " + o.total + ". " + (o.seconds ? o.seconds + " seconds." : "") + "</span></p>";
-    var prompt = o.call ? '<h2 tabindex="-1"><span class="dp-given">' + esc(a.name) + ", " + esc(when(a)) + ': <b class="dp-n">' + esc(a.value) + "</b> " + esc(stat) + ".</span> Was " + esc(b.name) + ", " + esc(when(b)) + ", higher or lower?</h2>"
-      : '<h2 tabindex="-1">' + esc(v.prompt).replace(/\d{4}-\d\d/g, '<span class="nb">$&</span>') + "</h2>";
+    var prompt = o.call ? '<h2 tabindex="-1"><span class="dp-given">' + esc(a.name) + ", " + esc(when(a)) + ': <b class="dp-n">' + esc(a.value) + "</b> " + esc(stat) + (v.counts ? ", " + esc(v.counts) : "") + ".</span> Was " + esc(b.name) + ", " + esc(when(b)) + ", higher or lower?</h2>"
+      : '<h2 tabindex="-1">' + esc(v.prompt).replace(/\d{4}-\d\d/g, '<span class="nb">$&</span>') + (v.counts ? ' <span class="dp-given">' + esc(v.counts.charAt(0).toUpperCase() + v.counts.slice(1)) + ".</span>" : "") + "</h2>";
     var line = v.line ? '<dl class="dp-line">' + v.line.map(function (x) { return "<div><dd>" + esc(x.value) + "</dd><dt>" + esc(x.label) + "</dt></div>"; }).join("") + "</dl>" : "";
     if (o.call) body = '<button type="button" class="answer answer--lo" data-i="0"><span class="lb">Lower</span></button><button type="button" class="answer answer--hi" data-i="1"><span class="lb">Higher</span></button>';
     else body = v.options.map(function (p, i) {

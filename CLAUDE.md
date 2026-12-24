@@ -2,6 +2,8 @@
 
 Standing rules (owner): every sport runs through its latest COMPLETE season (check against today's date); only real sources; never invent player-seasons or position overrides. Pinning a figure to the official record is allowed only in an `OFFICIAL_FIXES` table (data/build_players.py, build_cfb.py, build_soccer.py) with the source URL beside it.
 
+Sourced correction tables read by the builders (added 2026-12-24, every row carries its source): `data/nfl_official_offense.json`, `data/nba_official_totals.json`, `data/cfb_official_totals.json` pin season totals to the official record; `data/nba_position_overrides.json` replaces ESPN's single NBA position label with the positions Basketball Reference lists. No row without a source; nothing guessed. The position table still needs the owner's OK against the rule above.
+
 ## Windows (first season in the data)
 NFL 1999 (nflverse; nothing earlier is free), CFB 2014 (plus lazy pre-window and 2014-15 rows from ESPN), NBA 2002 (ESPN box scores; nothing earlier reachable), MLB 1990 (Lahman through 2021 + MLB Stats API), NHL 1979-80 (NHL stats API), Premier League 2016-17 (FPL; labelled "FPL Assists"). Veterans' pre-window seasons come from lazy side files (see Source quirks), so grid career categories read "(career)" for NFL, NBA, MLB and NHL; soccer keeps "(since 1992-93)" for goals and "(since 2016)" for FPL assists/points/clean sheets.
 
@@ -9,7 +11,7 @@ NFL 1999 (nflverse; nothing earlier is free), CFB 2014 (plus lazy pre-window and
 1. `python data/build_<sport>.py` (NFL: build_players.py, which also applies `raw/espn_def_overlay.json` made by `python data/build_espn_overlay.py`; ESPN caches in raw/espn_def and raw/espn_off come from tools/espn_def_fetch.cjs and espn_off_fetch.cjs).
 2. NHL/MLB only: `python data/nhl_headshots.py` / `python data/mlb_headshots.py` (verified photos for old players), then `python tools/slim_v4.py` (browser copy `players.slim.json`).
 3. `node tools/build_team_index.cjs` (team counts for the hubs, and one small file per team in `public/data/team/`, which the team pages read), `node tools/build_grid_roster.cjs`, `python tools/build_stat_lab.py`, `node tools/solvable.cjs` (must be 0 errors; run several --date values).
-4. Bump the data version: `EBKD.dataUrl` in public/js/ebk-loader.js, ROSTER_URL in player-grid.js, DATA_V in ebk-home-sections.js.
+4. Bump the data version: `EBKD.dataUrl` in public/js/ebk-loader.js, ROSTER_URL in player-grid.js, DATA_V in ebk-home-sections.js, the stat-lab address in home-run.js.
 5. Tests: tools/smoke.cjs needs full playwright; on this PC run a copy with `require("playwright-core")` and `chromium.launch({channel:"msedge"})`; list a throwaway sport first (the first sport can hit a server-start race). tools/deep-cut-smoke.cjs works as is.
 
 ## Source quirks

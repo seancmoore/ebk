@@ -353,7 +353,7 @@
     name.classList.toggle("is-long", p.name.length > 17);
     const club = p.team && LEAGUE ? LEAGUE.name(p.team) : "", logo = p.team && LEAGUE ? LEAGUE.logo(p.team) : "";
     const season = String(p.seasonLabel || p.season);
-    $(".panel-meta", panel).innerHTML = `<span>${esc(season)}</span> <span>${esc(club)}</span>` + (p.pos ? `<span class="g2-sr"> ${esc(p.pos)}</span>` : "");
+    $(".panel-meta", panel).innerHTML = `<span>${esc(season)}</span> <span>${esc(club)}</span>` + (p.pos ? `<span class="g2-sr"> ${esc(SPORT === "nba" ? { G: "Guard", F: "Forward", C: "Center" }[p.grp] || p.pos : p.pos)}</span>` : "");
     const badge = $(".tlogo", panel);
     badge.hidden = !logo;
     if (logo) { badge.onerror = () => { badge.hidden = true; }; badge.src = logo; }

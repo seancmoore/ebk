@@ -136,10 +136,11 @@
   let Y0 = 0, Y1 = 0, LABEL = {};
   const yl = (y) => LABEL[y] || String(y);
 
+  const posOf = (r) => (SPORT === "nba" && { G: "Guard", F: "Forward", C: "Center" }[r.grp]) || r.pos;     // the NBA source only knows three positions for sure
   function val(r, key) {
     if (key === "season") return r.season;
     if (key === "name") return r.name;
-    if (key === "pos") return r.pos;
+    if (key === "pos") return posOf(r);
     if (key === "games") return r.games;
     return r.stats[key];
   }
@@ -332,7 +333,7 @@
     $("#tbody").insertAdjacentHTML("beforeend", part.map((r) =>
       "<tr>" + cols.map((c) => {
         if (c.key === "name") return `<td class="tx"><button type="button" class="pname">${lit(r.name)}</button></td>`;
-        if (c.key === "pos") return `<td class="tx ppos">${r.pos}</td>`;
+        if (c.key === "pos") return `<td class="tx ppos">${posOf(r)}</td>`;
         if (c.key === "season") return `<td>${r.seasonLabel || r.season}</td>`;
         return `<td>${fmt(val(r, c.key), c.dec)}</td>`;
       }).join("") + "</tr>"

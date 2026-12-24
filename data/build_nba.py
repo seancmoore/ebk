@@ -50,15 +50,39 @@ VALID_TEAMS = {
 }
 
 
+# (athlete id, season end year) -> official season totals where the box-score files fall short. Averages follow from them.
+OFFICIAL_FIXES = {
+    # one assist added after the game; season total 551
+    ("3468", 2023): {"assists": 551},        # Westbrook: https://www.espn.com/nba/player/stats/_/id/3468
+    # his rows in 22 Bulls games have no name or id in the source file
+    ("5107156", 2026): {"games": 37, "points": 89, "rebounds": 112, "assists": 42, "steals": 12, "blocks": 8,
+                        "three_point_field_goals_made": 2},  # Olbrich: https://www.espn.com/nba/player/stats/_/id/5107156
+}
+
+GROUPS = {"PG": "G", "SG": "G", "G": "G", "SF": "F", "PF": "F", "F": "F", "C": "C"}
+# Corrected positions, one sourced row per ESPN athlete id (shared with build_nba_career.py).
+with open(os.path.join(HERE, "nba_position_overrides.json"), encoding="utf-8") as _f:
+    POSITIONS = json.load(_f)["players"]
+
+# The rest of the drift between the box files and ESPN's season table, [box files, official] a stat with the source in the
+# file: games (seconds-long appearances missing from the 2006-2012 files) and single rebounds, assists, steals, blocks.
+with open(os.path.join(HERE, "nba_official_totals.json"), encoding="utf-8") as _f:
+    for _k, _v in json.load(_f)["fixes"].items():
+        _i, _y = _k.split("|")
+        OFFICIAL_FIXES[(_i, int(_y))] = {**{c: x[1] for c, x in _v.items() if c != "name"}, **OFFICIAL_FIXES.get((_i, int(_y)), {})}
+
+
 def grp_of(pos):
-    p = (pos or "").upper()
-    if p in ("PG", "SG", "G"): return "G"
-    if p in ("SF", "PF", "F"): return "F"
-    if p == "C": return "C"
-    if p.startswith("G"): return "G"
-    if p.startswith("F"): return "F"
-    if p.startswith("C"): return "C"
-    return "G"
+    """G, F or C. None for a label we don't know ("NA", "GF"): never guess a group."""
+    return GROUPS.get((pos or "").upper())
+
+
+def fix_position(rec):
+    """Apply the sourced position (pos, grp) to a player-season. Returns his override row, or None."""
+    o = POSITIONS.get(str(rec["id"]).removesuffix(".0"))
+    if o and "pos" in o:
+        rec["pos"], rec["grp"] = o["pos"], grp_of(o["pos"])
+    return o
 
 
 def drop_cup_final(df):
@@ -141,6 +165,7 @@ def build():
         allg[c] = pd.to_numeric(allg[c], errors="coerce").fillna(0)
 
     players = []
+    unknown = {}
     grouped = allg.groupby(["athlete_id", "season"], sort=False)
     for (aid, season), g in grouped:
         games = len(g)
@@ -149,6 +174,10 @@ def build():
         pts = float(g["points"].sum()); reb = float(g["rebounds"].sum())
         ast = float(g["assists"].sum()); stl = float(g["steals"].sum())
         blk = float(g["blocks"].sum()); tpm = float(g["three_point_field_goals_made"].sum())
+        fix = OFFICIAL_FIXES.get((str(aid).removesuffix(".0"), int(season)), {})
+        games, pts, reb = fix.get("games", games), fix.get("points", pts), fix.get("rebounds", reb)
+        ast, stl, blk = fix.get("assists", ast), fix.get("steals", stl), fix.get("blocks", blk)
+        tpm = fix.get("three_point_field_goals_made", tpm)
         # Every team a player suited up for that season, in the order they
         # first appeared for it — not just the most-common one, so a
         # mid-season trade still registers on both teams' grids. The box files
@@ -161,7 +190,7 @@ def build():
         # Capture ALL unique positions played, not just the mode, so mid-season
         # position changes (e.g., DJJ as G and F) are both available for grid criteria
         all_pos = list(dict.fromkeys(g["athlete_position_abbreviation"].dropna().unique()))
-        all_grps = sorted(set(grp_of(p) for p in all_pos)) if all_pos else [grp_of(pos)]
+        all_grps = sorted({grp_of(p) for p in all_pos} - {None}) if all_pos else [grp_of(pos)]
         head = g["athlete_headshot_href"].dropna()
         rec = {
             "id": str(aid),
@@ -182,9 +211,18 @@ def build():
             rec["headshot"] = head.iloc[-1]
         if len(teams) > 1:
             rec["teams"] = teams
+        o = fix_position(rec)
+        if o:
+            all_grps = sorted(o["grid"])
+        if rec["grp"] is None:
+            unknown.setdefault((rec["id"], rec["name"], pos), []).append(int(season))
         if len(all_grps) > 1:
             rec["grps"] = all_grps
         players.append(rec)
+
+    if unknown:
+        raise SystemExit("Unknown position labels; add a sourced row to nba_position_overrides.json:\n" + "\n".join(
+            f"  {i} {n}: '{p}' in {ys}" for (i, n, p), ys in sorted(unknown.items())))
 
     # Load and append manually-added entries for data gaps
     MANUAL_FILE = os.path.join(HERE, "nba_manual_entries.json")

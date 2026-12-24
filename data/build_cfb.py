@@ -70,7 +70,42 @@ OFFICIAL_FIXES = {
     # https://southernmiss.com/sports/football/roster/justin-abston/1631
     ("557879", 2013): {"tkl": None},
     ("557879", 2015): {"tkl": 9},
+    # --- 2026-12-24: college figures shown in the question bank that CFBD has wrong. Bowl games included.
+    # Checked on ESPN's athlete season stats (sports.core.api.espn.com/.../seasons/<year>/types/3/athletes/<id>/statistics/0)
+    # and the second source named here. "Wikipedia" is the college statistics table on the player's own page.
+    ("550629", 2015): {"pyd": 4561},                                # Luke Falk (CFBD 4,566). Wikipedia
+    ("4242335", 2017): {"ryd": 1977, "rtd": 13, "car": 299},        # Jonathan Taylor (CFBD 1,794 / 12 / 270). Wikipedia
+    ("4047646", 2018): {"recyd": 1320},                             # A.J. Brown (CFBD 1,355). Wikipedia
+    ("4241389", 2018): {"recyd": 1158, "rec": 65},                  # CeeDee Lamb (CFBD 1,155 / 64). Wikipedia
+    ("4241424", 2018): {"recyd": 1491, "rec": 86},                  # Tylan Wallace (CFBD 1,458 / 85). https://cfbstats.com/2018/player/521/1088418/index.html
+    ("4039034", 2019): {"pyd": 3929},                               # Shane Buechele (CFBD 3,930). Wikipedia
+    ("4039034", 2020): {"ryd": 105},                                # Shane Buechele (CFBD 106). Wikipedia
+    ("4427366", 2020): {"ryd": 1572},                               # Breece Hall (CFBD 1,573). Wikipedia
+    ("4241464", 2020): {"ryd": 14},                                 # Mac Jones (CFBD 16). Wikipedia
+    ("4241820", 2020): {"ryd": 377},                                # Sam Ehlinger (CFBD 378). Wikipedia
+    ("4373626", 2020): {"ryd": 1130},                               # Tyler Allgeier (CFBD 1,131). Wikipedia
+    ("4430807", 2022): {"ryd": 1580},                               # Bijan Robinson (CFBD 1,578). Wikipedia
+    ("4426338", 2022): {"pyd": 3593, "ryd": 510, "car": 89},        # Bo Nix (CFBD 3,594 / 514 / 88). Wikipedia
+    ("4431611", 2022): {"pyd": 4537},                               # Caleb Williams (CFBD 4,535). Wikipedia
+    # Caleb Williams 2023: 97 car, 142 yds (CFBD 99 / 115, ESPN 97 / 136). Wikipedia + https://cfbstats.com/2023/player/657/1122439/rushing/split.html
+    ("4431611", 2023): {"ryd": 142, "car": 97},
+    ("4688380", 2022): {"pyd": 3231, "ryd": 58, "car": 107},        # Cam Ward (CFBD 3,218 / 70 / 106). Wikipedia
+    ("4688380", 2023): {"pyd": 3735, "ryd": 144},                   # Cam Ward (CFBD 3,732 / 122). Wikipedia
+    ("4360175", 2022): {"ryd": 546},                                # Clayton Tune (CFBD 547). Wikipedia
+    ("4361994", 2022): {"ryd": 129, "car": 102},                    # Sam Hartman (CFBD 130 / 101). Wikipedia
+    # Austin Reed 2023 WKU: 3,340 pass yds (CFBD 3,324). https://cfbstats.com/2023/player/772/1100637/index.html
+    ("4368343", 2023): {"pyd": 3340},
+    ("4696981", 2024): {"ryd": 1711},                               # Cam Skattebo (CFBD 1,715). Wikipedia
+    ("4360890", 2024): {"pyd": 3227},                               # Jordan McCloud (CFBD 3,222). Wikipedia
+    ("4429299", 2024): {"recyd": 199, "rec": 28},                   # Tahj Brooks (CFBD 185 / 27). Wikipedia
+    ("5219834", 2025): {"pyd": 4379},                               # Drew Mestemaker (CFBD 4,369). Wikipedia
 }
+# The rest of what CFBD has wrong in the seasons the quizzes use, [CFBD, official] a stat with the sources in the file.
+with open(os.path.join(HERE, "cfb_official_totals.json"), encoding="utf-8") as _f:
+    for _k, _v in json.load(_f)["fixes"].items():
+        _i, _y = _k.split("|")
+        _fix = {c: x[1] for c, x in _v.items() if c not in ("name", "page")}
+        OFFICIAL_FIXES[(_i, int(_y))] = {**_fix, **OFFICIAL_FIXES.get((_i, int(_y)), {})}
 INT_KEYS = {"pyd", "ptd", "pint", "ryd", "rtd", "car", "recyd", "rectd", "rec", "tkl", "tfl"}
 
 

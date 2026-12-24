@@ -43,7 +43,7 @@
       posNames: { QB: "Quarterback", RB: "Running Back", FB: "Fullback", HB: "Running Back", WR: "Wide Receiver", TE: "Tight End", DE: "Defensive End", DT: "Defensive Tackle", NT: "Nose Tackle", DL: "Defensive Lineman", EDGE: "Edge Rusher", LB: "Linebacker", OLB: "Outside Linebacker", ILB: "Inside Linebacker", MLB: "Middle Linebacker", CB: "Cornerback", S: "Safety", FS: "Free Safety", SS: "Strong Safety", DB: "Defensive Back" },
       notable: [["fantasy_points_ppr", 60], ["passing_yards", 1200], ["rushing_yards", 450], ["receiving_yards", 450], ["def_sacks", 5], ["tackles", 75], ["def_interceptions", 3], ["def_fumbles_forced", 3], ["def_pass_defended", 12]] },
     nba: { fmt: (y) => (y - 1) + "-" + ("" + y).slice(2), facts: ["position", "career", "teampath"],
-      posNames: { PG: "Point Guard", SG: "Shooting Guard", SF: "Small Forward", PF: "Power Forward", C: "Center", G: "Guard", F: "Forward" },
+      posNames: { PG: "Guard", SG: "Guard", G: "Guard", SF: "Forward", PF: "Forward", F: "Forward", C: "Center" },
       notable: [["ppg", 10], ["pts", 500], ["rpg", 6], ["apg", 4]] },
     mlb: { fmt: (y) => "" + y, facts: ["position", "career", "teampath"],
       posNames: { P: "Pitcher", C: "Catcher", "1B": "First Base", "2B": "Second Base", "3B": "Third Base", SS: "Shortstop", OF: "Outfield", DH: "Designated Hitter" },
@@ -526,7 +526,7 @@
   function renderHL() {
     const a = M.seq[M.idx], c = M.seq[M.idx + 1], cat = M._cat, st = $("#stage"), v = fmtN(a.stats[cat.key], cat.decimals), what = phrase(cat.label);
     st.className = "dp-band dp-q dp-call dp-two";
-    st.innerHTML = '<div class="dp-say"><h2 tabindex="-1"><span class="dp-given">' + esc(a.name) + ", " + whenH(a) + ': <b class="dp-n">' + v + "</b> " + esc(what) + ".</span> Was " + esc(c.name) + ", " + whenH(c) + ', higher or lower?</h2><div class="dp-foot"><p class="dp-hint"><span class="fine">Left arrow for lower, right arrow for higher.</span></p><p class="dp-told" role="status"></p></div></div>' +
+    st.innerHTML = '<div class="dp-say"><h2 tabindex="-1"><span class="dp-given">' + esc(a.name) + ", " + whenH(a) + ': <b class="dp-n">' + v + "</b> " + esc(what) + (M.sport === "cfb" ? ", bowl games included" : "") + ".</span> Was " + esc(c.name) + ", " + whenH(c) + ', higher or lower?</h2><div class="dp-foot"><p class="dp-hint"><span class="fine">Left arrow for lower, right arrow for higher.</span></p><p class="dp-told" role="status"></p></div></div>' +
       '<div class="dp-picks" role="group" aria-label="Answers"><button type="button" class="answer answer--lo" data-dir="lower"><span class="lb">Lower</span></button><button type="button" class="answer answer--hi" data-dir="higher"><span class="lb">Higher</span></button></div>';
     dress(st); paint(v); $$("[data-dir]", st).forEach((b) => b.addEventListener("click", () => onAnswer(b.dataset.dir))); $("h2", st).focus({ preventScroll: true });
   }

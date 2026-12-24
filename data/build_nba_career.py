@@ -18,6 +18,8 @@ Cache: data/raw/espn_nba_career/{id}.json (throttled 0.3s, 2 workers).
 import os, sys, json, time, threading, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 
+from build_nba import fix_position
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "raw", "espn_nba_career")
 MAIN = os.path.normpath(os.path.join(HERE, "..", "public", "data", "nba", "players.json"))
@@ -179,6 +181,7 @@ def parse(aid, rec, unknown):
         }
         if len(teams) > 1:
             r["teams"] = teams
+        fix_position(r)
         out.append(r)
     return out
 

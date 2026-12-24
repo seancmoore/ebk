@@ -23,7 +23,35 @@ POS = {"1": "GK", "2": "DEF", "3": "MID", "4": "FWD"}
 OFFICIAL_FIXES = {
     # Harry Kane 2017-18: 30 PL goals (FPL credits 29). https://en.wikipedia.org/wiki/2017%E2%80%9318_Premier_League
     ("78830", "2017-18"): {"goals": 30},
+    # --- 2026-12-24: league goals where FPL disagrees with the Premier League's own statistics
+    # (https://footballapi.pulselive.com/football/stats/ranked/players/goals?comps=1&compSeasons=<id>) and the player's Wikipedia table.
+    ("80607", "2017-18"): {"goals": 10},   # Christian Eriksen (FPL 11). https://en.wikipedia.org/wiki/Christian_Eriksen
+    ("83314", "2018-19"): {"goals": 3},   # Jeff Hendrick (FPL 2). https://en.wikipedia.org/wiki/Jeff_Hendrick
+    ("180294", "2018-19"): {"goals": 4},   # Karlan Grant (FPL 3). https://en.wikipedia.org/wiki/Karlan_Grant
+    ("195851", "2019-20"): {"goals": 4},   # Scott McTominay (FPL 3). https://en.wikipedia.org/wiki/Scott_McTominay
+    ("444180", "2022-23"): {"goals": 2},   # Jaidon Anthony (FPL 3). https://en.wikipedia.org/wiki/Jaidon_Anthony
+    ("109345", "2022-23"): {"goals": 7},   # Solly March (FPL 6). https://en.wikipedia.org/wiki/Solly_March
+    ("226597", "2023-24"): {"goals": 4},   # Gabriel dos Santos Magalhães (FPL 3). https://en.wikipedia.org/wiki/Gabriel_Magalh%C3%A3es
+    ("216646", "2024-25"): {"goals": 19},   # Yoane Wissa (FPL 18). https://en.wikipedia.org/wiki/Yoane_Wissa
 }
+# Keeper saves the Premier League revised after FPL closed its books, almost always by one: season -> {FPL player code: official saves}.
+# Source per season: https://footballapi.pulselive.com/football/stats/ranked/players/saves?comps=1&altIds=true&compSeasons=<id>
+# with the id in the comment (altIds.opta "p18726" = code 18726), read 2026-12-24.
+OFFICIAL_SAVES = {
+    "2016-17": {"18726": 114, "9089": 116, "11974": 74, "18656": 115, "10318": 42, "1822": 19, "66797": 53, "60772": 68, "21205": 141, "12496": 80},   # 54
+    "2017-18": {"9089": 100, "40383": 68, "37915": 86, "105666": 144, "15749": 53, "11554": 31, "98747": 114, "11334": 91, "60772": 76},   # 79
+    "2018-19": {"18726": 41, "40349": 60, "9089": 127, "51940": 122, "40559": 16, "37915": 101, "67089": 95, "11334": 28},   # 210
+    "2019-20": {"225321": 129, "51940": 96, "37915": 81, "17745": 96, "67089": 140, "38533": 91, "20480": 132, "21205": 68, "40836": 110},   # 274
+    "2020-21": {"225321": 147, "51940": 60, "111234": 90, "37096": 103, "40836": 106},   # 363
+    "2021-22": {"116535": 76, "51940": 128, "37915": 98, "98747": 121, "40836": 84},   # 418
+    "2022-23": {"225321": 95, "116535": 108, "95463": 78, "172649": 55, "37096": 108, "20066": 9},   # 489
+    "2023-24": {"85633": 38, "69752": 115, "54738": 145},   # 578
+    "2024-25": {"232917": 69},   # 719
+    "2025-26": {"200720": 110},   # 777
+}
+for _season, _rows in OFFICIAL_SAVES.items():
+    for _code, _saves in _rows.items():
+        OFFICIAL_FIXES.setdefault((_code, _season), {})["saves"] = _saves
 CATEGORIES = [
     ("goals", "Goals", 0, "⚽"), ("assists", "FPL Assists", 0, "\U0001F170️"),
     ("minutes", "Minutes", 0, "⏱️"), ("cs", "Clean Sheets", 0, "\U0001F9E4"),

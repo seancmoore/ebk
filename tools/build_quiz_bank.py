@@ -94,24 +94,24 @@ HL = {
 }
 # season leader: stat -> (question, groups). college uses "of these four" (the source misses a few games).
 LEAD = {
-    "nfl": {"passing_yards": ("Who led the NFL in passing yards in {s}?", None),
-            "passing_tds": ("Who led the NFL in passing touchdowns in {s}?", None),
-            "rushing_yards": ("Who led the NFL in rushing yards in {s}?", None),
-            "receiving_yards": ("Who led the NFL in receiving yards in {s}?", None),
-            "receptions": ("Who led the NFL in catches in {s}?", None),
-            "def_sacks": ("Who led the NFL in sacks in {s}?", None)},
+    "nfl": {"passing_yards": ("Who led the NFL in passing yards in the {s} regular season?", None),
+            "passing_tds": ("Who led the NFL in passing touchdowns in the {s} regular season?", None),
+            "rushing_yards": ("Who led the NFL in rushing yards in the {s} regular season?", None),
+            "receiving_yards": ("Who led the NFL in receiving yards in the {s} regular season?", None),
+            "receptions": ("Who led the NFL in catches in the {s} regular season?", None),
+            "def_sacks": ("Who led the NFL in sacks in the {s} regular season?", None)},
     "nba": {"pts": ("Who scored the most total points in the {s} NBA regular season?", None),
             "reb": ("Who had the most total rebounds in the {s} NBA regular season?", None),
             "ast": ("Who had the most total assists in the {s} NBA regular season?", None),
             "tpm": ("Who made the most threes in the {s} NBA regular season?", None),
             "blk": ("Who had the most total blocks in the {s} NBA regular season?", None),
             "stl": ("Who had the most total steals in the {s} NBA regular season?", None)},
-    "mlb": {"hr": ("Who hit the most home runs in MLB in {s}?", None),
-            "rbi": ("Who drove in the most runs in MLB in {s}?", None),
-            "hits": ("Who had the most hits in MLB in {s}?", None),
-            "sb": ("Who stole the most bases in MLB in {s}?", None),
-            "k": ("Which pitcher had the most strikeouts in MLB in {s}?", None),
-            "sv": ("Who had the most saves in MLB in {s}?", None)},
+    "mlb": {"hr": ("Who hit the most home runs in the {s} MLB regular season?", None),
+            "rbi": ("Who drove in the most runs in the {s} MLB regular season?", None),
+            "hits": ("Who had the most hits in the {s} MLB regular season?", None),
+            "sb": ("Who stole the most bases in the {s} MLB regular season?", None),
+            "k": ("Which pitcher had the most strikeouts in the {s} MLB regular season?", None),
+            "sv": ("Who had the most saves in the {s} MLB regular season?", None)},
     "nhl": {"g": ("Who scored the most goals in the {s} NHL regular season?", None),
             "a": ("Who had the most assists in the {s} NHL regular season?", None),
             "pts": ("Who had the most points in the {s} NHL regular season?", None),
@@ -549,9 +549,9 @@ class Sport:
         return rows, cover
 
 
-def mystery_fields(sport):
+def mystery_fields(sport, last):
     f = [["pos", "Position"], ["team", {"cfb": "Latest school", "soccer": "Latest club"}.get(sport, "Latest team")]]
-    if sport == "cfb": f.append(["conf", "Conference now"])      # the data holds today's conference for every season
+    if sport == "cfb": f.append(["conf", "Conference in %d" % last])      # the data holds one conference per school, the latest season's
     if sport == "nfl": f += [["college", "College"], ["draft", "Draft year"]]
     return f + [["first", "First season"], ["last", "Last season"], ["peak", "Best season"], ["val", "Best total"]]
 
@@ -604,11 +604,11 @@ def main():
         bank["questions"] += qs
         rows, cover = sp.mystery()
         mys["hs"][s] = list(sp.hs_prefix)
-        mys["fields"][s] = mystery_fields(s)
+        mys["fields"][s] = mystery_fields(s, sp.last)
         mt = sorted({t for r in rows for t in r["clubs"]})
         mys["teams"][s] = {k: names[k] for k in mt}
         mys["labels"][s] = {k: LABEL[k] if (s, k) != ("nba", "pts") else "Total points" for k in sorted(set(PEAK[s].values()))}
-        keys = [k for k, _ in mystery_fields(s)]
+        keys = [k for k, _ in mystery_fields(s, sp.last)]
         extra = ["id", "n", "hs", "tier", "ok", "clubs", "stat"]
         mys.setdefault("cols", {})[s] = extra + keys
         mys["players"][s] = [[r[k] for k in extra + keys] for r in rows]

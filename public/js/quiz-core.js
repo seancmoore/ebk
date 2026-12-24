@@ -91,13 +91,13 @@
   }
 
   /* Everything a page needs to draw one question, already as words. `value` is the number to keep hidden until
-     the answer is in. `team` is null when he was traded that year or the team had another name then. */
+     the answer is in. `counts` says what a college total counts (the other sports' totals are regular season). `team` is null when he was traded that year or the team had another name then. */
   function view(q) {
     var raw = needBank().raw, sp = q.sport, people = raw.people[sp], labels = raw.labels[sp], names = raw.teams[sp];
     var who = function (id) { var p = people[id]; return { id: id, name: p[0], pos: p[2], headshot: headshot(raw.hs[sp], p[3]) }; };
     var out = {
       id: q.id, sport: sp, sportName: SPORT_NAME[sp], type: q.type, difficulty: q.d, prompt: q.prompt, answer: q.ans,
-      stat: q.stat ? { key: q.stat, label: labels[q.stat] } : null, line: null, player: null,
+      stat: q.stat ? { key: q.stat, label: labels[q.stat] } : null, line: null, player: null, counts: sp === "cfb" && q.type !== "team" ? "bowl games included" : null,
       source: { file: raw.sources[sp], id: q.src.slice(0, q.src.lastIndexOf("@")), season: +q.src.slice(q.src.lastIndexOf("@") + 1) },
     };
     if (q.type === "team") {

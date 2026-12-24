@@ -53,7 +53,7 @@
   function brief(n) { return n.length > 15 ? n.replace(/^(\S)\S*\s/, "$1. ") : n; }
   function season(y) { return (y - 1) + "-" + String(y).slice(2); }
   function load() {
-    return fetch("/data/stat-lab/nba.json?v=18").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+    return fetch("/data/stat-lab/nba.json?v=19").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
       pool = STAT.map(function () { return []; });
       d.players.forEach(function (p) { p[3].forEach(function (r) { if (r[0] >= 2008) STAT.forEach(function (s, i) { if (r[s.k] >= s.min) pool[i].push({ n: p[0], y: r[0], t: r[1], v: r[s.k] }); }); }); });
       next(true);
