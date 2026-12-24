@@ -29,12 +29,22 @@
     c.clearRect(0, 0, 516, 540); c.drawImage(p, 0, 0, 516, 540);
     var n = me; if (!n) return;
     press(st.jy, s, function (b) {
-      var col = SHIRT[s], y = 138 + col[1], z; b.fillStyle = col[0]; b.textAlign = "center"; b.textBaseline = "alphabetic";
-      z = fit(b, n, face("name"), s === "nba" ? 186 : 230, 60);
-      // a gentle arch, letter by letter, like it is pressed on
-      var w = b.measureText(n).width, x = 258 - w / 2, R = 620; b.textAlign = "left";
-      Array.from(n).forEach(function (ch, i, a) { var pre = b.measureText(a.slice(0, i).join("")).width, cw = b.measureText(ch).width, dx = x + pre + cw / 2 - 258, t = dx / R; b.save(); b.translate(258 + dx, y + R - Math.sqrt(R * R - dx * dx)); b.rotate(t); b.fillText(ch, -cw / 2, z * .34); b.restore(); });
+      var col = SHIRT[s], rows = nameRows(n), two = rows.length > 1, z = two ? 46 : 60; b.fillStyle = col[0]; b.textBaseline = "alphabetic"; b.textAlign = "left";
+      rows.forEach(function (r) { z = Math.min(z, fit(b, r, face("name"), s === "nba" ? 186 : 230, z)); });
+      rows.forEach(function (r, k) { arch(b, r, z, (two ? 128 + k * z * .98 : 138) + col[1]); });
     });
+  }
+  // a long name goes on two rows: at a space, a capital or a digit near the middle, else in the middle
+  function nameRows(n) {
+    var a = Array.from(n), m = a.length / 2, cut = 0, i; if (a.length <= 12) return [n];
+    for (i = 3; i <= a.length - 3; i++) if ((/[\s_.-]/.test(a[i - 1]) || /\s/.test(a[i]) || (/[A-Z]/.test(a[i]) && !/[A-Z]/.test(a[i - 1])) || (/\d/.test(a[i]) && !/\d/.test(a[i - 1]))) && Math.abs(i - m) < Math.abs(cut - m)) cut = i;
+    if (!cut || Math.max(cut, a.length - cut) > 14) cut = Math.ceil(m);
+    return [a.slice(0, cut).join("").trim(), a.slice(cut).join("").trim()];
+  }
+  // a gentle arch, letter by letter, like it is pressed on
+  function arch(b, n, z, y) {
+    b.font = "400 " + z + "px " + face("name"); var x = 258 - b.measureText(n).width / 2, R = 620;
+    Array.from(n).forEach(function (ch, i, a) { var pre = b.measureText(a.slice(0, i).join("")).width, cw = b.measureText(ch).width, dx = x + pre + cw / 2 - 258; b.save(); b.translate(258 + dx, y + R - Math.sqrt(R * R - dx * dx)); b.rotate(dx / R); b.fillText(ch, -cw / 2, z * .34); b.restore(); });
   }
   function drawNumber(s) {
     var st = stalls[s], c = st.no.getContext("2d"), r = bySport[s]; c.clearRect(0, 0, 516, 540); st.no.classList.toggle("hit", !!r); if (!r) return;
