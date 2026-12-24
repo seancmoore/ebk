@@ -331,15 +331,17 @@
     });
   }
 
+  var askedAt = 0;
   function giveUp() {
     if (S.done || !shown) return;
     var btn = $("#dc-giveup"), lb = btn.querySelector(".lb") || btn;
     if (!btn.classList.contains("confirm")) {
-      btn.classList.add("confirm");
+      btn.classList.add("confirm"); askedAt = performance.now();
       lb.textContent = innerWidth < 620 ? "Sure?" : "Sure? Tap again";
       setTimeout(function () { btn.classList.remove("confirm"); lb.textContent = "Give up"; }, 3000);
       return;
     }
+    if (performance.now() - askedAt < 500) return;          // a double click is not a yes
     S.done = true; S.win = false;
     finishIfDone();
     render(true); msg("Here it comes.");

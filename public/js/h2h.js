@@ -102,7 +102,7 @@
     const ws = n.trim().split(/\s+/), w = ws[ws.length - 1].length > 2 ? ws[ws.length - 1] : ws[0]; if (w.length <= 9) return w;
     let s = ""; for (const p of w.split(/(?<=[a-z])(?=[A-Z0-9])|[_.\-]+/)) { if ((s + p).length > 9) break; s += p; } return s.length > 2 ? s : w.slice(0, 8) + ".";
   }
-  function playerList(room) { const ps = room.players || {}; return Object.keys(ps).map((u) => Object.assign({ uid: u }, ps[u])); }
+  function playerList(room) { const ps = room.players || {}; return Object.keys(ps).filter((u) => !(M.ghosts && M.ghosts[u])).map((u) => Object.assign({ uid: u }, ps[u])); }
   const others = (room) => playerList(room).filter((p) => p.uid !== uid());
 
   // ===================== THE TUNNEL =====================
@@ -175,13 +175,13 @@
   async function act(kind) {
     if (V.busy) return; const btn = $(kind === "ranked" ? "#btn-ranked" : kind === "create" ? "#btn-create" : "#btn-join");
     if (kind === "join" && !$("#join-code").value) { lobbyMsg("Type the room code first.", true, kind); $("#join-code").focus(); return; }
-    V.busy = true; lobbyMsg("", false, kind); btn.setAttribute("aria-busy", "true");
+    V.busy = true; V.how = kind; lobbyMsg("", false, kind); btn.setAttribute("aria-busy", "true");
     const slow = setTimeout(() => lobbyMsg("Still trying. The connection is slow.", false, kind), 6000);
     try {
       let res; const sport = V.pick;
       if (kind === "ranked") {
         warmData(sport);
-        res = await EBKH.findRanked(sport);
+        res = await EBKH.findRanked(sport, V.skip);
         if (!res) { await warmData(sport); const cfg = await randomConfig(sport); res = await EBKH.createRoom(Object.assign({ rated: true, cap: 2 }, cfg)); }
       } else if (kind === "create") {
         res = await EBKH.createRoom({ mode: "higher-lower", sport, cat: "", catLabel: "", rated: false, cap: 8 });
@@ -193,14 +193,23 @@
 
   // ===================== ROOM CONTROL =====================
   function enterRoom(id, role) {
-    if (M.unsub) M.unsub(); Object.assign(M, { id, role, room: null, started: false, ended: false, done: false, locked: true, eloApplied: false, streak: 0, idx: 0, seq: [] }); V.seen = {}; V.away = false;
+    if (M.unsub) M.unsub(); clearTimeout(V.dead); V.dead = 0; Object.assign(M, { ghosts: {}, falling: false, id, role, room: null, started: false, ended: false, done: false, locked: true, eloApplied: false, streak: 0, idx: 0, seq: [] }); V.seen = {}; V.away = false;
     M.unsub = EBKH.listen(id, onRoom, connLost, roomGone);
   }
   function leaveRoom(words) {
-    if (M.unsub) M.unsub(); M.unsub = null; M.room = null; M.started = false; stopTick(); timerStop();
+    if (M.unsub) M.unsub(); M.unsub = null; M.room = null; M.started = false; clearTimeout(V.dead); V.dead = 0; stopTick(); timerStop();
     renderLobby(); if (words) lobbyMsg(words, true); const h = $("h1", lobby); h.tabIndex = -1; h.focus({ preventScroll: true });
   }
-  function roomGone() { if (M.started || !M.unsub) return; leaveRoom("The host closed the room."); }
+  function roomGone() { if (M.started || !M.unsub) return; leaveRoom(M.role === "host" ? "Your search stopped. Start it again when you’re ready." : "The host closed the room."); }
+  // a ranked room nobody is minding: remember it, leave it, look for the next one
+  function seekAgain() {
+    const id = M.id, host = M.role === "host", since = V.since; V.skip = V.skip || {}; V.skip[id] = 1;
+    if (V.how !== "ranked") { leaveRoom("That player isn’t there any more."); quit(id, host); return; }
+    leaveRoom(); quit(id, host); V.again = since; act("ranked");
+  }
+  // out of a room that has not started: the host takes it down, a guest gives the seat back
+  function quit(id, host) { if (!id) return; if (host) EBKH.cancel(id); else EBKH.progress(id, { streak: 0, done: true }); }
+  addEventListener("pagehide", () => { if (M.unsub && M.role === "host" && !M.started && M.room && M.room.rated && M.room.status === "lobby") EBKH.cancel(M.id); });
 
   function connLost() {
     if (!M.started) { leaveRoom("Connection lost. Check your internet and try again."); return; }
@@ -210,12 +219,17 @@
   addEventListener("online", () => { if (M.started && !M.ended) { say(""); live(); } else if (V.view === "lobby") lobbyMsg(""); });
 
   function onRoom(room) {
+    if (!SPORTS.includes(room.sport)) { leaveRoom("That room can’t be opened here."); return; }
     M.room = room;
     if (room.status === "lobby") {
       if (room.rated) searching(room); else lockerRoom(room);
       // ranked auto-starts once two players are in
-      if (M.role === "host" && room.rated && room.players && Object.keys(room.players).length >= (room.cap || 2))
-        EBKH.start(M.id);
+      const inn = playerList(room), cap = room.cap || 2;
+      if (room.rated && inn.length >= cap) {
+        if (inn.some((p) => p.done)) { if (M.role === "host") seekAgain(); }          // they left before it began
+        else if (M.role === "host") EBKH.start(M.id);
+        else if (!V.dead) V.dead = setTimeout(() => { V.dead = 0; if (M.room && M.room.status === "lobby" && !M.started) seekAgain(); }, 8000);
+      }
       return;
     }
     if (!M.started) { M.started = true; beginMatch(room).catch((e) => { const w = "Couldn’t start the match. " + (e && e.message && !/^data/.test(e.message) ? e.message : "The questions didn’t load."); try { EBKH.progress(M.id, { streak: 0, done: true }); } catch (x) {} leaveRoom(w); }); return; }
@@ -228,7 +242,7 @@
   /* ---------- waiting in the dark: one lamp, your ball, and a long tunnel ---------- */
   function searching(room, re) {
     if (V.view === "search" && V.roomId === M.id) return; V.roomId = M.id;
-    const from = V.view; V.view = "search"; V.since = Date.now(); place.hidden = false; lobby.hidden = false; match.hidden = true; lobby.className = "hh-lobby hh-search";
+    const from = V.view; V.view = "search"; V.since = V.again || Date.now(); V.again = 0; V.opened = Date.now(); place.hidden = false; lobby.hidden = false; match.hidden = true; lobby.className = "hh-lobby hh-search";
     const sport = room.sport, code = room.code;
     lobby.innerHTML = '<div class="hh-dribble hh-' + sport + '" aria-hidden="true"><i style="background-image:url(/img/home/rack-ball-' + BALL[sport] + '.webp)"></i></div>' +
       '<div class="hh-band"><div class="hh-say"><h1 tabindex="-1">' + (re ? "Waiting for " + esc(re) : "Looking for an opponent") + '</h1><p class="hh-line">' + (re ? "It’s a rematch, so no rating is at stake. The room opens when " + esc(re) + " says yes." : long(sport) + ", ranked. The game is drawn at random. You start as soon as somebody walks in.") + "</p></div>" +
@@ -236,16 +250,17 @@
       '<div class="hh-private"><p class="hh-more" id="more">' + (re || !code ? "" : "A friend can take this spot with the code <b>" + esc(code) + "</b>.") + "</p></div></div>";
     dress(lobby); wall("them", re || "Next opponent", re ? "Rematch" : "Waiting"); $(".tn-them").classList.add("dim"); if (V.user) showElo();
     const t = tunnel(); if (t) { t.man(null); t.walk(0.9, 700); t.light(0.10, 900); t.lamps("one", { bang: true, gap: 0.11 }); }
-    $("#btn-leave").addEventListener("click", () => { const id = M.id, host = M.role === "host" && !re; V.stopRematch = true; leaveRoom(); if (host && id) EBKH.cancel(id); });
+    $("#btn-leave").addEventListener("click", () => { const id = M.id, host = M.role === "host" && !re; V.stopRematch = true; leaveRoom(); if (!re) quit(id, host); });
     if (from) $("h1", lobby).focus({ preventScroll: true });
-    stopTick(); V.tick = setInterval(() => { const s = Math.floor((Date.now() - V.since) / 1000), w = $("#waited"); if (!w) return; w.textContent = "You have waited " + clock(s) + "."; if (s === 45 && !re && code) $("#more").innerHTML = "It’s quiet right now. Keep this open, or send a friend the code <b>" + esc(code) + "</b>."; }, 1000);
+    stopTick(); V.tick = setInterval(() => { const s = Math.floor((Date.now() - V.since) / 1000), w = $("#waited"); if (!w) return; if (!re && M.role === "host" && Date.now() - V.opened > 540000 && navigator.onLine) { seekAgain(); return; }          // a fresh room before others take this one for an abandoned one
+      w.textContent = "You have waited " + clock(s) + "."; if (s === 45 && !re && code) $("#more").innerHTML = "It’s quiet right now. Keep this open, or send a friend the code <b>" + esc(code) + "</b>."; }, 1000);
   }
 
   /* ---------- the locker room ---------- */
   const CIRCLE = '<svg class="mk" viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M3 29C-3 9 36 1 66 2c34 1 55 11 52 26-3 15-42 21-68 19C22 45-3 38 2 21 7 8 28 3 48 2"/></svg>';
   function lockerRoom(room) {
     if (V.warmed !== room.sport) { V.warmed = room.sport; setTimeout(() => warmData(room.sport), 900); }
-    const host = M.role === "host", ps = playerList(room).sort((a, b) => (b.uid === room.hostUid) - (a.uid === room.hostUid)), n = Math.max(room.cap || 8, ps.length);
+    const host = M.role === "host", ps = playerList(room).filter((p) => !p.done).sort((a, b) => (b.uid === room.hostUid) - (a.uid === room.hostUid)), n = Math.max(room.cap || 8, ps.length);
     if (V.view !== "locker" || V.roomId !== M.id) {
       V.view = "locker"; V.roomId = M.id; stopTick(); V.seats = []; place.hidden = false; place.className = "hh-place hh-off"; match.hidden = true; lobby.hidden = false; lobby.className = "hh-locker"; dropTunnel();
       const field = (id, word, body) => '<div class="wb-row" id="' + id + '-row"><span class="wb-k" id="' + id + '-k">' + word + "</span>" + body + "</div>";
@@ -256,13 +271,13 @@
         field("cfg-cat", "Stat", host ? '<select id="cfg-cat" aria-labelledby="cfg-cat-k"></select>' : '<b id="cfg-cat"></b>') + '<i class="wb-pen" aria-hidden="true"></i></section>' +
         '<div class="lk-go"><p class="hh-msg" id="lobby-msg" role="status"></p>' + (host ? '<button type="button" class="btn-main" id="btn-start" data-stub="Tip-off">Start the match</button>' : "") + '<button type="button" class="link-quiet" id="btn-leave">' + (host ? "Close the room" : "Leave the room") + "</button></div></div>";
       dress(lobby); scrollTo(0, 0); $("h1", lobby).focus({ preventScroll: true });
-      $("#btn-leave").addEventListener("click", () => { const id = M.id; leaveRoom(); if (host) EBKH.cancel(id); });
+      $("#btn-leave").addEventListener("click", () => { const id = M.id; leaveRoom(); quit(id, host); });
       $("#btn-copy").addEventListener("click", sendCode);
       if (host) {
         $("#seg-mode").addEventListener("change", (e) => EBKH.setConfig(M.id, { mode: e.target.value }));
         $("#cfg-sport").addEventListener("change", (e) => EBKH.setConfig(M.id, { sport: e.target.value, cat: "", catLabel: "" }));
         $("#cfg-cat").addEventListener("change", (e) => { const o = e.target.selectedOptions[0]; EBKH.setConfig(M.id, { cat: e.target.value, catLabel: o ? o.textContent.trim() : e.target.value }); });
-        $("#btn-start").addEventListener("click", () => { if (playerList(M.room).length >= 2) { $("#btn-start").setAttribute("aria-busy", "true"); EBKH.start(M.id); } });
+        $("#btn-start").addEventListener("click", () => { if (playerList(M.room).filter((p) => !p.done).length >= 2 && (M.room.mode !== "higher-lower" || M.room.cat)) { $("#btn-start").setAttribute("aria-busy", "true"); EBKH.start(M.id); } });
       }
     }
     // the stalls: whoever is new gets a light and a shirt on the hanger, whoever left takes it along
@@ -276,9 +291,9 @@
     // the whiteboard
     $$("#seg-mode input", lobby).forEach((r) => { r.checked = r.value === room.mode; }); $$("#cfg-sport input", lobby).forEach((r) => { r.checked = r.value === room.sport; });
     $("#cfg-cat-row").hidden = room.mode !== "higher-lower"; if (host) fillCats(room); else $("#cfg-cat").textContent = cleanCat(room.catLabel) || "Not picked yet";
-    const few = ps.length < 2; if (host) { const b = $("#btn-start"); if (few) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled"); b.disabled = few; }
+    const few = ps.length < 2, noStat = room.mode === "higher-lower" && !room.cat; if (host) { const b = $("#btn-start"); const no = few || noStat; if (no) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled"); b.disabled = no; }
     $("#lk-line").textContent = few ? "Send the code to a friend. Every stall is a seat." : ps.length + " players are in. " + (host ? "Start when everybody is here." : "The host starts the match.");
-    lobbyMsg(host ? (few ? "You need one more player." : "") : "Waiting for " + nameOf(ps.find((p) => p.uid === room.hostUid) || { name: room.hostName }) + " to start.");
+    lobbyMsg(host ? (few ? "You need one more player." : noStat ? "The stats are loading." : "") : "Waiting for " + nameOf(ps.find((p) => p.uid === room.hostUid) || { name: room.hostName }) + " to start.");
   }
   async function fillCats(room) {
     const sel = $("#cfg-cat"); if (!sel || room.mode !== "higher-lower") return;
@@ -287,6 +302,7 @@
       try { const d = await loadData(room.sport); if (sel.dataset.sport !== room.sport) return; sel.innerHTML = (d.categories || []).map((c) => `<option value="${esc(c.key)}">${esc(c.label)}</option>`).join(""); sel.disabled = false; }
       catch (e) { sel.dataset.sport = ""; sel.innerHTML = "<option>Didn’t load</option>"; lobbyMsg("The stats didn’t load. Pick the sport again.", true); return; }
     }
+    if (sel.disabled) return;          // still loading: the menu only holds a placeholder
     // the first stat on the list is a real choice, not just what the menu happens to show
     const cur = M.room && M.room.id === room.id ? M.room : room;
     if (!cur.cat && sel.options.length && cur.sport === sel.dataset.sport) EBKH.setConfig(M.id, { cat: sel.options[0].value, catLabel: sel.options[0].textContent }); else if (cur.cat) sel.value = cur.cat;
@@ -318,6 +334,8 @@
   async function beginMatch(room) {
     try { window.EBKA && EBKA.send("start"); } catch (e) {}
     M.sport = room.sport; M.mode = room.mode; M.cat = room.cat; V.playing = false;
+    // seats given back in the lobby are not players of this match
+    if (V.view === "locker" || V.view === "search") { const gone = playerList(room).filter((p) => p.done); if (gone.length && playerList(room).length - gone.length >= 2) gone.forEach((p) => { M.ghosts[p.uid] = 1; }); }
     // the ground is laid while you are still in the tunnel
     match.innerHTML = '<div class="dp hh-game" id="hh-game"><div class="dp-ground" aria-hidden="true"></div><div class="sb" id="sb"><div id="standings"></div><div class="sb-lamps" aria-hidden="true">' + "<i></i>".repeat(LAMPS) + '</div><p class="sb-say" id="h2h-sub" role="status"></p></div><div class="dp-band dp-q" id="stage"></div></div><div id="result" hidden></div>';
     match.hidden = false; const walk = walkOut(room); V.floor = window.EBKDepth ? EBKDepth.ground($(".dp-ground", match)) : null; if (V.floor) { V.floor.set(room.sport, { under: true }); const bl = ground().ball; if (room.sport === "nba" && innerWidth / innerHeight >= 0.85 && bl && bl.home) bl.home(3.45); }
@@ -401,14 +419,15 @@
       EBKH.progress(M.id, { streak: M.streak });
       reveal(true, choice); standings(); live(); M.idx++;
       setTimeout(() => { if (!M.done && V.playing) nextRound(); }, 900);
-    } else { if (late) lamps(0); reveal(false, choice, late); setTimeout(() => bust(false), 1100); }
+    } else { M.falling = true; EBKH.progress(M.id, { streak: M.streak, done: true });          // told at once: closing the tab during the reveal must not leave them waiting
+      if (late) lamps(0); reveal(false, choice, late); setTimeout(() => bust(false), 1100); }
   }
 
   function bust(completed) {
     if (M.done || !V.playing) return;
     M.done = true; timerStop();
     sfx(completed ? "best" : "over");
-    EBKH.progress(M.id, { streak: M.streak, done: true });
+    if (!M.falling) EBKH.progress(M.id, { streak: M.streak, done: true }); M.falling = false;
     over(completed); standings(); live(); maybeResult();
   }
   // your run is over, theirs is not: the house lights go down and you watch their number
@@ -418,11 +437,14 @@
     dress(st); $("#btn-go").addEventListener("click", () => leaveRoom()); $("h2", st).focus({ preventScroll: true });
   }
 
+  // a match moves the rating once, also when its room is opened again later
+  function counted(id, add) { let l = []; try { l = JSON.parse(localStorage.getItem("ebk_h2h_rated") || "[]"); if (add) localStorage.setItem("ebk_h2h_rated", JSON.stringify(l.concat(id).slice(-60))); } catch (e) {} return l.indexOf(id) >= 0; }
+
   function maybeResult() {
     if (!M.room) return;
     const ps = M.room.players || {};
     const meEntry = ps[uid()];
-    const iDone = (meEntry && meEntry.done) || M.done;
+    const iDone = (meEntry && meEntry.done && !M.falling) || M.done;
     const r = $("#result"); if (!r) return;
     if (!iDone) return;
     const arr = playerList(M.room);
@@ -435,9 +457,9 @@
     const winners = arr.filter((p) => (p.streak || 0) === top);
     const cls = mine === top && winners.length === 1 ? "win" : mine === top ? "tie" : "lose";
 
-    const rated = M.room.rated && arr.length === 2 && !M.eloApplied, opp = arr.find((p) => p.uid !== uid());
+    const rated = M.room.rated && arr.length === 2 && !M.eloApplied && !counted(M.id) && EBKH.age(M.room) < 36e5, opp = arr.find((p) => p.uid !== uid());
     if (rated) {
-      M.eloApplied = true;
+      M.eloApplied = true; counted(M.id, true);
       const myPre = (meEntry && meEntry.elo) || 1000, oppPre = (opp && opp.elo) || 1000;
       const result = mine > (opp ? opp.streak : 0) ? 1 : mine < (opp ? opp.streak : 0) ? 0 : 0.5;
       EBKH.applyElo(M.sport, myPre, oppPre, result).then((nw) => {

@@ -43,7 +43,7 @@
     var patch = { uid: me().uid, name: myName(), updated: Date.now() };
     patch["e_" + sport] = nw;
     patch["g_" + sport] = fv().increment(1);
-    await db().collection("elo").doc(me().uid).set(patch, { merge: true }).catch(function (e) { console.warn("elo", e); });
+    await db().collection("elo").doc(me().uid).set(patch, { merge: true });          // refused: the caller says the rating did not move
     return nw;
   };
 
@@ -76,7 +76,10 @@
       if (!d.exists) throw new Error("Room not found.");
       var m = d.data();
       if (m.hostUid === uid) { role = "host"; return; }
-      if (m.players && m.players[uid]) { return; } // rejoin
+      if (m.players && m.players[uid]) {          // rejoin; whoever left the lobby takes the seat again
+        if (m.status === "lobby" && m.players[uid].done) { var back = {}; back["players." + uid + ".done"] = false; tx.update(ref, back); }
+        return;
+      }
       if (m.status !== "lobby") throw new Error("That match already started.");
       var n = m.players ? Object.keys(m.players).length : 0;
       if (n >= (m.cap || 2)) throw new Error("That room is full.");
@@ -100,14 +103,17 @@
   };
 
   // ranked: join the closest-Elo open rated 1v1 for this sport, else null
-  EBKH.findRanked = async function (sport) {
+  // skip: ids of rooms whose host never answered. A room older than STALE has most likely been left open by a closed tab
+  var STALE = 10 * 60000;
+  EBKH.age = function (m) { var c = m && m.created, t = c && c.toMillis ? c.toMillis() : typeof c === "number" ? c : 0; return t ? Date.now() - t : 0; };
+  EBKH.findRanked = async function (sport, skip) {
     await EBKF.ready;
     var q = await db().collection("rooms").where("status", "==", "lobby").limit(40).get();
     var myElo = await EBKH.myEloFor(sport);
     var best = null, bestD = 1e9;
     q.forEach(function (d) {
       var m = d.data();
-      if (!m.rated || m.sport !== sport || m.hostUid === me().uid) return;
+      if (!m.rated || m.sport !== sport || m.hostUid === me().uid || EBKH.age(m) > STALE || (skip && skip[d.id])) return;
       var n = m.players ? Object.keys(m.players).length : 0;
       if (n >= (m.cap || 2)) return;
       var dist = Math.abs((m.hostElo || DEFAULT_ELO) - myElo);

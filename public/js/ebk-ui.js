@@ -49,8 +49,10 @@
       agreeF = modal.querySelector("#ebk-agree");
 
   function clearMsg() { errEl.textContent = ""; errEl.classList.remove("ok"); }
-  function openModal() { modal.hidden = false; clearMsg(); emailF.focus(); }
-  function closeModal() { modal.hidden = true; }
+  var cameFrom = null;
+  function openModal() { cameFrom = document.activeElement; modal.hidden = false; clearMsg(); emailF.focus(); }
+  function closeModal() { modal.hidden = true; if (cameFrom && cameFrom.isConnected) cameFrom.focus({ preventScroll: true }); cameFrom = null; }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) { e.stopImmediatePropagation(); closeModal(); } }, true);
   function setMode(m) {
     mode = m; clearMsg();
     modal.querySelectorAll(".ebk-tab").forEach(function (t) { t.classList.toggle("active", t.dataset.tab === m); });

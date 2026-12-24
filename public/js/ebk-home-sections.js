@@ -156,8 +156,8 @@
   }
   /* ---------- search ---------- */
   var INDEX = null, LOADING = null, SPORTDATA = {};
-  function loadIndex() { if (!LOADING) LOADING = getJSON("/data/stat-lab/index.json" + DATA_V).then(function (d) { INDEX = d.map(function (e) { e.push(fold(e[0])); return e; }); return INDEX; }); return LOADING; }
-  function loadSport(k) { if (!SPORTDATA[k]) SPORTDATA[k] = getJSON("/data/stat-lab/" + k + ".json" + DATA_V); return SPORTDATA[k]; }
+  function loadIndex() { if (!LOADING) LOADING = getJSON("/data/stat-lab/index.json" + DATA_V).then(function (d) { INDEX = d.map(function (e) { e.push(fold(e[0])); return e; }); return INDEX; }).catch(function (e) { LOADING = null; throw e; }); return LOADING; }
+  function loadSport(k) { if (!SPORTDATA[k]) SPORTDATA[k] = getJSON("/data/stat-lab/" + k + ".json" + DATA_V).catch(function (e) { delete SPORTDATA[k]; throw e; }); return SPORTDATA[k]; }
   function slabel(k, s) { return (k === "nba" || k === "nhl" || k === "soccer") ? (s - 1) + "–" + String(s).slice(2) : String(s); }
   function initials(n) { var w = String(n).replace(/[^A-Za-z .'-]/g, "").split(/\s+/).filter(Boolean); return ((w[0] || "?")[0] + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase(); }
   function fmt(v) { return typeof v === "number" ? (Math.round(v) === v ? v.toLocaleString("en-US") : v.toFixed(1)) : (v == null ? "—" : v); }

@@ -127,17 +127,18 @@
       setTimeout(function () { if (!moved) document.addEventListener("click", any); }, 320);
       if (right && moves() && !o.last) auto = setTimeout(go, 1700);
     }
-    function any(e) { if (e.target.closest("a, .site-header, .menu, .dp-next")) return; go(); }
+    function any(e) { if (e.target.closest("a, .site-header, .menu, .dp-next, .ebk-modal-back")) return; go(); }
     function go() { if (moved) return; moved = true; stop(); o.next(); }
     function keys(e) {
-      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || document.documentElement.classList.contains("menu-open")) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || document.documentElement.classList.contains("menu-open") || (e.target.closest && e.target.closest("input, textarea, select, .ebk-modal-back"))) return;
       if (ended) { if (e.key === "ArrowRight" && performance.now() - t0 > 260) { e.preventDefault(); } return; }
       var k = o.call ? { ArrowLeft: 0, ArrowDown: 0, ArrowRight: 1, ArrowUp: 1 }[e.key] : "1234".indexOf(e.key);
       if (e.key.length > 1 && !o.call) return; if (k == null || k < 0 || k >= n) return;
       e.preventDefault(); answer(k);
     }
     function stop() { clearInterval(tick); clearTimeout(auto); document.removeEventListener("keydown", keys); document.removeEventListener("click", any); }
-    picks.forEach(function (p, i) { p.onclick = function (e) { e.stopPropagation(); answer(i); }; });
+    var born = performance.now();                            // the second tap of a double tap is not an answer
+    picks.forEach(function (p, i) { p.onclick = function (e) { e.stopPropagation(); if (performance.now() - born > 280) answer(i); }; });
     document.addEventListener("keydown", keys);
     if (o.seconds) {                                       // one lamp a second; the first second is the ground arriving
       var hold = moves() ? 500 : 0; o.lamps.left(o.seconds); t0 += hold;

@@ -13,7 +13,7 @@
     if (s.done) { if (saved.seen) return over(s, true); hub(); setTimeout(function () { over(s, false); }, D.moves() ? 900 : 0); return; }
     hub();
   }
-  function refresh() { legs = Q.readLegs(date); saved = Q.loadSlate(date); return Q.saveSlate(slate, saved.picks, legs); }
+  function refresh() { legs = Q.readLegs(date); var kept = Q.loadSlate(date); if (kept.picks.length >= saved.picks.length) saved = kept; return Q.saveSlate(slate, saved.picks, legs); }
 
   var STATE = { none: "Not played yet", partial: "Started, not finished", done: "" };
   function stops(s) {

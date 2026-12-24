@@ -62,7 +62,7 @@
       if (e.target.closest("[data-menu-sign]")) { set(false); if (window.EBKopenAuth) EBKopenAuth(); }
       else if (e.target.closest("a")) set(false);
     });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && root.classList.contains("menu-open")) { set(false); b.focus(); } });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && root.classList.contains("menu-open")) { e.stopImmediatePropagation(); set(false); b.focus(); } }, true);   // first in line: the game behind must not hear it
     if (window.matchMedia) matchMedia("(min-width: 901px)").addEventListener("change", function (e) { if (e.matches) set(false); });
   })();
 

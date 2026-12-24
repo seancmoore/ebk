@@ -167,7 +167,7 @@
     const OK = SPORT === "nhl" ? "#128a57" : SPORT === "nba" ? K.GREEN : "#45d45c";      // the lamps outdoors turn the site's green to blue
     const G = K.stage($("#ground"), SPORT, { cams: { pg: CAMS }, camera: "pg", app: stage, shift: [0, 0], ball: false, tee: false, ready: () => live(), layout: () => place() });
     G.floor.on("land", () => G.floor.ball.hide());
-    let Q = null, left = 20, row = null, overT = 0, best0 = 0, told = 0, kb = false;
+    let said = null, Q = null, left = 20, row = null, overT = 0, best0 = 0, told = 0, kb = false;
 
     // the same camera by hand, for a browser without WebGL
     function own(fn) {
@@ -248,7 +248,7 @@
     return {
       G, place, paint,
       ready: () => Promise.race([lit, new Promise((r) => setTimeout(r, 1600))]),
-      start() { best0 = S.best; },
+      start(prev) { best0 = typeof prev === "number" ? prev : S.best; },
       show() { place(); },
       clock(k) {
         const n = Math.max(0, Math.ceil(SHOT_MS / 1000 * (1 - k))); if (n === left && k) return; left = n; clockEl.firstElementChild.textContent = n; stage.classList.toggle("is-low", n <= 5 && !S.over);
@@ -278,10 +278,15 @@
       done() { left = 0; stage.classList.remove("is-low", "is-last", "is-asking"); app.classList.add("pg-ended"); paint(); },
       // the result page comes up over the board; the finished board stays right under it
       over(total, restored) {
-        clearTimeout(overT); const host = $("#over"); if (!host.hidden && host._rz) return; app.classList.add("pg-done"); host.hidden = false;
-        const r = K.result(host, {
+        clearTimeout(overT); const host = $("#over"); const note = () => (total != null ? `Rarity score ${total} of 900, and rarer picks score more.` : "") + ` New grid in ${hoursToReset()}.`;
+        if (!host.hidden && host._rz) {          // opened before the rarity was in
+          const n = host.querySelector(".rz-note"); if (total != null && said && n) { n.lastChild.textContent = " " + note().trim(); said.shareText = shareText(total); said = null; }
+          return;
+        }
+        app.classList.add("pg-done"); host.hidden = false;
+        const r = K.result(host, said = {
           game: "player-grid", sport: SPORT, score: S.score, max: 9, best: Math.max(S.best, S.score), isBest: !restored && S.score > best0, prev: best0 || undefined, restored: !!restored,
-          note: (total != null ? `Rarity score ${total} of 900, and rarer picks score more.` : "") + ` New grid in ${hoursToReset()}.`, shareText: shareText(total),
+          note: note(), shareText: shareText(total),
         });
         const d = document.createElement("div"); d.className = "hl-last"; const b = document.createElement("button"); b.type = "button"; b.className = "link-quiet"; b.textContent = "Look over your board"; b.onclick = () => stage.scrollIntoView({ behavior: K.moves() ? "smooth" : "auto" }); d.append(b); r.el.querySelector(".rz-say").appendChild(d);
         if (!restored) scrollTo(0, 0); requestAnimationFrame(place);
@@ -381,7 +386,7 @@
   // save an in-progress snapshot so a refresh resumes (can't restart the day)
   function saveProgress() {
     if (S.over) return;
-    saveLocalPlay({ cells: serializeCells(), board: boardKeys(), score: S.score, entries: S.entries, done: false, ts: Date.now() });
+    saveLocalPlay({ cells: serializeCells(), board: boardKeys(), score: S.score, entries: S.entries, prev: view.best0(), done: false, ts: Date.now() });
   }
   // The board is regenerated from the dataset, so a data refresh during the
   // day would drop a resumed game onto a different board. Replay the saved one.
@@ -428,8 +433,8 @@
   function startDaily() {
     try { window.EBKA && EBKA.send("start"); } catch (e) {}
     S.date = etDate();
-    view.start();
     const saved = loadLocalPlay();
+    view.start(saved && !saved.done ? saved.prev : null);          // the best from before today, also after a refresh
     if (saved && saved.done) { showCompleted(saved); return; }   // already played today
     buildBoard();
     if (saved && saved.cells) { restoreBoard(saved.board); resumeProgress(saved); }   // mid-game refresh
@@ -829,8 +834,8 @@
       S.cells[idx] = "dead";
     }
     S.lastIdx = idx;
-    closeModal();
     render();
+    closeModal();          // after the squares are drawn again, so the next one can take the focus
     sfx(ok ? "fill" : "wrong");
     const more = view.told(idx, ok);
     flash(ok ? `${p.name} fits.${more}` : `${p.name} doesn’t fit that square.`, ok);

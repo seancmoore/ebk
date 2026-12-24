@@ -253,7 +253,7 @@
       over(m) {
         app.classList.add("dp-over"); $("#game").hidden = true; $("#over").hidden = false; G.board("");
         const r = K.result($("#over"), {
-          game: "stat-line", sport: SPORT, score: S.score, max: null, best: S.best, isBest: S.score > best, prev: best || undefined, unit: "in a row", onReplay: newRun,
+          game: "stat-line", sport: SPORT, score: S.score, max: null, best: S.best, isBest: S.score > best, prev: best || undefined, unit: "in a row", onReplay: () => { document.querySelector(".sl-next").id = "next-row"; newRun(); },
           shareText: `EBK Guess the Stat Line, ${NAME}: ${S.score} in a row.\nhttps://eliteballknowledge.web.app/${SPORT}/stat-line`,
         });
         const d = document.createElement("div"); d.className = "hl-last";
@@ -330,7 +330,9 @@
     return shuffle(opts);
   }
 
+  let bornAt = 0;
   function nextRound() {
+    bornAt = performance.now();
     clearTimeout(endTO);
     S.mystery = rand(S.notable);
     S.answerId = S.mystery.id;
@@ -372,7 +374,7 @@
       b.type = "button";
       b.className = "answer pick";
       b.innerHTML = `<span class="lb">${EBKG.esc(o.name)}</span>`;
-      b.addEventListener("click", (e) => { e.stopPropagation(); guess(o.id, b); });
+      b.addEventListener("click", (e) => { e.stopPropagation(); if (performance.now() - bornAt > 280) guess(o.id, b); });   // the second tap of a double tap is not an answer
       ol.appendChild(b);
     }
     EBKG.dress(ol);
@@ -437,11 +439,11 @@
   const app0 = $("#app");
   $("#game").addEventListener("click", (e) => { if (!e.target.closest("a")) goOn(); });
   document.addEventListener("keydown", (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || $("#game").hidden || document.documentElement.classList.contains("menu-open")) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || $("#game").hidden || document.documentElement.classList.contains("menu-open") || (e.target.closest && e.target.closest("input, textarea, select, .ebk-modal-back"))) return;
     const k = "1234".indexOf(e.key);
     if (!S.locked && k >= 0 && e.key.length === 1) { e.preventDefault(); $("#options").children[k].click(); }
     else if (!S.locked && /^e$/i.test(e.key)) $("#reveal-exact").click();
-    else if (S.locked && /^(Enter| |ArrowRight|[1-4])$/.test(e.key)) { e.preventDefault(); goOn(); }
+    else if (S.locked && /^(Enter| |ArrowRight|[1-4])$/.test(e.key) && !(e.target.closest && e.target.closest("a, button") && !e.target.closest("#game"))) { e.preventDefault(); goOn(); }
   });
 
   $("#reveal-exact").addEventListener("click", () => {

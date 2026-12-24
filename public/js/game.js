@@ -268,7 +268,7 @@
     const run = ++state.run;
     state.pool = state.data.players.filter((p) => EBKD.hlEligible(p, cat.key, cat.label, SPORT));
     state.streak = 0;
-    state.best = getBest(cat.key);
+    state.best = state.best0 = getBest(cat.key);
     state.anchor = randItem(state.pool);
     state.challenger = pickChallenger(state.anchor);
 
@@ -281,7 +281,8 @@
     Promise.all([preloadPlayer(state.anchor), preloadPlayer(state.challenger)]).then(() => {
       if (run !== state.run) return;              // quit while photos loaded
       showScreen("screen-game");
-      renderRound(true);
+      renderRound();
+      const q = $("#hl-q"); q.tabIndex = -1; q.focus({ preventScroll: true });
     });
   }
 
@@ -364,6 +365,7 @@
 
   function renderRound() {
     state.locked = false;
+    state.bornAt = performance.now();
 
     fillPanel("#panel-anchor", state.anchor, true);
     fillPanel("#panel-challenger", state.challenger, false);
@@ -437,8 +439,7 @@
     const cat = state.category;
     const a = state.anchor, c = state.challenger;
     const before = Math.max(state.best, getBest(cat.key));
-    const isNewBest = state.streak > 0 && state.streak === state.best &&
-                      state.streak === getBest(cat.key);
+    const isNewBest = state.streak > state.best0;
     sfx(isNewBest ? "best" : "over");
     view.off();
     showScreen("screen-over");
@@ -466,8 +467,10 @@
 
   // ---- wiring ---------------------------------------------------------------
 
+  // the second tap of a double tap, or a held key, is not an answer to the question that just came up
+  const call = (dir) => { if (performance.now() - state.bornAt > 280) guess(dir); };
   document.querySelectorAll(".guess-btn").forEach((b) =>
-    b.addEventListener("click", (e) => { if (!state.locked) { e.stopPropagation(); guess(b.dataset.dir); } }));
+    b.addEventListener("click", (e) => { if (!state.locked) { e.stopPropagation(); call(b.dataset.dir); } }));
   // a tap anywhere during the reveal moves on
   $("#screen-game").addEventListener("click", (e) => { if (state.locked && !e.target.closest("#quit-btn")) hurry(); });
   const toMenu = () => { stopTimer(); state.locked = true; state.run++; showScreen("screen-start"); view.menu(); buildCategoryGrid(); };
@@ -475,11 +478,11 @@
   $("#start-band").addEventListener("click", (e) => { if (state.data && e.target.closest("#any-btn")) startRun(randItem(state.data.categories)); });
 
   document.addEventListener("keydown", (e) => {
-    if (!$("#screen-game").classList.contains("is-active")) return;
+    if (!$("#screen-game").classList.contains("is-active") || document.documentElement.classList.contains("menu-open") || (e.target.closest && e.target.closest("input, textarea, select, .ebk-modal-back"))) return;
     if (e.key === "Escape") { toMenu(); return; }
-    if (state.locked && !e.repeat && /^(ArrowUp|ArrowDown|ArrowRight|Enter| )$/.test(e.key)) { e.preventDefault(); hurry(); return; }
-    if (e.key === "ArrowUp") { e.preventDefault(); guess("higher"); }
-    if (e.key === "ArrowDown") { e.preventDefault(); guess("lower"); }
+    if (state.locked && !e.repeat && /^(ArrowUp|ArrowDown|ArrowRight|Enter| )$/.test(e.key) && !(/^(Enter| )$/.test(e.key) && e.target.closest && e.target.closest("a, button") && !e.target.closest(".guess-btn"))) { e.preventDefault(); hurry(); return; }
+    if (e.key === "ArrowUp") { e.preventDefault(); if (!e.repeat) call("higher"); }
+    if (e.key === "ArrowDown") { e.preventDefault(); if (!e.repeat) call("lower"); }
   });
 
   load();

@@ -376,7 +376,7 @@
     if (!EBKF.user) return;
     var id = EBKF.user.uid + "_" + sport + "_" + date;
     data.uid = EBKF.user.uid; data.sport = sport; data.date = date;
-    return EBKF.db.collection("gridPlays").doc(id).set(data).catch(function () {});
+    return EBKF.db.collection("gridPlays").doc(id).set(data);          // a refused write is the caller's to tell
   };
   EBKF.getGridPlay = async function (sport, date) {
     await EBKF.ready;
