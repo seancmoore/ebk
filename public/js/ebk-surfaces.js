@@ -684,7 +684,7 @@
       setCam(T); apply(T); F.draw(); lay(); govern(dt);
     }
     // auto quality: step the resolution down when frames run long, once, and never back up
-    var gN = 0, gT = 0; function govern(dt) { if (o.quality !== "auto" || S.scale < 0.6) return; if (dt > 0.09) return; gN++; gT += dt; if (gT > 1.6) { var ms = gT / gN; if (T > 3 && ms > 0.0225) { S.scale *= 0.84; F.resize(); } gN = gT = 0; } }
+    var gN = 0, gT = 0; function govern(dt) { if (o.quality !== "auto" || S.scale < 0.6) return; if (dt > 0.09) return; gN++; gT += dt; if (gT > 1.6) { var ms = gT / gN; if (T > 3 && ms > 0.0225) { S.scale *= 0.84; F.resize(); F.draw(); } gN = gT = 0; } }
     function still(out) {                                 // one composed picture: motion off, or quality "still"
       if (!F) return; heatTo(L.hn); snapHeat(); L.dim = 1; L.crowd = out === "right" ? 0.7 : 0; L.exc = 0; camK = 1; S.hit[3] = 0; S.bat = null;
       rest(); if (def.idle) { b.u = 0; def.idle(b, 0, 0.0001, m); }
@@ -692,7 +692,7 @@
       setCam(0); apply(0.6); F.draw(); lay();
     }
     function lay() { laid.forEach(function (d) { F.onFloor(d[0], d[1][0], d[1][1], d[1][2], d[1][3]); }); }
-    function size() { if (dead || !F) return; var t = root.clientWidth / Math.max(1, root.clientHeight) < 0.85; if (t !== tall) { tall = t; cam = pose(camName); camK = 1; if (api._text) paintText(); } setCam(T); F.resize(); if (!loop) still(api._out); }
+    function size() { if (dead || !F) return; var t = root.clientWidth / Math.max(1, root.clientHeight) < 0.85; if (t !== tall) { tall = t; cam = pose(camName); camK = 1; if (api._text) paintText(); } setCam(T); F.resize(); if (loop) F.draw(); else still(api._out); }   // a new size wipes the canvas: fill it again in the same frame
 
     function paintText() {
       var a = api._text, R = (a.o && a.o.rect) || def.text[tall ? 1 : 0]; if (a.o && a.o.cut) { var cut = a.o.cut[tall ? 1 : 0]; if (cut) R = [R[0], R[1], R[2], R[3] - cut]; } S.playR = R; var q = Math.min(200, 2040 / Math.max(R[2], R[3]));
@@ -745,6 +745,15 @@
     };
     if (o.text) api._text = { t: typeof o.text === "string" ? [o.text] : o.text, o: {} };
 
+    // the canvas is a black sheet until the graphics chip has really finished the first picture (it builds its programs then)
+    function shown(then) {
+      var gl = F.gl, s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
+      (function look() {
+        if (dead || gl.isContextLost()) return;
+        if (s && gl.clientWaitSync(s, 0, 0) === gl.TIMEOUT_EXPIRED) { setTimeout(look, 30); return; }
+        if (s) gl.deleteSync(s); then();
+      })();
+    }
     function boot() {
       if (dead) return; C = X.chunks; def = DEFS[id]();
       if (def.uniforms) { def.floorF = def.floorF.replace("float ln(float d", def.uniforms + "float ln(float d"); }
@@ -758,7 +767,7 @@
         api.ready = api.live = true; var q = queue; queue = []; q.forEach(function (fn) { fn(); });
         cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); root.classList.remove("floor-live"); });
         setCam(0); F.resize(); still(api._out); L.dim = 1; if (!api._out) rest();
-        root.classList.add("floor-live");
+        shown(function () { root.classList.add("floor-live"); });
         F.onload = function () { if (!loop && !api.manual) still(api._out); };
         if (document.fonts && document.fonts.load) document.fonts.load(fonts().w + ' 40px ' + fonts().d).then(function () { if (dead) return; if (o.ribbon) ledText(); paintBoard(); if (api._text) paintText(); if (!loop && !api.manual) still(api._out); }).catch(function () {});
         if (MOVE && !o.manual) loop = frames(tick, root);
