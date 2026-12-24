@@ -41,7 +41,7 @@
     setTimeout(go, ms);
   }
   // somebody who plays fast does not wait for the celebration: a tap or a key runs the step now
-  const hurry = () => { if (pending && performance.now() - state.lockedAt > 260) pending(); };
+  const hurry = () => { if (pending && performance.now() - state.lockedAt > 260) { state.rushed = true; pending(); } };
 
   // one cached Intl formatter per decimal count: toLocaleString(opts) builds a
   // new formatter per call, and the count-up runs this every animation frame
@@ -365,7 +365,7 @@
 
   function renderRound() {
     state.locked = false;
-    state.bornAt = performance.now();
+    state.bornAt = state.rushed ? performance.now() : 0; state.rushed = false;          // came up under a tap that skipped the reveal
 
     fillPanel("#panel-anchor", state.anchor, true);
     fillPanel("#panel-challenger", state.challenger, false);

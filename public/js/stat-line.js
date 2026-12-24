@@ -332,7 +332,7 @@
 
   let bornAt = 0;
   function nextRound() {
-    bornAt = performance.now();
+    bornAt = S.score ? performance.now() : 0;          // the first line of a run did not come up under a tap
     clearTimeout(endTO);
     S.mystery = rand(S.notable);
     S.answerId = S.mystery.id;

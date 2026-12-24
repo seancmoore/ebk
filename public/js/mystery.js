@@ -52,7 +52,7 @@
     }
     function mark() { [].forEach.call(ul.children, function (l, i) { l.setAttribute("aria-selected", String(i === at && hits.length > 0)); }); if (hits.length) inp.setAttribute("aria-activedescendant", "nm" + at); else inp.removeAttribute("aria-activedescendant"); }
     function shut() { ul.hidden = true; inp.setAttribute("aria-expanded", "false"); }
-    function take(i) { var p = hits[i]; if (!p || over) return; if (ids.indexOf(p.id) >= 0) { told.textContent = "You already guessed " + p.n + "."; return; } inp.value = ""; shut(); guess(p, told, inp); }
+    function take(i) { var p = hits[i]; if (!p || over) return; if (ids.indexOf(p.id) >= 0) { told.textContent = "You already guessed " + p.n + "."; return; } inp.value = ""; shut(); if (matchMedia("(pointer: coarse)").matches) { inp.blur(); typing(false); } guess(p, told, inp); }          // phones: the keyboard goes, the clues are what comes next
     inp.oninput = list; inp.onfocus = function () { typing(true); if (inp.value) list(); };
     inp.onblur = function () { setTimeout(function () { if (document.activeElement !== inp) { typing(false); shut(); } }, 120); };
     inp.onkeydown = function (e) {
