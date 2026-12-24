@@ -85,7 +85,7 @@
     over = true; typing(false); var all = Q.mysteryBoard(target, [target.id]); was = all.map(function () { return { text: "" }; });
     all.forEach(function (r) { var e = board.querySelector('[data-k="' + r.key + '"]'); if (e) { e.setAttribute("data-s", "hit"); e.querySelector("dd").textContent = r.text; } });
     board.classList.add("my-found"); board.querySelector("h1").textContent = target.n;
-    if (target.headshot) { var i = new Image(); i.alt = ""; i.className = "my-face"; i.onload = function () { board.appendChild(i); board.classList.add("has-face"); stage.classList.add("has-photo"); }; i.referrerPolicy = "no-referrer"; i.src = target.headshot; }
+    if (target.headshot) { var i = new Image(); i.alt = ""; i.className = "my-face"; i.referrerPolicy = "no-referrer"; EBKG.face(i, EBKG.photo(target.headshot, 540), function (real) { if (real) { board.appendChild(i); board.classList.add("has-face"); stage.classList.add("has-photo"); } }); }
     if (!st.win) G.floor().light(0.45);
     band.className = "dp-band my-end";
     band.innerHTML = '<div class="dp-say"><h2 tabindex="-1">' + (st.win ? "You found " + D.esc(target.n) + "." : "It was " + D.esc(target.n) + ".") + "</h2><p>" + (st.win ? "Guess " + ids.length + " of " + N + "." : "Eight guesses gone. The whole file is on the board.") + '</p></div><div class="dp-do"><button type="button" class="btn-main" data-stub="Final">See the result</button></div>';

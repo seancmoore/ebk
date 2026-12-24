@@ -9,7 +9,7 @@
      words that are painted stay in the page (colour off), so a screen reader, a test and a browser
      without WebGL all get the same words in the same place.
      short(name)            "Shai Gilgeous-Alexander" -> "S. Gilgeous-Alexander"
-     face(img, url)   a headshot; without one our own dark figure. photo(url, w) is the address to ask for
+     face(img, url, done)   a headshot; without one our own dark figure. photo(url, w) is the address to ask for
      result(host, o)        EBKResult.show, plus the old end ids the page and the tests know
      fail(band, again)      the data did not load
    Needs ebk-floor.js then ebk-surfaces.js, looks.js, ebk-motion.js. CSS: /css/games-v2.css.
@@ -181,11 +181,12 @@
       for (i = 0, m = (8 * 20 + 10) * 4; i < 5; i++) { p = [[10, 8], [10, 12], [8, 10], [12, 10], [10, 19]][i]; p = (p[1] * 20 + p[0]) * 4; if (d[p + 3] < 150 || Math.abs(d[p] - d[p + 1]) > 4 || Math.abs(d[p] - d[p + 2]) > 4 || Math.abs(d[p] - d[m]) > 5) return ""; } return "figure";
     } catch (e) { return ""; }
   }
-  function face(img, url) {
-    function none() { img.onerror = img.onload = null; img.removeAttribute("crossorigin"); img.classList.add("is-sil"); img.src = WHO; }
+  function face(img, url, done) {   // done(true) once a real photo is in, done(false) when there is none
+    function none() { img.onerror = img.onload = null; img.removeAttribute("crossorigin"); img.classList.add("is-sil"); img.src = WHO; if (done) done(false); }
     function next() { if (img.src.indexOf(CUT[1]) > 0) img.src = url.replace(CUT[0], OLD[0]).replace(CUT[1], OLD[1]); else none(); }
     img.classList.remove("is-sil"); if (!url) return none();
-    img.onerror = next; if (/mlbstatic/.test(url)) { img.crossOrigin = "anonymous"; img.onload = function () { var k = stand(img); if (k === "plate") none(); else if (k) next(); }; } img.src = url;
+    img.onerror = next; img.onload = function () { var k = /mlbstatic/.test(url) && stand(img); if (k === "plate") none(); else if (k) next(); else if (done) done(true); };
+    if (/mlbstatic/.test(url)) img.crossOrigin = "anonymous"; img.src = url;
   }
 
   /* chalk tallies, five to a bundle: draws n of them from x to the right, between two lines */
