@@ -109,3 +109,5 @@ html.motion-on .cv { transform-origin: 0 50%; transition: transform .22s cubic-b
   [data-sport="cfb"] .bay li:not(.end), [data-sport="soccer"] .bay li:not(.end) { flex: 0 1 calc((100vw - 38px) / 7); }
   .found { gap: 22px 18px; padding: 10px 16px 60px; } .found li { width: calc(50% - 9px); } .cv { width: 100%; padding: 28px 10px 14px 20px; } .cv img, .cv i { width: 70px; height: 70px; } .cv b { font-size: 21px; } .cv b.long { font-size: 17px; } .cv span { font-size: 15px; }
 }
+/* the longest one, "Play the Premier League games", stays on a small screen in every look */
+@media (max-width: 480px) { .bo-on .btn-second { max-width: 100%; box-sizing: border-box; } html:is([data-look="b"], [data-look="c"]) .bo-on .btn-second { font-size: clamp(16px, 4.6vw, 20px); } }
