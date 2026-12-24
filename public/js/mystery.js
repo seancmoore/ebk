@@ -5,12 +5,12 @@
   var D = EBKDepth, Q = EBKQuiz, stage = document.getElementById("stage"), band = stage.querySelector(".dp-band"), box = stage.querySelector(".dp-ground"), board = stage.querySelector(".my-board");
   var G = D.ground(box), lamps, date, target, sport, ids, was, over = false, N = Q.MYSTERY_GUESSES, QUIET = null;
 
-  function get() { D.load("/data/mystery.json").then(function (j) { Q.useMystery(j); begin(); }, function () { board.hidden = true; G.set("nba", {}); D.fail(band, "Today’s player didn’t load.", function () { band.querySelector("button").setAttribute("aria-busy", "true"); get(); }); }); }
+  function get() { D.load("/data/mystery.json").then(function (j) { Q.useMystery(j); begin(); }, function () { board.hidden = true; G.set("nba", { tee: false }); D.fail(band, "Today’s player didn’t load.", function () { band.querySelector("button").setAttribute("aria-busy", "true"); get(); }); }); }
   function begin() {
     date = Q.etDate(); target = Q.pickMystery(date); sport = target.sport; stage.classList.remove("dp-over"); var r = stage.querySelector(".rz"); if (r) r.remove();
     var g = (Q.loadMystery(date).games || {})[sport]; ids = g && g.id === target.id ? g.g.filter(function (i) { return Q.mysteryPlayer(sport, i); }) : []; over = false;
     var tall = stage.clientWidth / stage.clientHeight < 0.85, st = Q.mysteryState(target, ids);
-    G.set(sport, { shift: tall ? [0, -0.36] : [0.54, 0.12] }); D.watchDay(function () { if (!ids.length || over) begin(); });
+    G.set(sport, { tee: false, shift: tall ? [0, -0.36] : [0.54, 0.12] }); D.watchDay(function () { if (!ids.length || over) begin(); });
     if (st.done) { board.hidden = true; over = true; return result(st, true); }
     board.hidden = false; if (lamps) lamps.el.remove(); lamps = D.lamps(stage, N, "guesses left"); lamps.left(st.left); was = null; draw(); play();
   }

@@ -23,14 +23,14 @@
   function heatOf(i) { return i === 9 ? 5 : HEAT[run.test.questions[i].d]; }
   function put() {
     var i = run.i, q = run.test.questions[i], next = run.test.questions[i + 1];
-    G.set(q.sport, { heat: heatOf(i), under: 1 }).heat(heatOf(i));
+    G.set(q.sport, { tee: false, heat: heatOf(i), under: 1 }).heat(heatOf(i));
     stage.setAttribute("data-d", q.d);
     asking = D.ask({
       band: band, floor: G.floor, q: q, list: run.list, total: 10, mood: MOOD[q.d], seconds: run.clock ? Q.SECONDS : 0, lamps: lamps, last: i === 9,
       done: function (pick, ms) { var g = Q.grade(q, pick, run.clock ? ms : null); run.got.push(g); run.list.push(g.ok); band.querySelector(".dp-marks").outerHTML = D.marks(run.list, 10); },
       next: function () { run.i++; if (run.i < 10) put(); else reveal(); },
     });
-    setTimeout(function () { if (!run || run.i !== i) return; if (!next) G.preload("nfl", { camera: "top", heat: 0 }); else if (next.sport !== q.sport) G.preload(next.sport, { heat: heatOf(i + 1), under: 1 }); }, 1100);
+    setTimeout(function () { if (!run || run.i !== i) return; if (!next) G.preload("nfl", { tee: false, camera: "top", heat: 0 }); else if (next.sport !== q.sport) G.preload(next.sport, { tee: false, heat: heatOf(i + 1), under: 1 }); }, 1100);
   }
 
   /* The verdict. The field is the scale: the ball runs up it from 0 and the line of every tier it crosses
@@ -38,7 +38,7 @@
   function reveal() {
     var r = Q.scoreRating(run.got), f, done = false, t = 0, loop = null, lit = -1; stage.classList.remove("dp-play"); if (lamps) { lamps.el.remove(); lamps = null; }
     band.className = "dp-band dp-climb"; band.innerHTML = '<p class="dp-tier" aria-hidden="true"></p>'; stage.removeAttribute("data-d");
-    f = G.set("nfl", { camera: "top", heat: 0 }); f.camera("top", 0).heat(0);
+    f = G.set("nfl", { tee: false, camera: "top", heat: 0 }); f.camera("top", 0).heat(0);
     var tall = stage.clientWidth / stage.clientHeight < 0.85, X = tall ? 2.6 : 5.0, Z0 = tall ? -3.6 : -4.6, Z1 = tall ? -13.4 : -12.6;
     function z(n) { return Z0 + (Z1 - Z0) * n / 100; }
     function paint(k) {

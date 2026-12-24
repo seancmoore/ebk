@@ -76,7 +76,7 @@
   /* ---------- your bests: read only ---------- */
   var KEYS = { "higher-lower": "best", "stat-line": "statline", "career-path": "careerpath", "player-grid": "grid" };
   function best(g, words) {
-    if (words) { var d = today(); if (g === "player-grid" && d && d.state === "done") return "Today " + (d.score || 0) + " of 9"; if (g === "player-grid" && d && d.state === "partial") return "Today’s is half done"; var b = best(g); return b ? "Your best " + b : ""; }
+    if (words) { var d = today(); if (g === "player-grid" && d && d.state === "done") return "Today " + (d.score || 0) + " of 9"; if (g === "player-grid" && d && d.state === "partial") return tall && words !== 2 ? "Half done" : "Today’s is half done"; var b = best(g); return b ? "Your best " + b : ""; }
     var k = KEYS[g], n = 0, nfl = SPORT === "nfl"; if (!k) return 0;
     try {
       if (g === "higher-lower") { var o = JSON.parse(localStorage.getItem(nfl ? "ebk_best" : "ebk_" + SPORT + "_best") || "{}"); for (var c in o) n = Math.max(n, +o[c] || 0); }
@@ -85,7 +85,7 @@
     } catch (e) {} return n;
   }
   function today() { try { return window.EBKDaily && EBKDaily.today()[SPORT] || null; } catch (e) { return null; } }
-  function bests() { for (var g in links) { var e = links[g].querySelector("[data-best]"), n = best(g, 1); if (e) e.textContent = n; } }
+  function bests() { for (var g in links) { var e = links[g].querySelector("[data-best]"), n = best(g, 2); if (e) e.textContent = n; } }
 
   function edge() {
     var p = document.querySelector("[data-today]"), d = today(), a = document.querySelector(".hw-edge .btn-main"); if (!p || !d || SPORT === "cfb" || d.state === "none") return; var b = p.querySelector("b"), s = p.querySelector("span"), l = a.querySelector(".lb") || a;

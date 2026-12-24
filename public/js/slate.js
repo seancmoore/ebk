@@ -6,7 +6,7 @@
   var D = EBKDepth, Q = EBKQuiz, stage = document.getElementById("stage"), band = stage.querySelector(".dp-band"), box = stage.querySelector(".dp-ground");
   var G = D.ground(box), date, slate, saved, legs, clock = 0, asking = null, relay = null, hubF = null, sh = [0, 0];
 
-  function get() { D.load("/data/quiz-bank.json").then(function (j) { Q.useBank(j); begin(); }, function () { G.set("nba", { heat: 0 }); D.fail(band, "Today’s slate didn’t load.", function () { band.querySelector("button").setAttribute("aria-busy", "true"); get(); }); }); }
+  function get() { D.load("/data/quiz-bank.json").then(function (j) { Q.useBank(j); begin(); }, function () { G.set("nba", { tee: false, heat: 0 }); D.fail(band, "Today’s slate didn’t load.", function () { band.querySelector("button").setAttribute("aria-busy", "true"); get(); }); }); }
   function begin() {
     date = Q.etDate(); slate = Q.buildSlate(date); saved = Q.loadSlate(date); legs = Q.readLegs(date); stage.classList.remove("dp-over"); var r = stage.querySelector(".rz"); if (r) r.remove();
     var s = Q.saveSlate(slate, saved.picks, legs); D.watchDay(function () { if (!stage.classList.contains("dp-play")) begin(); else stage.setAttribute("data-new", ""); });
@@ -41,10 +41,10 @@
   }
   /* the play on the ground: rings joined by a route, points in the finished ones, the ball at yours */
   function board(P, at) {
-    var tall = stage.clientWidth / stage.clientHeight < 0.85, sp = slate.grid.sport, n = P.filter(function (p) { return p.done; }).length, f = hubF && G.floor() === hubF ? hubF : G.set(sp, { heat: n, camera: "top", shift: sh }); hubF = f; f.heat(n);
+    var tall = stage.clientWidth / stage.clientHeight < 0.85, sp = slate.grid.sport, n = P.filter(function (p) { return p.done; }).length, f = hubF && G.floor() === hubF ? hubF : G.set(sp, { tee: false, heat: n, camera: "top", shift: sh }); hubF = f; f.heat(n);
     var ink = "#0c1613", line = sp === "nhl" ? ink : "#f3ead6", R = tall ? 0.62 : 0.98, turf = sp === "nfl" || sp === "cfb",
       S = tall ? [[-1.6, -9.3], [0, -7.6], [1.6, -9.3]] : [[-4.6, -8.2], [0, -6.9], [4.6, -8.2]], X0 = tall ? -2.5 : -6, W = tall ? 5 : 12;
-    if (turf) S = tall ? [[-1.6, -7.6], [0, -9.3], [1.6, -7.6]] : [[-4.6, -7.2], [0, -8.9], [4.6, -7.2]];   // the kicking tee stands at z -7.3: go round it
+    if (turf) S = tall ? [[-1.6, -7.6], [0, -9.3], [1.6, -7.6]] : [[-4.6, -7.2], [0, -8.9], [4.6, -7.2]];   // kept clear of the spot the kicking tee has on other pages
     /* the play fills what is left between the header and the words, whatever the screen: scale it, then slide the picture */
     var S0 = S, R0 = R;
     function place() { S = S0; R = R0;
@@ -82,14 +82,14 @@
   function put() {
     var i = saved.picks.length, q = slate.questions[i], next = slate.questions[i + 1];
     var list = saved.picks.map(function (p, k) { return p === slate.questions[k].ans; });
-    G.set(q.sport, { heat: i, under: 1 }).heat(i);
+    G.set(q.sport, { tee: false, heat: i, under: 1 }).heat(i);
     asking = D.ask({ band: band, floor: G.floor, q: q, call: true, list: list, total: 5, mood: "Call " + (i + 1) + " of 5", last: i === 4,
       done: function (pick) { saved.picks = saved.picks.concat([pick]); Q.saveSlate(slate, saved.picks, Q.readLegs(date)); list.push(pick === q.ans); band.querySelector(".dp-marks").outerHTML = D.marks(list, 5); var n = band.querySelector(".dp-next .lb") || band.querySelector(".dp-next"); if (i === 4) n.textContent = innerWidth < 620 ? "Finish" : "Back to the slate"; else n.textContent = innerWidth < 620 ? "Next" : "Next call"; },
       next: function () { if (saved.picks.length < 5) return put(); var s = refresh(); if (Q.etDate() !== date) return begin(); hub(); if (s.done) setTimeout(function () { over(s, false); }, D.moves() ? 1100 : 0); else band.querySelector("h1").focus({ preventScroll: true }); } });
-    if (next) setTimeout(function () { if (saved.picks.length === i) G.preload(next.sport, { heat: i + 1, under: 1 }); }, 1100);
+    if (next) setTimeout(function () { if (saved.picks.length === i) G.preload(next.sport, { tee: false, heat: i + 1, under: 1 }); }, 1100);
   }
   function over(s, was) {
-    var P = stops(s), best = Q.bestSlate(date), L = legs || saved.legs; Q.seeSlate(date); if (!box.firstChild) G.set(slate.grid.sport, { heat: 0 });
+    var P = stops(s), best = Q.bestSlate(date), L = legs || saved.legs; Q.seeSlate(date); if (!box.firstChild) G.set(slate.grid.sport, { tee: false, heat: 0 });
     D.over(stage, { game: "slate", sport: slate.grid.sport, score: s.total, max: 100, best: Math.max(best, s.total), isBest: best > 0 && s.total > best, prev: best, restored: was, gameName: "Daily Slate",
       note: "Five calls " + s.hl + ", Deep Cut " + s.deepCut + ", " + P[2].name + " " + s.grid + ". A new slate goes up in " + left() + ".",
       shareText: "EBK Daily Slate · " + D.shortDay(date) + "\n" + s.total + " of 100\nFive calls " + s.hlRight + "/5 · Deep Cut " + (L.deepCut.win ? "in " + L.deepCut.guesses : "missed") + " · " + P[2].name + " " + L.grid.squares + "/9\n\nhttps://eliteballknowledge.web.app/slate?utm_source=share" });

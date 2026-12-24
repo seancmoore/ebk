@@ -213,7 +213,7 @@
     G.floor.on("land", () => G.floor.ball.hide());
     let flight = null, best = 0;
 
-    function paint() { G.paint("sl", G.tall() && innerHeight > 720 ? [...document.querySelectorAll(".sl-hud b, .sl-hud span")] : []); }
+    function paint() { G.paint("sl", []); }
     function cover() { if (flight) flight.cancel(); flight = null; ball.hidden = false; }
     function off(how) {
       const F = G.floor.F, b = G.floor._b, act = how === "right" ? "right" : "wrong";

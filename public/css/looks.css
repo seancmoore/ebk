@@ -247,8 +247,23 @@ html[data-look="c"] .lk-num { font: 800 1em/.8 var(--font-num); letter-spacing: 
 }
 @media (max-width: 375px) { html[data-look="b"] .tip h1 { font-size: 27px; } html[data-look="c"] .tip h1 { font-size: 28px; } }
 
-/* the header between 1181 and 1380 px: the Daily Slate is a game, so it keeps its place and the Dashboard steps back (it is in the account menu, the phone menu and the footer) */
-@media (max-width: 1380px) and (min-width: 1181px) { html[data-look] body.home .home-nav .nav-w { display: inline-flex; } html[data-look] body.home .site-header .ebk-nav > a[href="/dashboard"] { display: none; } }
+/* the header, every width: Daily Slate and Dashboard are always one step away.
+   From 1381 px both are words in the header, signed in or out. Below that the painted lane (the phone menu) opens from the same burger and holds everything; Daily Slate keeps its word while there is room. */
+@media (min-width: 1381px) { html[data-look] body.home .site-header .ebk-nav > a.ebk-dash-link[hidden] { display: inline-flex !important; } }
+@media (min-width: 1301px) and (max-width: 1520px), (min-width: 1661px) and (max-width: 1800px) { html[data-look] .ebk-user .nm { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }   /* signed in, the ball with your letter is enough where the words need the room */
+@media (max-width: 1380px) and (min-width: 901px) {
+  html[data-look] body.home .site-header { column-gap: 24px; } html[data-look] body.home .home-nav { gap: 24px; }
+  html[data-look] body.home .home-nav .nav-w { display: inline-flex; } html[data-look] body.home .site-header .ebk-nav > a.ebk-dash-link { display: none; }
+  html[data-look] .burger { order: 6; position: relative; flex: none; display: grid; place-content: center; gap: 8px; width: 48px; height: 48px; margin-left: -14px; padding: 0; border: 0; background: none; color: var(--paint-cream); cursor: pointer; }
+  html[data-look] .burger i { display: block; width: 28px; height: 5px; background: currentColor; clip-path: polygon(0 20%, 40% 0, 100% 16%, 98% 84%, 55% 100%, 1% 88%); } html[data-look].motion-on .burger i { transition: transform .3s var(--spring); }
+  html[data-look].menu-open .burger i:nth-child(1) { transform: translateY(6.5px) rotate(45deg); } html[data-look].menu-open .burger i:nth-child(2) { transform: translateY(-6.5px) rotate(-45deg); }
+  html[data-look] .menu { left: auto; width: 430px; } html[data-look] .lane a { font-size: clamp(20px, 3.6vh, 28px); min-height: 44px; } html[data-look].menu-open .menu { box-shadow: 0 0 0 200vmax rgba(8, 6, 3, .6); }
+  html[data-look] .ebk-user .nm { max-width: 8ch; }
+}
+@media (max-width: 1180px) and (min-width: 901px) {
+  html[data-look] body.home .home-nav .nav-w { display: none; } html[data-look] body.home .site-header, html[data-look] body.home .home-nav { column-gap: 20px; }
+  html[data-look] .ebk-user .nm { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 
 /* the signed-in name in the header is a plain nav word, not a capsule */
 html[data-look] .ebk-nav a.ebk-user, html[data-look] .ebk-nav a.ebk-user:hover { min-height: 44px; border: 0; border-radius: 0; background: none; box-shadow: none; } html[data-look] .ebk-nav a.ebk-user:hover .nm { text-decoration: underline 2px; text-underline-offset: 5px; }
