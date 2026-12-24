@@ -25,5 +25,14 @@
     "../outputs/video/champagne-no-hangover_16x9_poster.jpg": "champagne-no-hangover_16x9_poster.jpg",
     "../outputs/web/cn-hero-tall.webp": "cn-hero-tall.webp",
     "../outputs/video/champagne-no-hangover_16x9.webm": "champagne-no-hangover_16x9.webm"
+  },
+  "frame": {
+    "chart": "drop",
+    "kind": "pairs",
+    "shape": "tall",
+    "y": [
+      -8.6,
+      0
+    ]
   }
 }

@@ -14,7 +14,10 @@
   var doc = document, root = doc.documentElement;
   root.classList.add("v2-js");
   var mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
-  var reduce = mq.matches;
+  // the site's own motion switch (ebk-loader.js) decides; the system setting only where that is missing
+  var reduce = window.EBKMotion ? !EBKMotion.on : mq.matches;
+  // a study in the film room (css/film.css): bigger words, and on a phone every name stands over its bar
+  var FILM = !!doc.body && doc.body.classList.contains("film");
   var NS = "http://www.w3.org/2000/svg";
   var MINUS = "−";
   var BASE = "/js/";
@@ -124,8 +127,8 @@
   function hatchDefs(svg) {
     var defs = el("defs", {}, svg);
     var p = el("pattern", { id: "v2-hatch", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
-    el("rect", { width: 6, height: 6, fill: "rgba(143,156,194,0.10)" }, p);
-    el("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: "rgba(143,156,194,0.55)", "stroke-width": 2 }, p);
+    el("rect", { width: 6, height: 6, fill: FILM ? "rgba(23,35,29,.06)" : "rgba(143,156,194,0.10)" }, p);
+    el("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: FILM ? "rgba(23,35,29,.6)" : "rgba(143,156,194,0.55)", "stroke-width": 2 }, p);
   }
 
   function drawHbar(stage, spec, panels) {
@@ -135,14 +138,16 @@
     var side = panels.length > 1 && W >= 760;
     var gap = 44;
     var panelW = side ? (W - gap * (panels.length - 1)) / panels.length : W;
-    var rowH = narrow ? 38 : 42, barH = narrow ? 15 : 18, grpH = 32;
+    var over = FILM && (narrow || side);  // names over the bars
+    var rowH = over ? 58 : narrow ? 38 : FILM ? 50 : 42, barH = over ? 20 : FILM ? 24 : narrow ? 15 : 18, grpH = FILM ? 44 : 32;
     var dec = spec.decimals == null ? 1 : spec.decimals;
     var anims = [];
+    var AX = FILM ? 58 : 44, TH = FILM ? 40 : 30;
     // heights
     function panelHeight(p) {
-      var h = (p.title ? 30 : 0) + 8;
+      var h = (p.title ? TH : 0) + 8;
       p.groups.forEach(function (g) { h += (g.label ? grpH : 0) + g.rows.length * rowH; });
-      return h + 44; // axis + unit
+      return h + AX; // axis + unit
     }
     var heights = panels.map(panelHeight);
     var H = side ? Math.max.apply(null, heights) : heights.reduce(function (a, b) { return a + b + 26; }, -26);
@@ -153,39 +158,46 @@
       var ox = side ? pi * (panelW + gap) : 0;
       var py = side ? 0 : oy;
       var g0 = el("g", { transform: "translate(" + ox + "," + py + ")" }, svg);
-      var labelW = narrow ? Math.min(150, panelW * 0.4) : Math.min(side ? 130 : 250, panelW * 0.36);
-      var valW = narrow ? 58 : 66;
+      var labelW = over ? -12 : FILM ? Math.min(290, panelW * 0.36) : narrow ? Math.min(150, panelW * 0.4) : Math.min(side ? 130 : 250, panelW * 0.36);
+      var valW = over ? -8 : FILM ? 84 : narrow ? 58 : 66;
       var x0 = labelW + 12, x1 = panelW - valW - 8;
       var d = p.domain || [-1, 1];
       var sx = function (v) { return x0 + (Math.max(d[0], Math.min(d[1], v)) - d[0]) / (d[1] - d[0]) * (x1 - x0); };
       var y = 0;
-      if (p.title) { txt(g0, 0, 12, p.title, "t-panel"); y += 30; }
+      if (p.title) { txt(g0, 0, 12, p.title, "t-panel"); y += TH; }
       var top = y;
       var ticks = niceTicks(d[0], d[1], narrow ? 4 : 5);
-      var bodyH = panelHeight(p) - 44 - (p.title ? 30 : 0);
+      var bodyH = panelHeight(p) - AX - (p.title ? TH : 0);
       var gridG = el("g", {}, g0);
+      // names and numbers over the bars: a zero line that would cut through them only runs beside the bars
+      var zeroCut = over && (sx(0) < 60 || sx(0) > panelW - 64);
       ticks.forEach(function (t) {
-        el("line", { x1: sx(t), x2: sx(t), y1: top, y2: top + bodyH, "class": t === 0 ? "zero" : "grid" }, gridG);
-        txt(g0, sx(t), top + bodyH + 14, fmt(t, Math.abs(t) % 1 ? 1 : 0, spec.signed), "t-tick", "middle");
+        if (!(t === 0 && zeroCut)) el("line", { x1: sx(t), x2: sx(t), y1: top, y2: top + bodyH, "class": t === 0 ? "zero" : "grid" }, gridG);
+        txt(g0, sx(t), top + bodyH + (FILM ? 17 : 14), fmt(t, Math.abs(t) % 1 ? 1 : 0, spec.signed), "t-tick", !over ? "middle" : sx(t) < 14 ? "start" : sx(t) > panelW - 14 ? "end" : "middle");
       });
       if (ticks.indexOf(0) < 0 && d[0] < 0 && d[1] > 0) el("line", { x1: sx(0), x2: sx(0), y1: top, y2: top + bodyH, "class": "zero" }, gridG);
-      txt(g0, (x0 + x1) / 2, top + bodyH + 34, p.unit || spec.unit || "", "t-unit", "middle");
+      txt(g0, (x0 + x1) / 2, top + bodyH + (FILM ? 44 : 34), p.unit || spec.unit || "", "t-unit", "middle");
       y += 8;
       p.groups.forEach(function (grp) {
-        if (grp.label) { txt(g0, 0, y + grpH / 2 + 2, grp.label, "t-grp"); y += grpH; }
+        if (grp.label) { txt(g0, 0, y + grpH / 2 + (FILM ? 7 : 2), grp.label, "t-grp"); y += grpH; }
         grp.rows.forEach(function (r) {
-          var cy = y + rowH / 2;
+          var cy = over ? y + rowH - barH / 2 - 7 : y + rowH / 2, ty = over ? y + 17 : cy;
           var row = el("g", { "class": "row", tabindex: 0 }, g0);
           var label = (narrow && r.short) ? r.short : r.label;
-          txt(row, 0, cy, label, "t-row");
+          txt(row, 0, ty, label, "t-row");
           var unclear = r.sig === false, emph = !!r.emph;
           var cls = "bar" + (emph ? " is-emph" : "") + (unclear ? " is-unclear" : "");
           var has = r.v !== null && r.v !== undefined;
+          if (zeroCut) el("line", { x1: sx(0), x2: sx(0), y1: cy - barH / 2 - 5, y2: cy + barH / 2 + 5, "class": "zero" }, gridG);
           var rect = el("rect", { x: sx(0), y: cy - barH / 2, width: 0, height: barH, rx: Math.min(5, barH / 2), "class": cls }, row);
+          if (FILM) rect.setAttribute("rx", 0);
           var ci = (r.lo !== undefined && has) ? el("line", { x1: sx(r.v), x2: sx(r.v), y1: cy, y2: cy, "class": "ci", opacity: 0 }, row) : null;
-          var vt = has ? txt(row, x1 + valW + 4, cy, fmt(r.v, dec, spec.signed), "t-val" + (emph ? " is-emph" : ""), "end")
-                       : txt(row, x1 + valW + 4, cy, r.note || "n/a", r.note ? "t-n t-note" : "t-val", "end");
-          if (!narrow && r.n && has) txt(row, x1 + valW + 4, cy + 13, "n " + r.n, "t-n", "end"), vt.setAttribute("y", cy - 5);
+          var vt = has ? txt(row, over ? panelW : x1 + valW + 4, ty, fmt(r.v, dec, spec.signed), "t-val" + (emph ? " is-emph" : ""), "end")
+                       : txt(row, over ? panelW : x1 + valW + 4, ty, r.note || "n/a", r.note ? "t-n t-note" : "t-val", "end");
+          if (!narrow && r.n && has) {
+            if (over) txt(row, row.querySelector(".t-row").getComputedTextLength() + 10, ty + 1, "n " + r.n, "t-n");
+            else { txt(row, x1 + valW + 4, cy + (FILM ? 14 : 13), "n " + r.n, "t-n", "end"); vt.setAttribute("y", cy - (FILM ? 7 : 5)); }
+          }
           el("rect", { x: 0, y: y, width: panelW, height: rowH, "class": "hit" }, row);
           var datum = { title: (grp.label ? grp.label + ": " : "") + r.label, v: r.v, lo: r.lo, hi: r.hi, n: r.n, p: r.p, sig: r.sig, emph: emph, unit: p.unit || spec.unit, note: r.note };
           bindTip(row, datum, spec);

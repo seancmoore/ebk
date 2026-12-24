@@ -23,7 +23,8 @@
    m-delta, m-fe). Accent areas are hatched, never translucent fills. */
 const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
 const doc = document;
-const reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const reduce = window.EBKMotion ? !EBKMotion.on : !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const FILM = document.body.classList.contains("film"); // a study in the film room (css/film.css): bigger words
 const NS = "http://www.w3.org/2000/svg";
 const MINUS = "−";
 let threeP = null;
@@ -117,8 +118,9 @@ function drawAgecurve(stage, spec) {
   if (spec.panels) return drawPanels(stage, spec, W, narrow);
 
   const hasBars = !!spec.bars;
-  const padL = narrow ? 40 : 48, padR = narrow ? 70 : 128, padT = 22;
-  const plotH = narrow ? 250 : 300;
+  const single = FILM && spec.series.length === 1; // one line needs no name at its end: the key under it has it
+  const padL = narrow ? 40 : 48, padR = single ? (narrow ? 14 : 24) : narrow ? 70 : 128, padT = FILM ? 34 : 22;
+  const plotH = narrow ? 250 : FILM ? 360 : 300;
   const barsH = hasBars ? (narrow ? 70 : 84) : 0;
   const axisH = 34;
   const H = padT + plotH + axisH + (hasBars ? barsH + 26 : 0);
@@ -159,7 +161,8 @@ function drawAgecurve(stage, spec) {
   // hlines
   (spec.hlines || []).forEach(h => {
     el("line", { x1: x0, x2: x1, y1: sy(h.v), y2: sy(h.v), class: "cl-hline " + (h.cls || "") }, svg);
-    txt(svg, x1 + 6, sy(h.v), h.label, "t-n cl-hlabel", "start");
+    if (single) txt(svg, (x0 + x1) / 2, sy(h.v) - 14, h.label, "t-n cl-hlabel", "middle");
+    else txt(svg, x1 + 6, sy(h.v), h.label, "t-n cl-hlabel", "start");
   });
   // series
   spec.series.forEach(s => drawSeries(g, s, sx, sy));
@@ -171,7 +174,7 @@ function drawAgecurve(stage, spec) {
     el("circle", { cx: sx(p.x), cy: sy(p.v), r: 5.5, class: "cl-mark" }, markG);
     if (m.label) {
       const below = !!m.below;
-      txt(markG, sx(p.x), sy(p.v) + (below ? 20 : -16), m.label, "t-val cl-marklabel", sx(p.x) > x1 - 40 ? "end" : "middle");
+      txt(markG, sx(p.x) - (FILM && sx(p.x) > x1 - 40 ? 28 : 0), sy(p.v) + (below ? 20 : FILM ? -22 : -16), m.label, "t-val cl-marklabel", sx(p.x) > x1 - 40 ? "end" : "middle");
     }
   });
   // end labels with simple collision avoidance
@@ -181,9 +184,9 @@ function drawAgecurve(stage, spec) {
   }).sort((a, b) => a.y - b.y);
   for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
   const endG = el("g", { opacity: 0 }, svg);
-  ends.forEach(e => {
+  if (!single) ends.forEach(e => {
     const t = txt(endG, e.x + 9, e.y, narrow && e.s.short ? e.s.short : e.s.label, "t-row cl-end " + e.s.cls, "start");
-    t.setAttribute("font-size", narrow ? 11.5 : 12.5);
+    if (!FILM) t.setAttribute("font-size", narrow ? 11.5 : 12.5);
   });
   // count bars
   let barRects = [];

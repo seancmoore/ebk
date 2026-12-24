@@ -33,7 +33,13 @@
 # re-dresses the v2 pieces (hairline cards, mono labels, pills, gradient
 # headline). Every site file carries ?v=SITE_VERSION like the hand-written pages.
 #
-# Outputs: public/deep-bag/<slug>/index.html (+ report/index.html, share.png),
+# Film room (Dec 2026): tools/deep_bag_film.py writes the list page and, for a
+# study whose meta.json says "film": true, the story page, in the painted-floor
+# design (css/film.css, js/film-room.js). Its "frame" key picks the chart the
+# list shows. Header, menu and footer are cut from public/index.html, so run
+# this tool again after changing those.
+#
+# Outputs: public/deep-bag/index.html, public/deep-bag/<slug>/index.html (+ report/index.html, share.png),
 # public/data/deep-bag.json (the index page's list), public/deep-bag/feed.xml,
 # and a sitemap refresh. Python stdlib only, like the rest of tools/.
 import argparse
@@ -47,6 +53,9 @@ from urllib.parse import quote
 from datetime import date, datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import deep_bag_film as film  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content" / "deep-bag"
@@ -695,6 +704,14 @@ def fmt_date(iso):
         return ""
 
 
+def film_item(meta, info):
+    """What the film room needs to know about one study: its card plus its own charts."""
+    return {"slug": meta["slug"], "title": info["title"], "dek": info["dek"] or info["description"],
+            "date": meta.get("date", ""), "tags": meta.get("tags", []), "sports": meta.get("sports", []),
+            "readMins": info["readMins"], "meta": meta,
+            "charts": film.charts((CONTENT / meta["slug"] / "article.html").read_text(encoding="utf-8"))}
+
+
 def render_article(meta, info, base, others):
     slug = meta["slug"]
     draft = meta["status"] != "published"
@@ -716,6 +733,10 @@ def render_article(meta, info, base, others):
     if meta.get("date"):
         ld["datePublished"] = meta["date"]
 
+    if info.get("v2") and meta.get("film"):
+        me = film_item(meta, info)
+        return film.render_story(me, body, scope_css(info["css"]) if info["css"].strip() else "", others, fmt_date, draft,
+                                 report_path, url, image, desc, ld)
     date_line = fmt_date(meta.get("date")) if not draft else ""
     if info.get("v2"):
         right = (('<span class="k-tag gold dbx-draft">Draft preview</span>' if draft else "")
@@ -866,11 +887,12 @@ def build():
                        key=lambda s: s["date"], reverse=True)
     drafts = [summary(m, i) for m, i in entries if m["status"] != "published"]
 
+    reels = {m["slug"]: film_item(m, i) for m, i in entries}
     for m, info in entries:
         is_pub = m["status"] == "published"
         base = "/deep-bag" if is_pub else "/deep-bag/.drafts"
         dest = (OUT if is_pub else DRAFTS) / m["slug"]
-        others = [s for s in published if s["slug"] != m["slug"]]
+        others = [reels[s["slug"]] if m.get("film") else s for s in published if s["slug"] != m["slug"]]
         write(dest / "index.html", render_article(m, info, base, others))
         rp = CONTENT / m["slug"] / "report.html"
         if rp.exists():
@@ -881,6 +903,8 @@ def build():
         sp = CONTENT / m["slug"] / "share.png"
         if sp.exists():
             shutil.copyfile(sp, dest / "share.png")
+
+    write(OUT / "index.html", film.render_index([reels[s["slug"]] for s in published], fmt_date))
 
     for s in published:
         s.pop("status")

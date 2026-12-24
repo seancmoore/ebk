@@ -39,5 +39,56 @@
     "../outputs/figures/fig06_curves_mlb_desk.png": "fig06_curves_mlb_desk.png",
     "../outputs/figures/fig02_sim_curves_desk.png": "fig02_sim_curves_desk.png",
     "../outputs/figures/fig04_curves_nfl_off_desk.png": "fig04_curves_nfl_off_desk.png"
+  },
+  "frame": {
+    "chart": "rb-methods",
+    "kind": "curves",
+    "shape": "wide",
+    "y": [
+      0,
+      112
+    ],
+    "series": [
+      "fe",
+      "delta"
+    ],
+    "band": [
+      "delta",
+      "fe"
+    ],
+    "band_from": 24,
+    "drop": {
+      "x": 30,
+      "lo": "delta",
+      "hi": "fe"
+    },
+    "marks": [
+      {
+        "series": "fe",
+        "x": 30,
+        "text": "74%",
+        "big": true
+      },
+      {
+        "series": "delta",
+        "x": 30,
+        "text": "55%",
+        "big": true,
+        "at": "b"
+      }
+    ],
+    "ticks": [
+      [
+        21,
+        "Age 21"
+      ],
+      24,
+      27,
+      30,
+      [
+        33,
+        "33"
+      ]
+    ]
   }
 }

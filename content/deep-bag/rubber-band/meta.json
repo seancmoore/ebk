@@ -20,5 +20,74 @@
     "../outputs/hero/rubber-wide.webp": "rubber-wide.webp",
     "../outputs/hero/rubber-tall.webp": "rubber-tall.webp"
   },
-  "imported": "2026-10-12"
+  "imported": "2026-10-12",
+  "film": true,
+  "frame": {
+    "chart": "giants-game",
+    "kind": "line",
+    "shape": "wide",
+    "series": [
+      "wsh"
+    ],
+    "fill": true,
+    "y": [
+      0,
+      16
+    ],
+    "hot": {
+      "series": "wsh",
+      "from": 49
+    },
+    "marks": [
+      {
+        "series": "wsh",
+        "x": 49,
+        "text": "Up 14",
+        "big": true
+      },
+      {
+        "series": "wsh",
+        "x": 59,
+        "text": "Tied",
+        "big": true,
+        "at": "side"
+      }
+    ],
+    "ticks": [
+      [
+        0,
+        "0"
+      ],
+      [
+        15,
+        "15"
+      ],
+      [
+        30,
+        "30"
+      ],
+      [
+        45,
+        "45"
+      ],
+      [
+        60,
+        "60"
+      ]
+    ]
+  },
+  "open": {
+    "chart": "lead-by-size",
+    "kind": "bars",
+    "panel": 0,
+    "y": [
+      -2.15,
+      0.0
+    ],
+    "strip": "^Up ",
+    "values": true,
+    "dec": 2,
+    "hot_last": 4,
+    "first": "Up "
+  }
 }

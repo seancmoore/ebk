@@ -20,5 +20,49 @@
     "../outputs/hero/arena-wide.webp": "arena-wide.webp",
     "../outputs/hero/arena-tall.webp": "arena-tall.webp"
   },
-  "imported": "2026-10-11"
+  "imported": "2026-10-11",
+  "frame": {
+    "chart": "edge-by-season",
+    "kind": "line",
+    "shape": "wide",
+    "x": [
+      2002,
+      2026
+    ],
+    "y": [
+      50.5,
+      66.5
+    ],
+    "series": [],
+    "dots": "nba",
+    "hot": {
+      "series": "nba-fit"
+    },
+    "marks": [
+      {
+        "series": "nba-fit",
+        "x": 2002,
+        "big": true,
+        "at": "up"
+      },
+      {
+        "series": "nba-fit",
+        "x": 2026,
+        "big": true,
+        "at": "dn"
+      }
+    ],
+    "ticks": [
+      2002,
+      [
+        2010,
+        "2010"
+      ],
+      [
+        2018,
+        "2018"
+      ],
+      2026
+    ]
+  }
 }

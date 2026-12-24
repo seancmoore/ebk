@@ -23,5 +23,15 @@
     "../outputs/web/hero/trade-desk-tall.webp": "trade-desk-tall.webp",
     "../outputs/video/fresh-start-myth_4x5_web.mp4": "fresh-start-myth_4x5_web.mp4",
     "../outputs/video/fresh-start-myth_16x9.mp4": "fresh-start-myth_16x9.mp4"
+  },
+  "frame": {
+    "chart": "role-by-method",
+    "kind": "bars",
+    "shape": "tall",
+    "y": [
+      -4.0,
+      2.4
+    ],
+    "hot": "demoted"
   }
 }
