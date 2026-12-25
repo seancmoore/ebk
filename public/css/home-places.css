@@ -128,8 +128,9 @@ html.motion-on .tunnel { height: calc(100 * var(--lvh) + 179 * var(--svh)); }
 html.motion-on .tunnel-pin { position: sticky; top: 0; height: calc(100 * var(--lvh)); }
 .tunnel canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* motion off, or no WebGL: a still of the same tunnel, lamps on */
-html:not(.motion-on) .tunnel-pin, .tunnel-pin.no-gl { background: #000 url("/img/home/tunnel-wide.webp") center / cover; } html:not(.motion-on) .tunnel canvas, .no-gl canvas { display: none; }
-@media (max-aspect-ratio: 1/1) { html:not(.motion-on) .tunnel-pin, .tunnel-pin.no-gl { background-image: url("/img/home/tunnel-tall.webp"); } }
+.tn-wait canvas { opacity: 0; transition: opacity .45s; } .tn-live canvas { opacity: 1; }
+html:not(.motion-on) .tunnel-pin, .tunnel-pin:is(.no-gl, .tn-wait) { background: #000 url("/img/home/tunnel-wide.webp") center / cover; } html:not(.motion-on) .tunnel canvas, .no-gl canvas { display: none; }
+@media (max-aspect-ratio: 1/1) { html:not(.motion-on) .tunnel-pin, .tunnel-pin:is(.no-gl, .tn-wait) { background-image: url("/img/home/tunnel-tall.webp"); } }
 .tn-side { position: absolute; top: 30%; margin: 0; display: grid; gap: 4px; font: 400 clamp(32px, 4.7vw, 78px)/.96 var(--font-display); color: var(--ink); }
 .tn-side span { font: 600 clamp(19px, 1.9vw, 30px)/1.1 var(--font-text); } .tn-side b { max-width: 6em; }
 .tn-you { left: 3.5vw; transform: perspective(900px) rotateY(44deg) scaleX(1.42); transform-origin: 0 50%; }

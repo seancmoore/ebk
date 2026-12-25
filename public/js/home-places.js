@@ -164,23 +164,24 @@
       "void main(){vec2 uv=(gl_FragCoord.xy*2.-R)/R.y;float f=mix(.62,.80,tall);vec3 ro=vec3(.05*sin(z*1.7),1.62+.028*abs(sin(z*2.2)),z),rd=normalize(vec3(uv*f+vec2(0.,mix(-.055,-.16,tall)),1.));vec3 p,n;float g;vec3 c=hit(ro,rd,p,n,g);\n" +
       " if(g>.003){vec3 nn=n;float w=1.,sp=0.;if(n.y>.5){float pd=smoothstep(.38,.74,vn(p.xz*vec2(1.3,.8)+3.)*.8+.2*vn(p.xz*vec2(5.,3.)));float a=vn(p.xz*vec2(9.,5.))-.5,b=vn(p.xz*vec2(31.,17.)+9.)-.5;float m=mix(1.,.12,pd);nn=normalize(n+vec3((a+b*.4)*.020,0,(a+b*.5)*.045)*m);sp=.030*m;w=mix(.55,1.25,pd);}vec3 r=reflect(rd,nn);vec3 p2,n2;float g2;float fr=g*w*(.25+.75*pow(1.-max(dot(-rd,n),0.),3.));sf=1.;vec3 rc=vec3(0);float N=sp>.004?3.:1.;for(float i=0.;i<N;i++){float q=N>1.?i-1.:0.;rc+=hit(p+n*.01,normalize(r+vec3(sp*.25*q,sp*q,0)),p2,n2,g2);}c+=rc/N*fr;}\n" +
       " vec2 e=rd.xy/rd.z-vec2(0.,(1.3-ro.y)/(Z-ro.z));float q=length(e*vec2(1.,.8));vec2 mm=(ro+rd*((F-ro.z)/rd.z)).xy;float bl=.35+.65*smoothstep(-.02,.10,man(mm));c+=vec3(.75,.86,1.)*out_*(.030/(q*q*3.+.05)*.30+.05*exp(-q*2.))*bl;c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));c+=(h1(gl_FragCoord.xy+t)-.5)*.012;o=vec4(c,1);}";
-    var pr = null, kh = null, ok = false;
+    var pr = null, kh = null, ok = false, still = false;
     // compiled ahead of time and in parallel where the browser can, so the first step into the tunnel never stalls
     function boot() {
       if (gl !== null) return gl; gl = cv.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" }) || false; if (!gl) { pin.classList.add("no-gl"); return gl; }
       var p = pr = gl.createProgram(); kh = gl.getExtension("KHR_parallel_shader_compile"); [[gl.VERTEX_SHADER, "#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}"], [gl.FRAGMENT_SHADER, FS]].forEach(function (s) { var h = gl.createShader(s[0]); gl.shaderSource(h, s[1]); gl.compileShader(h); gl.attachShader(p, h); if (window.EBK_GLDEBUG && !gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.error("tunnel " + gl.getShaderInfoLog(h)); });
-      gl.linkProgram(p); return gl;
+      gl.linkProgram(p); pin.classList.add("tn-wait"); return gl;       // the still stands in until the program is ready: a busy machine can take seconds
     }
     function able() {
       if (ok) return true; if (!boot() || kh && !gl.getProgramParameter(pr, kh.COMPLETION_STATUS_KHR)) return false; var p = pr; ok = true; gl.useProgram(p); ["R", "z", "on", "out_", "t", "tall"].forEach(function (n) { U[n] = gl.getUniformLocation(p, n); }); gl.bindVertexArray(gl.createVertexArray()); return true;
     }
     var scale = 0.8, slow = 0;
     function fit() { var k = Math.min(1, 1400 / pin.clientWidth) * scale * (narrow.matches ? 1.25 : 1), w = Math.round(pin.clientWidth * k), h = Math.round(pin.clientHeight * k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }
-    function draw() { if (!able()) return; fit(); gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.z, z); gl.uniform1f(U.on, lamps); gl.uniform1f(U.out_, out); gl.uniform1f(U.t, t0); gl.uniform1f(U.tall, cv.width < cv.height ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    function draw() { if (!able()) return; fit(); gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.z, z); gl.uniform1f(U.on, lamps); gl.uniform1f(U.out_, out); gl.uniform1f(U.t, t0); gl.uniform1f(U.tall, cv.width < cv.height ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); if (!still) { still = true; pin.classList.add("tn-live"); } }
     if (!MOVE) return;                                         // the still in the stylesheet
     root.classList.add("tn"); $$(".tn-side, .tn-say", sec).forEach(function (e) { e.classList.add("tn-late"); });
     function step(d) {                                          // lamps bang on one after another, then the tunnel only redraws as you walk
-      if (!visible) return false; t0 += d; var was = Math.floor(lamps * 1); if ((ok || gl === false)) lamps = Math.min(12, lamps + d * 5.2); if (Math.floor(lamps) > was && lamps < 7 && lamps > 0) snd("thunk");
+      if (!visible) return false; t0 += d; if (gl && !ok && !able()) lamps = 12;       // the still has its lamps on, so the live one takes over with them on
+      var was = Math.floor(lamps * 1); if ((ok || gl === false)) lamps = Math.min(12, lamps + d * 5.2); if (Math.floor(lamps) > was && lamps < 7 && lamps > 0) snd("thunk");
       if (d > 0.026) { if (++slow > 30 && scale > 0.5) { scale -= 0.12; slow = 0; } } else slow = Math.max(0, slow - 1);
       if (lamps > 1.5 && P > 0.02 && said < 1) { said = 1; $(".tn-you", sec).classList.remove("tn-late"); $(".tn-say", sec).classList.remove("tn-late"); } if (lamps > 3.5 && P > 0.05 && said < 2) { said = 2; $(".tn-them", sec).classList.remove("tn-late"); }
       draw();
