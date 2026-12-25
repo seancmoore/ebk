@@ -117,7 +117,7 @@ var HL_MIN = {};
   //       whose system asks for reduced motion
   //   ?motion=auto        forget both, follow the OS again
   (function () {
-    var KEY = "ebk_motion", V = "r2", pref = null;
+    var KEY = "ebk_motion", pref = null;
     var q = /[?&]motion=(on|off|auto)(?:&|#|$)/.exec(location.search);
     function get(store) { try { var v = window[store].getItem(KEY); return v === "on" || v === "off" ? v : null; } catch (e) { return null; } }
     function put(store, v) { try { if (v) window[store].setItem(KEY, v); else window[store].removeItem(KEY); } catch (e) {} }
@@ -142,7 +142,7 @@ var HL_MIN = {};
     };
     // shared reveal / parallax / dust helpers, for every page
     var s = document.createElement("script");
-    s.src = "/js/ebk-motion.js?v=" + V; s.async = true;
+    s.src = "/js/ebk-motion.js?v=r3"; s.async = true;
     (document.head || root).appendChild(s);
     // if that script is slow or never arrives, nothing may stay hidden
     if (on) setTimeout(function () { if (!window.EBKMotion.ready) root.classList.add("rv-all"); }, 1500);
