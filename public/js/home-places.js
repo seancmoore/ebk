@@ -99,12 +99,15 @@
   /* ---------- six leagues: the scroll carries you along the field ---------- */
   (function () {
     var sec = $("#sports"); if (!sec || !MOVE) return;
-    var strip = $(".lots-strip"), hall = $(".lots-pin"), lots = $$(".lot", strip), end = $(".lot-end"), shut = $(".shutter"), ball = $(".lots-ball"), face = $("i", ball), nav = $$(".lots-nav a");
-    var L = 1, sv = 1, travel = 1, OPEN = 32, rate = 0.6, size = 78, at = -1, who = -1, rolled = 0, lastX = 0, up = false;
+    var strip = $(".lots-strip"), hall = $(".lots-pin"), lots = $$(".lot", strip), end = $(".lot-end"), frame = $("b", end), shut = $(".shutter"), ball = $(".lots-ball"), face = $("i", ball), nav = $$(".lots-nav a");
+    var L = 1, sv = 1, travel = 1, OPEN = 32, rate = 0.6, size = 78, at = -1, who = -1, rolled = 0, lastX = 0, up = false, lightY = 0, inner = 1, stop = 0;
     var KIND = ["kick", "basketball", "baseball", "hockey", "football", "soccer"], GOALY = [0.20, 0.235, 0.40, 0.37, 0.20, 0.35], SMALL = [0.62, 0.62, 0.8, 0.8, 0.62, 0.7];
     function size0() {
       sv = strip.offsetHeight / 100; L = lots[0].offsetWidth; travel = lots.reduce(function (n, l) { return n + l.offsetWidth; }, 0); size = ball.offsetWidth;
       rate = parseFloat(getComputedStyle(sec).getPropertyValue("--rate")) || 0.6;
+      // where the light at the far end stands in the door's picture (420 x 750, "cover", 62 % down)
+      inner = frame.clientWidth; var hh = frame.clientHeight - (parseFloat(getComputedStyle(frame, "::before").bottom) || 0), k = Math.max(inner / 420, hh / 750); lightY = frame.offsetTop + frame.clientTop + (hh - 750 * k) * 0.62 + 0.425 * 750 * k;
+      stop = travel + vw / 2 - frame.offsetWidth / 2 - size * 0.72;       // the ball waits beside the door
     }
     function yFor(x) { var o = OPEN * sv; return o + x * rate; }        // page offset inside the section for a strip position
     place(sec, function (y, on) {
@@ -113,17 +116,22 @@
       shut.style.transform = "translate3d(0," + (-102 * lift).toFixed(2) + "%,0)"; shut.style.visibility = lift >= 1 ? "hidden" : "";
       if (lift > 0.02 !== up) { up = lift > 0.02; if (up) snd("scrape"); }
       strip.style.transform = "translate3d(" + (-x).toFixed(1) + "px,0,0)";
-      // through the door: only the end wall is on screen here, so only it grows
-      var z = 1 + Math.pow(door, 2.2) * 9; end.style.transformOrigin = "50% 72%"; end.style.transform = door > 0 ? "scale(" + z.toFixed(3) + ")" : "";
-      hall.style.opacity = door > 0.42 ? (1 - ss(0.42, 0.82, door)).toFixed(3) : ""; hall.style.visibility = door > 0.82 ? "hidden" : "";      // the tunnel is right behind it
+      // through the door: the wall comes at you round the light at the far end, until the opening is wider than the screen
+      var tall = vw < vh, all = Math.max(4, vw / inner * 1.12), z = Math.pow(all, ss(0, 1, door) * 0.45 + door * 0.55), ty = ((tall ? 0.405 : 0.46) * vh - lightY) * ss(0, 0.28, door);
+      end.style.transformOrigin = "50% " + lightY.toFixed(1) + "px"; end.style.transform = door > 0 ? "translate3d(0," + ty.toFixed(1) + "px,0) scale(" + z.toFixed(4) + ")" : "";
+      end.style.setProperty("--in", door > 0 ? (1 - ss(0.17, 0.36, door)).toFixed(3) : 1); hall.style.background = door > 0 ? "none" : ""; hall.style.visibility = door >= 1 ? "hidden" : "";
       nav[0].parentNode.style.opacity = door > 0.1 ? 0 : 1; nav[0].parentNode.style.visibility = door > 0.3 ? "hidden" : "";
       // the ball stays with you, clears every seam, and goes for every goal
       var bx = x + vw / 2, i = clamp(Math.floor(bx / L), 0, 5), u = bx / L - i, H = strip.offsetHeight, h = 0, s = 1, gy = 0.535 * H, py = gy;
       var g = clamp(1 - Math.pow((u - goalAt()) / 0.17, 2), 0, 1), e = Math.min(u, 1 - u), j = i === 0 && u < 0.5 || i === 5 && u > 0.5 ? 0 : clamp(1 - Math.pow(e / 0.07, 2), 0, 1);
       if (g > 0) { py = lerp(gy, GOALY[i] * H, g); s = lerp(1, SMALL[i], g); h = g; } else if (j > 0) { py = gy - j * H * 0.09; h = j * 0.5; }
       if (i !== who) { who = i; face.style.backgroundImage = "url(/img/balls/spin/" + KIND[i] + ".webp)"; }
-      rolled += (x - lastX) / (Math.PI * size) * 24; lastX = x; face.style.backgroundPosition = (((Math.round(rolled) % 24) + 24) % 24) / 23 * 100 + "% 0";
-      ball.style.transform = "translate3d(" + (door > 0 ? 0 : 0) + "px," + (py - size * 0.4).toFixed(1) + "px,0) scale(" + (s * (1 - ss(0, 0.5, door))).toFixed(3) + ")"; ball.style.setProperty("--sh", ((gy - py) / s).toFixed(0) + "px"); ball.style.setProperty("--ss", (1 - h * 0.6).toFixed(2));
+      // past the last field it drops to the floor, two bounces, and stops at the wall beside the door
+      var wx = Math.min(bx, stop), off = clamp((wx - travel) / Math.max(1, stop - travel), 0, 1);
+      if (off > 0) { var fl = 100 * sv - size * 0.52, f = off < 0.45 ? Math.pow(off / 0.45, 2) : off < 0.78 ? 1 - 0.20 * (1 - Math.pow((off - 0.615) / 0.165, 2)) : 1 - 0.04 * (1 - Math.pow((off - 0.89) / 0.11, 2)); py = lerp(gy, fl, f); gy = fl; h = clamp((fl - py) / (H * 0.4), 0, 1); }
+      rolled += (wx - lastX) / (Math.PI * size) * 24; lastX = wx; face.style.backgroundPosition = (((Math.round(rolled) % 24) + 24) % 24) / 23 * 100 + "% 0";
+      var sx = wx - bx, sy = py - size * 0.4 + size / 2; if (door > 0) { sx *= z; sy = lightY + ty + (sy - lightY) * z; }       // on the wall's side of the door, so it comes at you with the wall
+      ball.style.transform = "translate3d(" + sx.toFixed(1) + "px," + (sy - size / 2).toFixed(1) + "px,0) scale(" + (s * (door > 0 ? z : 1)).toFixed(3) + ")"; ball.style.setProperty("--sh", ((gy - py) / s).toFixed(0) + "px"); ball.style.setProperty("--ss", (1 - h * 0.6).toFixed(2));
       if (i !== at) { at = i; nav.forEach(function (a, k) { if (k === i) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }); }
     }, size0);
     function goalAt() { return narrow.matches ? 0.5 : 0.683; }
@@ -172,16 +180,17 @@
     if (!MOVE) return;                                         // the still in the stylesheet
     root.classList.add("tn"); $$(".tn-side, .tn-say", sec).forEach(function (e) { e.classList.add("tn-late"); });
     function step(d) {                                          // lamps bang on one after another, then the tunnel only redraws as you walk
-      if (!visible) return false; t0 += d; var was = Math.floor(lamps * 1); if (P > -0.30 && (ok || gl === false)) lamps = Math.min(12, lamps + d * 5.2); if (Math.floor(lamps) > was && lamps < 7 && lamps > 0) snd("thunk");
+      if (!visible) return false; t0 += d; var was = Math.floor(lamps * 1); if ((ok || gl === false)) lamps = Math.min(12, lamps + d * 5.2); if (Math.floor(lamps) > was && lamps < 7 && lamps > 0) snd("thunk");
       if (d > 0.026) { if (++slow > 30 && scale > 0.5) { scale -= 0.12; slow = 0; } } else slow = Math.max(0, slow - 1);
-      if (lamps > 1.5 && said < 1) { said = 1; $(".tn-you", sec).classList.remove("tn-late"); $(".tn-say", sec).classList.remove("tn-late"); } if (lamps > 3.5 && said < 2) { said = 2; $(".tn-them", sec).classList.remove("tn-late"); }
+      if (lamps > 1.5 && P > 0.02 && said < 1) { said = 1; $(".tn-you", sec).classList.remove("tn-late"); $(".tn-say", sec).classList.remove("tn-late"); } if (lamps > 3.5 && P > 0.05 && said < 2) { said = 2; $(".tn-them", sec).classList.remove("tn-late"); }
       draw();
     }
     place(sec, function (y, on) {
       visible = on && y > 0 && y < sec.offsetHeight - pin.offsetHeight; if (!on) { if (y > 0) pin.style.visibility = "hidden"; if (y < 0) { lamps = -1; if (y > -6 * vh && gl === null) boot(); } return; }
       if (y <= 0) return;                              // still behind the league wall
-      var D = 0.17 * vh; P = clamp((y - D) / vh, -1, 3); var q = clamp((y - D) / Math.max(1, sec.offsetHeight - pin.offsetHeight - D), 0, 1);      // D: the door is still opening
-      z = 14.5 * ss(0, 1, q * 0.9 + 0.05); out = 0.35 + 0.65 * ss(0.1, 0.9, q); white.style.opacity = ss(0.80, 0.97, q).toFixed(3); pin.classList.toggle("tn-gone", q > 0.80); pin.style.visibility = q >= 1 ? "hidden" : ""; run(step);
+      var D = 0.32 * vh; P = clamp((y - D) / vh, -1, 3); var q = clamp((y - D) / Math.max(1, sec.offsetHeight - pin.offsetHeight - D), 0, 1);      // D: the door is still opening
+      z = 14.5 * ss(0, 1, q * 0.9 + 0.05); out = 0.35 + 0.65 * ss(0.1, 0.9, q); white.style.opacity = ss(0.74, 0.89, q).toFixed(3); pin.style.opacity = q > 0.88 ? (1 - ss(0.88, 1, q)).toFixed(3) : ""; pin.classList.toggle("tn-gone", q > 0.74);      // the white opens onto the ice
+      pin.style.visibility = q >= 1 ? "hidden" : ""; run(step);
     }, null, 5);
   })();
 
@@ -235,7 +244,8 @@
     place(sec, function (y, on) {
       if (!snow.src && y > -5 * vh) snow.src = "/img/home/snow.webp"; if (!on) { lab.classList.remove("lab-under"); if (y > 0) sec.classList.add("cut-gone"); return; } if (!ready) return;
       var s = y / (strip100() || 1); if (dirty) { lay(); }
-      pin.style.setProperty("--white", s < 0.05 ? (1 - ss(-0.03, 0.05, s)).toFixed(3) : 0); var k = clamp((s + 0.42) / 0.80, 0, 1); if (s > -0.42) {          // half of the snow is off before you can see it
+      pin.style.transform = y < 0 && s > -0.3 ? "translate3d(0," + y.toFixed(1) + "px,0)" : "";      // it already lies still while the white of the tunnel opens onto it
+      var k = clamp((s + 0.42) / 0.80, 0, 1); if (s > -0.42) {          // half of the snow is off before you can see it
         var guard = 0; while (did < k && guard++ < 9) go(Math.min(k, did + (k - did > 0.2 ? 0.03 : 0.012))); if (did < k) setTimeout(ask, 0); }      // a jump is caught up over a few frames
       lab.classList.toggle("lab-under", s > 0.02 && s < 0.56);                // nothing of the table shows yet: do not paint it
       var c = ss(0.74, 0.92, s), part = ss(0.94, 1.42, s); if (c > 0 && cutS === 0) snd("scrape"); cutS = c; line.style.setProperty("--cut", c.toFixed(3)); line.style.opacity = part > 0 ? 0 : 1;

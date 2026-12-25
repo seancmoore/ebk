@@ -96,9 +96,12 @@ html.motion-on .lots { height: calc(100 * var(--lvh) + (var(--open) + var(--door
 html.motion-on .lots-pin { position: sticky; top: 0; height: calc(100 * var(--lvh)); min-height: 560px; }
 html.motion-on .lots-strip { width: max-content; will-change: transform; }
 html.motion-on .shutter { position: absolute; z-index: 5; inset: 0 0 -4px; padding-bottom: calc(100 * var(--lvh) - 100 * var(--svh) + 90px); will-change: transform; }
-html.motion-on .lot-end { position: relative; display: block; flex: none; width: 100vw; overflow: hidden; background: #0b2219 url("/img/home/rack-wide-empty.webp") 50% 3% / 210% auto; box-shadow: inset 40px 0 60px -30px rgba(0, 0, 0, .8); }
-html.motion-on .lot-end::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4, 8, 6, .72), rgba(4, 8, 6, .30) 50%, rgba(4, 8, 6, .66)); }
-html.motion-on .lot-end b { position: absolute; left: 50%; bottom: 0; width: clamp(150px, 22vw, 330px); height: 72%; transform: translateX(-50%); background: #000 url("/img/home/tunnel-door.webp") 50% 62% / cover; border: 16px solid #0f2c20; border-bottom: 0; box-shadow: 0 0 0 5px #06140e, 0 0 50px rgba(0, 0, 0, .8); }
+/* the wall goes on below the screen (--dip): stepping up to the door lifts it. It has a real opening: the tunnel stands behind it. Until you step up to it, a picture of the dark tunnel fills the frame (b::before) */
+html.motion-on .lot-end { --dw: clamp(150px, 22vw, 330px); --dip: calc(78 * var(--svh) - 100 * var(--lvh)); position: relative; display: block; flex: none; width: 100vw; }
+.lot-end i { position: absolute; inset: 0 0 var(--dip); background: linear-gradient(180deg, rgba(4, 8, 6, .72), rgba(4, 8, 6, .30) 50%, rgba(4, 8, 6, .66)), #0b2219 url("/img/home/rack-wide-empty.webp") 50% 3% / 210% auto; box-shadow: inset 40px 0 60px -30px rgba(0, 0, 0, .8);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, calc(50% + var(--dw) / 2 - 6px) 100%, calc(50% + var(--dw) / 2 - 6px) calc(28 * var(--svh) + 6px), calc(50% - var(--dw) / 2 + 6px) calc(28 * var(--svh) + 6px), calc(50% - var(--dw) / 2 + 6px) 100%, 0 100%); }
+.lot-end b { position: absolute; left: 50%; top: calc(28 * var(--svh)); bottom: var(--dip); width: var(--dw); transform: translateX(-50%); border: 16px solid #0f2c20; border-bottom: 0; box-shadow: 0 0 0 5px #06140e, 0 0 50px rgba(0, 0, 0, .8); }
+.lot-end b::before { content: ""; position: absolute; inset: 0 0 calc(22 * var(--svh)); box-shadow: 0 calc(22 * var(--svh)) 0 #0d0f11; background: #000 url("/img/home/tunnel-door.webp") 50% 62% / cover; opacity: var(--in, 1); }
 html.motion-on .lots-ball { position: absolute; z-index: 2; left: 50%; top: 0; display: block; width: 78px; height: 78px; margin: -39px 0 0 -39px; will-change: transform; }
 .lots-ball i { position: absolute; inset: 0; background-size: 2400% 100%; }
 .lots-ball::before { content: ""; position: absolute; left: 10%; right: 10%; bottom: -8%; height: 24%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent); transform: translateY(var(--sh, 0)) scale(var(--ss, 1)); opacity: var(--ss, 1); }
@@ -112,16 +115,16 @@ html.motion-on .lots-ball { position: absolute; z-index: 2; left: 50%; top: 0; d
   .lots-nav { gap: 0; justify-content: space-between; padding: 6px 8px 22px; } .lots-nav a { min-height: 46px; min-width: 44px; justify-content: center; padding: 0 5px; font-size: 15px; } .lots-nav span { display: none; }
   html.motion-on .lots-ball { width: 62px; height: 62px; margin: -31px 0 0 -31px; }
   .shutter h2 { font-size: clamp(50px, 16.5vw, 110px); }
-  html.motion-on .lot-end { background-size: auto 220%; }
+  .lot-end i { background-size: auto, auto 220%; }
 }
 
 /* ---------- the tunnel ---------- */
 .tunnel { position: relative; z-index: 5; color: var(--cream); }
 .tunnel-pin { position: relative; height: calc(100 * var(--svh)); min-height: 600px; overflow: hidden; background: #000; }
 /* the next place already stands behind the last one: through the door and you are in the tunnel, out of its light and you are on the ice */
-html.motion-on .cut { margin-top: calc(-100 * var(--lvh)); } html.motion-on .tunnel { margin-top: calc(-100 * var(--lvh) - 29 * var(--svh)); }
+html.motion-on .cut { margin-top: calc(-100 * var(--lvh)); } html.motion-on .tunnel { margin-top: calc(-100 * var(--lvh) - 44 * var(--svh)); }
 html.motion-on .lots, html.motion-on .tunnel { pointer-events: none; } html.motion-on .lots-pin, html.motion-on .tunnel-pin { pointer-events: auto; }
-html.motion-on .tunnel { height: calc(100 * var(--lvh) + 164 * var(--svh)); }
+html.motion-on .tunnel { height: calc(100 * var(--lvh) + 179 * var(--svh)); }
 html.motion-on .tunnel-pin { position: sticky; top: 0; height: calc(100 * var(--lvh)); }
 .tunnel canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* motion off, or no WebGL: a still of the same tunnel, lamps on */
@@ -146,7 +149,6 @@ html:not(.motion-on) .tunnel-pin, .tunnel-pin.no-gl { background: #000 url("/img
 .cut-pin { position: relative; height: calc(100 * var(--svh)); min-height: 600px; overflow: hidden; --a: 71%; --b: 61%; }
 html.motion-on .cut { height: calc(100 * var(--lvh) + 143 * var(--svh)); }
 html.motion-on .cut-pin { position: sticky; top: 0; height: calc(100 * var(--lvh)); }
-html.motion-on .cut-pin::after { content: ""; position: absolute; inset: 0; background: #eef1f4; opacity: var(--white, 0); pointer-events: none; }
 .half { position: absolute; inset: 0; pointer-events: auto; background: #c3d6e4 url("/img/home/ice.webp") center / cover; }
 .half--top { clip-path: polygon(0 0, 100% 0, 100% calc(var(--b) + .2%), 0 calc(var(--a) + .2%)); }
 .half--low { clip-path: polygon(0 var(--a), 100% var(--b), 100% 100%, 0 100%); }
