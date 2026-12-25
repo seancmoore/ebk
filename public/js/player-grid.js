@@ -217,7 +217,7 @@
             if (s && s !== "dead" || i === S.active) { c.lineWidth = lw * 1.7; c.strokeStyle = OK; c.strokeRect(r[0] + m, r[1] + m, r[2] - 2 * m, r[3] - 2 * m); }
             c.lineCap = "round";
             if (s === "dead") [[lw * 3.4, under], [lw * 1.9, G.ice ? "#a3262b" : "#ff7d74"]].forEach(([w, col]) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(cx - a * 0.2, cy - a * 0.2); c.lineTo(cx + a * 0.2, cy + a * 0.2); c.moveTo(cx + a * 0.2, cy - a * 0.2); c.lineTo(cx - a * 0.2, cy + a * 0.2); c.stroke(); });
-            else if (!s && !S.over && i !== S.active) { c.strokeStyle = line; c.lineWidth = lw * 1.1; c.beginPath(); c.moveTo(cx - a * 0.09, cy); c.lineTo(cx + a * 0.09, cy); c.moveTo(cx, cy - a * 0.09); c.lineTo(cx, cy + a * 0.09); c.stroke(); }
+            else if (!s && !S.over && !S.wait && i !== S.active) { c.strokeStyle = line; c.lineWidth = lw * 1.1; c.beginPath(); c.moveTo(cx - a * 0.09, cy); c.lineTo(cx + a * 0.09, cy); c.moveTo(cx, cy - a * 0.09); c.lineTo(cx, cy + a * 0.09); c.stroke(); }
           }
           // a finished row or column is struck through with one long line of paint
           if (row) row.forEach(([a, b]) => { c.lineCap = "round"; [[lw * 3.6, under], [lw * 2.2, OK]].forEach(([w, col]) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x(a[0]), z(a[1])); c.lineTo(x(b[0]), z(b[1])); c.stroke(); }); });
@@ -228,7 +228,7 @@
       if (!svg) { svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.id = "grid2d"; svg.setAttribute("aria-hidden", "true"); $("#game").prepend(svg); }
       own((pick, project) => {
         const pt = (x, z) => { const p = project([x, 0, z]); return p.x.toFixed(1) + " " + p.y.toFixed(1); }; let h = "";
-        for (let i = 0; i < 9; i++) { const r = (i / 3) | 0, k = i % 3, s = S.cells[i], fin = s && s !== "dead"; h += `<path d="M${pt(X[k], Z[r])}L${pt(X[k + 1], Z[r])}L${pt(X[k + 1], Z[r + 1])}L${pt(X[k], Z[r + 1])}Z" fill="${fin ? "rgba(9,52,33,.94)" : s === "dead" ? "rgba(8,9,8,.8)" : i === S.active ? "rgba(30,104,68,.86)" : G.ice ? "rgba(255,255,255,.7)" : "rgba(8,12,10,.62)"}" stroke="${fin || i === S.active ? OK : line}" stroke-width="${fin || i === S.active ? 5 : 3.5}"/>`; const c = project([(X[k] + X[k + 1]) / 2, 0, (Z[r] + Z[r + 1]) / 2]), a = s === "dead" ? 26 : 11; if (s === "dead") h += `<path d="M${c.x - a} ${c.y - a}l${2 * a} ${2 * a}M${c.x + a} ${c.y - a}l${-2 * a} ${2 * a}" stroke="#ff7d74" stroke-width="9"/>`; else if (!s && !S.over && i !== S.active) h += `<path d="M${c.x - a} ${c.y}h${2 * a}M${c.x} ${c.y - a}v${2 * a}" stroke="${line}" stroke-width="4"/>`; }
+        for (let i = 0; i < 9; i++) { const r = (i / 3) | 0, k = i % 3, s = S.cells[i], fin = s && s !== "dead"; h += `<path d="M${pt(X[k], Z[r])}L${pt(X[k + 1], Z[r])}L${pt(X[k + 1], Z[r + 1])}L${pt(X[k], Z[r + 1])}Z" fill="${fin ? "rgba(9,52,33,.94)" : s === "dead" ? "rgba(8,9,8,.8)" : i === S.active ? "rgba(30,104,68,.86)" : G.ice ? "rgba(255,255,255,.7)" : "rgba(8,12,10,.62)"}" stroke="${fin || i === S.active ? OK : line}" stroke-width="${fin || i === S.active ? 5 : 3.5}"/>`; const c = project([(X[k] + X[k + 1]) / 2, 0, (Z[r] + Z[r + 1]) / 2]), a = s === "dead" ? 26 : 11; if (s === "dead") h += `<path d="M${c.x - a} ${c.y - a}l${2 * a} ${2 * a}M${c.x + a} ${c.y - a}l${-2 * a} ${2 * a}" stroke="#ff7d74" stroke-width="9"/>`; else if (!s && !S.over && !S.wait && i !== S.active) h += `<path d="M${c.x - a} ${c.y}h${2 * a}M${c.x} ${c.y - a}v${2 * a}" stroke="${line}" stroke-width="4"/>`; }
         D.forEach(([a, b]) => { h += `<path d="M${pt(...a)}L${pt(...b)}" stroke="${left <= 5 ? "#ffb648" : line}" stroke-width="7"/>`; }); svg.innerHTML = h;
       });
     }
@@ -250,6 +250,7 @@
       ready: () => Promise.race([lit, new Promise((r) => setTimeout(r, 1600))]),
       start(prev) { best0 = typeof prev === "number" ? prev : S.best; },
       show() { place(); },
+      uncover() { [...document.querySelectorAll("#grid .gh")].forEach((e, i) => { if (K.moves() && e.animate && !document.hidden) e.animate([{ transform: "perspective(500px) rotateX(-88deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 240, delay: i * 35, fill: "backwards", easing: "cubic-bezier(.2,.9,.3,1)" }); }); },
       clock(k) {
         const n = Math.max(0, Math.ceil(SHOT_MS / 1000 * (1 - k))); if (n === left && k) return; left = n; clockEl.firstElementChild.textContent = n; stage.classList.toggle("is-low", n <= 5 && !S.over);
         if (n && n <= 3 && k) sfx("click"); if (S.entries > 1) G.floor.light(n <= 5 ? 0.72 + n * 0.05 : 1); paint();
@@ -297,15 +298,15 @@
 
   // ---- shot clock ----
   let rtTO = null, rtTick = null;
-  function rtStart() {
+  function rtStart(used = 0) {          // used: what a refresh already took off this guess
     clearTimeout(rtTO); clearInterval(rtTick);
-    const t0 = performance.now();
-    view.clock(0);
+    const t0 = S.t0 = performance.now() - used;
+    view.clock(used / SHOT_MS);
     rtTick = setInterval(() => { if (!S.over) view.clock(Math.min(1, (performance.now() - t0) / SHOT_MS)); }, 100);
-    rtTO = setTimeout(shotClockOut, SHOT_MS);
+    rtTO = setTimeout(shotClockOut, SHOT_MS - used);
   }
   function rtStop() {
-    clearTimeout(rtTO); clearInterval(rtTick);
+    S.t0 = null; clearTimeout(rtTO); clearInterval(rtTick);
   }
 
   function shotClockOut() {
@@ -327,8 +328,8 @@
     setEntries(S.entries - 1);
     const resolved = S.cells.filter((c) => c !== null).length;
     if (S.entries <= 0 || resolved >= 9) { finish(); return; }
-    saveProgress();
     rtStart();
+    saveProgress();
   }
 
   const normPos = (p) => (p === "FB" || p === "HB" ? "RB" : p);
@@ -385,9 +386,13 @@
   }
   // save an in-progress snapshot so a refresh resumes (can't restart the day)
   function saveProgress() {
-    if (S.over) return;
-    saveLocalPlay({ cells: serializeCells(), board: boardKeys(), score: S.score, entries: S.entries, prev: view.best0(), done: false, ts: Date.now() });
+    if (S.over || S.wait) return;
+    saveLocalPlay({ cells: serializeCells(), board: boardKeys(), score: S.score, entries: S.entries, prev: view.best0(), used: S.t0 ? Math.min(SHOT_MS, Math.round(performance.now() - S.t0)) : 0, done: false, ts: Date.now() });
   }
+  // leaving stops the clock where it stands, and Carry on starts it there again
+  const leaving = () => { if (S.t0 && !S.over && !S.wait) saveProgress(); };
+  addEventListener("pagehide", leaving);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) leaving(); });
   // The board is regenerated from the dataset, so a data refresh during the
   // day would drop a resumed game onto a different board. Replay the saved one.
   const boardKeys = () => S.rows.concat(S.cols).map((c) => c.type + ":" + c.key);
@@ -431,7 +436,6 @@
   }
 
   function startDaily() {
-    try { window.EBKA && EBKA.send("start"); } catch (e) {}
     S.date = etDate();
     const saved = loadLocalPlay();
     view.start(saved && !saved.done ? saved.prev : null);          // the best from before today, also after a refresh
@@ -440,12 +444,29 @@
     if (saved && saved.cells) { restoreBoard(saved.board); resumeProgress(saved); }   // mid-game refresh
     else {
       setEntries(ENTRIES);
-      $("#status-line").textContent =
-        "Everybody gets this board today. Nine guesses, twenty seconds each, one try.";
     }
+    if (!S.over) hold(saved && saved.cells ? Math.min(SHOT_MS, saved.used || 0) : null);
     render();
-    if (!S.over) rtStart();
     whenUser(checkRemotePlay);
+  }
+
+  // The squares are marked out, but what they ask for stays covered until the player starts: nobody can study the
+  // daily board for free, and a refresh covers it again.
+  let starter = null;
+  const reveal = () => { S.wait = false; $("#stage").classList.remove("is-start"); if (starter) { starter.stop(); starter = null; } };
+  function hold(used) {
+    const again = used != null, secs = Math.max(1, Math.ceil((SHOT_MS - (used || 0)) / 1000)), line = $("#status-line");
+    S.wait = true; $("#stage").classList.add("is-start"); view.clock((used || 0) / SHOT_MS);
+    line.textContent = "";
+    starter = EBKG.start($(".pg-info"), again
+      ? { rule: `Your board is as you left it: ${S.entries} ${S.entries === 1 ? "guess" : "guesses"} left, and ${secs} ${secs === 1 ? "second" : "seconds"} on this one.`, go: "Carry on", stub: "Go on" }
+      : { rule: "Nine squares, nine guesses, twenty seconds each. Today’s names come up when you start, and there is one try.", go: "Uncover the board", stub: "Today" }, () => {
+      if (etDate() !== S.date) { location.reload(); return; }          // it lay here past midnight
+      reveal(); try { window.EBKA && EBKA.send("start"); } catch (e) {}
+      line.textContent = again ? "Where you left off. Everybody gets this board today, and one try at it." : "Everybody gets this board today. Nine guesses, twenty seconds each, one try.";
+      render(); view.uncover(); rtStart(used || 0); saveProgress();
+      EBKG.focus($(".pg-info h1"));
+    });
   }
 
   function whenUser(cb) {
@@ -672,13 +693,12 @@
     S.score = saved.score || 0;
     $("#score").textContent = S.score;
     setEntries(saved.entries != null ? saved.entries : ENTRIES);
-    $("#status-line").textContent =
-      "Where you left off. Everybody gets this board today, and one try at it.";
     if (S.entries <= 0) { S.over = true; finish(); }
   }
 
   // restore a finished daily (this device or another, via Firestore)
   function showCompleted(saved) {
+    if (S.wait) reveal();
     buildBoard();
     restoreBoard(saved.board);
     S.over = true;
@@ -704,6 +724,7 @@
   // a club shows its badge (hotlinked, so a broken one is dropped and the name is enough);
   // a mark shows the number large and its span small
   function critLabel(c) {
+    if (S.wait) return `<span class="gh-cov" aria-hidden="true">?</span>`;
     if (c.type === "team")
       return `<img class="gh-logo" src="${LEAGUE.logo(c.key)}" alt="" onerror="this.remove()" /><span class="gh-name">${c.label}</span>`;
     const m = /^(.*?) \((.*)\)$/.exec(c.label);
@@ -742,7 +763,7 @@
     } else if (state === "dead") {
       d.classList.add("dead");
       d.innerHTML = `<span class="g2-sr">Missed</span>`;
-    } else {
+    } else if (!S.wait) {
       d.addEventListener("click", () => { if (!S.over) openModal(idx); });
       // keyboard + screen readers: an open square is a button
       d.tabIndex = 0; d.setAttribute("role", "button");

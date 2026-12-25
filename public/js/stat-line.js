@@ -253,11 +253,11 @@
       over(m) {
         app.classList.add("dp-over"); $("#game").hidden = true; $("#over").hidden = false; G.board("");
         const r = K.result($("#over"), {
-          game: "stat-line", sport: SPORT, score: S.score, max: null, best: S.best, isBest: S.score > best, prev: best || undefined, unit: "in a row", onReplay: () => { document.querySelector(".sl-next").id = "next-row"; newRun(); },
+          game: "stat-line", sport: SPORT, score: S.score, max: null, best: S.best, isBest: S.score > best, prev: best || undefined, unit: "in a row", answer: (S.said ? "It was " : "Time ran out. It was ") + m.name.replace(/\.$/, "") + ".", onReplay: () => { document.querySelector(".sl-next").id = "next-row"; newRun(); },
           shareText: `EBK Guess the Stat Line, ${NAME}: ${S.score} in a row.\nhttps://eliteballknowledge.web.app/${SPORT}/stat-line`,
         });
         const d = document.createElement("div"); d.className = "hl-last";
-        d.innerHTML = `<p>The line that ended it was</p><p class="sl-was"><b>${K.esc(m.name)}</b> ${CFG.seasonFmt(m.season)} ${K.esc(LEAGUE.name(m.team))}</p>`;
+        d.innerHTML = `<p class="sl-was">${CFG.seasonFmt(m.season)} ${K.esc(LEAGUE.name(m.team))}.${S.said ? " You said " + K.esc(S.said.replace(/\.$/, "")) + "." : ""}</p>`;
         r.el.querySelector(".rz-say").appendChild(d);
         document.querySelector(".sl-next").id = ""; r.el.querySelector(".rz-next").id = "next-row";
         const a = document.createElement("a"); a.className = "link-quiet"; a.href = "/" + SPORT; a.textContent = "All " + NAME + " games"; r.el.querySelector(".rz-more").insertBefore(a, r.el.querySelector(".rz-save"));
@@ -295,8 +295,13 @@
       await view.ready();
       $("#loading").hidden = true;
       $("#game").hidden = false;
-      try { window.EBKA && EBKA.send("start"); } catch (e) {}
-      newRun();
+      // the sheet is there, its numbers are not: nothing counts before the player starts
+      app0.classList.add("is-start"); view.paint();
+      EBKG.start($(".sl-sheet"), { rule: "One real season, and the ball sits on the name. Say whose it is inside seven seconds; one miss ends the run.", go: "Show the numbers", stub: "7 sec" }, () => {
+        app0.classList.remove("is-start");
+        try { window.EBKA && EBKA.send("start"); } catch (e) {}
+        newRun(); EBKG.focus($(".sl-sheet h1"));
+      });
     } catch (e) {
       const band = $("#loading");
       band.hidden = false;
@@ -332,13 +337,13 @@
 
   let bornAt = 0;
   function nextRound() {
-    bornAt = S.score ? performance.now() : 0;          // the first line of a run did not come up under a tap
+    bornAt = performance.now();          // it came up under a tap: Start, Next or Play again
     clearTimeout(endTO);
     S.mystery = rand(S.notable);
     S.answerId = S.mystery.id;
     S.exactShown = false;
     S.range = seasonRange(S.mystery.season);
-    S.locked = false;
+    S.locked = false; S.said = "";
     S.options = pickOptions(S.mystery);
     preloadImg(photo(S.mystery.headshot));           // reveal photo, ahead of time
     render();
@@ -387,7 +392,7 @@
     if (S.locked) return;
     S.locked = true;
     rtStop();
-    const correct = id === S.answerId;
+    const correct = id === S.answerId; S.said = (S.byId.get(id) || {}).name || "";
     const m = S.mystery;
     [...$("#options").children].forEach((b, i) => {
       b.disabled = true;
@@ -439,7 +444,7 @@
   const app0 = $("#app");
   $("#game").addEventListener("click", (e) => { if (!e.target.closest("a")) goOn(); });
   document.addEventListener("keydown", (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || $("#game").hidden || document.documentElement.classList.contains("menu-open") || (e.target.closest && e.target.closest("input, textarea, select, .ebk-modal-back"))) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || $("#game").hidden || app0.classList.contains("is-start") || document.documentElement.classList.contains("menu-open") || (e.target.closest && e.target.closest("input, textarea, select, .ebk-modal-back"))) return;
     const k = "1234".indexOf(e.key);
     if (!S.locked && k >= 0 && e.key.length === 1) { e.preventDefault(); $("#options").children[k].click(); }
     else if (!S.locked && /^e$/i.test(e.key)) $("#reveal-exact").click();

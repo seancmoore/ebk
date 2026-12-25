@@ -202,6 +202,7 @@ async function seed(page, entries) {
     await seed(page, [-1, -2, -3].map((d) => seedPlay("nba", etDate(d), 5)));
     await page.goto(BASE + "/nfl/player-grid/", { waitUntil: "domcontentloaded" });
     await page.waitForSelector("#grid .gcell", { timeout: 30000 });
+    await page.click("#start-btn");                        // the board is covered until the player starts
 
     // burn all nine entries with real names; right or wrong both consume one
     const NAMES = ["Tom Brady", "Case Keenum", "Aaron Rodgers", "Ryan Fitzpatrick",

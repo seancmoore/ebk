@@ -119,7 +119,7 @@
         if (val && v.options[k].value && q.type !== "team") val.textContent = v.options[k].value;
         if (m && (ok || mine)) m.innerHTML = (ok ? TICK : CROSS) + "<span>" + (ok ? (mine ? "Right" : "Answer") : "Your pick") + "</span>";
       });
-      var fact = o.call ? b.name + ", " + b.value + " " + stat + "." : q.type === "hl" ? win.name + ", " + win.value + " to " + v.options[1 - q.ans].value + "." : q.type === "leader" ? win.name + ", " + win.value + " " + stat + "." : win.label + ".";
+      var fact = o.call ? b.name + ", " + b.value + " " + stat + "." : q.type === "hl" ? win.name + ", " + win.value + " to " + v.options[1 - q.ans].value + "." : q.type === "leader" ? win.name + ", " + win.value + " " + stat + "." : win.label + (/\.$/.test(win.label) ? "" : ".");
       told.innerHTML = '<b class="' + (right ? "ok" : "no") + '">' + (right ? TICK + "Right." : CROSS + (late ? "Out of time." : "No.")) + "</b> " + esc(fact);
       hint.hidden = true; next.hidden = false; next.focus({ preventScroll: true });
       o.done(late ? null : pick, ms);

@@ -15,6 +15,7 @@
        onReplay: fn,          leave it out for a once-a-day game
        prev: 6,               optional: the old best; it is on the floor until the new one lands
        line: "Ball Knower",   optional: replaces the headline (a tier name, for instance)
+       answer: "It was …",   optional: what the player missed. It leads the page; the picture never prints it
        note: "…",             optional: replaces the sentence under it
        unit: "in a row",      optional: painted beside a score that has no max
        kind: "great",         optional: forces zero | miss | fair | great | perfect (a game where low is good)
@@ -58,11 +59,11 @@
     var max = o.max, best = Math.max(o.best || 0, 0), off = best - o.score, h, n;
     var left = max ? max - o.score : 0;
     if (o.isBest && o.score > 0 && kind !== "perfect") h = "Your best yet.";
-    else h = { zero: "A blank today. It happens.", miss: "A tough one.", fair: "A fair day’s work.", great: left === 1 ? "One away from perfect." : "That’s a strong score.", perfect: "Perfect. You missed nothing." }[kind];
-    if (o.isBest && o.score > 0) n = o.prev > 0 ? "Your old best was " + num(o.prev) + "." : kind === "perfect" ? "Nobody can beat that, only match it." : "That’s the number to beat.";
+    else h = { zero: max ? "Nothing on the board." : "Out on the first one.", miss: "A tough one.", fair: "A fair day’s work.", great: left === 1 ? "One away from perfect." : "That’s a strong score.", perfect: "Perfect. You missed nothing." }[kind];
+    if (o.isBest && o.score > 0) n = (o.answer ? "Your best yet. " : "") + (o.prev > 0 ? "Your old best was " + num(o.prev) + "." : kind === "perfect" ? "Nobody can beat that, only match it." : "That’s the number to beat.");
     else if (best > 0) n = "Your best is " + num(best) + (max ? " of " + num(max) : "") + (off > 0 && kind !== "zero" ? ", " + num(off) + " more than this one." : off === 0 ? ". You matched it." : ".");
-    else n = kind === "zero" ? "The next one starts from the same place." : "";
-    return { head: o.line || h, note: o.note || n.replace(/(\d) of (\d)/g, "$1\u00a0of\u00a0$2") };
+    else n = "";
+    return { say: o.answer || o.line || h, head: o.line || h, note: o.note || n.replace(/(\d) of (\d)/g, "$1\u00a0of\u00a0$2") };
   }
 
   /* ---------- exactly one next game ---------- */
@@ -168,7 +169,7 @@
       '<canvas class="rz-old"></canvas><i class="rz-night"></i><i class="rz-bank"></i><i class="rz-bank"></i><i class="rz-bank"></i><i class="rz-shadow"></i><canvas class="rz-num"></canvas>' + (soft ? '<span class="rz-ball"><img alt="" src="' + IMG + "ball-" + sport + '.webp"></span>' : "") + '</div>' +
       (up ? '<span class="rz-flash"></span>' : "") +
       (best ? '<span class="rz-banner"><span class="rz-cloth"><b>New best</b><strong style="--rz-n:' + Math.min(1, 2.3 / num(o.score).length).toFixed(2) + '">' + esc(num(o.score)) + "</strong></span></span>" : "") + "</div>" +
-      '<div class="rz-band"><div class="rz-say"><h2 id="rzHead" tabindex="-1"><span class="rz-sr">' + esc(full) + ". You scored " + esc(num(o.score)) + (o.max ? " of " + esc(num(o.max)) : o.unit ? " " + esc(o.unit) : "") + ". " + (best ? "New best. " : "") + '</span><span class="rz-line">' + esc(T.head).replace(/([.]) (?=[A-Z])/g, "$1</span> <span class=\"rz-line\">") + "</span></h2>" +
+      '<div class="rz-band"><div class="rz-say"><h2 id="rzHead" tabindex="-1"><span class="rz-sr">' + esc(full) + ". You scored " + esc(num(o.score)) + (o.max ? " of " + esc(num(o.max)) : o.unit ? " " + esc(o.unit) : "") + ". " + (best ? "New best. " : "") + '</span><span class="rz-line">' + esc(T.say).replace(/([.]) (?=[A-Z])/g, "$1</span> <span class=\"rz-line\">") + "</span></h2>" +
       '<p class="rz-note"><span>' + esc(full) + ".</span> " + esc(T.note) + "</p></div>" +
       (o.onReplay ? '<div class="rz-act"><div class="rz-next"><button type="button" class="btn-main rz-replay" data-stub="Go">Play again</button></div>'
         : '<div class="rz-act"><div class="rz-next"><a class="btn-main" data-stub="Next" href="' + esc(nx.href) + '">Play ' + esc(nx.title) + '</a><p class="rz-why">' + esc(nx.why || "") + "</p></div>") +

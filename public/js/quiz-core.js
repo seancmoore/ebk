@@ -292,6 +292,11 @@
   var POS_WORD = { nba: { G: "Guard", F: "Forward", C: "Center" }, nhl: { C: "Center", L: "Left wing", R: "Right wing", D: "Defense", G: "Goalie" },
     mlb: { P: "Pitcher", C: "Catcher", "1B": "First base", "2B": "Second base", "3B": "Third base", SS: "Shortstop", OF: "Outfield", DH: "Designated hitter" },
     soccer: { GK: "Goalkeeper", DEF: "Defender", MID: "Midfielder", FWD: "Forward" } };
+  // a number the way fans say it: "41 HR", "4,107 pass yards", "12 INTs", "1 goal"
+  function unitOf(sport, stat, v) {
+    var l = needMystery().raw.labels[sport][stat], u = { INT: "INTs", "Total points": "points" }[l] || l.replace(/\byds$/, "yards").replace(/\bTD$/, "TDs").replace(/\b[A-Z](?=[a-z])/g, function (c) { return c.toLowerCase(); });
+    return v === 1 ? u.replace(/s$/, "") : u;
+  }
   function clueText(p, key) {
     if (key === "pos" && POS_WORD[p.sport]) return POS_WORD[p.sport][p.pos] || p.pos;
     var raw = needMystery().raw, v = p[key];
@@ -299,7 +304,7 @@
     if (key === "college") return v ? v.split("; ")[0] : "None listed";
     if (key === "draft") return v ? String(v) : "Undrafted";
     if (key === "first" || key === "last" || key === "peak") return v ? seasonLabel(p.sport, v) : "None";
-    if (key === "val") return fmt(p.stat, v, raw.decimals) + " " + raw.labels[p.sport][p.stat].toLowerCase();
+    if (key === "val") return fmt(p.stat, v, raw.decimals) + " " + unitOf(p.sport, p.stat, v);
     return String(v || "None");
   }
   /* One clue per field: match "hit", "near" or "miss"; dir "up" / "down" says where the answer lies (later year,
@@ -350,7 +355,7 @@
           if (up) { o.lo = Math.max(o.lo, a + (n ? 1 : CLOSE_YEARS + 1)); if (n) o.hi = Math.min(o.hi, a + CLOSE_YEARS); }
           else { o.hi = Math.min(o.hi, a - (n ? 1 : CLOSE_YEARS + 1)); if (n) o.lo = Math.max(o.lo, a - CLOSE_YEARS); }
         } else if (val) {
-          if (!c.dir) { var l = raw.labels[sp][g.stat].toLowerCase(); if (other.indexOf(l) < 0) other.push(l); continue; }
+          if (!c.dir) { var l = unitOf(sp, g.stat); if (other.indexOf(l) < 0) other.push(l); continue; }
           if (!ax) { ax = span(sp, key, g.stat); o.min = o.lo = ax[0]; o.max = o.hi = ax[1]; unit = g.stat; }
           o.state = "range";
           var m = Math.pow(10, (raw.decimals || {})[g.stat] || 0), rim = up ? a / (1 - CLOSE_SHARE) : a / (1 + CLOSE_SHARE);
@@ -370,8 +375,9 @@
       }
       if (none) { o.state = "hit"; o.text = clueText({ sport: sp }, key); o.lo = o.hi = null; return o; }
       if (o.state === "range") {
-        var t = function (v) { return year ? (key === "draft" ? String(v) : seasonLabel(sp, v)) : fmt(unit, v, raw.decimals); }, tail = val ? " " + raw.labels[sp][unit].toLowerCase() : "";
-        o.text = (o.lo === o.hi ? t(o.lo) : o.lo > o.min && o.hi < o.max ? t(o.lo) + " to " + t(o.hi) : o.lo > o.min ? t(o.lo) + (val ? " or more" : " or later") : t(o.hi) + (val ? " or less" : " or earlier")) + tail;
+        var t = function (v) { return year ? (key === "draft" ? String(v) : seasonLabel(sp, v)) : fmt(unit, v, raw.decimals); };
+        var u = val ? " " + unitOf(sp, unit, o.lo === o.hi ? o.lo : 2) : "";
+        o.text = o.lo === o.hi ? t(o.lo) + u : o.lo > o.min && o.hi < o.max ? t(o.lo) + " to " + t(o.hi) + u : o.lo > o.min ? t(o.lo) + u + (val ? " or more" : " or later") : t(o.hi) + u + (val ? " or fewer" : " or earlier");
         if (o.lo === o.hi) o.state = "hit";
       } else if (o.state === "open") {
         if (some) { o.state = "not"; o.text = "Was drafted"; }

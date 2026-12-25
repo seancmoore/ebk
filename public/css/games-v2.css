@@ -46,14 +46,14 @@ html.motion-on .cut { transition: transform .42s cubic-bezier(.6, 0, .9, .5), op
 .g2-hl .g2-credit { grid-column: 1 / -1; margin-top: -8px; }
 .hl-spots { position: absolute; z-index: 1; left: 0; right: 0; top: calc(var(--hd) + 6px); bottom: 268px; }
 .spot { position: absolute; left: var(--x); top: var(--y); translate: -50% -50%; display: grid; justify-items: center; gap: 2px; width: min(17vw, 250px); padding: 4px 6px 6px; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.spot-o { width: 62px; height: 62px; } .spot-l, .spot-b { font: 400 clamp(17px, 1.6vw, 24px)/1.12 var(--font-display); color: var(--cream); text-align: center; text-shadow: 2px 0 0 #0c1613, -2px 0 0 #0c1613, 0 2px 0 #0c1613, 0 -2px 0 #0c1613, 1.5px 1.5px 0 #0c1613, -1.5px 1.5px 0 #0c1613, 1.5px -1.5px 0 #0c1613, -1.5px -1.5px 0 #0c1613, 0 3px 10px rgba(8, 10, 9, .55); } .spot .spot-b { position: absolute; top: 4px; left: calc(50% + 40px); line-height: 62px; }
+.spot-o { width: 48px; height: 48px; } .spot-l, .spot-b { font: 400 clamp(17px, 1.6vw, 24px)/1.12 var(--font-display); color: var(--cream); text-align: center; text-shadow: 2px 0 0 #0c1613, -2px 0 0 #0c1613, 0 2px 0 #0c1613, 0 -2px 0 #0c1613, 1.5px 1.5px 0 #0c1613, -1.5px 1.5px 0 #0c1613, 1.5px -1.5px 0 #0c1613, -1.5px -1.5px 0 #0c1613, 0 3px 10px rgba(8, 10, 9, .55); } .spot .spot-b { position: absolute; top: 4px; left: calc(50% + 32px); line-height: 48px; }
 .g2-flat .spot-o::after { content: ""; position: absolute; inset: 4px; border: 5px solid var(--cream); border-radius: 50%; box-shadow: 0 0 0 3px #0c1613, inset 0 0 0 3px #0c1613; }
 .spot:focus-visible { outline: 3px solid #fff; outline-offset: 0; box-shadow: 0 0 0 6px #0c1613; } .spot-o { position: relative; } .spot:hover .spot-o::before { content: ""; position: absolute; inset: -7px; border: 4px solid var(--green); border-radius: 50%; }
 
 /* without WebGL the stat picker still stands on the ground: the still, close up, below the goal line */
 .g2-flat #app[data-screen="screen-start"] .g2-ground, .g2-flat[data-screen="screen-start"] .g2-ground { background-size: auto 250%; background-position: 24% 78%; }
 .g2-flat[data-sport="nhl"] #verdict.good { color: #0a5530; text-shadow: 0 0 6px #eef6f9, 0 0 2px #eef6f9; } .g2-flat[data-sport="nhl"] #verdict.bad { color: #8f1d14; text-shadow: 0 0 6px #eef6f9, 0 0 2px #eef6f9; }
-.dp[data-sport="nhl"] :is(.spot-l, .spot-b) { color: #0c2238; text-shadow: 0 0 5px #eef6f9, 0 0 2px #eef6f9; } .dp[data-sport="nfl"] .spot-l { max-width: 8.6em; }
+.dp[data-sport="nhl"] :is(.spot-l, .spot-b) { color: #0c2238; text-shadow: 0 0 5px #eef6f9, 0 0 2px #eef6f9; } .spot-l { max-width: 9.4em; } .spot.is-top { width: min(23vw, 330px); } .is-top .spot-o { width: 104px; height: 104px; } .is-top .spot-l { font-size: clamp(24px, 2.45vw, 38px); line-height: 1.04; letter-spacing: -.012em; } .spot.is-top .spot-b { left: 50%; top: 4px; width: 104px; margin-left: -52px; line-height: 104px; text-align: center; font-size: 30px; }
 .g2-flat[data-sport="nhl"] .on-g, .g2-flat[data-sport="nhl"] [data-f]:not([data-f="num"]) { color: #0c2238; text-shadow: 0 0 6px #eef6f9, 0 0 2px #eef6f9; }
 
 /* the round */
@@ -64,7 +64,7 @@ html.motion-on .cut { transition: transform .42s cubic-bezier(.6, 0, .9, .5), op
 .hl-stat { font: 400 clamp(19px, 1.9vw, 29px)/1.14 var(--font-display); height: 2.28em; } .hl-q, .g2 .verdict { font: 400 clamp(17px, 1.45vw, 22px)/30px var(--font-display); } .g2 .verdict:empty { display: none; }
 .hl-answers { position: absolute; z-index: 3; left: 50%; bottom: 2vh; translate: -50% 0; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; width: min(560px, 40vw); } html[data-look] .hl-answers .answer { min-width: 0; width: 100%; }
 @media (min-width: 761px) { html[data-look="a"] .hl-answers { perspective: 620px; perspective-origin: 50% -190px; } html[data-look="a"] .hl-answers .answer { min-height: 120px; padding-bottom: 22px; transform: rotateX(38deg); transform-origin: 50% 100%; font-size: clamp(24px, 2.5vw, 36px); } html[data-look="a"] .hl-answers .answer--lo { padding-top: 24px; } }
-.hl-hud { position: absolute; margin: 0; left: var(--gut); bottom: 4vh; font: 400 clamp(20px, 1.9vw, 28px)/36px var(--font-display); white-space: nowrap; } .hl-hud b { font-weight: 400; } .hl-hud.hl-best { left: auto; right: var(--gut); } .hl-hud i { display: inline-block; width: 10vw; height: 26px; margin-left: 14px; vertical-align: middle; }
+.hl-hud { position: absolute; margin: 0; left: var(--gut); bottom: 4vh; font: 400 clamp(22px, 2vw, 30px)/54px var(--font-display); white-space: nowrap; } .hl-hud b { font: 400 clamp(54px, 5.2vw, 76px)/54px var(--font-num, var(--font-display)); vertical-align: baseline; margin-left: 6px; } .hl-hud.hl-best { left: auto; right: var(--gut); } .hl-hud i { display: inline-block; width: 10vw; height: 26px; margin-left: 14px; vertical-align: middle; }
 .hl-lane, .hl-hud, .hl-side { pointer-events: none; }
 
 /* the answers after the call, whatever the look */
@@ -86,14 +86,14 @@ html[data-look="b"] .hl-answers .answer[aria-disabled="true"]:not(.is-right, .is
 }
 @media (max-aspect-ratio: 17/20) {
   .hl-spots { bottom: 224px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 0 8px; padding: 0 10px; } .spot { position: relative; left: auto; top: auto; translate: none; width: 100%; min-height: 48px; grid-template-columns: 44px minmax(0, 1fr); align-items: center; justify-items: start; gap: 8px; padding: 2px; }
-  .spot-o { width: 44px; height: 44px; } .spot .spot-l { font-size: 16px; text-align: left; } .spot .spot-b { left: 0; top: 0; bottom: 0; width: 48px; display: grid; place-items: center; font-size: 16px; }
+  .spot-o { width: 38px; height: 38px; margin: 3px; } .spot .spot-l { font-size: 16px; text-align: left; } .spot.is-top { width: 100%; min-height: 84px; grid-template-columns: 64px minmax(0, 1fr); gap: 7px; } .is-top .spot-o { width: 62px; height: 62px; margin: 1px; } .spot.is-top .spot-l { font-size: clamp(16px, 4.6vw, 18px); } .spot.is-top .spot-b { left: 2px; top: 0; width: 64px; margin: 0; font-size: 20px; } .spot .spot-b { left: 0; top: 0; bottom: 0; width: 48px; display: grid; place-items: center; font-size: 16px; }
   .hl-any { display: none !important; }
   .hl-side { width: 45.5vw; } .hl-side .cut { top: 26%; height: 22%; } .cut-foot { min-height: 58px; grid-template-columns: minmax(0, 1fr); padding: 5px 8px 6px; border-top-width: 4px; } .cut-foot img { display: none; } .cut-foot h2, .cut-foot h2.is-long { font-size: 16px; line-height: 1.08; } .cut-foot p { font-size: 15px; line-height: 1.2; white-space: nowrap; margin-top: 1px; }
   .cut > img { filter: drop-shadow(2px 0 0 #f7f1e3) drop-shadow(-2px 0 0 #f7f1e3) drop-shadow(0 -2px 0 #f7f1e3); }
   .hl-side .panel-stat { top: 49.5%; height: 10%; left: 0 !important; right: 0 !important; } .hl-side :is(.stat-value, .hl-mark) { font-size: 10.4vh; line-height: 10vh; }
   .hl-lane { top: 60.4%; width: 92vw; } .hl-stat { height: auto; font-size: 21px; line-height: 26px; } .hl-q { display: none; } .g2 .verdict { line-height: 30px; font-size: 22px; }
   .hl-answers { width: calc(100% - 32px); gap: 12px; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 34px); }
-  .hl-hud { bottom: max(10px, env(safe-area-inset-bottom)); font-size: 19px; line-height: 28px; } .hl-hud i { width: 24vw; height: 20px; }
+  .hl-hud { bottom: max(8px, env(safe-area-inset-bottom)); font-size: 18px; line-height: 30px; } .hl-hud b { font-size: 34px; line-height: 30px; margin-left: 3px; } .hl-hud i { width: 24vw; height: 20px; }
 }
 @media (max-aspect-ratio: 17/20) and (max-height: 720px) { html[data-look] .hl-answers .answer { min-height: 88px; } .hl-answers { bottom: 40px; } .cut-foot h2.is-long { font-size: 15px; } .hl-hud { font-size: 17px; bottom: 6px; } }
 
@@ -217,3 +217,28 @@ html[data-look="c"] .cp-next .btn-second { min-width: 0; width: 218px; }
 /* look C: a name never runs under its tick box */
 html[data-look="c"] :is(.sl-table, .cp-side) .dp-picks .pick:not(.is-right, .is-wrong) { padding-right: 58px !important; }
 @media (max-aspect-ratio: 17/20) { html[data-look="c"] :is(.sl-table, .cp-side) .dp-picks .pick:not(.is-right, .is-wrong) { padding-right: 44px !important; } }
+
+/* ---------- before the clock: the place is there, what it asks is still covered, one sentence and one button ---------- */
+.g2-start p { margin: 0; text-wrap: pretty; } .g2 .g2-start .btn-main { flex: none; } .g2 h1:focus { outline: 0; }
+.is-start :is(.sl-pos, .sl-team, .sl-when, .statline, .sl-hint, .cp-hint, .cp-n, .cp-pos, .cp-span, .cp-len, .cp-draft, .pg-tally, .pg-rule) { display: none !important; } .is-start .sl-table .dp-picks { display: none; }
+.sl-sheet .g2-start { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 16px 40px; margin-top: 14px; padding: 16px 0 8px; border-top: 1px solid var(--rule); } .sl-sheet .g2-start p { max-width: 34ch; font-size: clamp(19px, 1.6vw, 24px); line-height: 1.3; color: #0c1613; }
+.cp-side .g2-start { display: grid; gap: 20px; } .cp-side .g2-start p { font-size: 20px; line-height: 1.36; color: var(--cream); } .cp-side .g2-start .btn-main { width: 100%; min-width: 0; } .is-start .cp-side .dp-picks { display: none; } .is-start .cp-foot { min-height: 0; }
+.is-start .pg-info { display: flex; flex-direction: column; } .pg-info .g2-start { display: contents; } .is-start .pg-rack { order: 2; } .pg-info .g2-start p { order: 1; min-height: 66px; margin-top: 10px; max-width: 262px; font-size: 18px; line-height: 1.36; color: var(--cream); } .pg-info .g2-start .btn-main { order: 3; margin-top: 34px; width: 380px; min-width: 0; } .is-start #status-line { display: none; }
+/* a name still under its cover: the back of a small sign */
+.gh-cov { display: grid; place-items: center; width: 132px; height: 58px; font: 400 30px/1 var(--font-num, var(--font-display)); color: var(--cream); background: linear-gradient(#1a2823, #0c1613 22%); border-top: 4px solid #f3ead6; box-shadow: 0 5px 0 #050807, 0 14px 14px rgba(0, 0, 0, .35); }
+@media (max-width: 1240px) and (min-aspect-ratio: 1701/2000) { .pg-info .g2-start .btn-main { width: 320px; } .pg-info .g2-start p { max-width: 222px; font-size: 17px; } .gh-cov { width: 112px; } }
+@media (max-aspect-ratio: 17/20) {
+  .sl-sheet .g2-start { display: grid; gap: 14px; margin-top: 8px; padding: 12px 0 6px; } .sl-sheet .g2-start p { max-width: none; font-size: 18px; } .g2-start .btn-main { width: 100% !important; min-width: 0; }
+  .cp-side .g2-start { gap: 12px; } .cp-side .g2-start p { font-size: 17px; line-height: 1.32; }
+  .pg-info .g2-start p { min-height: 0; margin-top: 0; max-width: none; font-size: 17px; line-height: 1.3; } .pg-info .g2-start .btn-main { margin-top: 12px; } .is-start :is(.pg-rack, .pg-clock) { display: none; } .gh-cov { width: 76px; height: 44px; font-size: 22px; }
+}
+@media (max-aspect-ratio: 17/20) { .hl-spots:has(.spot:nth-child(13)) { align-content: space-evenly; bottom: 262px; } .hl-spots:has(.spot:nth-child(13)) .spot { min-height: 44px; } .hl-spots:has(.spot:nth-child(13)) .spot.is-top { min-height: 72px; } }
+@media (min-width: 821px) { .pg-info .g2-start .btn-main { font-size: 21px; } } @media (max-width: 379px) { .g2 .g2-start .btn-main { font-size: 20px; } }
+@media (max-aspect-ratio: 17/20) { .hl-spots { z-index: 3; } }
+@media (max-aspect-ratio: 17/20) and (max-width: 379px), (max-aspect-ratio: 17/20) and (max-height: 720px) {
+  .hl-spots:has(.spot:nth-child(13)) { top: calc(var(--hd) + 2px); bottom: 206px; gap: 0 4px; padding: 0 8px; } .hl-spots:has(.spot:nth-child(13)) .spot:not(.is-top) { grid-template-columns: 34px minmax(0, 1fr); gap: 6px; padding: 0 2px; } .hl-spots:has(.spot:nth-child(13)) .spot:not(.is-top) .spot-o { width: 30px; height: 30px; margin: 2px; } .hl-spots:has(.spot:nth-child(13)) .spot:not(.is-top) .spot-l { font-size: 14px; line-height: 1.08; letter-spacing: -.02em; } .hl-spots:has(.spot:nth-child(13)) .spot:not(.is-top) .spot-b { width: 38px; font-size: 14px; } .hl-spots:has(.spot:nth-child(13)) .spot.is-top { min-height: 62px; } .hl-spots:has(.spot:nth-child(13)) .is-top .spot-o { width: 56px; height: 56px; } .hl-spots:has(.spot:nth-child(13)) .spot.is-top .spot-b { width: 58px; }
+  .spot.is-top .spot-l { font-size: 15.5px; letter-spacing: -.03em; }
+  .g2-hl #start-band { gap: 5px; padding-bottom: 12px; }
+}
+@media (max-width: 379px) { html[data-look="a"] .sl-sheet .g2-start .btn-main { font-size: 18px; } } @media (max-width: 420px) { html[data-look="c"] .sl-sheet .g2-start .btn-main { font-size: 19px; } }
+@media (max-width: 379px) { html[data-look="c"] .sl-sheet .g2-start .btn-main { font-size: 17px; } }

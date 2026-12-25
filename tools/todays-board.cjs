@@ -77,6 +77,9 @@ const server = http.createServer((req, res) => {
         () => document.querySelectorAll('#grid .gcell').length >= 9,
         { timeout: 60000 }
       );
+      // the six names are covered until the player starts
+      const go = page.locator('#start-btn');
+      if (await go.count()) { await go.click(); await page.waitForFunction(() => !document.querySelector('#grid .gh-cov'), { timeout: 10000 }); }
 
       const board = await page.evaluate(() => {
         const txt = el => (el.textContent || '').trim().replace(/\s+/g, ' ');

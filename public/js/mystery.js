@@ -12,7 +12,7 @@
     var tall = stage.clientWidth / stage.clientHeight < 0.85, st = Q.mysteryState(target, ids);
     G.set(sport, { tee: false, shift: tall ? [0, -0.36] : [0.54, 0.12] }); D.watchDay(function () { if (!ids.length || over) begin(); });
     if (st.done) { board.hidden = true; over = true; return result(st, true); }
-    board.hidden = false; if (lamps) lamps.el.remove(); lamps = D.lamps(stage, N, "guesses left"); lamps.left(st.left); was = null; draw(); play();
+    board.hidden = false; if (lamps) lamps.el.remove(); was = null; draw(); lamps = D.lamps(board.querySelector(".my-top"), N, "guesses left"); lamps.left(st.left); play();
   }
 
   /* ---------- the board ---------- */
@@ -20,7 +20,7 @@
     var rows = Q.mysteryBoard(target, ids), html = "";
     if (!was) {
       rows.forEach(function (r) { var y = r.min != null || r.key === "val"; html += '<div class="my-row' + (y ? " my-run" : "") + '" data-k="' + r.key + '"><dt>' + D.esc(r.label) + "</dt><dd></dd>" + (y ? '<i class="my-gate" aria-hidden="true"><b></b><b></b></i>' : "") + "</div>"; });
-      board.innerHTML = '<h1><span>' + D.esc(Q.SPORT_NAME[sport]) + '</span> mystery player</h1><dl>' + html + "</dl>";
+      board.innerHTML = '<div class="my-top"><h1><span>' + D.esc(Q.SPORT_NAME[sport]) + '</span> mystery player</h1></div><dl>' + html + "</dl>";
     }
     var fresh = [];
     rows.forEach(function (r, i) {
@@ -43,7 +43,7 @@
     var told = band.querySelector(".my-told"); told.innerHTML = ids.length ? "Where you left off. " + Q.mysteryState(target, ids).left + " guesses left." : "Name any " + (sport === "soccer" ? "Premier League" : sport === "cfb" ? "college football" : Q.SPORT_NAME[sport]) + " player. The board shows what each guess proves about the one we’re hiding.";
     wire(band.querySelector("input"), band.querySelector("ul"), told);
   }
-  function had() { var p = band.querySelector(".my-had"); if (p) p.textContent = ids.length ? "Not " + ids.map(function (i) { return Q.mysteryPlayer(sport, i).n; }).join(", ") + "." : ""; }
+  function had(told) { var p = band.querySelector(".my-had"), l = told ? ids.slice(0, -1) : ids; if (p) p.textContent = l.length ? (told ? "Also not " : "Not ") + l.map(function (i) { return Q.mysteryPlayer(sport, i).n; }).join(", ") + "." : ""; }
   function wire(inp, ul, told) {
     var hits = [], at = 0;
     function list() {
@@ -74,7 +74,7 @@
     ids.push(p.id); var st = Q.saveMystery(date, target, ids), f = G.floor();
     f.play(st.win ? "right" : "wrong"); if (window.EBKFX) EBKFX[st.win ? "right" : "wrong"](null);
     if (!st.win) lamps.left(st.left); f.heat(st.win ? 5 : Math.min(4, Math.floor(ids.length / 2)));
-    var fresh = draw(); had();
+    var fresh = draw(); had(true);
     if (st.done) return finish(st);
     told.innerHTML = '<b class="no">' + D.CROSS + "Not " + D.esc(p.n) + ".</b> " + (fresh.length ? D.esc(news(fresh)) : "Nothing new from that one.") + ' <span class="sr">' + st.left + " guesses left.</span>";
   }

@@ -77,7 +77,7 @@ async function withPage(browser, url, fn) {
 async function playerGrid(browser, sport) {
   const url = `${BASE}/${sport}/player-grid/`;
   await withPage(browser, url, async (page) => {
-    await page.waitForSelector("#grid .gcell", { timeout: 45000 });
+    await page.waitForSelector("#grid .gcell", { timeout: 45000 }); await page.locator("#start-btn").click({ timeout: 15000 });   // the clock waits for this
     const cells = await page.locator("#grid .gcell").count();
     cells === 9 ? ok(`${sport} grid: 9 cells`) : bad(`${sport} grid: expected 9 cells, got ${cells}`);
     const heads = await page.locator("#grid .gh").count();

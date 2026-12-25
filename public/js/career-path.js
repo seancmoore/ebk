@@ -154,14 +154,14 @@
     }[SPORT];
     let live = null; const lit = new Promise((r) => { live = r; });
     const SHIFT = [0, 0], tallNow = () => innerWidth / innerHeight < 0.85;
-    const G = K.stage($("#ground"), SPORT, { cams: { cp: CAMS }, camera: "cp", app, ball: false, tee: false, shift: SHIFT, ready: () => { live(); }, layout: () => { if (path.length) lay(); } });
+    const G = K.stage($("#ground"), SPORT, { cams: { cp: CAMS }, bare: true, camera: "cp", app, ball: false, tee: false, shift: SHIFT, ready: () => { live(); }, layout: () => { if (path.length) lay(); } });
     G.floor.on("land", () => G.floor.ball.hide());
     const OK = SPORT === "nhl" ? "#128a57" : SPORT === "nba" ? K.GREEN : "#45d45c";      // the lamps outdoors turn the site's green to blue
     let path = [], len = 0, seen = 0, stops = [], roll = null, t0 = 0, how = "", best = 0, ats = [], R = [];
 
     /* where the stops stand: rows that wind down the ground, the last one running into the player */
     function lay() {
-      const route = $(".cp-route"); if (!route) return; stops = [...route.children];
+      const route = $(".cp-route"); if (!route || !route.offsetParent) return; /* hidden under the result: the next round lays it out */ stops = [...route.children];
       const g = game.getBoundingClientRect(), a = route.getBoundingClientRect(), m = man.getBoundingClientRect(), n = stops.length, W = a.width, H = a.height, tall = G.tall();
       const free = m.left - a.left - (tall ? 6 : 26), cell = tall ? (n > 8 ? 84 : 104) : n > 8 ? 142 : 176, minRow = tall ? 66 : 104;
       const want = n === 1 ? 1 : n <= 4 ? 2 : n <= 8 ? 3 : n <= 13 ? 4 : 5;
@@ -172,7 +172,7 @@
         if (sum < n && h > minRow * 0.8) continue;
         // share the clubs out over the rows, fullest rows last trimmed first
         rows = cap.map((c) => ({ w: c.w, n: 0, max: c.n })); let left = n;
-        while (left > 0) { let k = -1, bestFill = 9; rows.forEach((q, i) => { const f = q.n / q.max; if (f < bestFill) { bestFill = f; k = i; } }); rows[k].n++; left--; }
+        while (left > 0) { let k = 0, bestFill = Infinity; rows.forEach((q, i) => { const f = q.n / q.max; if (f < bestFill) { bestFill = f; k = i; } }); rows[k].n++; left--; }
         break;
       }
       rows = rows.filter((q) => q.n); const h = H / rows.length, last = rows.length - 1, size = tall ? [68, 58, 50, 44, 40, 36] : [132, 112, 92, 78, 66, 60]; let k = 0;
@@ -244,6 +244,10 @@
         const el = $("#facts"), stop = (x) => `<li class="cp-stop${x.cls || ""}">${x.logo ? `<img src="${x.logo}" alt="" onerror="this.remove()" />` : `<i aria-hidden="true">${K.esc((x.name || "?").charAt(0))}</i>`}<span class="cp-n">${K.esc(x.name)}</span></li>`;
         el.innerHTML = `<div class="cp-notes"><h1>Whose career is this?</h1><p class="cp-pos">${K.esc(f.pos)}</p><p class="cp-span"><span>${f.from}</span>${f.to ? ` to <span>${f.to}</span>` : ""}</p><p class="cp-len">${f.seasons}</p>${f.draft ? `<p class="cp-draft">${f.draft}</p>` : ""}</div><ol class="cp-route" aria-label="The clubs, in order">${f.stops.map(stop).join("")}</ol>`;
       },
+      wait() {
+        this.facts({ pos: "", from: "", to: "", seasons: "", draft: "", stops: [{}, {}, {}, {}, {}].map(() => ({ name: "" })) }); $(".cp-route").setAttribute("aria-hidden", "true");
+        app.classList.add("is-start"); game.hidden = false; how = "wait"; seen = 0; ball.hidden = false; G.floor.ball.hide(); lay();
+      },
       round() {
         if (app.classList.contains("dp-over")) { app.classList.remove("dp-over"); const o = $("#over"); o.hidden = true; if (o._rz) { o._rz.destroy(); o._rz = null; } const nr = $("#next-row"); if (nr && !nr.classList.contains("cp-next")) { nr.id = ""; $(".cp-next").id = "next-row"; } }
         game.hidden = false; how = ""; seen = 0; t0 = performance.now(); app.classList.remove("is-told", "is-low"); ball.hidden = false; G.floor.ball.hide(); G.floor.light(1); lay();
@@ -267,11 +271,11 @@
       over(c) {
         app.classList.add("dp-over"); game.hidden = true; $("#over").hidden = false; 
         const r = K.result($("#over"), {
-          game: "career-path", sport: SPORT, score: S.score, max: null, best: S.best, isBest: S.score > best, prev: best || undefined, unit: "in a row", onReplay: () => { $(".cp-next").id = "next-row"; newRun(); },
+          game: "career-path", sport: SPORT, score: S.score, max: null, best: S.best, isBest: S.score > best, prev: best || undefined, unit: "in a row", answer: (S.said ? "It was " : "Time ran out. It was ") + c.name.replace(/\.$/, "") + ".", onReplay: () => { $(".cp-next").id = "next-row"; newRun(); },
           shareText: `EBK Career Path, ${NAME}: ${S.score} in a row.\nhttps://eliteballknowledge.web.app/${SPORT}/career-path`,
         });
         const d = document.createElement("div"); d.className = "hl-last";
-        d.innerHTML = `<p>The career that ended it was</p><p class="sl-was"><b>${K.esc(c.name)}</b> ${CFG.seasonFmt(c.min)}${c.max !== c.min ? " to " + CFG.seasonFmt(c.max) : ""}</p>`;
+        d.innerHTML = `<p class="sl-was">${CFG.seasonFmt(c.min)}${c.max !== c.min ? " to " + CFG.seasonFmt(c.max) : ""}.${S.said ? " You said " + K.esc(S.said.replace(/\.$/, "")) + "." : ""}</p>`;
         r.el.querySelector(".rz-say").appendChild(d);
         $(".cp-next").id = ""; r.el.querySelector(".rz-next").id = "next-row";
         const a = document.createElement("a"); a.className = "link-quiet"; a.href = "/" + SPORT; a.textContent = "All " + NAME + " games"; r.el.querySelector(".rz-more").insertBefore(a, r.el.querySelector(".rz-save"));
@@ -321,9 +325,13 @@
       $("#best").textContent = S.best;
       await view.ready();
       $("#loading").hidden = true;
-      $("#game").hidden = false;
-      try { window.EBKA && EBKA.send("start"); } catch (e) {}
-      newRun();
+      // a route without a single club on it, and the ball standing at its start: nothing counts before the player starts
+      view.wait();
+      EBKG.start($(".cp-side"), { rule: "Every club of one career, in order. Name the player before the ball reaches them: twelve seconds, and one miss ends the run.", go: "Roll the ball", stub: "12 sec" }, () => {
+        $("#app").classList.remove("is-start");
+        try { window.EBKA && EBKA.send("start"); } catch (e) {}
+        newRun(); EBKG.focus($(".cp-notes h1"));
+      });
     } catch (e) {
       S.careers.clear(); S.pool.length = 0;
       const band = $("#loading");
@@ -382,12 +390,12 @@
 
   let bornAt = 0;
   function nextRound() {
-    bornAt = S.score ? performance.now() : 0;          // the first line of a run did not come up under a tap
+    bornAt = performance.now();          // it came up under a tap: Start, Next or Play again
     clearTimeout(endTO);
     S.mystery = rand(S.pool);
     S.options = pickOptions(S.mystery);
     S.solved = false;
-    S.wrongId = null;
+    S.wrongId = null; S.said = "";
     $("#banner").textContent = ""; $("#banner").className = "banner";
     $("#reveal").hidden = true;
     $("#next-row").hidden = true; $("#next-row").innerHTML = "";
@@ -424,7 +432,7 @@
     rtStop();
     const c = S.mystery;
     const correct = id === c.id;
-    S.wrongId = correct ? null : id;
+    S.wrongId = correct ? null : id; S.said = (S.options.find((o) => o.id === id) || {}).name || "";
     render();
     sfx(correct ? "correct" : "wrong");
     const banner = $("#banner");
@@ -470,7 +478,7 @@
   }
   $("#game").addEventListener("click", (e) => { if (!e.target.closest("a")) goOn(); });
   document.addEventListener("keydown", (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || $("#game").hidden || document.documentElement.classList.contains("menu-open") || (e.target.closest && e.target.closest("input, textarea, select, .ebk-modal-back"))) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || $("#game").hidden || app0.classList.contains("is-start") || document.documentElement.classList.contains("menu-open") || (e.target.closest && e.target.closest("input, textarea, select, .ebk-modal-back"))) return;
     const k = "1234".indexOf(e.key);
     if (!S.solved && k >= 0 && e.key.length === 1) { e.preventDefault(); $("#options").children[k].click(); }
     else if (S.solved && /^(Enter| |ArrowRight|[1-4])$/.test(e.key) && !(e.target.closest && e.target.closest("a, button") && !e.target.closest("#game"))) { e.preventDefault(); goOn(); }

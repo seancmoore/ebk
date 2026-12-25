@@ -3,6 +3,7 @@
      stage(box, sport, o)   the live ground, with this game's own cameras
         o.cams  { name: [wide, tall] }   a pose is [[eye], [at], field of view]
         o.layout()                       called when the picture changes size: paint again
+        o.bare                           football: no yard numbers under our own numbers
         .paint(cam, els, extra)          paints real page text on the ground where it stands on the page
         .board(v, tone)                  the scoreboard: the stadium's own, or .g2-board where it is out of shot
         .floor                           the EBKFloor api
@@ -12,6 +13,8 @@
      face(img, url, done)   a headshot; without one our own dark figure. photo(url, w) is the address to ask for
      result(host, o)        EBKResult.show, plus the old end ids the page and the tests know
      fail(band, again)      the data did not load
+     start(box, o, go)      the moment before the clock: o.rule, one sentence, and one button (#start-btn, words o.go).
+                            Space and Enter start too. go() runs once; .stop() takes it away without starting
    Needs ebk-floor.js then ebk-surfaces.js, looks.js, ebk-motion.js. CSS: /css/games-v2.css.
    ============================================================ */
 (function () {
@@ -85,8 +88,8 @@
           var r = el.getBoundingClientRect(), cs = getComputedStyle(el), num = el.dataset.f === "num"; if (r.width < 4) return;
           lines(el, t, r, parseFloat(cs.fontSize), num, cs.textAlign).forEach(function (l) {
             var y1 = l.base - b.top, y0 = y1 - l.cap, m = (l.x0 + l.x1) / 2 - b.left, a = pick(m, y1), d = pick(m, y0), w0 = pick(l.x0 - b.left, y1), w1 = pick(l.x1 - b.left, y1); if (!a || !d || !w0 || !w1) return;
-            l.X0 = w0[0]; l.X1 = w1[0]; l.Z0 = d[1]; l.Z1 = a[1]; l.color = el.dataset.c || ""; l.num = num; l.fs = parseFloat(cs.fontSize); list.push(l);
-            var px = (l.x1 - l.x0) * 0.04, pz = (l.Z1 - l.Z0) * 0.5; grow(l.X0 - 0.12, l.Z0 - pz); grow(l.X1 + 0.12, l.Z1 + pz);
+            l.X0 = w0[0]; l.X1 = w1[0]; l.lean = (d[0] - a[0]) * 0.8; l.Z0 = d[1]; l.Z1 = a[1]; l.color = el.dataset.c || ""; l.num = num; l.fs = parseFloat(cs.fontSize); list.push(l);
+            var px = (l.x1 - l.x0) * 0.04, pz = (l.Z1 - l.Z0) * 0.5; grow(l.X0 - 0.12 + Math.min(0, l.lean * 1.2), l.Z0 - pz); grow(l.X1 + 0.12 + Math.max(0, l.lean * 1.2), l.Z1 + pz);
           });
         });
         if (more) draw = more(pick, project, grow);
@@ -119,10 +122,11 @@
     function letter(c, l, X, Z) {
       var a = faceOf(l.num), L = LK && LK.floor, x0 = X(l.X0), x1 = X(l.X1), y1 = Z(l.Z1), y0 = Z(l.Z0); c.save(); c.font = a[0] + " 200px " + a[1]; c.textAlign = "left"; c.textBaseline = "alphabetic"; if ("letterSpacing" in c) c.letterSpacing = "0px";
       var w = c.measureText(l.t).width, h = c.measureText(l.num ? "0" : "H").actualBoundingBoxAscent; c.translate(x0, y1); c.scale((x1 - x0) / w, (y1 - y0) / h); c.lineJoin = "round";
+      if (l.lean) c.transform(1, 0, -(X(l.X0 + l.lean) - x0) / ((x1 - x0) / w) / h, 1, 0, 0);          // far off the middle the ground pulls a word askew: most of that is taken back, so it stands and reads
       if (G.ice && !l.num) l.color = "";      // on ice every word is dark ink: 4.5:1 and more
       var col = l.color === "green" ? GREEN : l.color === "red" ? RED : l.color || (G.ice ? NAVY : CREAM), coat = [];
-      if (l.num && L && L.numCoat && !l.color && l.fs >= 40) { coat = L.numCoat.map(function (k) { return [k[0], k[1]]; }); col = L.numFill || INK; coat.unshift([coat[0][0] + 6, INK]); }
-      else if (!G.ice || l.color) coat = [[l.fs > 40 ? 24 : 34, INK]];
+      if (G.ice && l.num) coat = [[26, "#fff"]];          // a number is solid paint, never an outline
+      else if (!G.ice || l.color) coat = [[l.num ? 30 : l.fs > 40 ? 24 : 34, INK]];
       coat.forEach(function (k) { c.strokeStyle = k[1]; c.lineWidth = k[0]; c.strokeText(l.t, 0, 0); }); c.fillStyle = col; c.fillText(l.t, 0, 0); c.restore();
     }
     G.tee = function (on) { var S = f._S && f._S(); G._tee = on; if (S) S.tee = on; };
@@ -153,7 +157,7 @@
     function go() {
       clearTimeout(late); app.classList.remove("g2-wait", "g2-flat"); app.classList.toggle("g2-paint", G.live); app.classList.toggle("g2-flat", !G.live);
       if (window.EBKFX && EBKFX.streak) try { EBKFX.streak(0, { scene: true, silent: true }); } catch (e) {}
-      if (G._tee != null) G.tee(G._tee); if (G._bd) G.board.apply(G, G._bd); if (o.ready) o.ready(G); if (o.layout) o.layout(); G.again();
+      if (G._tee != null) G.tee(G._tee); if (G._bd) G.board.apply(G, G._bd); if (o.bare && G.live && (sport === "nfl" || sport === "cfb")) f.F.paint("hero", function () {}, 64, 32); if (o.ready) o.ready(G); if (o.layout) o.layout(); G.again();
       (LK ? LK.ready : Promise.resolve()).then(function () { G.again(); });
     }
     f.on("ready", function () {
@@ -205,6 +209,21 @@
     band.innerHTML = '<div class="dp-say"><h1 tabindex="-1">' + esc(words) + '</h1><p>Check your connection, then try again. Your bests are safe on this device.</p></div><div class="dp-do"><button type="button" class="btn-main" data-stub="Retry">Try again</button></div>';
     dress(band); band.querySelector("button").onclick = function () { this.setAttribute("aria-busy", "true"); again(); }; band.querySelector("h1").focus({ preventScroll: true });
   }
+  function start(box, o, go) {
+    var e = document.createElement("div"), over = false; e.className = "g2-start";
+    e.innerHTML = '<p>' + o.rule + '</p><button type="button" class="btn-main" id="start-btn" data-stub="' + esc(o.stub || "Go") + '">' + esc(o.go) + "</button>";
+    box.appendChild(e); dress(e); var b = e.querySelector("button");
+    function stop() { over = true; document.removeEventListener("keydown", key); e.remove(); }
+    function run() { if (over) return; stop(); go(); }
+    function key(k) {
+      if (!/^(Enter| )$/.test(k.key) || k.repeat || k.ctrlKey || k.metaKey || k.altKey || document.documentElement.classList.contains("menu-open") || (k.target.closest && k.target.closest("a, button, input, textarea, select, .ebk-modal-back"))) return;
+      k.preventDefault(); run();
+    }
+    b.addEventListener("click", function (k) { k.stopPropagation(); run(); }); document.addEventListener("keydown", key); b.focus({ preventScroll: true });
+    return { stop: stop };
+  }
+  // the button that had the focus is gone: the heading of what came up takes it
+  function focus(h) { if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
   var TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l6 6L21 5"/></svg>', CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
-  window.EBKG = { stage: stage, short: short, esc: esc, dress: dress, moves: moves, photo: photo, face: face, tallies: tallies, result: result, fail: fail, TICK: TICK, CROSS: CROSS, INK: INK, CREAM: CREAM, GREEN: GREEN, RED: RED, NAVY: NAVY };
+  window.EBKG = { stage: stage, short: short, esc: esc, dress: dress, moves: moves, photo: photo, face: face, tallies: tallies, result: result, fail: fail, start: start, focus: focus, TICK: TICK, CROSS: CROSS, INK: INK, CREAM: CREAM, GREEN: GREEN, RED: RED, NAVY: NAVY };
 })();

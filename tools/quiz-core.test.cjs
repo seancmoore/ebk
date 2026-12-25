@@ -267,6 +267,17 @@ test("mystery board: never wrong, only tightens, and is right once a clue is a h
   }
 });
 
+test("mystery: totals are written the way fans say them", () => {
+  const seen = new Set(), rnd = Q.rng("units");
+  for (const sp of Q.SPORTS) for (let n = 0; n < 40; n++) {
+    const all = Q.shuffle(myst.players[sp].map((p) => p[0]), rnd), target = Q.mysteryPlayer(sp, all[0]);
+    for (const r of [Q.mysteryBoard(target, all.slice(1, 7)), Q.mysteryBoard(target, [target.id])]) seen.add(r.find((x) => x.key === "val").text.replace(/[\d,.]+/g, "#"));
+  }
+  const words = [...seen].join(" | ");
+  assert.ok(!/\b(hr|era|ppg|rbi|int|ints|yds)\b|or less/.test(words), words);
+  assert.ok(/# HR or fewer/.test(words) && /# (pass|rush|rec) yards or more/.test(words), words);
+});
+
 test("slate: the seen mark survives later saves; best total comes from other days", () => {
   const m = new Map(), store = { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k), key: (i) => [...m.keys()][i], get length() { return m.size; } };
   const today = Q.etDate(), a = Q.buildSlate(today), b = Q.buildSlate(Q.addDays(today, -1));

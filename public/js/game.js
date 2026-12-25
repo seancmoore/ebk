@@ -108,18 +108,17 @@
     }[SPORT];
     const TOP = { nba: [[[0, 12.5, -5.6], [0, 0, -7.9], 0.80], [[0, 13.5, -5.8], [0, 0, -8.0], 0.86]], nfl: [[[0, 13.5, -6.4], [0, 0, -8.6], 0.80], [[0, 15, -6.6], [0, 0, -8.8], 0.86]], mlb: [[[0, 11.8, -4.9], [0, 0, -7.2], 0.80], [[0, 13.5, -5.2], [0, 0, -7.6], 0.86]], soccer: [[[0, 13.5, -7.6], [0, 0, -9.8], 0.80], [[0, 14.5, -7.6], [0, 0, -9.9], 0.86]] };
     CAMS.spots = TOP[SPORT] || TOP[SPORT === "cfb" ? "nfl" : "nba"];
-    // where a stat stands on the ground, in % of the open floor (wide screens; a phone gets two files)
-    const SPOTS = {
-      nba: [[9, 20], [12, 62], [30, 88], [50, 74], [70, 88], [88, 62], [91, 20], [30, 40], [70, 40]],
-      nhl: [[9, 18], [9, 62], [26, 30], [26, 78], [42, 62], [58, 62], [74, 78], [74, 30], [91, 18], [91, 62], [42, 90], [58, 90]],
-      mlb: [[50, 90], [71, 74], [78, 42], [90, 14], [29, 74], [22, 42], [10, 14], [10, 84], [90, 84], [50, 18]],
-      soccer: [[12, 22], [37, 22], [63, 22], [88, 22], [12, 74], [37, 74], [63, 74], [88, 74]],
-      cfb: [[12, 14], [50, 14], [88, 14], [31, 51], [50, 51], [69, 51], [12, 88], [50, 88], [88, 88]],
-      nfl: [[10, 14], [30, 14], [50, 14], [70, 14], [90, 14], [29.5, 51], [43.5, 51], [56.5, 51], [70.5, 51], [10, 88], [30, 88], [50, 88], [70, 88], [90, 88]],
-    }[SPORT];
+    // Where a stat stands on the ground, in % of the open floor (wide screens; a phone gets two files): the four that
+    // most people come for in front of the others, larger; the rest in one or two shallow arcs behind them.
+    function place(i, n) {
+      if (i < 4) return [[13, 25], [37.5, 19], [62.5, 19], [87, 25]][i];
+      const m = n - 4, rows = m > 6 ? 2 : 1, a = rows === 2 ? Math.ceil(m / 2) : m, k = i - 4, r = k < a ? 0 : 1, c = r ? m - a : a, j = r ? k - a : k, u = c > 1 ? j / (c - 1) * 2 - 1 : 0;
+      return [50 + u * (c > 4 ? 41 : 34), (rows === 1 ? 72 : r ? 82 : 56) + u * u * 5 - 2];
+    }
     const HOME = { nba: [0, -8.15], nhl: [0, -7.6], mlb: [0, -7.35], soccer: [0, -8.9] }[SPORT] || [0, -7.3];
-    const G = K.stage($("#ground"), SPORT, { cams: CAMS, camera: "spots", tee: false, app, board: "#board", layout: () => paint() });
-    let at = "menu", left = 0, on = null, spinT = 0;
+    document.querySelectorAll(".hl-hud b").forEach((e) => { e.dataset.f = "num"; });
+    const G = K.stage($("#ground"), SPORT, { cams: CAMS, bare: true, camera: "spots", tee: false, app, board: "#board", layout: () => paint() });
+    let went = 0; let at = "menu", left = 0, on = null, spinT = 0;
     const cam = (n, ms) => G.floor.camera(n, K.moves() ? ms : 0);
 
     function paint() { at === "menu" ? paintSpots() : at === "play" ? paintRound() : 0; }
@@ -132,13 +131,11 @@
           const r = s.querySelector(".spot-o").getBoundingClientRect(), p = pick(r.left + r.width / 2 - b.left, r.top + r.height / 2 - b.top), e = pick(r.right - b.left, r.top + r.height / 2 - b.top);
           if (!p || !e) return null; const R = Math.abs(e[0] - p[0]); s._at = p; grow(p[0] - R * 1.2, p[1] - R * 1.2); grow(p[0] + R * 1.2, p[1] + R * 1.2); return [p[0], p[1], R];
         });
-        // lines and hash marks stop short of a label: the ground is swept clean behind it
-        const sweep = { nfl: "#17380f", cfb: "#2f430a", soccer: "#163f14", nhl: "#dbe9ef" }[SPORT], mats = !sweep ? [] : spots.map((s) => {
-          const n = document.createRange(); n.selectNodeContents(s.querySelector(".spot-l")); const w = n.getBoundingClientRect(), a = pick(w.left - 10 - b.left, w.top - 4 - b.top), e = pick(w.right + 10 - b.left, w.bottom + 4 - b.top);
-          if (!a || !e) return null; grow(a[0] - 0.2, a[1] - 0.2); grow(e[0] + 0.2, e[1] + 0.2); return [a[0], a[1], e[0], e[1]];
-        }).filter(Boolean);
+        // the whole ground goes a shade quieter behind the words: no patch, no edge
+        const W = b.width, H = b.height, all = [[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => pick(x, y)).filter(Boolean); all.forEach((p) => grow(p[0], p[1]));
         requestAnimationFrame(() => stand(on));
-        return (c, X, Z, q) => { c.save(); c.fillStyle = c.shadowColor = sweep || "#000"; c.shadowBlur = 0.4 * q; mats.forEach((m) => c.fillRect(X(m[0]), Z(m[1]), (m[2] - m[0]) * q, (m[3] - m[1]) * q)); c.restore(); rings.forEach((r) => {
+        const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0])), z0 = Math.min(...all.map((p) => p[1])), z1 = Math.max(...all.map((p) => p[1]));
+        return (c, X, Z, q) => { c.fillStyle = G.ice ? "rgba(232,242,246,.5)" : "rgba(6,14,9,.46)"; c.fillRect(X(x0), Z(z0), (x1 - x0) * q, (z1 - z0) * q); rings.forEach((r) => {
           if (!r) return; [[0.26, G.ice ? "#fff" : K.INK], [0.12, G.ice ? K.NAVY : K.CREAM]].forEach(([w, col]) => { c.strokeStyle = col; c.lineWidth = r[2] * w * q; c.beginPath(); c.arc(X(r[0]), Z(r[1]), r[2] * 0.86 * q, 0, 7); c.stroke(); });
         }); };
       });
@@ -172,9 +169,9 @@
       G, paint, stand,
       heat: (n) => G.floor.heat(n >= 10 ? 5 : n >= 7 ? 4 : n >= 5 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0),
       menu() { at = "menu"; G.tee(false); lights(); clearInterval(spinT); G.floor.heat(0); G.floor.light(1); G.board(""); cam("spots", 900); setTimeout(steady, K.moves() ? 950 : 0); paint(); },
-      spots(grid) { [...grid.children].forEach((el, i) => { const p = SPOTS[i % SPOTS.length]; el.style.setProperty("--x", p[0] + "%"); el.style.setProperty("--y", p[1] + "%"); }); dress(grid); on = null; if (at === "menu") paint(); },
+      spots(grid) { [...grid.children].forEach((el, i) => { const p = place(i, grid.children.length); el.style.setProperty("--x", p[0] + "%"); el.style.setProperty("--y", p[1] + "%"); }); dress(grid); on = null; if (at === "menu") paint(); },
       // the camera drops to the ground the moment a spot is picked, while the photos load
-      go() { at = "fly"; G.tee(true); G.steady = null; G.floor.text([], {}); G.floor.ball.to(HOME[0], HOME[1]); cam("hl", 800); },
+      go() { at = "fly"; went = performance.now(); G.tee(true); G.steady = null; G.floor.text([], {}); G.floor.ball.to(HOME[0], HOME[1]); cam("hl", 800); },
       round(anchor) {
         at = "play"; lights(0.95, 0.95); clearInterval(spinT); left = Math.ceil(TIME_LIMIT / 1000); G.board(left); G.floor.light(1); setTimeout(() => { if (at === "play") G.floor.ball.to(null); }, state.streak ? 0 : 500); paint();
         const a = $("#panel-anchor .cut"), b = $("#panel-challenger .cut"), dx = b.getBoundingClientRect().left - a.getBoundingClientRect().left;
@@ -182,6 +179,7 @@
         if (state.streak) hop(a, [{ transform: `translateX(${dx}px)` }, { transform: `translateX(${dx / 2}px) translateY(-26px) rotate(-5deg)`, offset: 0.5 }, { transform: "none" }], { duration: 380 });
         else hop(a, [{ transform: "translateY(-40vh)" }, { transform: "none" }], { duration: 340, easing: "cubic-bezier(.5,0,.9,.6)" });
         hop(b, [{ transform: "translateY(-46vh) rotate(4deg)" }, { transform: "none", offset: 0.62 }, { transform: "rotate(-2.5deg)", offset: 0.8 }, { transform: "none" }], { duration: 520, easing: "cubic-bezier(.5,0,.8,.7)" });
+        return !K.moves() || document.hidden ? 0 : Math.max(540, went + 860 - performance.now());          // how long until everybody stands
       },
       clock(k) { left = k; G.board(k); if (k <= 3 && k > 0) sfx("click"); G.floor.light(0.55 + 0.45 * k / 7); paint(); },
       // the answer: the act on the ground, the number on the board and in the paint, the loser goes down
@@ -239,12 +237,15 @@
   function buildCategoryGrid() {
     const grid = $("#category-grid");
     grid.innerHTML = "";
-    state.data.categories.forEach((cat) => {
+    // the stats most people come for stand in front
+    const top4 = { nfl: ["passing_yards", "rushing_yards", "receiving_yards", "passing_tds"], cfb: ["pyd", "ryd", "recyd", "ptd"], nba: ["pts", "reb", "ast", "tpm"], mlb: ["hr", "hits", "rbi", "k"], nhl: ["g", "a", "pts", "w"], soccer: ["goals", "assists", "cs", "pts"] }[SPORT];
+    const rank = (c) => { const i = top4.indexOf(c.key); return i < 0 ? 9 : i; }, cats = state.data.categories.slice().sort((a, b) => rank(a) - rank(b));
+    cats.forEach((cat) => {
       const el = document.createElement("button");
       el.type = "button";
-      el.className = "spot";
+      el.className = "spot" + (top4.includes(cat.key) ? " is-top" : "");
       const b = getBest(cat.key);
-      el.innerHTML = `<i class="spot-o" aria-hidden="true"></i><span class="spot-l">${esc(cat.label)}</span>` + (b ? `<span class="spot-b"><span class="g2-sr">Best run </span>${b}</span>` : "");
+      el.innerHTML = `<i class="spot-o" aria-hidden="true"></i><span class="spot-l">${esc(cat.label).replace(/\S+-\S+/g, '<span class="nb">$&</span>')}</span>` + (b ? `<span class="spot-b"><span class="g2-sr">Best run </span>${b}</span>` : "");
       el.addEventListener("click", () => startRun(cat));
       const here = () => { view.stand(el); tellSpot(cat); };
       el.addEventListener("pointerenter", here); el.addEventListener("focus", here);
@@ -256,7 +257,7 @@
     const top = Math.max(0, ...state.data.categories.map((c) => getBest(c.key)));
     $("#start-best").textContent = top;
     $(".hl-top").hidden = !top;
-    tellSpot(state.category || state.data.categories[0]);
+    tellSpot(state.category || cats[0]);
     view.spots(grid);
   }
 
@@ -302,8 +303,10 @@
 
   let timerTO = null, timerTick = null;
 
-  function startTimer() {
+  // the seven seconds begin when both players stand still, not while they are on their way in
+  function startTimer(walk) {
     clearTimeout(timerTO); clearInterval(timerTick);
+    if (walk) { timerTO = setTimeout(startTimer, walk); return; }
     const t0 = performance.now(), full = Math.ceil(TIME_LIMIT / 1000);
     let shown = full;
     timerTick = setInterval(() => {              // the board counts whole seconds, a chalk dash goes with each
@@ -319,7 +322,7 @@
 
   function timeUp() {
     if (state.locked) return;
-    state.locked = true;
+    state.locked = state.timed = true;
     stopTimer();
     state.lockedAt = performance.now();
     const a = statValue(state.anchor), c = statValue(state.challenger);
@@ -364,7 +367,7 @@
   }
 
   function renderRound() {
-    state.locked = false;
+    state.locked = false; state.timed = false;
     state.bornAt = state.rushed ? performance.now() : 0; state.rushed = false;          // came up under a tap that skipped the reveal
 
     fillPanel("#panel-anchor", state.anchor, true);
@@ -375,8 +378,7 @@
     $("#answers").hidden = false;
     document.querySelectorAll(".guess-btn").forEach((b) => { b.classList.remove("is-right", "is-wrong"); b.removeAttribute("aria-disabled"); });
     say("", "");
-    view.round();
-    startTimer();
+    startTimer(view.round());
   }
 
   function guess(direction) {
@@ -448,12 +450,13 @@
     const r = EBKG.result($("#screen-over"), {
       game: "higher-lower", sport: SPORT, score: state.streak, max: null, best: before, isBest: isNewBest,
       unit: "in a row", onReplay: () => startRun(state.category),
+      answer: `${state.timed ? "Time ran out" : statValue(c) > statValue(a) ? "Higher" : "Lower"}. ${c.name} had ${fmt(statValue(c), cat.decimals)}.`,
       shareText: `EBK Higher or Lower, ${LEAGUE_NAME}: ${state.streak} in a row on ${cat.label}.\nhttps://eliteballknowledge.web.app/${SPORT}/higher-lower`,
     });
     // the call that ended it, and the ids the page has always had
     const q = (sel) => r.el.querySelector(sel), d = document.createElement("div");
     d.className = "hl-last";
-    d.innerHTML = `<p>${esc(cat.label)}, the call that ended it</p><p id="over-detail">${row(a, "a")}${row(c, "c")}</p>` +
+    d.innerHTML = `<p>${esc(cat.label)}</p><p id="over-detail">${row(a, "a")}${row(c, "c")}</p>` +
       `<p class="g2-sr">Streak <span id="final-streak">${state.streak}</span>, best <span id="over-best">${before}</span></p>`;
     q(".rz-say").appendChild(d);
     const nb = q(".rz-banner b") || d.appendChild(Object.assign(document.createElement("span"), { hidden: true, textContent: "New best" }));
