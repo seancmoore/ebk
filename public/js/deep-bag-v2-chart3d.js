@@ -19,6 +19,8 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
 
 const DEG = Math.PI / 180;
+const FILM = document.body.classList.contains("film"); // a study in the film room (css/film.css): ink on a lit slide
+const INK = 0x17231d;
 
 function cssVar(node, name, fallback) {
   const v = getComputedStyle(node).getPropertyValue(name).trim();
@@ -75,7 +77,7 @@ export function mountBars3D(host, spec, h) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 200);
-  scene.add(new THREE.HemisphereLight(0xcfd8ff, 0x0b1022, 1.25));
+  scene.add(FILM ? new THREE.HemisphereLight(0xfffaf0, 0xa89a80, 2.1) : new THREE.HemisphereLight(0xcfd8ff, 0x0b1022, 1.25));
   const key = new THREE.DirectionalLight(0xffffff, 1.7);
   key.position.set(5, 12, 9);
   scene.add(key);
@@ -90,7 +92,7 @@ export function mountBars3D(host, spec, h) {
   const planeW = xmax - xmin, planeD = zmax - zmin;
   const plane = new THREE.Mesh(
     keep(new THREE.PlaneGeometry(planeW, planeD)),
-    keep(new THREE.MeshBasicMaterial({ color: 0xa8b6ff, transparent: true, opacity: 0.075, side: THREE.DoubleSide, depthWrite: false }))
+    keep(new THREE.MeshBasicMaterial({ color: FILM ? 0x4a5f55 : 0xa8b6ff, transparent: true, opacity: FILM ? 0.2 : 0.075, side: THREE.DoubleSide, depthWrite: false }))
   );
   plane.rotation.x = -Math.PI / 2;
   plane.renderOrder = 2;
@@ -98,7 +100,7 @@ export function mountBars3D(host, spec, h) {
   const rimPts = [xmin, zmin, xmax, zmin, xmax, zmin, xmax, zmax, xmax, zmax, xmin, zmax, xmin, zmax, xmin, zmin];
   const rimGeo = keep(new THREE.BufferGeometry());
   rimGeo.setAttribute("position", new THREE.Float32BufferAttribute(rimPts.flatMap((v, i) => i % 2 ? [] : [v, 0, rimPts[i + 1]]), 3));
-  scene.add(new THREE.LineSegments(rimGeo, keep(new THREE.LineBasicMaterial({ color: 0xdfe6ff, transparent: true, opacity: 0.55 }))));
+  scene.add(new THREE.LineSegments(rimGeo, keep(new THREE.LineBasicMaterial({ color: FILM ? INK : 0xdfe6ff, transparent: true, opacity: FILM ? 0.8 : 0.55 }))));
 
   /* back-wall ticks + floor grid */
   const ticks = [];
@@ -117,7 +119,7 @@ export function mountBars3D(host, spec, h) {
   wall.push(xmin, yFloor, zmin, xmin, Math.max(yTop, 0), zmin);
   const wallGeo = keep(new THREE.BufferGeometry());
   wallGeo.setAttribute("position", new THREE.Float32BufferAttribute(wall, 3));
-  scene.add(new THREE.LineSegments(wallGeo, keep(new THREE.LineBasicMaterial({ color: 0x9fb0e0, transparent: true, opacity: 0.16 }))));
+  scene.add(new THREE.LineSegments(wallGeo, keep(new THREE.LineBasicMaterial({ color: FILM ? INK : 0x9fb0e0, transparent: true, opacity: FILM ? 0.24 : 0.16 }))));
 
   let hovered = null, tapped = null, shown = false;
 
@@ -135,7 +137,7 @@ export function mountBars3D(host, spec, h) {
     const col = c.emph ? accent : dataCol;
     const mat = keep(new THREE.MeshStandardMaterial({
       color: col, roughness: c.emph ? 0.34 : 0.55, metalness: 0.06,
-      emissive: col, emissiveIntensity: c.emph ? 0.22 : 0.05,
+      emissive: col, emissiveIntensity: FILM ? 0.12 : c.emph ? 0.22 : 0.05,
       transparent: unclear, opacity: 1, depthWrite: !unclear,
     }));
     if (unclear) hatch(mat);
@@ -145,9 +147,13 @@ export function mountBars3D(host, spec, h) {
     g.add(mesh);
     let outline = null;
     if (unclear && has) {
-      const lm = keep(new THREE.LineDashedMaterial({ color: col, dashSize: 0.09, gapSize: 0.07, transparent: true, opacity: 0.85 }));
+      const lm = keep(new THREE.LineDashedMaterial({ color: FILM && !c.emph ? INK : col, dashSize: 0.09, gapSize: 0.07, transparent: true, opacity: 0.85 }));
       outline = new THREE.LineSegments(edges, lm);
       outline.computeLineDistances();
+      g.add(outline);
+    }
+    if (FILM && has && !unclear) { // a thin ink edge, so a pale bar still has its shape
+      outline = new THREE.LineSegments(edges, keep(new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.55 })));
       g.add(outline);
     }
     let whisker = null;
@@ -156,7 +162,7 @@ export function mountBars3D(host, spec, h) {
       const zf = BD / 2 + 0.03, cap = 0.14;
       wg.setAttribute("position", new THREE.Float32BufferAttribute([
         0, Y(c.lo), zf, 0, Y(c.hi), zf, -cap, Y(c.lo), zf, cap, Y(c.lo), zf, -cap, Y(c.hi), zf, cap, Y(c.hi), zf], 3));
-      whisker = new THREE.LineSegments(wg, keep(new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: c.emph ? 0.75 : 0.45 })));
+      whisker = new THREE.LineSegments(wg, keep(new THREE.LineBasicMaterial({ color: FILM ? 0x0c1613 : 0xffffff, transparent: true, opacity: FILM ? 1 : c.emph ? 0.75 : 0.45 })));
       whisker.visible = false;
       g.add(whisker);
     }
@@ -222,7 +228,7 @@ export function mountBars3D(host, spec, h) {
   function defaults() {
     const v = spec.view || {};
     TH0 = (narrow() ? (v.thetaNarrow != null ? v.thetaNarrow : -14) : (v.theta != null ? v.theta : -30)) * DEG;
-    PH0 = (narrow() ? (v.phiNarrow != null ? v.phiNarrow : 19) : (v.phi != null ? v.phi : 17)) * DEG;
+    PH0 = (narrow() ? (v.phiNarrow != null ? v.phiNarrow : 19) + (FILM ? 8 : 0) : (v.phi != null ? v.phi : 17)) * DEG;
   }
   defaults();
   let theta = TH0, phi = PH0, radius = 20;
@@ -323,14 +329,15 @@ export function mountBars3D(host, spec, h) {
   }
   function projectLabels(fitting) {
     const w = host.clientWidth, hgt = host.clientHeight;
-    const placed = [];
+    const placed = [], rows = [];
     L.forEach(o => {
       v3.copy(o.pos).project(camera);
       const x = (v3.x * 0.5 + 0.5) * w, y = (-v3.y * 0.5 + 0.5) * hgt;
       const base = o.d.classList.contains("l-z") || o.kind === "axis" ? "translate(0,-50%)" : o.d.classList.contains("l-t") ? "translate(-100%,-50%)" : "translate(-50%,-50%)";
-      const rot = o.kind === "x" && narrow() ? "translate(-100%,-50%) rotate(-32deg)" : base;
+      const rot = o.kind === "x" && narrow() ? (FILM && xs.length > 3 ? "translate(-100%,-50%) rotate(-56deg)" : "translate(-100%,-50%) rotate(-32deg)") : base;
       o.d.style.transformOrigin = o.kind === "x" && narrow() ? "100% 50%" : "";
       o.d.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) ${rot}`;
+      if (o.kind === "z") rows.push({ o, x, y, y0: y });
       if (o.bar) {
         const b = o.bar;
         const vis = b.grow > 0.98 && (b.c.emph || b === hovered || b === tapped);
@@ -339,6 +346,11 @@ export function mountBars3D(host, spec, h) {
         if (vis && !fitting) placed.push({ o, x, y, pri: (b === hovered || b === tapped ? 100 : 0) + b.j * 2 + Math.abs(b.c.v) / 100 });
       }
     });
+    if (FILM && rows.length > 1) { // row names never touch: 18 px apart at least, spread round their middle
+      rows.sort((a, b) => a.y - b.y); for (let i = 1; i < rows.length; i++) rows[i].y = Math.max(rows[i].y, rows[i - 1].y + 18);
+      const off = rows.reduce((s, r) => s + r.y - r.y0, 0) / rows.length;
+      rows.forEach(r => { r.o.d.style.transform = `translate(${r.x.toFixed(1)}px,${(r.y - off).toFixed(1)}px) translate(0,-50%)`; });
+    }
     if (placed.length < 2) return;
     // value labels that would overlap: keep the hovered / front-most one, move the
     // other above or below it, and if there is no room let it wait for hover

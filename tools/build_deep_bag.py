@@ -39,7 +39,7 @@
 # list shows. Header, menu and footer are cut from public/index.html, so run
 # this tool again after changing those.
 #
-# Outputs: public/deep-bag/index.html, public/deep-bag/<slug>/index.html (+ report/index.html, share.png),
+# Outputs: public/deep-bag/index.html, public/deep-bag/{post,write}/index.html, public/deep-bag/<slug>/index.html (+ report/index.html, share.png),
 # public/data/deep-bag.json (the index page's list), public/deep-bag/feed.xml,
 # and a sitemap refresh. Python stdlib only, like the rest of tools/.
 import argparse
@@ -735,7 +735,7 @@ def render_article(meta, info, base, others):
 
     if info.get("v2") and meta.get("film"):
         me = film_item(meta, info)
-        return film.render_story(me, body, scope_css(info["css"]) if info["css"].strip() else "", others, fmt_date, draft,
+        return film.render_story(me, body, film.own_css(scope_css(info["css"]), _block_end) if info["css"].strip() else "", others, fmt_date, draft,
                                  report_path, url, image, desc, ld)
     date_line = fmt_date(meta.get("date")) if not draft else ""
     if info.get("v2"):
@@ -810,6 +810,8 @@ def render_report(meta, src, base, art_info):
     desc = f"The full methods, tables and robustness checks behind \"{art_info['title']}\"."
     image = SITE + f"/deep-bag/{slug}/share.png" if (CONTENT / slug / "share.png").exists() else SITE + "/img/og.png"
     body = rewrite_links(info["body"], art_path, f"{art_path}/report", meta.get("assets"))
+    if info.get("v2") and meta.get("film"):
+        return film.render_report(film_item(meta, art_info), body, fmt_date, draft, art_path, f"{title} | EBK Deep Bag", desc, url, image)
     if info.get("v2"):
         info["accent"] = art_info.get("accent") or info.get("accent")
         right = (('<span class="k-tag gold dbx-draft">Draft preview</span>' if draft else "")
@@ -905,6 +907,9 @@ def build():
             shutil.copyfile(sp, dest / "share.png")
 
     write(OUT / "index.html", film.render_index([reels[s["slug"]] for s in published], fmt_date))
+    # the reader for posts written on the site, and the page they are written on
+    write(OUT / "post" / "index.html", film.render_post([reels[s["slug"]] for s in published], fmt_date))
+    write(OUT / "write" / "index.html", film.render_write())
 
     for s in published:
         s.pop("status")

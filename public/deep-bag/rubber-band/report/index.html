@@ -1,145 +1,83 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<script src="/js/ebk-loader.js?v=r1"></script>
-<link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#0a0e1c" />
-<title>The Rubber Band in the NFL and NBA: A Technical Report · EBK Deep Bag</title>
-<meta name="description" content="The full methods, tables and robustness checks behind &quot;The Rubber Band Is Real. It Just Isn’t Magic.&quot;." />
-<link rel="canonical" href="https://eliteballknowledge.web.app/deep-bag/rubber-band/report" />
-<meta property="og:site_name" content="EBK Deep Bag" />
-<meta property="og:title" content="The Rubber Band in the NFL and NBA: A Technical Report · EBK Deep Bag" />
-<meta property="og:description" content="The full methods, tables and robustness checks behind &quot;The Rubber Band Is Real. It Just Isn’t Magic.&quot;." />
-<meta property="og:url" content="https://eliteballknowledge.web.app/deep-bag/rubber-band/report" />
-<meta property="og:image" content="https://eliteballknowledge.web.app/deep-bag/rubber-band/share.png" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="The Rubber Band Is Real. It Just Isn’t Magic.: an EBK Deep Bag study" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="The Rubber Band in the NFL and NBA: A Technical Report · EBK Deep Bag" />
-<meta name="twitter:description" content="The full methods, tables and robustness checks behind &quot;The Rubber Band Is Real. It Just Isn’t Magic.&quot;." />
-<meta name="twitter:image" content="https://eliteballknowledge.web.app/deep-bag/rubber-band/share.png" />
-<meta name="twitter:image:alt" content="The Rubber Band Is Real. It Just Isn’t Magic.: an EBK Deep Bag study" />
-<link rel="alternate" type="application/rss+xml" title="EBK Deep Bag" href="/deep-bag/feed.xml" />
-<link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
-<link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
-<link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-<meta property="og:type" content="article" />
-<link rel="stylesheet" href="/css/base.css?v=r1" />
-<link rel="stylesheet" href="/css/ebk-kit.css?v=r1" />
-<link rel="stylesheet" href="/css/home.css?v=r1" />
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-<style>
-.dbx-study{--bg: #080b17; --surface: rgba(255,255,255,0.035); --surface-2: rgba(255,255,255,0.06); --line: rgba(255,255,255,0.07);
-    --text: #e6eaf4; --muted: #8d98b8; --faint: #5c6789;
-    --sig: #ff7fae; --marg: #e6a3c0; --nonsig: #6b7699;
-    --accent: #ff7fae;
-    --font-ui: 'Schibsted Grotesk', 'Segoe UI', system-ui, sans-serif;
-    --font-display: 'Bricolage Grotesque', 'Schibsted Grotesk', system-ui, sans-serif;
-    --font-mono: 'Martian Mono', ui-monospace, Consolas, monospace;
-    --glow: 0 0 0 1px rgba(255,255,255,0.05), 0 30px 80px -40px rgba(0,0,0,0.8);}
-.dbx-study *{box-sizing: border-box;}
-.dbx-study{background: var(--bg); color: var(--text); font-family: var(--font-ui); margin: 0; padding: 0 22px 90px; font-size: 16px; -webkit-font-smoothing: antialiased;}
-.dbx-study .wrap{max-width: 940px; margin: 0 auto;}
-.dbx-study ::selection{background: rgba(255,127,174,0.3);}
-.dbx-study header.head{padding: 34px 0 28px; display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end;}
-.dbx-study .doc-kicker{font-family: var(--font-ui); font-weight: 600; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px;}
-.dbx-study h1{font-family: var(--font-display); font-size: clamp(30px, 4.4vw, 46px); font-weight: 700; line-height: 1.02; margin: 0 0 14px; letter-spacing: -0.028em; color: #fff;}
-.dbx-study .subtitle{color: var(--muted); font-size: 16px; line-height: 1.55; max-width: 62ch; margin: 0;}
-.dbx-study .doc-meta{font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); text-align: right; line-height: 1.8; white-space: nowrap;}
-.dbx-study .stat-strip{display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 10px 0 0;}
-.dbx-study .stat-strip > div{background: var(--surface); border-radius: 18px; padding: 16px 18px; box-shadow: var(--glow);}
-.dbx-study .stat-strip .v{font-family: var(--font-mono); font-weight: 600; font-size: 22px; letter-spacing: -0.03em; color: #fff;}
-.dbx-study .stat-strip .k{font-size: 12px; color: var(--muted); margin-top: 4px;}
-.dbx-study nav.toc{display: flex; flex-wrap: wrap; gap: 8px; padding: 22px 0 8px; font-size: 13px;}
-.dbx-study nav.toc a{color: var(--muted); text-decoration: none; padding: 7px 13px; border-radius: 999px; background: var(--surface); box-shadow: 0 0 0 1px var(--line);}
-.dbx-study nav.toc a:hover{color: #fff; box-shadow: 0 0 0 1px rgba(255,127,174,0.5);}
-.dbx-study section{padding: 38px 0 18px;}
-.dbx-study h2{font-family: var(--font-display); font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 10px; display: flex; align-items: baseline; gap: 12px; color: #fff;}
-.dbx-study h2 .sec-no{font-family: var(--font-mono); color: var(--faint); font-weight: 500; font-size: 14px;}
-.dbx-study h3{font-family: var(--font-display); font-size: 17px; font-weight: 650; margin: 30px 0 10px; color: #fff;}
-.dbx-study .section-note{color: var(--muted); font-size: 14px; margin: 0 0 20px; max-width: 72ch;}
-.dbx-study p{line-height: 1.68; font-size: 15.5px; max-width: 74ch; margin: 0 0 14px; color: #cdd3e4;}
-.dbx-study p b,.dbx-study li b{color: #fff;}
-.dbx-study a{color: #fff; text-decoration-color: rgba(255,127,174,0.6); text-underline-offset: 3px;}
-.dbx-study code{font-family: var(--font-mono); background: var(--surface-2); padding: 2px 6px; border-radius: 6px; font-size: 0.82em; color: #dfe4f2;}
-.dbx-study .funnel{display: flex; align-items: stretch; gap: 18px; margin: 20px 0 10px; flex-wrap: wrap;}
-.dbx-study .funnel-step{background: var(--surface); border-radius: 18px; padding: 14px 18px; text-align: center; position: relative; flex: 1; min-width: 120px; box-shadow: var(--glow);}
-.dbx-study .funnel-step:not(:last-child)::after{content: "\2192"; position: absolute; right: -14px; top: 50%; transform: translateY(-50%); color: var(--faint); z-index: 1; font-size: 13px;}
-.dbx-study .funnel-step .v{font-family: var(--font-mono); font-weight: 600; font-size: 20px; color: #fff;}
-.dbx-study .funnel-step .k{font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.4;}
-.dbx-study .table-wrap{overflow-x: auto; border-radius: 18px; background: var(--surface); box-shadow: var(--glow); margin: 18px 0;}
-.dbx-study table{border-collapse: collapse; width: 100%; min-width: 560px; font-family: var(--font-mono); font-size: 12px;}
-.dbx-study thead th{text-align: right; font-weight: 600; color: var(--muted); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; padding: 12px 14px; background: rgba(255,255,255,0.03); font-family: var(--font-ui);}
-.dbx-study thead th:first-child{text-align: left;}
-.dbx-study tbody td{text-align: right; padding: 9px 14px; border-top: 1px solid rgba(255,255,255,0.04); font-variant-numeric: tabular-nums; color: #dfe4f2;}
-.dbx-study tbody td.lbl{text-align: left; font-family: var(--font-ui); font-weight: 600; font-size: 13px; color: #fff;}
-.dbx-study tbody tr:nth-child(even){background: rgba(255,255,255,0.018);}
-.dbx-study .p-sig{color: var(--sig); font-weight: 600;}
-.dbx-study .p-marg{color: var(--marg); font-weight: 600;}
-.dbx-study .p-nonsig{color: var(--nonsig);}
-.dbx-study .legend-row{display: flex; gap: 20px; font-family: var(--font-ui); font-size: 12.5px; color: var(--muted); margin: 6px 0 22px; flex-wrap: wrap;}
-.dbx-study .legend-row span{display: inline-flex; align-items: center; gap: 7px;}
-.dbx-study .legend-row i{width: 10px; height: 10px; border-radius: 50%; display: inline-block;}
-.dbx-study .matrix-wrap{overflow-x: auto; margin: 16px 0 22px;}
-.dbx-study table.matrix{border-collapse: separate; border-spacing: 6px; font-family: var(--font-mono); font-size: 12.5px; width: auto; min-width: 0;}
-.dbx-study table.matrix th,.dbx-study table.matrix td{padding: 12px 18px; text-align: center; border-radius: 12px; background: var(--surface);}
-.dbx-study table.matrix th{font-family: var(--font-ui); font-weight: 600; font-size: 11.5px; color: var(--muted); background: transparent;}
-.dbx-study table.matrix td.diag{background: rgba(143,156,194,0.12);}
-.dbx-study table.matrix td.up{background: rgba(255,127,174,0.13);}
-.dbx-study table.matrix td.down{background: rgba(214,183,122,0.13);}
-.dbx-study table.matrix td .sub{color: var(--muted); font-size: 10.5px;}
-.dbx-study .matrix-cap{font-size: 13px; color: var(--muted); margin-top: 8px;}
-.dbx-study .case-box{display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0;}
-.dbx-study .case-col{padding: 18px 20px; background: var(--surface); border-radius: 18px; box-shadow: var(--glow);}
-.dbx-study .case-col h4{margin: 0 0 10px; font-size: 12px; font-family: var(--font-ui); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted);}
-.dbx-study .case-row{display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 12.5px; padding: 6px 0; border-bottom: 1px dashed rgba(255,255,255,0.07);}
-.dbx-study .case-row:last-child{border-bottom: none;}
-.dbx-study .case-row b{font-weight: 600; color: #fff;}
-@media (max-width: 640px){.dbx-study .case-box{grid-template-columns: 1fr;}}
-.dbx-study .callout{background: var(--surface); border-radius: 18px; padding: 16px 20px; margin: 18px 0; font-size: 15px; line-height: 1.6; max-width: 74ch; box-shadow: inset 3px 0 0 var(--accent), var(--glow); color: #cdd3e4;}
-.dbx-study .callout b{color: var(--accent);}
-.dbx-study .note-open{background: rgba(214,183,122,0.06); border-radius: 18px; padding: 16px 20px; margin: 20px 0 16px; font-size: 15px; line-height: 1.6; max-width: 74ch; box-shadow: inset 3px 0 0 var(--marg); color: #cdd3e4;}
-.dbx-study .note-open b{color: var(--marg);}
-.dbx-study .footnote-aside{color: var(--muted); font-size: 0.92em;}
-.dbx-study ul.limits,.dbx-study ol.limits{margin: 0; padding-left: 20px; max-width: 74ch;}
-.dbx-study ul.limits li,.dbx-study ol.limits li{font-size: 15px; line-height: 1.65; margin-bottom: 12px; color: #cdd3e4;}
-.dbx-study footer.colophon{padding-top: 28px; font-family: var(--font-ui); font-size: 13px; color: var(--muted); line-height: 1.8;}
-.dbx-study .fig{width: 100%; height: auto; display: block; background: #fff; border-radius: 20px; padding: 10px; margin: 14px 0 8px; box-shadow: var(--glow);}
-.dbx-study .figcap{font-size: 13.5px; color: var(--muted); margin: 6px 0 24px; max-width: 78ch; line-height: 1.55;}
-.dbx-study .kv{display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0;}
-.dbx-study .kv div{background: var(--surface); border-radius: 14px; padding: 12px 14px; font-family: var(--font-mono); font-size: 12px; color: var(--muted);}
-.dbx-study .kv b{display: block; font-size: 17px; color: #fff;}
-@media (max-width: 640px){.dbx-study header.head{grid-template-columns: 1fr;}
-.dbx-study .doc-meta{text-align: left; white-space: normal;}
-.dbx-study .stat-strip{grid-template-columns: repeat(3, 1fr);}}
-@media (max-width: 480px){.dbx-study{padding: 0 14px 70px;}
-.dbx-study .stat-strip{grid-template-columns: repeat(2, 1fr);}
-.dbx-study .stat-strip > div:last-child{grid-column: 1 / -1;}
-.dbx-study .kv{grid-template-columns: 1fr 1fr;}}
-</style>
-<link rel="stylesheet" href="/css/deep-bag-article.css?v=r1" />
-<link rel="stylesheet" href="/css/deep-bag-v2.css?v=3" />
-<link rel="stylesheet" href="/css/deep-bag.css?v=r1" />
-<script>document.documentElement.classList.add('v2-js')</script>
-<script src="/js/ebk-analytics.js?v=r1" defer></script>
-<script src="/js/deep-bag-article.js?v=r1" defer></script>
-<script src="/js/deep-bag-v2.js?v=3" defer></script>
+  <meta charset="UTF-8" />
+  <script src="/js/ebk-loader.js?v=r3"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0b09" />
+  <title>The Rubber Band in the NFL and NBA: A Technical Report | EBK Deep Bag</title>
+  <meta name="description" content="The full methods, tables and robustness checks behind &quot;The Rubber Band Is Real. It Just Isn’t Magic.&quot;." />
+  <link rel="canonical" href="https://eliteballknowledge.web.app/deep-bag/rubber-band/report" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="EBK Deep Bag" />
+  <meta property="og:title" content="The Rubber Band in the NFL and NBA: A Technical Report | EBK Deep Bag" />
+  <meta property="og:description" content="The full methods, tables and robustness checks behind &quot;The Rubber Band Is Real. It Just Isn’t Magic.&quot;." />
+  <meta property="og:url" content="https://eliteballknowledge.web.app/deep-bag/rubber-band/report" />
+  <meta property="og:image" content="https://eliteballknowledge.web.app/deep-bag/rubber-band/share.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="The Rubber Band Is Real. It Just Isn’t Magic.: an EBK Deep Bag study" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="The Rubber Band in the NFL and NBA: A Technical Report | EBK Deep Bag" />
+  <meta name="twitter:description" content="The full methods, tables and robustness checks behind &quot;The Rubber Band Is Real. It Just Isn’t Magic.&quot;." />
+  <meta name="twitter:image" content="https://eliteballknowledge.web.app/deep-bag/rubber-band/share.png" />
+  <meta name="twitter:image:alt" content="The Rubber Band Is Real. It Just Isn’t Magic.: an EBK Deep Bag study" />
+  <link rel="alternate" type="application/rss+xml" title="EBK Deep Bag" href="/deep-bag/feed.xml" />
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/special-gothic-var.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/css/base.css?v=r2" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=r20" />
+  <link rel="stylesheet" href="/css/looks.css?v=r17" />
+  <link rel="stylesheet" href="/css/foot.css?v=d1" />
+  <link rel="stylesheet" href="/css/film.css?v=f3" />
+  <link rel="stylesheet" href="/css/report.css?v=f3" />
+  <link rel="stylesheet" href="/css/signin.css?v=d1" />
+  <script src="/js/looks.js?v=r17"></script>
+  <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body class="dbx dbv2 dbv2-rep db-art k2" style="--v2-accent: #ff7fae">
-<a class="dbx-skip" href="#story">Skip to the report</a>
-<div class="dbx-progress" aria-hidden="true"></div>
-<header class="site-header">
-  <a class="brand" href="/">
-    <span class="wordmark" aria-label="EBK">E<span>B</span>K</span>
-    <span class="brand-sub">Elite Ball Knowledge</span>
-  </a>
-  <a class="header-tag k-back" href="/deep-bag">&larr; <b>Deep Bag</b></a>
-  <div class="dba-top-r"><span class="dba-meta">Technical report</span><a class="pill pill--ghost dba-nerd" href="/deep-bag/rubber-band">Read the story <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-</header>
-<main class="dbx-study" id="story">
+<body class="home film rep">
+
+  <a class="skip" href="#story">Skip to the report</a>
+
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="EBK, Elite Ball Knowledge">
+      <span class="wordmark" aria-hidden="true">E<span>B</span>K</span>
+      <span class="brand-sub">Elite Ball Knowledge</span>
+    </a>
+    <nav class="home-nav" aria-label="Ways to play">
+      <a class="nav-w" href="/slate/">Daily Slate</a>
+      <a class="nav-xw" href="/mystery/">Mystery Player</a>
+      <a class="nav-xw" href="/rate/">Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+    </nav>
+    <a class="nav-act header-cta" href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
+  </header>
+
+  <div class="menu" id="menu" hidden>
+    <nav class="lane" aria-label="Menu">
+      <span class="lane-ball" aria-hidden="true"></span>
+      <a href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+      <a href="/slate/">Daily Slate</a>
+      <a href="/mystery/">Mystery Player</a>
+      <a href="/rate/">Your Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="lane-arc"><button type="button" class="lane-sign" data-menu-sign>Sign in</button></div>
+  </div>
+
+<main>
+<p class="back"><a href="/deep-bag/rubber-band">Read the story</a><span>Technical report</span></p>
+<div class="dbx-study" id="story">
 <div class="wrap">
 <header class="head"><div>
   <div class="doc-kicker">The technical report behind the rubber-band study</div>
@@ -254,11 +192,38 @@
 
 <footer class="colophon">Data: nflverse play-by-play with closing point spreads (NFL 1999 to week 5 of 2026); ESPN play-by-play through hoopR (NBA 2003 to 2026); ESPN public game summary for the Giants-Commanders facts. Working research document; the public-facing story is written separately from the same tables. Every figure is traceable in <code>NUMBERS.md</code> in the study folder.</footer>
 </div>
+</div>
+<section class="rest" aria-label="The story">
+  <h2 class="more-h">The story</h2>
+  <div class="throws"><div class="thr thr--wide" data-slug="rubber-band" data-tags="rubber-band|momentum|play-calling|comebacks" data-date="2026-10-12">
+        <a href="/deep-bag/rubber-band">
+          <span class="glow"><i class="halo"><i></i></i><span class="light"><span class="seams"></span><span class="slide"><span class="fr fr-line" aria-hidden="true"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none"><path class="soft" d="M0 1000L16.7 1000L33.3 625L50 625L66.7 625L83.3 625L100 625L116.7 625L133.3 625L150 625L166.7 625L183.3 625L200 625L216.7 625L233.3 625L250 812.5L266.7 812.5L283.3 812.5L300 812.5L316.7 812.5L333.3 812.5L350 812.5L366.7 625L383.3 625L400 625L416.7 625L433.3 625L450 625L466.7 625L483.3 437.5L500 437.5L516.7 437.5L533.3 437.5L550 437.5L566.7 437.5L583.3 625L600 625L616.7 625L633.3 187.5L650 187.5L666.7 187.5L683.3 187.5L700 187.5L716.7 187.5L733.3 187.5L750 625L766.7 625L783.3 625L800 625L816.7 125L833.3 125L850 125L866.7 125L883.3 562.5L900 562.5L916.7 562.5L933.3 562.5L950 562.5L966.7 562.5L983.3 1000L1000 1000L1000 1000L0 1000Z"/><path class="ink" d="M0 1000L16.7 1000L33.3 625L50 625L66.7 625L83.3 625L100 625L116.7 625L133.3 625L150 625L166.7 625L183.3 625L200 625L216.7 625L233.3 625L250 812.5L266.7 812.5L283.3 812.5L300 812.5L316.7 812.5L333.3 812.5L350 812.5L366.7 625L383.3 625L400 625L416.7 625L433.3 625L450 625L466.7 625L483.3 437.5L500 437.5L516.7 437.5L533.3 437.5L550 437.5L566.7 437.5L583.3 625L600 625L616.7 625L633.3 187.5L650 187.5L666.7 187.5L683.3 187.5L700 187.5L716.7 187.5L733.3 187.5L750 625L766.7 625L783.3 625L800 625L816.7 125L833.3 125L850 125L866.7 125L883.3 562.5L900 562.5L916.7 562.5L933.3 562.5L950 562.5L966.7 562.5L983.3 1000L1000 1000"/><path class="hot" d="M816.7 125L833.3 125L850 125L866.7 125L883.3 562.5L900 562.5L916.7 562.5L933.3 562.5L950 562.5L966.7 562.5L983.3 1000L1000 1000"/><path class="base" d="M0 1000H1000"/></svg><b class="fl at-t big" style="left:81.7%;top:12.5%">Up 14</b><b class="fl at-side big" style="left:98.3%;top:100%">Tied</b><b class="fl at-l tick" style="left:0%;top:100%">0</b><b class="fl at-b tick" style="left:25%;top:100%">15</b><b class="fl at-b tick" style="left:50%;top:100%">30</b><b class="fl at-b tick" style="left:75%;top:100%">45</b><b class="fl at-r tick" style="left:100%;top:100%">60</b></span><span class="cap">Washington&#x27;s lead over the Giants, minute by minute</span></span></span></span>
+          <span class="tx"><b class="ti">The Rubber Band Is Real. It Just Isn’t Magic.</b><span class="dek">Leaders in real NFL and NBA games give back more than team strength explains, and more than a simulated league that ignores the score does. In football it is the last five minutes. In basketball it never stops.</span><span class="when">October 12, 2026, 14 min read</span></span>
+        </a>
+      </div></div>
+  <p class="go"><a class="btn-main" href="/nba/player-grid" data-play-today>Play today&rsquo;s grid</a><a class="btn-second" href="/deep-bag">All studies</a></p>
+</section>
 </main>
-<section class="band band--glow-b dba-end" aria-label="After the report"><div class="band-in dba-end-in"><a class="k-card glow dba-report" href="/deep-bag/rubber-band" data-reveal><span class="k-kick">The story <i>14 min read</i></span><h2>The Rubber Band Is Real. It Just Isn’t Magic.</h2><p>Leaders in real NFL and NBA games give back more than team strength explains, and more than a simulated league that ignores the score does. In football it is the last five minutes. In basketball it never stops.</p><span class="k-cta">Read the story <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><div class="dba-ctas"><a class="pill" href="/">Play EBK</a><a class="pill pill--ghost" href="/deep-bag">All Deep Bag studies</a></div></div></section>
-<footer class="site-footer">
-  <p>EBK · Elite Ball Knowledge &nbsp;·&nbsp; <a href="/deep-bag">All studies</a> &nbsp;·&nbsp; <a href="/deep-bag/feed.xml">Deep Bag RSS</a></p>
-  <p class="legal-links"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Not affiliated with any league. Logos and trademarks belong to their owners.</p>
-</footer>
+
+  <footer class="foot">
+    <span class="foot-ball" aria-hidden="true"></span>
+    <div class="foot-in">
+      <p class="foot-mark"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span><span>Elite Ball Knowledge</span></p>
+      <nav aria-label="Everything else"><a href="/slate/">Daily Slate</a><a href="/mystery/">Mystery Player</a><a href="/rate/">Ball Knowledge Rating</a><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <p>Stats come from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD and FPL. EBK is not affiliated with any league, and logos and trademarks belong to their owners.</p>
+      <!-- the visitor's own motion choice (EBKMotion.set in ebk-loader.js); wired in home.js -->
+      <p class="motion-pick" data-motion-pick hidden><span id="motion-pick-l">Animations</span>
+        <span class="mp-opts" role="group" aria-labelledby="motion-pick-l"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button><button type="button" data-v="auto" title="Follow this device's reduce-motion setting">Auto</button></span></p>
+    </div>
+  </footer>
+
+  <script src="/js/catalog.js?v=r1"></script>
+  <script src="/js/ebk-ui.js?v=r1"></script>
+  <script src="/js/ebk-daily.js?v=r1"></script>
+  <script src="/js/home.js?v=r3"></script>
+  <script src="/js/fx.js?v=r2"></script>
+  <script src="/js/ebk-sound.js?v=r3"></script>
+  <script src="/js/film-room.js?v=f3"></script>
+  <script src="/js/report.js?v=f3"></script>
 </body>
 </html>

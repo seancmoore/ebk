@@ -2,55 +2,132 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js?v=r1"></script>
-  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
+  <script src="/js/ebk-loader.js?v=r3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0e1c" />
-  <meta name="description" content="EBK Deep Bag." />
-  <title id="doc-title">Deep Bag · EBK</title>
+  <meta name="theme-color" content="#0b0b09" />
+  <title id="doc-title">Deep Bag | EBK</title>
+  <meta name="description" content="A post from the EBK Deep Bag." />
   <meta property="og:type" content="article" />
-  <meta property="og:site_name" content="EBK — Elite Ball Knowledge" />
-  <meta property="og:title" content="Deep Bag · EBK" id="og-title" />
-  <meta property="og:description" content="EBK Deep Bag." id="og-desc" />
-  <meta property="og:image" content="https://eliteballknowledge.web.app/img/og.png" id="og-image" />
+  <meta property="og:site_name" content="EBK Deep Bag" />
+  <meta id="og-title" property="og:title" content="Deep Bag | EBK" />
+  <meta id="og-desc" property="og:description" content="A post from the EBK Deep Bag." />
+  <meta id="og-image" property="og:image" content="https://eliteballknowledge.web.app/img/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="alternate" type="application/rss+xml" title="EBK Deep Bag" href="/deep-bag/feed.xml" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css?v=r1" />
-  <link rel="stylesheet" href="/css/home.css?v=r1" />
-  <link rel="stylesheet" href="/css/deep-bag.css?v=r1" />
+  <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/special-gothic-var.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/img/film/near-off.webp" as="image" media="(min-width: 601px)" />
+  <link rel="preload" href="/img/film/near-on.webp" as="image" media="(min-width: 601px)" />
+  <link rel="preload" href="/img/film/tall-off.webp" as="image" media="(max-width: 600px)" />
+  <link rel="preload" href="/img/film/tall-on.webp" as="image" media="(max-width: 600px)" />
+  <link rel="stylesheet" href="/css/base.css?v=r2" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=r20" />
+  <link rel="stylesheet" href="/css/looks.css?v=r17" />
+  <link rel="stylesheet" href="/css/foot.css?v=d1" />
+  <link rel="stylesheet" href="/css/film.css?v=f3" />
+  <link rel="stylesheet" href="/css/deep-bag-post.css?v=f3" />
+  <link rel="stylesheet" href="/css/signin.css?v=d1" />
+  <script src="/js/looks.js?v=r17"></script>
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body class="db-page">
+<body class="home film post">
+
+  <a class="skip" href="#post">Skip to the post</a>
+
   <header class="site-header">
-    <a class="brand" href="/">
-      <span class="wordmark" aria-label="EBK">E<span>B</span>K</span>
+    <a class="brand" href="/" aria-label="EBK, Elite Ball Knowledge">
+      <span class="wordmark" aria-hidden="true">E<span>B</span>K</span>
       <span class="brand-sub">Elite Ball Knowledge</span>
     </a>
-    <a class="header-tag" href="/deep-bag">← Deep Bag</a>
+    <nav class="home-nav" aria-label="Ways to play">
+      <a class="nav-w" href="/slate/">Daily Slate</a>
+      <a class="nav-xw" href="/mystery/">Mystery Player</a>
+      <a class="nav-xw" href="/rate/">Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+    </nav>
+    <a class="nav-act header-cta" href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
   </header>
 
+  <div class="menu" id="menu" hidden>
+    <nav class="lane" aria-label="Menu">
+      <span class="lane-ball" aria-hidden="true"></span>
+      <a href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+      <a href="/slate/">Daily Slate</a>
+      <a href="/mystery/">Mystery Player</a>
+      <a href="/rate/">Your Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="lane-arc"><button type="button" class="lane-sign" data-menu-sign>Sign in</button></div>
+  </div>
+
   <main>
-    <div class="db-wrap">
-      <div id="loading" class="db-note" role="status">Loading…</div>
-      <p id="notfound" hidden class="db-note">Couldn't find that post.</p>
-      <article id="post" hidden>
-        <div class="db-post-head">
-          <h1 id="p-title"></h1>
-          <div class="db-meta" id="p-meta"></div>
-        </div>
-        <img id="p-cover" class="db-post-cover" hidden alt="" />
-        <div class="db-body" id="p-body"></div>
-      </article>
+    <div class="room near wait" id="room">
+      <span class="pic off"></span><span class="pic on"></span><span class="ray" aria-hidden="true"></span><canvas class="beam" aria-hidden="true"></canvas>
+      <p id="loading" class="dark-t" role="status">Finding the post.</p>
+      <div class="scr" id="slide" hidden>
+        <h1 class="v2-title" id="p-title"></h1>
+        <div class="slide"><img id="p-cover" hidden alt="" /></div>
+        <p class="cap" id="p-meta"></p>
+      </div>
+      <div class="scr say" id="notfound" role="status" hidden>
+        <h1 class="v2-title" id="nf-t">Couldn&rsquo;t find that post.</h1>
+        <p id="nf-p">It may have been taken down, or the link has a typo in it.</p>
+        <p class="say-go"><button type="button" class="btn-main" id="nf-again" hidden>Try again</button><a class="btn-second" href="/deep-bag">All studies</a></p>
+      </div>
+      <noscript><p class="dark-t">This page needs JavaScript to show the post.</p></noscript>
     </div>
+    <article id="post" hidden>
+      <nav class="topics" id="p-tags" aria-label="Topics" hidden></nav>
+      <div class="v2-body post-b" id="p-body"></div>
+    </article>
+    <section class="rest after" aria-labelledby="more-h">
+      <h2 class="more-h" id="more-h">More from the bag</h2>
+      <ol class="throws"><li class="thr thr--wide" data-slug="rubber-band" data-tags="rubber-band|momentum|play-calling|comebacks" data-date="2026-10-12">
+        <a href="/deep-bag/rubber-band">
+          <span class="glow"><i class="halo"><i></i></i><span class="light"><span class="seams"></span><span class="slide"><span class="fr fr-line" aria-hidden="true"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none"><path class="soft" d="M0 1000L16.7 1000L33.3 625L50 625L66.7 625L83.3 625L100 625L116.7 625L133.3 625L150 625L166.7 625L183.3 625L200 625L216.7 625L233.3 625L250 812.5L266.7 812.5L283.3 812.5L300 812.5L316.7 812.5L333.3 812.5L350 812.5L366.7 625L383.3 625L400 625L416.7 625L433.3 625L450 625L466.7 625L483.3 437.5L500 437.5L516.7 437.5L533.3 437.5L550 437.5L566.7 437.5L583.3 625L600 625L616.7 625L633.3 187.5L650 187.5L666.7 187.5L683.3 187.5L700 187.5L716.7 187.5L733.3 187.5L750 625L766.7 625L783.3 625L800 625L816.7 125L833.3 125L850 125L866.7 125L883.3 562.5L900 562.5L916.7 562.5L933.3 562.5L950 562.5L966.7 562.5L983.3 1000L1000 1000L1000 1000L0 1000Z"/><path class="ink" d="M0 1000L16.7 1000L33.3 625L50 625L66.7 625L83.3 625L100 625L116.7 625L133.3 625L150 625L166.7 625L183.3 625L200 625L216.7 625L233.3 625L250 812.5L266.7 812.5L283.3 812.5L300 812.5L316.7 812.5L333.3 812.5L350 812.5L366.7 625L383.3 625L400 625L416.7 625L433.3 625L450 625L466.7 625L483.3 437.5L500 437.5L516.7 437.5L533.3 437.5L550 437.5L566.7 437.5L583.3 625L600 625L616.7 625L633.3 187.5L650 187.5L666.7 187.5L683.3 187.5L700 187.5L716.7 187.5L733.3 187.5L750 625L766.7 625L783.3 625L800 625L816.7 125L833.3 125L850 125L866.7 125L883.3 562.5L900 562.5L916.7 562.5L933.3 562.5L950 562.5L966.7 562.5L983.3 1000L1000 1000"/><path class="hot" d="M816.7 125L833.3 125L850 125L866.7 125L883.3 562.5L900 562.5L916.7 562.5L933.3 562.5L950 562.5L966.7 562.5L983.3 1000L1000 1000"/><path class="base" d="M0 1000H1000"/></svg><b class="fl at-t big" style="left:81.7%;top:12.5%">Up 14</b><b class="fl at-side big" style="left:98.3%;top:100%">Tied</b><b class="fl at-l tick" style="left:0%;top:100%">0</b><b class="fl at-b tick" style="left:25%;top:100%">15</b><b class="fl at-b tick" style="left:50%;top:100%">30</b><b class="fl at-b tick" style="left:75%;top:100%">45</b><b class="fl at-r tick" style="left:100%;top:100%">60</b></span><span class="cap">Washington&#x27;s lead over the Giants, minute by minute</span></span></span></span>
+          <span class="tx"><b class="ti">The Rubber Band Is Real. It Just Isn’t Magic.</b><span class="dek">Leaders in real NFL and NBA games give back more than team strength explains, and more than a simulated league that ignores the score does. In football it is the last five minutes. In basketball it never stops.</span><span class="when">October 12, 2026, 14 min read</span></span>
+        </a>
+      </li><li class="thr thr--wide" data-slug="home-field-advantage" data-tags="home-field|crowds|altitude|betting" data-date="2026-10-11">
+        <a href="/deep-bag/home-field-advantage">
+          <span class="glow"><i class="halo"><i></i></i><span class="light"><span class="seams"></span><span class="slide"><span class="fr fr-line" aria-hidden="true"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none"><path class="dot" d="M0 462.5h0M41.7 225h0M83.3 318.8h0M125 375h0M166.7 387.5h0M208.3 462.5h0M250 400h0M291.7 356.3h0M333.3 443.8h0M375 381.3h0M416.7 493.7h0M458.3 331.2h0M500 525h0M541.7 562.5h0M583.3 468.8h0M625 506.3h0M666.7 537.5h0M708.3 456.2h0M750 700h0M791.7 756.3h0M833.3 756.3h0M875 525h0M916.7 762.5h0M958.3 756.3h0M1000 693.8h0"/><path class="hot" d="M0 300L1000 700"/><path class="base" d="M0 1000H1000"/></svg><b class="fl at-up big" style="left:0%;top:30%">61.7%</b><b class="fl at-dn big" style="left:100%;top:70%">55.3%</b><b class="fl at-l tick" style="left:0%;top:100%">2002</b><b class="fl at-b tick" style="left:33.3%;top:100%">2010</b><b class="fl at-b tick" style="left:66.7%;top:100%">2018</b><b class="fl at-r tick" style="left:100%;top:100%">2026</b></span><span class="cap">How often the home team won, season by season</span></span></span></span>
+          <span class="tx"><b class="ti">Home Court Is Shrinking. Denver Still Has One.</b><span class="dek">On a straight line through the seasons, NBA home teams won 61.7% of games in 2002 and 55.3% in 2026. The NFL slide could be noise, the empty arenas of 2020-21 took the edge away, and Denver, a mile above sea level, still has the biggest one.</span><span class="when">October 11, 2026, 13 min read</span></span>
+        </a>
+      </li></ol>
+      <p class="go"><a class="btn-main" href="/nba/player-grid" data-play-today>Play today&rsquo;s grid</a><a class="btn-second" href="/deep-bag">All studies</a></p>
+    </section>
   </main>
+
+  <footer class="foot">
+    <span class="foot-ball" aria-hidden="true"></span>
+    <div class="foot-in">
+      <p class="foot-mark"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span><span>Elite Ball Knowledge</span></p>
+      <nav aria-label="Everything else"><a href="/slate/">Daily Slate</a><a href="/mystery/">Mystery Player</a><a href="/rate/">Ball Knowledge Rating</a><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <p>Stats come from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD and FPL. EBK is not affiliated with any league, and logos and trademarks belong to their owners.</p>
+      <!-- the visitor's own motion choice (EBKMotion.set in ebk-loader.js); wired in home.js -->
+      <p class="motion-pick" data-motion-pick hidden><span id="motion-pick-l">Animations</span>
+        <span class="mp-opts" role="group" aria-labelledby="motion-pick-l"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button><button type="button" data-v="auto" title="Follow this device's reduce-motion setting">Auto</button></span></p>
+    </div>
+  </footer>
 
   <script src="/js/catalog.js?v=r1"></script>
   <script src="/js/ebk-ui.js?v=r1"></script>
+  <script src="/js/ebk-daily.js?v=r1"></script>
+  <script src="/js/home.js?v=r3"></script>
+  <script src="/js/fx.js?v=r2"></script>
+  <script src="/js/ebk-sound.js?v=r3"></script>
   <script src="/js/ebk-firebase.js?v=r1"></script>
   <script src="/js/deep-bag-render.js?v=r1"></script>
-  <script src="/js/deep-bag-post.js?v=r1"></script>
-  <script src="/js/ebk-sound.js?v=r1"></script>
+  <script src="/js/film-room.js?v=f3"></script>
+  <script src="/js/deep-bag-post.js?v=f3"></script>
 </body>
 </html>

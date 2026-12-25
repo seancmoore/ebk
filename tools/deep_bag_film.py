@@ -18,7 +18,7 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent.parent
 PUB = ROOT / "public"
 SITE = "https://eliteballknowledge.web.app"
-FILM = "?v=f1"          # film.css, deep-bag.js, film-room.js (and the chart scripts on a story)
+FILM = "?v=f3"          # film.css, deep-bag.js, film-room.js (and the chart scripts on a story)
 SPORT = {"nfl": "NFL", "nba": "NBA", "mlb": "MLB", "nhl": "NHL", "cfb": "college football", "soccer": "soccer"}
 NUM = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten"}
 
@@ -52,8 +52,8 @@ def shell():
     return head + "\n\n  " + menu, foot, ver
 
 
-def film_head(title, desc, url, image, alt, kind, robots, ver, extra="", pre=()):
-    css = ["base", "home-floor", "looks", "foot", "signin"]
+def film_head(title, desc, url, image, alt, kind, robots, ver, extra="", pre=(), sheets=()):
+    css = ["base", "home-floor", "looks", "foot"]
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -83,9 +83,12 @@ def film_head(title, desc, url, image, alt, kind, robots, ver, extra="", pre=())
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
   <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/special-gothic-var.woff2" as="font" type="font/woff2" crossorigin />
 """ + "".join(f"  {p}\n" for p in pre) \
         + "".join(f'  <link rel="stylesheet" href="{ver("/css/" + c + ".css")}" />\n' for c in css) \
         + f'  <link rel="stylesheet" href="/css/film.css{FILM}" />\n' \
+        + "".join(f'  <link rel="stylesheet" href="/css/{c}.css{FILM}" />\n' for c in sheets) \
+        + f'  <link rel="stylesheet" href="{ver("/css/signin.css")}" />\n' \
         + f'  <script src="{ver("/js/looks.js")}"></script>\n' \
         + f'  <script src="{ver("/js/ebk-analytics.js")}" defer></script>\n'
 
@@ -315,10 +318,40 @@ def _inner(body, cls, tag):
     return m.group(1).strip() if m else ""
 
 
-def finding(body):
-    """The study's first big number and the words in bold beside it."""
+def finding(body, said=""):
+    """The line on the screen, as (before, big, after), always the study's own words.
+    `said` (meta "finding") is a sentence copied from the article with the big part in [brackets];
+    the build stops if the article does not say it. Without it: the first big number and its bold words."""
+    if said:
+        plain = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)\b.*?</\1>", " ", body, flags=re.S))))
+        if said.replace("[", "").replace("]", "") not in plain:
+            raise SystemExit(f"deep_bag_film: the article does not say {said!r}")
+        a, b, c = re.match(r"(.*?)\[(.*?)\](.*)$", said, re.S).groups()
+        return esc(a.strip()), esc(b), esc(c.strip())
     m = re.search(r'<div class="v2-bignum">\s*<span[^>]*>(.*?)</span>\s*<p>\s*<b>(.*?)</b>', body, re.S)
-    return (m.group(1), m.group(2)) if m else ("", "")
+    return ("", m.group(1), m.group(2)) if m else ("", "", "")
+
+
+# A study's own <style> still carries the old night-blue dress of pieces the film room draws itself: the hero still,
+# the chart types, their keys, the 3D box. Those rules are left out here; the study's one-off figures keep theirs.
+_OURS = re.compile(r"[-\w.]*(?:hero|poster|rg-still)|\.cl-svg|\.cl-3d|\.cl-tip|\.v2-3d|\.v2-key|\.v2-fig-head|\.v2-views|\.cliff-chart\b")
+
+
+def own_css(css, block_end):
+    """`css` (already scoped) without the rules in _OURS. A selector list goes only if every part is ours."""
+    out, i = [], 0
+    while True:
+        j = css.find("{", i)
+        if j < 0:
+            return "\n".join(x for x in out if x.strip())
+        end, pre = block_end(css, j), css[i:j].strip()
+        if pre.startswith(("@media", "@supports")):
+            inner = own_css(css[j + 1:end - 1], block_end)
+            if inner.strip():
+                out.append(pre + "{" + inner + "}")
+        elif pre.startswith("@") or not all(_OURS.search(s) for s in pre.split(",")):
+            out.append(pre + css[j:end])
+        i = end
 
 
 def render_story(it, body, study_css, others, fmt, draft, report_path, url, image, desc, ld):
@@ -328,7 +361,9 @@ def render_story(it, body, study_css, others, fmt, draft, report_path, url, imag
     if not m:
         raise SystemExit(f'deep_bag_film: {it["slug"]} has no v2 hero to take the title from')
     h1, dek = _inner(m.group(0), "v2-title", "h1"), _inner(m.group(0), "v2-standfirst", "p")
-    n, words = finding(body)
+    pre, n, words = finding(body, it["meta"].get("finding", ""))
+    said = " said" if pre else ""
+    pre = f"<span>{pre}</span> " if pre else ""
     fr, cap = slide(it, "open")
     rep = f'<a class="link-quiet" href="{report_path}">Read the technical report</a>' if report_path else ""
     opener = f"""<header class="v2-hero opener">
@@ -337,7 +372,7 @@ def render_story(it, body, study_css, others, fmt, draft, report_path, url, imag
     <div class="scr">
       <h1 class="v2-title">{h1}</h1>
       <div class="found">
-        <p class="hit"><b>{n}</b> <span>{words}</span></p>
+        <p class="hit{said}">{pre}<b>{n}</b>{f" <span>{words}</span>" if words else ""}</p>
         <div class="slide">{fr}<span class="cap" aria-hidden="true">{esc(cap)}</span></div>
       </div>
     </div>
@@ -367,9 +402,177 @@ def render_story(it, body, study_css, others, fmt, draft, report_path, url, imag
              + '  <script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n")
     js = ["catalog", "ebk-ui", "ebk-daily", "home", "fx", "ebk-sound"]
     tag = "div" if re.search(r"<main\b", body, re.I) else "main"
-    return (film_head(f"{title} | EBK Deep Bag", desc, url, image, f"{title}: an EBK Deep Bag study", "article", draft, ver, extra, [p.format("near") for p in ROOM_PRE])
+    # "ink": chart colours for a study whose words name them ("the gold bar")
+    ink = "".join(f"--{k}: {v}; " for k, v in it["meta"].get("ink", {}).items()).strip()
+    ink = f' style="{esc(ink)}"' if ink else ""
+    return (film_head(f"{title} | EBK Deep Bag", desc, url, image, f"{title}: an EBK Deep Bag study", "article", draft, ver, extra, [p.format("near") for p in ROOM_PRE], ["film-figures"])
             + (f"  <style>\n{study_css}\n  </style>\n" if study_css.strip() else "")
             + '</head>\n<body class="home film story dbv2">\n\n  <div class="dbx-progress" aria-hidden="true"></div>\n  <a class="skip" href="#start">Skip to the story</a>\n\n  '
-            + head + "\n\n" + f'<{tag} class="dbx-study" id="story">\n{body}\n</{tag}>\n\n  ' + end + "\n\n  " + foot + "\n\n"
+            + head + "\n\n" + f'<{tag} class="dbx-study" id="story"{ink}>\n{body}\n</{tag}>\n\n  ' + end + "\n\n  " + foot + "\n\n"
             + "".join(f'  <script src="{ver("/js/" + j + ".js")}"></script>\n' for j in js)
             + f'  <script src="/js/film-room.js{FILM}"></script>\n  <script src="/js/deep-bag-article.js{FILM}"></script>\n  <script src="/js/deep-bag-v2.js{FILM}"></script>\n</body>\n</html>\n')
+
+
+# ------------------------------------------------------------ the report --
+def report_tables(body):
+    """Marks the word columns of a table (class words), so they read from the left and may wrap. Attributes only, no words."""
+    def table(m):
+        rows = [re.findall(r"<t[dh]\b[^>]*>.*?</t[dh]>", r, re.S) for r in re.findall(r"<tr\b.*?</tr>", m.group(0), re.S)]
+        n = max((len(r) for r in rows), default=0)
+        size = [max((len(html.unescape(re.sub(r"<[^>]+>", "", r[i])).strip()) for r in rows if len(r) == n and r[i].startswith("<td")), default=0) for i in range(n)]
+        def named(t):       # long row names get a wider first column on a phone
+            if not size or size[0] <= 34:
+                return t
+            at = re.match(r"<table\b([^>]*)>", t).group(1)
+            at2 = re.sub(r"""class=(["'])(.*?)\1""", r'class="\2 names"', at, count=1) if "class=" in at else at + ' class="names"'
+            return f"<table{at2}>" + t[t.index(">") + 1:]
+        if not any(x > 24 for x in size[1:]):
+            return named(m.group(0))
+
+        def row(r):
+            k = [-1]
+
+            def cell(c):
+                k[0] += 1
+                if k[0] == 0 or k[0] >= n or size[k[0]] <= 24:
+                    return c.group(0)
+                cls = "words long" if size[k[0]] > 60 else "words"
+                at = c.group(2)
+                at = re.sub(r"""class=(["'])(.*?)\1""", lambda q: f'class="{q.group(2)} {cls}"', at, count=1) if "class=" in at else at + f' class="{cls}"'
+                return f"<{c.group(1)}{at}>"
+            return re.sub(r"<(t[dh])\b([^>]*)>", cell, r.group(0))
+        return named(re.sub(r"<tr\b.*?</tr>", row, m.group(0), flags=re.S))
+    return re.sub(r"<table\b.*?</table>", table, body, flags=re.S)
+
+
+def render_report(it, body, fmt, draft, art_path, title, desc, url, image):
+    """The technical report: a printed paper in the film room. Its words, tables, links and pictures are not touched."""
+    head, foot, ver = shell()
+    body = report_tables(body)
+    # a bare picture gets a box to slide in on a phone
+    body = re.sub(r'(?<!<div class="fig-wrap">)(?<!<div class="fig-wrap tall">)<img class="fig"(?![^>]*>\s*</picture>)[^>]*>', lambda m: f'<div class="fig-wrap">{m.group(0)}</div>', body)
+    ink = "".join(f"--{k}: {v}; " for k, v in it["meta"].get("reportInk", {}).items()).strip()
+    ink = f' style="{esc(ink)}"' if ink else ""
+    js = ["catalog", "ebk-ui", "ebk-daily", "home", "fx", "ebk-sound"]
+    return (film_head(title, desc, url, image, f"{it['title']}: an EBK Deep Bag study", "article", draft, ver, "", (), ["report"])
+            + '</head>\n<body class="home film rep">\n\n  <a class="skip" href="#story">Skip to the report</a>\n\n  ' + head
+            + f"""
+
+<main>
+<p class="back">{'<b class="draft">Draft preview.</b> ' if draft else ''}<a href="{art_path}">Read the story</a><span>Technical report</span></p>
+<div class="dbx-study" id="story"{ink}>
+{body}
+</div>
+<section class="rest" aria-label="The story">
+  <h2 class="more-h">The story</h2>
+  <div class="throws">{thrown(it, fmt, "div")}</div>
+  <p class="go"><a class="btn-main" href="/nba/player-grid" data-play-today>Play today&rsquo;s grid</a><a class="btn-second" href="/deep-bag">All studies</a></p>
+</section>
+</main>
+
+  """ + foot + "\n\n"
+            + "".join(f'  <script src="{ver("/js/" + j + ".js")}"></script>\n' for j in js)
+            + f'  <script src="/js/film-room.js{FILM}"></script>\n  <script src="/js/report.js{FILM}"></script>\n</body>\n</html>\n')
+
+
+# ------------------------------------------ posts written on /deep-bag/write --
+def _shell_page(main, title, desc, cls, ver, head, foot, js, own, noindex, skip):
+    """A page whose words come later (js/deep-bag-post.js, js/deep-bag-write.js). It may not claim an address or a
+    picture it does not have yet, so those lines of the common head stay out."""
+    h = film_head(title, desc, SITE + "/deep-bag", SITE + "/img/og.png", "", "article", noindex, ver, "", [p.format("near") for p in ROOM_PRE], ["deep-bag-post"])
+    h = re.sub(r'  <(?:link rel="canonical"|meta property="og:(?:url|image:width|image:height|image:alt)"|meta name="twitter:(?:title|description|image|image:alt)")[^>]*>\n', "", h)
+    for a, b in (("<title>", '<title id="doc-title">'), ('<meta property="og:title"', '<meta id="og-title" property="og:title"'),
+                 ('<meta property="og:description"', '<meta id="og-desc" property="og:description"'), ('<meta property="og:image"', '<meta id="og-image" property="og:image"')):
+        h = h.replace(a, b, 1)
+    return (h + f'</head>\n<body class="home film {cls}">\n\n  {skip}\n\n  ' + head + "\n\n  " + main + "\n\n  " + foot + "\n\n"
+            + "".join(f'  <script src="{ver("/js/" + j + ".js")}"></script>\n' for j in js)
+            + "".join(f'  <script src="/js/{j}.js{FILM}"></script>\n' for j in ["film-room"] + own) + "</body>\n</html>\n")
+
+
+def render_post(others, fmt):
+    """The reader for posts (firebase.json sends every unknown /deep-bag/ address here). The room is dark until the
+    post is there; an address with no post gets an empty, lit slide that says so."""
+    head, foot, ver = shell()
+    more = "".join(thrown(o, fmt) for o in others[:2])
+    main = f"""<main>
+    <div class="room near wait" id="room">
+      {ROOM}
+      <p id="loading" class="dark-t" role="status">Finding the post.</p>
+      <div class="scr" id="slide" hidden>
+        <h1 class="v2-title" id="p-title"></h1>
+        <div class="slide"><img id="p-cover" hidden alt="" /></div>
+        <p class="cap" id="p-meta"></p>
+      </div>
+      <div class="scr say" id="notfound" role="status" hidden>
+        <h1 class="v2-title" id="nf-t">Couldn&rsquo;t find that post.</h1>
+        <p id="nf-p">It may have been taken down, or the link has a typo in it.</p>
+        <p class="say-go"><button type="button" class="btn-main" id="nf-again" hidden>Try again</button><a class="btn-second" href="/deep-bag">All studies</a></p>
+      </div>
+      <noscript><p class="dark-t">This page needs JavaScript to show the post.</p></noscript>
+    </div>
+    <article id="post" hidden>
+      <nav class="topics" id="p-tags" aria-label="Topics" hidden></nav>
+      <div class="v2-body post-b" id="p-body"></div>
+    </article>
+    <section class="rest after" aria-labelledby="more-h">
+      <h2 class="more-h" id="more-h">More from the bag</h2>
+      <ol class="throws">{more}</ol>
+      <p class="go"><a class="btn-main" href="/nba/player-grid" data-play-today>Play today&rsquo;s grid</a><a class="btn-second" href="/deep-bag">All studies</a></p>
+    </section>
+  </main>"""
+    return _shell_page(main, "Deep Bag | EBK", "A post from the EBK Deep Bag.", "post", ver, head, foot,
+                       ["catalog", "ebk-ui", "ebk-daily", "home", "fx", "ebk-sound", "ebk-firebase", "deep-bag-render"], ["deep-bag-post"], False, '<a class="skip" href="#post">Skip to the post</a>')
+
+
+def render_write():
+    """The writing desk: the sheet you type on, and beside it the wall, showing the post the way readers get it."""
+    head, foot, ver = shell()
+    main = f"""<main>
+    <div class="room near wait" id="room">
+      {ROOM}
+      <p id="loading" class="dark-t" role="status">Checking who is here.</p>
+      <div class="scr say" id="denied" hidden>
+        <h1 class="v2-title">Authors only.</h1>
+        <p id="denied-p">Sign in with an author account to write here. Reading is open to everybody.</p>
+        <p class="say-go"><button type="button" class="btn-main" id="denied-in" onclick="window.EBKopenAuth&amp;&amp;EBKopenAuth()">Sign in</button><a class="btn-second" href="/deep-bag">All studies</a></p>
+      </div>
+    </div>
+
+    <div id="editor" hidden>
+      <div class="desk-h"><h1>Write a post</h1><p>Markdown, images and tables work. Save a draft, publish when it is ready.</p><button type="button" class="link-quiet" id="btn-new" hidden>New post</button></div>
+      <div class="desk">
+        <div class="page-s">
+          <input type="hidden" id="f-slug-orig" />
+          <div class="f f-t"><label for="f-title">Title</label><textarea id="f-title" maxlength="140" rows="1" placeholder="What did you find?"></textarea></div>
+          <div class="f"><label for="f-slug">Web address</label><span class="addr"><span>/deep-bag/</span><input id="f-slug" maxlength="140" placeholder="made-from-the-title" autocapitalize="none" spellcheck="false" /></span></div>
+          <div class="f"><label for="f-excerpt">One or two sentences for the list (optional)</label><textarea id="f-excerpt" maxlength="300" rows="2"></textarea></div>
+          <div class="f"><label for="f-tags">Topics, with commas between, up to 8</label><input id="f-tags" maxlength="200" placeholder="nfl, film-study, contracts" autocapitalize="none" /></div>
+          <div class="f"><label for="f-cover">Cover picture (optional)</label><input id="f-cover" maxlength="500" type="url" placeholder="https://" autocapitalize="none" spellcheck="false" aria-describedby="cover-n" /><span class="note" id="cover-n">A link that starts with https://</span></div>
+        </div>
+        <div class="wall-s"><h2>On the list</h2>
+          <div class="thr thr--wide lit"><div class="as-a">
+            <span class="glow"><i class="halo"><i></i></i><span class="light"><span class="seams"></span><span class="slide" id="w-slide"></span></span></span>
+            <span class="tx"><b class="ti" id="w-ti"></b><span class="dek" id="w-dek"></span></span>
+          </div></div>
+        </div>
+        <div class="page-s page-b">
+          <div class="f f-b"><label for="f-body">The post, in Markdown</label><textarea id="f-body" placeholder="## Heading&#10;&#10;Write your research here."></textarea></div>
+        </div>
+        <div class="wall-s wall-b"><h2 id="pv-h">How it reads</h2>
+          <div class="v2-body post-b" id="f-preview" role="region" aria-labelledby="pv-h" tabindex="0"></div>
+        </div>
+        <div class="page-s acts">
+          <button type="button" class="btn-main" id="btn-publish">Publish</button>
+          <button type="button" class="btn-second" id="btn-draft">Save draft</button>
+          <p id="save-msg" role="status"></p>
+        </div>
+      </div>
+    </div>
+
+    <section class="rest" id="my-posts" aria-labelledby="mine-h" hidden>
+      <h2 id="mine-h">Your posts</h2>
+      <ul id="my-posts-list"></ul>
+    </section>
+  </main>"""
+    return _shell_page(main, "Write | EBK Deep Bag", "Write a post for the EBK Deep Bag.", "write", ver, head, foot,
+                       ["catalog", "ebk-ui", "ebk-daily", "home", "fx", "ebk-sound", "ebk-firebase", "deep-bag-render"], ["deep-bag-write"], True, "")

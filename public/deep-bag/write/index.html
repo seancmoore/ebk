@@ -2,86 +2,144 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js?v=r1"></script>
-  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
+  <script src="/js/ebk-loader.js?v=r3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0e1c" />
-  <meta name="description" content="EBK Deep Bag — write a post." />
-  <title>Write · Deep Bag · EBK</title>
+  <meta name="theme-color" content="#0b0b09" />
+  <title id="doc-title">Write | EBK Deep Bag</title>
+  <meta name="description" content="Write a post for the EBK Deep Bag." />
   <meta name="robots" content="noindex" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="EBK Deep Bag" />
+  <meta id="og-title" property="og:title" content="Write | EBK Deep Bag" />
+  <meta id="og-desc" property="og:description" content="Write a post for the EBK Deep Bag." />
+  <meta id="og-image" property="og:image" content="https://eliteballknowledge.web.app/img/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="alternate" type="application/rss+xml" title="EBK Deep Bag" href="/deep-bag/feed.xml" />
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css?v=r1" />
-  <link rel="stylesheet" href="/css/home.css?v=r1" />
-  <link rel="stylesheet" href="/css/ebk-ui.css?v=r1" />
-  <link rel="stylesheet" href="/css/deep-bag.css?v=r1" />
+  <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/special-gothic-var.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/img/film/near-off.webp" as="image" media="(min-width: 601px)" />
+  <link rel="preload" href="/img/film/near-on.webp" as="image" media="(min-width: 601px)" />
+  <link rel="preload" href="/img/film/tall-off.webp" as="image" media="(max-width: 600px)" />
+  <link rel="preload" href="/img/film/tall-on.webp" as="image" media="(max-width: 600px)" />
+  <link rel="stylesheet" href="/css/base.css?v=r2" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=r20" />
+  <link rel="stylesheet" href="/css/looks.css?v=r17" />
+  <link rel="stylesheet" href="/css/foot.css?v=d1" />
+  <link rel="stylesheet" href="/css/film.css?v=f3" />
+  <link rel="stylesheet" href="/css/deep-bag-post.css?v=f3" />
+  <link rel="stylesheet" href="/css/signin.css?v=d1" />
+  <script src="/js/looks.js?v=r17"></script>
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body class="db-page">
+<body class="home film write">
+
+  
+
   <header class="site-header">
-    <a class="brand" href="/">
-      <span class="wordmark" aria-label="EBK">E<span>B</span>K</span>
+    <a class="brand" href="/" aria-label="EBK, Elite Ball Knowledge">
+      <span class="wordmark" aria-hidden="true">E<span>B</span>K</span>
       <span class="brand-sub">Elite Ball Knowledge</span>
     </a>
-    <a class="header-tag" href="/deep-bag">← Deep Bag</a>
+    <nav class="home-nav" aria-label="Ways to play">
+      <a class="nav-w" href="/slate/">Daily Slate</a>
+      <a class="nav-xw" href="/mystery/">Mystery Player</a>
+      <a class="nav-xw" href="/rate/">Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+    </nav>
+    <a class="nav-act header-cta" href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
   </header>
 
+  <div class="menu" id="menu" hidden>
+    <nav class="lane" aria-label="Menu">
+      <span class="lane-ball" aria-hidden="true"></span>
+      <a href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+      <a href="/slate/">Daily Slate</a>
+      <a href="/mystery/">Mystery Player</a>
+      <a href="/rate/">Your Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="lane-arc"><button type="button" class="lane-sign" data-menu-sign>Sign in</button></div>
+  </div>
+
   <main>
-    <div class="db-wrap wide">
-      <section class="db-write-head">
-        <p class="t-eyebrow" data-reveal><b>Deep Bag</b> / Editor</p>
-        <h1 data-reveal style="--i:1">Write a <em>study</em></h1>
-        <p class="t-lead" data-reveal style="--i:2">Markdown, images and tables. Save a draft, publish when it is ready.</p>
-      </section>
-      <div id="denied" hidden class="db-note">
-        Authors only. <button class="ebk-signin" onclick="window.EBKopenAuth&&EBKopenAuth()">Sign in</button>
-      </div>
-      <div id="loading" class="db-note" role="status">Loading…</div>
-
-      <div id="editor" hidden class="db-editor">
-        <input type="hidden" id="f-slug-orig" />
-        <label for="f-title">Title</label>
-        <input class="ebk-field" id="f-title" maxlength="140" placeholder="What's the post called?" />
-
-        <label for="f-slug">URL slug</label>
-        <input class="ebk-field" id="f-slug" maxlength="140" placeholder="auto-generated-from-title" />
-
-        <label for="f-cover">Cover image URL (optional)</label>
-        <input class="ebk-field" id="f-cover" maxlength="500" placeholder="https://…" />
-
-        <label for="f-tags">Tags (comma-separated, up to 8)</label>
-        <input class="ebk-field" id="f-tags" maxlength="200" placeholder="nfl, film-study, contracts" />
-
-        <label for="f-excerpt">Excerpt (optional — shown on the post list)</label>
-        <input class="ebk-field" id="f-excerpt" maxlength="300" placeholder="One or two sentences." />
-
-        <label for="f-body">Body (Markdown)</label>
-        <div class="db-split">
-          <textarea class="ebk-field" id="f-body" placeholder="## Heading&#10;&#10;Write your research here…"></textarea>
-          <div class="db-preview db-body" id="f-preview"></div>
-        </div>
-
-        <div class="db-actions">
-          <button class="hero-cta" id="btn-draft">Save draft</button>
-          <button class="hero-cta" id="btn-publish">Publish</button>
-          <button class="ebk-signin" id="btn-new" hidden>New post</button>
-          <span class="muted" id="save-msg"></span>
-        </div>
-      </div>
-
-      <div class="db-my-posts" id="my-posts" hidden>
-        <h3>Your posts</h3>
-        <div id="my-posts-list"></div>
+    <div class="room near wait" id="room">
+      <span class="pic off"></span><span class="pic on"></span><span class="ray" aria-hidden="true"></span><canvas class="beam" aria-hidden="true"></canvas>
+      <p id="loading" class="dark-t" role="status">Checking who is here.</p>
+      <div class="scr say" id="denied" hidden>
+        <h1 class="v2-title">Authors only.</h1>
+        <p id="denied-p">Sign in with an author account to write here. Reading is open to everybody.</p>
+        <p class="say-go"><button type="button" class="btn-main" id="denied-in" onclick="window.EBKopenAuth&amp;&amp;EBKopenAuth()">Sign in</button><a class="btn-second" href="/deep-bag">All studies</a></p>
       </div>
     </div>
+
+    <div id="editor" hidden>
+      <div class="desk-h"><h1>Write a post</h1><p>Markdown, images and tables work. Save a draft, publish when it is ready.</p><button type="button" class="link-quiet" id="btn-new" hidden>New post</button></div>
+      <div class="desk">
+        <div class="page-s">
+          <input type="hidden" id="f-slug-orig" />
+          <div class="f f-t"><label for="f-title">Title</label><textarea id="f-title" maxlength="140" rows="1" placeholder="What did you find?"></textarea></div>
+          <div class="f"><label for="f-slug">Web address</label><span class="addr"><span>/deep-bag/</span><input id="f-slug" maxlength="140" placeholder="made-from-the-title" autocapitalize="none" spellcheck="false" /></span></div>
+          <div class="f"><label for="f-excerpt">One or two sentences for the list (optional)</label><textarea id="f-excerpt" maxlength="300" rows="2"></textarea></div>
+          <div class="f"><label for="f-tags">Topics, with commas between, up to 8</label><input id="f-tags" maxlength="200" placeholder="nfl, film-study, contracts" autocapitalize="none" /></div>
+          <div class="f"><label for="f-cover">Cover picture (optional)</label><input id="f-cover" maxlength="500" type="url" placeholder="https://" autocapitalize="none" spellcheck="false" aria-describedby="cover-n" /><span class="note" id="cover-n">A link that starts with https://</span></div>
+        </div>
+        <div class="wall-s"><h2>On the list</h2>
+          <div class="thr thr--wide lit"><div class="as-a">
+            <span class="glow"><i class="halo"><i></i></i><span class="light"><span class="seams"></span><span class="slide" id="w-slide"></span></span></span>
+            <span class="tx"><b class="ti" id="w-ti"></b><span class="dek" id="w-dek"></span></span>
+          </div></div>
+        </div>
+        <div class="page-s page-b">
+          <div class="f f-b"><label for="f-body">The post, in Markdown</label><textarea id="f-body" placeholder="## Heading&#10;&#10;Write your research here."></textarea></div>
+        </div>
+        <div class="wall-s wall-b"><h2 id="pv-h">How it reads</h2>
+          <div class="v2-body post-b" id="f-preview" role="region" aria-labelledby="pv-h" tabindex="0"></div>
+        </div>
+        <div class="page-s acts">
+          <button type="button" class="btn-main" id="btn-publish">Publish</button>
+          <button type="button" class="btn-second" id="btn-draft">Save draft</button>
+          <p id="save-msg" role="status"></p>
+        </div>
+      </div>
+    </div>
+
+    <section class="rest" id="my-posts" aria-labelledby="mine-h" hidden>
+      <h2 id="mine-h">Your posts</h2>
+      <ul id="my-posts-list"></ul>
+    </section>
   </main>
+
+  <footer class="foot">
+    <span class="foot-ball" aria-hidden="true"></span>
+    <div class="foot-in">
+      <p class="foot-mark"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span><span>Elite Ball Knowledge</span></p>
+      <nav aria-label="Everything else"><a href="/slate/">Daily Slate</a><a href="/mystery/">Mystery Player</a><a href="/rate/">Ball Knowledge Rating</a><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <p>Stats come from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD and FPL. EBK is not affiliated with any league, and logos and trademarks belong to their owners.</p>
+      <!-- the visitor's own motion choice (EBKMotion.set in ebk-loader.js); wired in home.js -->
+      <p class="motion-pick" data-motion-pick hidden><span id="motion-pick-l">Animations</span>
+        <span class="mp-opts" role="group" aria-labelledby="motion-pick-l"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button><button type="button" data-v="auto" title="Follow this device's reduce-motion setting">Auto</button></span></p>
+    </div>
+  </footer>
 
   <script src="/js/catalog.js?v=r1"></script>
   <script src="/js/ebk-ui.js?v=r1"></script>
+  <script src="/js/ebk-daily.js?v=r1"></script>
+  <script src="/js/home.js?v=r3"></script>
+  <script src="/js/fx.js?v=r2"></script>
+  <script src="/js/ebk-sound.js?v=r3"></script>
   <script src="/js/ebk-firebase.js?v=r1"></script>
   <script src="/js/deep-bag-render.js?v=r1"></script>
-  <script src="/js/deep-bag-write.js?v=r1"></script>
-  <script src="/js/ebk-sound.js?v=r1"></script>
+  <script src="/js/film-room.js?v=f3"></script>
+  <script src="/js/deep-bag-write.js?v=f3"></script>
 </body>
 </html>

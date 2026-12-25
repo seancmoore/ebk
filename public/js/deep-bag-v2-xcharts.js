@@ -119,10 +119,11 @@ function drawAgecurve(stage, spec) {
 
   const hasBars = !!spec.bars;
   const single = FILM && spec.series.length === 1; // one line needs no name at its end: the key under it has it
-  const padL = narrow ? 40 : 48, padR = single ? (narrow ? 14 : 24) : narrow ? 70 : 128, padT = FILM ? 34 : 22;
+  const padL = FILM ? 20 + 10 * Math.max(...(spec.y.ticks || [0]).map(t => yf(spec, t, 0).length)) : narrow ? 40 : 48, padT = FILM ? 34 : 22,
+    padR = single ? (narrow ? 14 : 24) : FILM ? 20 + 9.2 * Math.max(6, ...spec.series.map(s => (narrow && s.short ? s.short.trim() : s.label).length), ...(spec.hlines || []).map(h => (h.label || "").length * .8)) : narrow ? 70 : 128;
   const plotH = narrow ? 250 : FILM ? 360 : 300;
   const barsH = hasBars ? (narrow ? 70 : 84) : 0;
-  const axisH = 34;
+  const axisH = FILM ? 40 : 34;
   const H = padT + plotH + axisH + (hasBars ? barsH + 26 : 0);
   const svg = el("svg", { class: "v2-svg cl-svg", viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": spec.title || "" }, stage);
   const xd = spec.x.domain, yd = spec.y.domain;
@@ -139,9 +140,11 @@ function drawAgecurve(stage, spec) {
     el("line", { x1: x0 - 6, x2: x1, y1: sy(t), y2: sy(t), class: "grid" }, svg);
     txt(svg, x0 - 10, sy(t), yf(spec, t, 0), "t-tick", "end");
   });
-  (spec.x.ticks || []).forEach(a => {
+  const xt = spec.x.ticks || [], thin = FILM && xt.length > 2 && Math.abs(sx(xt[1]) - sx(xt[0])) < 9 * String(xt[0]).length + 8;
+  xt.forEach((a, i) => {
     el("line", { x1: sx(a), x2: sx(a), y1: padT, y2: padT + plotH, class: "grid cl-vgrid" }, svg);
-    txt(svg, sx(a), padT + plotH + 16, String(a), "t-tick", "middle");
+    if (thin && (xt.length - 1 - i) % 2) return; // every other year when they would touch
+    txt(svg, sx(a), padT + plotH + (FILM ? 20 : 16), String(a), "t-tick", "middle");
   });
   txt(svg, x1, padT + plotH + 16, "", "t-tick", "end");
   if (spec.x.label) txt(svg, x0 - 10, padT + plotH + 16, narrow ? "" : "", "t-unit", "end");
@@ -161,7 +164,19 @@ function drawAgecurve(stage, spec) {
   // hlines
   (spec.hlines || []).forEach(h => {
     el("line", { x1: x0, x2: x1, y1: sy(h.v), y2: sy(h.v), class: "cl-hline " + (h.cls || "") }, svg);
-    if (single) txt(svg, (x0 + x1) / 2, sy(h.v) - 14, h.label, "t-n cl-hlabel", "middle");
+    if (single) { // where the line leaves the most room for the word
+      const P = spec.series[0].points, half = (h.label || "").length * 4.5, spots = [];
+      for (const fx of [.5, .1, .9, .3, .7]) for (const dy of [-14, 16]) {
+        const x = x0 + half + fx * (x1 - x0 - 2 * half), y = sy(h.v) + dy; let near = 1e9;
+        for (let i = 1; i < P.length; i++) for (let k = 0; k <= 8; k++) {
+          const px = sx(P[i - 1].x + (P[i].x - P[i - 1].x) * k / 8), py = sy(P[i - 1].v + (P[i].v - P[i - 1].v) * k / 8);
+          near = Math.min(near, Math.hypot(Math.max(0, Math.abs(px - x) - half), Math.max(0, Math.abs(py - y) - 9)));
+        }
+        spots.push({ x, y, near: Math.min(near, 24) });
+      }
+      const s = spots.reduce((a, b) => b.near > a.near + 1 ? b : a);
+      txt(svg, s.x, s.y, h.label, "t-n cl-hlabel", "middle");
+    }
     else txt(svg, x1 + 6, sy(h.v), h.label, "t-n cl-hlabel", "start");
   });
   // series
@@ -173,8 +188,12 @@ function drawAgecurve(stage, spec) {
     if (!p) return;
     el("circle", { cx: sx(p.x), cy: sy(p.v), r: 5.5, class: "cl-mark" }, markG);
     if (m.label) {
-      const below = !!m.below;
-      txt(markG, sx(p.x) - (FILM && sx(p.x) > x1 - 40 ? 28 : 0), sy(p.v) + (below ? 20 : FILM ? -22 : -16), m.label, "t-val cl-marklabel", sx(p.x) > x1 - 40 ? "end" : "middle");
+      const below = !!m.below, end = sx(p.x) > x1 - (FILM ? 7.6 * m.label.length : 40);
+      const t = txt(markG, sx(p.x) - (FILM && end ? 16 : 0), sy(p.v) + (below ? 20 : FILM ? -22 : -16), m.label, "t-val cl-marklabel", end ? "end" : "middle");
+      if (FILM && !end && !single) { // it moves over just enough to stay clear of the names at the ends of the lines
+        const over = sx(p.x) + t.getComputedTextLength() / 2 - (Math.min(...spec.series.map(s => sx(s.points[s.points.length - 1].x))) - 6);
+        if (over > 0) t.setAttribute("x", sx(p.x) - over);
+      }
     }
   });
   // end labels with simple collision avoidance
@@ -182,7 +201,12 @@ function drawAgecurve(stage, spec) {
     const p = s.points[s.points.length - 1];
     return { s, x: sx(p.x), y: sy(p.v) };
   }).sort((a, b) => a.y - b.y);
-  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < (FILM ? 21 : 15) && !(FILM && narrow && (ends[i].s.short === " " || ends[i - 1].s.short === " "))) ends[i].y = ends[i - 1].y + (FILM ? 21 : 15);
+  if (FILM && !single) (spec.hlines || []).forEach(h => { // the names keep off the word at the end of a level line
+    if (!h.label) return;
+    const y = sy(h.v), say = ends.filter(e => !(narrow && e.s.short === " ")), up = say.filter(e => e.y <= y).reverse(), dn = say.filter(e => e.y > y);
+    let k = y; up.forEach(e => { e.y = Math.min(e.y, k - 21); k = e.y; }); k = y; dn.forEach(e => { e.y = Math.max(e.y, k + 21); k = e.y; });
+  });
   const endG = el("g", { opacity: 0 }, svg);
   if (!single) ends.forEach(e => {
     const t = txt(endG, e.x + 9, e.y, narrow && e.s.short ? e.s.short : e.s.label, "t-row cl-end " + e.s.cls, "start");
@@ -198,7 +222,7 @@ function drawAgecurve(stage, spec) {
     spec.bars.points.forEach((p, i) => {
       const h = (p.v / vmax) * (barsH - 14);
       const acc = spec.bars.accentFrom != null && p.x >= spec.bars.accentFrom;
-      const r = el("rect", { x: sx(p.x) - bw / 2, y: by1, width: bw, height: 0, rx: 3, class: "cl-bar" + (acc ? " is-accent" : "") }, svg);
+      const r = el("rect", { x: sx(p.x) - bw / 2, y: by1, width: bw, height: 0, rx: FILM ? 0 : 3, class: "cl-bar" + (acc ? " is-accent" : "") }, svg);
       const showN = !narrow || i % 2 === 0 || i === spec.bars.points.length - 1;
       const lab = showN ? txt(svg, sx(p.x), by1 - h - 8, String(p.v), "t-n cl-barn", "middle") : null;
       if (lab) lab.setAttribute("opacity", 0);
@@ -274,11 +298,11 @@ function drawPanels(stage, spec, W, narrow) {
   const grouped = !!spec.panelGroups;
   let cols;
   if (grouped) cols = narrow ? 2 : 3;
-  else cols = W < 420 ? 2 : W < 700 ? 3 : W < 980 ? 4 : 5;
+  else cols = FILM ? (W < 560 ? 2 : W < 820 ? 3 : 4) : W < 420 ? 2 : W < 700 ? 3 : W < 980 ? 4 : 5;
   const gap = narrow ? 10 : 16;
   const pw = (W - gap * (cols - 1)) / cols;
-  const ph = grouped ? (narrow ? 158 : 178) : (narrow ? 118 : 132);
-  const headH = grouped ? 26 : 0;
+  const ph = FILM ? (grouped && !narrow ? 230 : 180) : grouped ? (narrow ? 158 : 178) : (narrow ? 118 : 132);
+  const headH = grouped ? (FILM ? 38 : 26) : 0;
   // layout: grouped + narrow -> one column per group; grouped + wide -> one row per group
   const cells = [];
   if (grouped) {
@@ -310,11 +334,11 @@ function drawPanels(stage, spec, W, narrow) {
   const tipCells = [];
   cells.forEach(({ p, c, r }) => {
     const ox = c * (pw + gap), oy = top0 + r * (ph + rowGap);
-    const L = 30, R = 6, Tp = 32, B = 22;
+    const L = FILM ? 38 : 30, R = FILM ? 12 : 6, Tp = FILM ? 40 : 32, B = FILM ? 30 : 22;
     const sx = a => ox + L + (a - xd[0]) / (xd[1] - xd[0]) * (pw - L - R);
     const sy = v => oy + Tp + (yd[1] - Math.max(yd[0], Math.min(yd[1], v))) / (yd[1] - yd[0]) * (ph - Tp - B);
-    el("rect", { x: ox, y: oy, width: pw, height: ph, rx: 12, class: "cl-panel" + (p.emph ? " is-emph" : "") }, svg);
-    txt(svg, ox + 10, oy + 13, narrow && p.short ? p.short : p.title, "t-row cl-ptitle" + (p.emph ? " cl-acc-t" : ""), "start");
+    el("rect", { x: ox, y: oy, width: pw, height: ph, rx: FILM ? 0 : 12, class: "cl-panel" + (p.emph ? " is-emph" : "") }, svg);
+    txt(svg, ox + (FILM ? 0 : 10), oy + (FILM ? 16 : 13), narrow && p.short ? p.short : p.title, "t-row cl-ptitle" + (p.emph ? " cl-acc-t" : ""), "start");
     (spec.y.ticks || []).forEach(t => {
       el("line", { x1: sx(xd[0]), x2: sx(xd[1]), y1: sy(t), y2: sy(t), class: "grid" }, svg);
       txt(svg, sx(xd[0]) - 4, sy(t), spec.yfmt === "sd" ? fmt(t, Math.abs(t) % 1 ? 1 : 0) : fmt(t, 0), "t-tick cl-small", "end");
@@ -375,50 +399,53 @@ function drawRangeplot(stage, spec) {
   stage.innerHTML = "";
   const W = Math.max(280, stage.clientWidth || 600);
   const narrow = W < 560;
-  const rowH = narrow ? 30 : 32, grpH = 30, barH = narrow ? 11 : 13;
+  // a slide needs bigger names: long ones go over their row on a phone
+  const nameLen = FILM ? Math.max(...spec.groups.flatMap(g => g.rows.map(r => (narrow && r.short ? r.short : r.label).length))) * 9 : 0;
+  const over = FILM && narrow && nameLen > W * 0.3;
+  const rowH = over ? 60 : FILM ? 42 : narrow ? 30 : 32, grpH = FILM ? 46 : 30, barH = FILM ? 20 : narrow ? 11 : 13;
   const hasVal = spec.groups.some(g => g.rows.some(r => r.value));
   const lw = spec.labelW || (spec.id === "two-clocks" ? [100, 240] : [64, 170]);
-  const labelW = narrow ? lw[0] : lw[1];
-  const valW = hasVal ? (narrow ? 52 : 70) : 10;
+  const labelW = over ? 0 : FILM ? nameLen + 8 : narrow ? lw[0] : lw[1];
+  const valW = hasVal ? (FILM ? 84 : narrow ? 52 : 70) : FILM ? 14 : 10;
   const x0 = labelW + 8, x1 = W - valW - 8;
   const xd = spec.x.domain;
   const sx = v => x0 + (v - xd[0]) / (xd[1] - xd[0]) * (x1 - x0);
-  let H = 28;
+  let H = FILM ? 40 : 28;
   spec.groups.forEach(g => { H += grpH + g.rows.length * rowH; });
-  H += 34;
+  H += FILM ? 44 : 34;
   const svg = el("svg", { class: "v2-svg cl-svg cl-range-svg", viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": spec.title || "" }, stage);
-  const top = 22, bottom = H - 30;
+  const top = FILM ? 34 : 22, bottom = H - (FILM ? 38 : 30);
   (spec.x.ticks || []).forEach(t => {
     el("line", { x1: sx(t), x2: sx(t), y1: top, y2: bottom, class: t === 0 && spec.ref ? "zero" : "grid" }, svg);
-    txt(svg, sx(t), bottom + 15, spec.signed ? fmt(t, 0, true) : String(t), "t-tick", "middle");
+    txt(svg, sx(t), bottom + (FILM ? 20 : 15), spec.signed ? fmt(t, 0, true) : String(t), "t-tick", "middle");
   });
   if (spec.ref) {
     el("line", { x1: sx(spec.ref.v), x2: sx(spec.ref.v), y1: top - 6, y2: bottom, class: "cl-ref" }, svg);
-    txt(svg, sx(spec.ref.v), top - 12, spec.ref.label, "marker-t", "middle");
+    txt(svg, sx(spec.ref.v), top - (FILM ? 20 : 12), spec.ref.label, "marker-t", "middle");
   }
   if (spec.x.label && !narrow) txt(svg, x1, bottom + 15, "", "t-unit", "end");
-  if (hasVal) txt(svg, W - 4, top - 12, narrow ? "Cliff" : "Cliff at", "t-grp", "end");
+  if (hasVal) txt(svg, W - 4, top - (FILM ? 20 : 12), narrow ? "Cliff" : "Cliff at", "t-grp", "end");
   const anims = [];
   let y = top;
   let ri = 0;
   spec.groups.forEach(g => {
-    txt(svg, 0, y + grpH / 2 + 3, g.label, "t-grp", "start");
+    txt(svg, 0, y + grpH / 2 + (FILM ? 8 : 3), g.label, "t-grp", "start");
     y += grpH;
     g.rows.forEach(r => {
-      const cy = y + rowH / 2;
+      const cy = over ? y + rowH - barH / 2 - 7 : y + rowH / 2, ty = over ? y + 18 : cy;
       const row = el("g", { class: "row" + (r.emph ? " is-emph" : ""), tabindex: 0 }, svg);
-      txt(row, 0, cy, narrow && r.short ? r.short : r.label, "t-row" + (r.emph ? " cl-acc-t" : ""), "start");
+      txt(row, 0, ty, narrow && r.short ? r.short : r.label, "t-row" + (r.emph ? " cl-acc-t" : ""), "start");
       const segEls = (r.segs || []).map(s => {
-        const rect = el("rect", { x: sx(s.a), y: cy - barH / 2, width: 0, height: barH, rx: barH / 2.6, class: "cl-seg " + s.cls }, row);
+        const rect = el("rect", { x: sx(s.a), y: cy - barH / 2, width: 0, height: barH, rx: FILM ? 0 : barH / 2.6, class: "cl-seg " + s.cls }, row);
         return { s, rect };
       });
       const markEls = (r.marks || []).map(m => {
         const c = m.cls === "m-peak"
-          ? el("rect", { x: sx(m.v) - 1.5, y: cy - barH / 2 - 3, width: 3, height: barH + 6, rx: 1.5, class: "cl-mk " + m.cls, opacity: 0 }, row)
-          : el("circle", { cx: sx(m.v), cy, r: narrow ? 5 : 6, class: "cl-mk " + m.cls, opacity: 0 }, row);
+          ? el("rect", { x: sx(m.v) - 1.5, y: cy - barH / 2 - 3, width: FILM ? 5 : 3, height: barH + 6, rx: FILM ? 0 : 1.5, class: "cl-mk " + m.cls, opacity: 0 }, row)
+          : el("circle", { cx: sx(m.v), cy, r: FILM ? 9 : narrow ? 5 : 6, class: "cl-mk " + m.cls, opacity: 0 }, row);
         return c;
       });
-      if (r.value) txt(row, W - 4, cy, r.value, "t-val" + (r.emph ? " is-emph" : ""), "end");
+      if (r.value) txt(row, W - 4, ty, r.value, "t-val" + (r.emph ? " is-emph" : ""), "end");
       el("rect", { x: 0, y, width: W, height: rowH, class: "hit" }, row);
       const h = () => {
         let s = `<b>${esc(r.label)}</b>`;
@@ -451,7 +478,7 @@ async function mountRidge(host, spec, helpers) {
   const css = (n, d) => getComputedStyle(host).getPropertyValue(n).trim() || d;
   const accent = new THREE.Color(css("--v2-accent", "#ff8b5e"));
   const dataCol = new THREE.Color(css("--v2-data", "#8f9cc2"));
-  const inkCol = new THREE.Color("#eef1f8");
+  const inkCol = new THREE.Color(FILM ? "#17231d" : "#eef1f8"), sheet = new THREE.Color("#ebe3d2"), blue = new THREE.Color(FILM ? "#3f5088" : "#9fb0e0"); // FILM: ink on a lit slide
   const rows = spec.rows, nz = rows.length;
   const xd = spec.x.domain, CAP = spec.y.cap, THR = spec.y.threshold;
   const DX = 0.5, DZ = 1.02, KY = 1.6;
@@ -481,27 +508,27 @@ async function mountRidge(host, spec, helpers) {
   wall.push(xmin, yFloor, zmin, xmin, 0.15, zmin, xmin, yFloor, zmin, xmin, yFloor, zmax, xmin, yFloor, zmax, xmax, yFloor, zmax);
   const wallGeo = keep(new THREE.BufferGeometry());
   wallGeo.setAttribute("position", new THREE.Float32BufferAttribute(wall, 3));
-  scene.add(new THREE.LineSegments(wallGeo, keep(new THREE.LineBasicMaterial({ color: 0x9fb0e0, transparent: true, opacity: 0.16 }))));
+  scene.add(new THREE.LineSegments(wallGeo, keep(new THREE.LineBasicMaterial({ color: FILM ? inkCol : 0x9fb0e0, transparent: true, opacity: FILM ? 0.26 : 0.16 }))));
 
   /* the waterline: a glass plane at the cliff threshold */
   const plane = new THREE.Mesh(keep(new THREE.PlaneGeometry(xmax - xmin, zmax - zmin)),
-    keep(new THREE.MeshBasicMaterial({ color: 0xa8b6ff, transparent: true, opacity: 0.085, side: THREE.DoubleSide, depthWrite: false })));
+    keep(new THREE.MeshBasicMaterial({ color: FILM ? 0x4a5f55 : 0xa8b6ff, transparent: true, opacity: FILM ? 0.2 : 0.085, side: THREE.DoubleSide, depthWrite: false })));
   plane.rotation.x = -Math.PI / 2; plane.position.set((xmin + xmax) / 2, yWater, (zmin + zmax) / 2); plane.renderOrder = 3;
   scene.add(plane);
   const rimGeo = keep(new THREE.BufferGeometry());
   rimGeo.setAttribute("position", new THREE.Float32BufferAttribute([xmin, yWater, zmin, xmax, yWater, zmin, xmax, yWater, zmin, xmax, yWater, zmax,
     xmax, yWater, zmax, xmin, yWater, zmax, xmin, yWater, zmax, xmin, yWater, zmin], 3));
-  scene.add(new THREE.LineSegments(rimGeo, keep(new THREE.LineBasicMaterial({ color: 0xdfe6ff, transparent: true, opacity: 0.4 }))));
+  scene.add(new THREE.LineSegments(rimGeo, keep(new THREE.LineBasicMaterial({ color: FILM ? inkCol : 0xdfe6ff, transparent: true, opacity: FILM ? 0.8 : 0.4 }))));
 
   /* ridges */
   const curtMat = (emph) => keep(new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    uniforms: { uCol: { value: emph ? accent.clone() : dataCol.clone() }, uWater: { value: yWater }, uHi: { value: 0 }, uFloor: { value: yFloor } },
+    uniforms: { uCol: { value: emph ? accent.clone() : dataCol.clone() }, uWater: { value: yWater }, uHi: { value: 0 }, uFloor: { value: yFloor }, uA: { value: FILM ? 1.7 : 1 } },
     vertexShader: `varying float vY; varying float vT; attribute float aT; void main(){ vY = position.y; vT = aT; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-    fragmentShader: `uniform vec3 uCol; uniform float uWater; uniform float uHi; uniform float uFloor; varying float vY; varying float vT;
+    fragmentShader: `uniform vec3 uCol; uniform float uWater; uniform float uHi; uniform float uFloor; uniform float uA; varying float vY; varying float vT;
       void main(){
         float k = clamp((vY - uFloor) / (0.0 - uFloor), 0.0, 1.0);
-        float a = mix(0.05, 0.42, vT) * (vY > uWater ? 1.0 : 0.55) + uHi * 0.18;
+        float a = mix(0.05, 0.42, vT) * uA * (vY > uWater ? 1.0 : 0.55) + uHi * 0.18;
         vec3 c = mix(uCol * 0.55, uCol, k);
         gl_FragColor = vec4(c, a);
       }`,
@@ -531,7 +558,7 @@ async function mountRidge(host, spec, helpers) {
       const g = keep(new THREE.BufferGeometry());
       g.setAttribute("position", new THREE.Float32BufferAttribute(list.flatMap(p => [X(p.x), Y(p.v), z + 0.001]), 3));
       const cols = [];
-      list.forEach(p => { const c = col.clone().multiplyScalar(p.thin ? 0.45 : 1); cols.push(c.r, c.g, c.b); });
+      list.forEach(p => { const c = FILM ? col.clone().lerp(sheet, p.thin ? 0.5 : 0) : col.clone().multiplyScalar(p.thin ? 0.45 : 1); cols.push(c.r, c.g, c.b); });
       g.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
       const m = dashed
         ? keep(new THREE.LineDashedMaterial({ vertexColors: true, transparent: true, opacity: op, dashSize: 0.12, gapSize: 0.09 }))
@@ -541,7 +568,7 @@ async function mountRidge(host, spec, helpers) {
       return l;
     };
     const feLine = edge(r.fe, r.emph ? accent : inkCol, r.emph ? 1 : 0.85, false);
-    const dlLine = edge(r.delta, r.emph ? accent.clone().lerp(inkCol, 0.4) : new THREE.Color("#9fb0e0"), 0.7, true);
+    const dlLine = edge(r.delta, r.emph ? accent.clone().lerp(inkCol, 0.4) : blue, FILM ? 1 : 0.7, true);
     grp.add(feLine); grp.add(dlLine);
     // cliff range on the waterline
     const a = X(r.fast) - (r.fast === r.slow ? 0.12 : 0), b = X(r.slow) + (r.fast === r.slow ? 0.12 : 0);
@@ -580,7 +607,7 @@ async function mountRidge(host, spec, helpers) {
   const defaults = () => {
     const v = spec.view || {};
     TH0 = (narrow() ? (v.thetaNarrow ?? -8) : (v.theta ?? -14)) * DEG;
-    PH0 = (narrow() ? (v.phiNarrow ?? 36) : (v.phi ?? 32)) * DEG;
+    PH0 = (narrow() ? (v.phiNarrow ?? 36) + (FILM ? 9 : 0) : (v.phi ?? 32)) * DEG;
   };
   defaults();
   let theta = TH0, phi = PH0, radius = 24, shown = false, lastNarrow = null;
@@ -627,6 +654,10 @@ async function mountRidge(host, spec, helpers) {
         o.d.style.opacity = on ? "1" : "0";
       }
     });
+    if (FILM) { // the scale's words: the cliff line first, the others only where they have room
+      const T = L.filter(o => o.d.classList.contains("l-t")).map(o => ({ d: o.d, y: +(/,([-\d.]+)px/.exec(o.d.style.transform) || [0, 0])[1] })).sort((a, b) => b.d.classList.contains("cl-l-water") - a.d.classList.contains("cl-l-water"));
+      T.forEach((t, i) => { t.d.style.opacity = T.slice(0, i).some(u => u.d.style.opacity !== "0" && Math.abs(u.y - t.y) < 16) ? "0" : "1"; });
+    }
     // thin out row labels on narrow screens: keep every other one plus the emphasised row
     if (narrow()) rowLabels.forEach((o, i) => { o.d.style.opacity = (o.row.r.emph || (nz - 1 - i) % 2 === 0 || o.row === hovered || o.row === tapped) ? "1" : "0"; });
     else rowLabels.forEach(o => { o.d.style.opacity = "1"; });

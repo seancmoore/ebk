@@ -1,0 +1,65 @@
+/* EBK · posts written on the site: the reader (/deep-bag/post, body.post) and the writing desk (/deep-bag/write, body.write).
+   Loaded after film.css. Markup: render_post() and render_write() in tools/deep_bag_film.py. */
+
+.post, .write { --measure: 41rem; }
+/* the room stays dark until there is something to show */
+.room.wait .pic.on, .room.wait .ray { opacity: 0; animation: none !important; }
+@media (scripting: enabled) { .room.wait ~ .rest { visibility: hidden; } } /* it would only jump down when the post comes in */
+.dark-t { position: absolute; z-index: 2; left: 0; right: 0; top: 40%; margin: 0; text-align: center; font: 400 clamp(22px, 2.2vw, 38px)/1.15 var(--font-display); letter-spacing: -.02em; color: var(--dim); }
+html.motion-on .dark-t { animation: pop .5s .35s backwards; }
+
+/* what is on the slide: the title, the cover if there is one, who and when */
+.post .scr { grid-template-rows: auto minmax(0, 1fr) auto; } .post .scr .v2-title { overflow-wrap: anywhere; } .post .near .scr .v2-title { font-size: clamp(28px, 4.2vw, 82px); } .post .scr.m .v2-title { font-size: clamp(26px, 3.3vw, 64px); } .post .scr.l .v2-title { font-size: clamp(23px, 2.5vw, 48px); }
+.post .scr.no-pic .v2-title { font-size: clamp(34px, 9vw, 176px); } .post .scr.no-pic.m .v2-title { font-size: clamp(31px, 6.6vw, 130px); } .post .scr.no-pic.l .v2-title { font-size: clamp(26px, 4.9vw, 96px); }
+.post .scr .slide img { mix-blend-mode: multiply; } .post .scr .cap { margin: 0; font-size: clamp(17px, 1.5vw, 27px); font-weight: 650; }
+.post #p-tags { box-sizing: border-box; width: min(41rem, calc(100vw - 2 * var(--gut))); margin: 0 auto; padding-top: 1.6vw; } .post .post-b { padding-top: clamp(24px, 2.4vw, 44px); }
+.post .after { margin-top: 20px; } .post .after .more-h { margin-top: 0; }
+
+/* a slide with a message on it */
+.film .scr.say { display: flex; flex-direction: column; align-items: flex-start; gap: 0; } .film .near .scr.say .v2-title { font-size: clamp(38px, 7.4vw, 144px); max-width: 9.5em; } .scr.say p { margin: 1.8vw 0 0; max-width: 26em; font-size: clamp(19px, 1.9vw, 33px); line-height: 1.32; font-weight: 550; } .film .scr.say .say-go { display: flex; flex-wrap: wrap; gap: 16px 34px; align-items: center; margin-top: auto; max-width: none; }
+html:not([data-look="b"]) .film :is(.say, .acts) .btn-second { --lk-cream: var(--ink); color: var(--ink); } html[data-look] .film .acts .btn-second { min-width: 0; } /* on paper; look b brings its own dark plate */
+.say :is(a, button):focus-visible { outline: 3px solid #0c1613 !important; outline-offset: 4px; box-shadow: none !important; }
+
+/* ---------- a post's own words (Markdown, cleaned by deep-bag-render.js) ---------- */
+.post-b { overflow-wrap: break-word; } .post-b > :first-child { margin-top: 0; } .post-b h1 { margin: 2.1em 0 .55em; color: var(--cream); font: 400 clamp(31px, 2.9vw, 48px)/1.04 var(--font-display); letter-spacing: -.03em; text-wrap: balance; } .post-b :is(h4, h5, h6) { margin: 1.6em 0 .4em; font: 700 20px/1.3 var(--font-text); color: var(--cream); }
+.post-b :is(strong, b) { color: #fff; font-weight: 700; } .post-b img { display: block; max-width: 100%; height: auto; margin: 1.6em auto; }
+.post-b blockquote { margin: 1.7em 0; padding: 2px 0 2px 34px; position: relative; font-size: 1.12em; line-height: 1.42; color: var(--cream); } .post-b blockquote::before { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 12px; background: repeating-linear-gradient(#8f8875 0 9px, transparent 9px 19px); } .post-b blockquote p:last-child { margin: 0; }
+.post-b code { padding: 0 .3em; background: #2b2a24; color: var(--cream); font: 500 .86em/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; } .post-b pre { margin: 1.5em 0; padding: 18px 20px; overflow-x: auto; background: #1b1a16; } .post-b pre code { padding: 0; background: none; font-size: 16px; line-height: 1.6; }
+.post-b hr { border: 0; width: 212px; height: 12px; margin: 3em auto; background: repeating-linear-gradient(90deg, #8f8875 0 12px, transparent 12px 25px); }
+.post-b table { display: block; width: max-content; max-width: 100%; margin: 1.7em 0; overflow-x: auto; border-collapse: separate; border-spacing: 0; background: #eee6d6; color: #17231d; font: 500 17px/1.3 var(--font-text); font-variant-numeric: tabular-nums; } .post-b td:first-child { min-width: 8.5em; } .post-b :is(th, td) { padding: 9px 18px; border-bottom: 1px solid rgba(23, 35, 29, .2); text-align: left; } .post-b th { border-bottom: 3px solid #17231d; font-weight: 750; } .post-b :is(th, td)[align="right"] { text-align: right; } .post-b :is(th, td)[align="center"] { text-align: center; } .post-b table :is(strong, b) { color: inherit; font-weight: 800; } .post-b table a { color: inherit; }
+.post-b :is(a, pre, table):focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* ============================================================ the writing desk ============================================================ */
+.write main { background: var(--pit) url("/img/film/wall.webp") 0 0 / 100vw auto; } .write .room { background: var(--pit); }
+#editor { padding: 116px var(--gut) 90px; } .desk-h { max-width: 1480px; margin: 0 auto 34px; } .desk-h h1 { margin: 0; font: 400 clamp(38px, 4.3vw, 80px)/.96 var(--font-display); letter-spacing: -.035em; } .desk-h p { margin: 14px 0 0; font-size: clamp(18px, 1.4vw, 23px); line-height: 1.4; }
+.desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(36px, 5vw, 90px); max-width: 1480px; margin: 0 auto; }
+.page-s:first-child, .wall-s { grid-row: 1; } .page-b, .wall-b { grid-row: 2; } .page-s { grid-column: 1; box-sizing: border-box; min-width: 0; padding: 34px clamp(18px, 2.6vw, 46px) 10px; background: #eee6d6; color: var(--ink); } .page-b { padding-top: 18px; padding-bottom: 116px; } .wall-s { grid-column: 2; min-width: 0; }
+.wall-s h2 { margin: 0 0 20px; font: 400 clamp(23px, 1.8vw, 32px)/1.1 var(--font-display); letter-spacing: -.025em; }
+
+.f { margin: 0 0 24px; } .f label { display: block; font: 700 17px/1.3 var(--font-text); } .f :is(input, textarea) { box-sizing: border-box; display: block; width: 100%; min-height: 48px; margin: 0; padding: 9px 0 8px; border: 0; border-bottom: 3px solid var(--ink); border-radius: 0; background: none; color: var(--ink); caret-color: var(--mk); font: 500 19px/1.4 var(--font-text); resize: none; } .f textarea { field-sizing: content; }
+.f ::placeholder { color: #5f675f; opacity: 1; } .f :is(input, textarea):focus { outline: none; border-bottom-color: var(--mk); box-shadow: 0 3px 0 var(--mk); } .f [aria-invalid="true"] { border-bottom-color: #b3261e; box-shadow: 0 3px 0 #b3261e; }
+.f-t textarea { padding: 8px 0 12px; font: 400 clamp(27px, 2.5vw, 44px)/1.06 var(--font-display); letter-spacing: -.03em; } .addr { display: flex; align-items: baseline; border-bottom: 3px solid var(--ink); } .addr > span { flex: none; color: #4c574f; font: 500 19px/1.4 var(--font-text); } .f .addr input { flex: 1; min-width: 0; border: 0; } .addr:focus-within { border-color: var(--mk); box-shadow: 0 3px 0 var(--mk); } .f .addr input:focus { box-shadow: none; } .addr:has([aria-invalid="true"]) { border-color: #b3261e; box-shadow: 0 3px 0 #b3261e; }
+.note { display: block; margin-top: 8px; font-size: 16px; line-height: 1.35; color: #3d4b43; } .note.bad { color: #9c1c15; font-weight: 700; }
+.f-b { margin: 0; } .f-b textarea { field-sizing: fixed; height: calc(100vh - 230px); min-height: 380px; margin-top: 10px; padding: 16px 18px; border: 3px solid var(--ink); background: #f6f0e2; font: 500 17px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; overscroll-behavior: contain; } .f-b textarea:focus { border-color: var(--mk); box-shadow: none; }
+
+.acts { grid-column: 1; grid-row: 1 / 3; align-self: end; position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; padding-top: 16px; padding-bottom: 20px; border-top: 3px solid var(--ink); box-shadow: none; } .desk-h { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 30px; align-items: end; } .desk-h p { grid-column: 1; } .desk-h .link-quiet { grid-column: 2; grid-row: 1 / 3; padding: 0; border: 0; background-color: transparent; color: var(--cream); font-size: 19px; cursor: pointer; } #save-msg { flex: 1 1 12em; margin: 0; font-size: 18px; line-height: 1.3; font-weight: 650; } #save-msg a { color: inherit; } #save-msg.bad { color: #9c1c15; } .acts button:disabled { opacity: .55; cursor: default; }
+.page-s :is(a, button):focus-visible { outline: 3px solid #0c1613 !important; outline-offset: 4px; box-shadow: none !important; }
+
+/* the wall beside it: the throw on the list, then the page as readers get it */
+.wall-s .thr { grid-column: auto; margin: 0; max-width: 620px; } .wall-s .tx { max-width: 34em; } .wall-s .tx .ti { overflow-wrap: anywhere; } .wall-s .word { overflow-wrap: anywhere; font-size: clamp(26px, 2.7vw, 48px); } .wall-b { padding-top: 24px; }
+.write .post-b { box-sizing: border-box; width: auto; margin: 0; height: calc(100vh - 230px); min-height: 380px; padding: 0 18px 30px 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #8a8470 transparent; } .write .post-b:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
+.write .post-b:empty::before { content: "Start writing and it shows up here, the way readers will see it."; color: var(--dim); } .write .post-b.bad { color: var(--cream); font-weight: 600; }
+
+/* your posts */
+.write .rest { padding-top: 60px; } .write .rest::before { background: linear-gradient(rgba(12, 12, 10, .5), rgba(12, 12, 10, .2) 200px calc(100% - 300px), #050403); } #my-posts > * { max-width: 1480px; margin-left: auto; margin-right: auto; } #my-posts-list { list-style: none; margin-top: 26px; padding: 0; }
+.db-post-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 40px; align-items: center; padding: 16px 0; border-top: 1px solid rgba(243, 234, 214, .24); } .db-post-row .nm { font: 400 clamp(20px, 1.6vw, 28px)/1.15 var(--font-display); letter-spacing: -.02em; overflow-wrap: anywhere; } .db-post-row .status { display: block; margin-top: 6px; font-size: 17px; font-weight: 600; color: var(--dim); } .db-post-row .status.published { color: #3ddc97; } .db-post-row .acts-r { display: flex; flex-wrap: wrap; gap: 0 26px; } .db-post-row .link-quiet { min-width: 44px; justify-content: center; min-height: 46px; padding: 0; border: 0; background-color: transparent; color: var(--cream); font-size: 18px; cursor: pointer; }
+.mine-note { font-size: 19px; } .mine-note .link-quiet { margin-left: 14px; padding: 0; border: 0; background-color: transparent; color: var(--cream); cursor: pointer; }
+
+@media (max-width: 1000px) {
+  .desk { display: flex; flex-direction: column; } .page-s:first-child { order: 1; } .page-b { order: 2; padding-bottom: 24px; } .acts { order: 3; } .wall-s { order: 4; padding-top: 60px; } .wall-b { order: 5; } .f-b textarea { height: 62vh; } .write .post-b { height: auto; min-height: 0; max-height: none; overflow: visible; }
+}
+@media (max-width: 600px) {
+  #editor { padding: 92px 0 60px; } .desk-h, .wall-s { padding-left: 16px; padding-right: 16px; } .desk-h { margin-bottom: 24px; } .page-s { padding-top: 26px; } .page-b { padding-top: 6px; padding-bottom: 22px; } .acts { padding-top: 12px; padding-bottom: 14px; gap: 8px 14px; } .acts .btn-main { zoom: .8; } .desk-h h1 { grid-column: 1 / 3; } .desk-h .link-quiet { grid-row: 2; } #save-msg:empty { display: none; } #save-msg { flex-basis: 100%; font-size: 17px; }
+  .f-b textarea { height: 56vh; min-height: 300px; padding: 12px; font-size: 16.5px; } .db-post-row { grid-template-columns: 1fr; } .wall-s .thr { margin: 0 5vw 0 -6px; } .wall-s .word { font-size: 8vw; }
+  .post .near .scr .v2-title { font-size: 9.4vw; } .post .scr.m .v2-title { font-size: 7.8vw; } .post .scr.l .v2-title { font-size: 6.6vw; } .post .scr.no-pic .v2-title { font-size: 13vw; } .post .scr.no-pic.m .v2-title { font-size: 11vw; } .post .scr.no-pic.l .v2-title { font-size: 9vw; } .film .near .scr.say .v2-title { font-size: 13.5vw; } .scr.say p { margin-top: 5vw; font-size: 20px; }
+}

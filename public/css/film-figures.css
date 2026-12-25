@@ -1,0 +1,94 @@
+/* EBK · the film room: the one-off figures inside the studies (css/film.css is the room itself).
+   Loaded on story pages only, after film.css. Every rule starts at #story, so it wins over the study's own scoped styles.
+   Two kinds of thing: what is on the light (ink on the slide), and what stands in the dark room (cream, no card). */
+#story { --slide: radial-gradient(110% 120% at 48% 42%, #eee7d8 25%, #e6dcc7 75%, #d8ccb3); --ghost: 0 0 90px rgba(255, 222, 160, .13); }
+#story figure:not(.v2-chart) svg text { stroke: none; }
+
+/* ---------- the clip: it runs on the same screen as the charts ---------- */
+#story .v2-film-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #050505; box-shadow: var(--ghost); }
+#story .v2-film-frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
+#story .v2-film-btn { position: absolute; right: 14px; bottom: 14px; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; background: rgba(8, 8, 7, .82); color: var(--cream); cursor: pointer; }
+#story .v2-film-btn:hover { background: #000; color: #fff; } #story .v2-film-btn svg { width: 24px; height: 24px; }
+@media (max-width: 760px) { #story .v2-film-frame.is-tall-on-phone { aspect-ratio: 4 / 5; } }
+
+/* ---------- two games in one building ---------- */
+#story .hf-nights { gap: 26px 5vw; } #story .hf-night { padding: 0; background: none; box-shadow: none; }
+#story .hf-date { color: var(--ink); font: 700 19px/1.3 var(--font-text); letter-spacing: 0; text-transform: none; } #story .hf-crowd { margin: 8px 0 0; color: var(--ink); font: 550 18px/1.3 var(--font-text); }
+#story .hf-crowd b { display: block; margin: 0 0 4px; color: var(--ink); font: 400 clamp(38px, 4.4vw, 62px)/1 var(--font-num); letter-spacing: -.02em; }
+#story .hf-seats { height: 62px; margin: 16px 0 6px; border-radius: 0; opacity: 1; background: radial-gradient(circle, var(--ink) 4.2px, transparent 4.8px) 0 0 / 15.5px 15.5px; } #story .is-empty .hf-seats { opacity: 1; background: radial-gradient(circle, transparent 2.9px, #5a675f 3.3px, #5a675f 4.3px, transparent 4.8px) 0 0 / 15.5px 15.5px; }
+#story .hf-score { margin: 14px 0 0; gap: 0 14px; } #story .hf-team { color: var(--ink); font: 600 18px/1.3 var(--font-text); } #story .hf-pts { color: var(--ink); font: 400 38px/1.12 var(--font-num); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+#story .hf-margin { margin: 12px 0 0; color: var(--ink); font: 750 19px/1.3 var(--font-text); letter-spacing: 0; }
+
+/* ---------- the depth charts: two whiteboards with magnets ---------- */
+#story .td-moment .td-frame { fill: #8d8878; rx: 0; } #story .td-moment .td-board { fill: #ece5d5; rx: 0; } #story .td-moment .td-city { fill: var(--ink); font: 400 19px var(--font-display); letter-spacing: -.02em; }
+#story .td-moment :is(.td-sub, .td-rank) { fill: #35443c; font: 650 14px var(--font-text); letter-spacing: 0; } #story .td-moment .td-rule { fill: rgba(23, 35, 29, .4); }
+#story .td-moment .td-mag rect { fill: var(--ink); rx: 0; } #story .td-moment .td-mag text { fill: var(--cream); font: 700 16px var(--font-text); letter-spacing: 0; } #story .td-moment .td-mag.is-acc rect { fill: #3ddc97; } #story .td-moment .td-mag.is-acc text { fill: #07130d; }
+#story .td-moment .td-slot { stroke: #5a675f; rx: 0; } #story .td-moment .td-slot-t { fill: #35443c; font: 650 14px var(--font-text); letter-spacing: 0; } #story .td-moment .td-note { fill: #3ddc97; font: 700 17px var(--font-text); } #story .td-moment .td-trail { stroke: #3ddc97; stroke-width: 3; opacity: .7; }
+
+/* ---------- the pour: two flutes in the dark ---------- */
+#story .cn-pour-card { padding: 0; border-radius: 0; background: none; box-shadow: none; } #story .cn-pour svg { max-width: 640px; }
+#story .cn-pour text { fill: var(--cream); font: 600 17px var(--font-text); } #story .cn-pour text.val { fill: #fff; font: 400 24px var(--font-num); letter-spacing: -.02em; } #story .cn-pour text.name { fill: var(--cream); font: 700 17px var(--font-text); } #story .cn-pour text.is-acc { fill: #f2c45a; }
+#story .cn-pour .glass { fill: rgba(255, 246, 224, .05); stroke: #d9cfb8; stroke-width: 2; } #story .cn-pour :is(.stem, .foot) { stroke: #d9cfb8; } #story .cn-pour .foot { fill: rgba(217, 207, 184, .18); } #story .cn-pour .line, #story .cn-pour .line.is-exp { stroke: #cfc5b0; stroke-width: 1.6; }
+
+/* ---------- two seasons side by side ---------- */
+#story .cn-twins { box-sizing: border-box; grid-template-columns: 1fr 96px 1fr; padding: clamp(24px, 2.8vw, 42px) clamp(20px, 3.4vw, 46px); background: var(--slide); box-shadow: var(--ghost); }
+#story .cn-twin, #story .cn-twin:last-child { padding: 0; border-radius: 0; background: none; box-shadow: none; } #story .cn-twin-name { margin: 0 0 16px; color: var(--ink); font: 400 24px/1.08 var(--font-display); letter-spacing: -.025em; } #story .cn-twin-name span { margin-top: 7px; color: #35443c; font: 550 17px/1.2 var(--font-text); }
+#story .cn-twin dl { gap: 0 14px; } #story .cn-twin :is(dt, dd) { padding: 9px 0; border-top: 2px solid rgba(23, 35, 29, .16); color: var(--ink); font: 550 17px/1.3 var(--font-text); } #story .cn-twin dd { font-weight: 700; } #story .cn-twin dl { gap: 0; } #story .cn-twin dd small { color: #35443c; font: 500 16px/1.3 var(--font-text); }
+#story .cn-twin dd.cn-next, #story .cn-twin:last-child dd.cn-next { color: var(--ink); font: 400 25px/1.1 var(--font-num); letter-spacing: -.02em; } #story .cn-twin dt:nth-last-of-type(1) { padding-top: 14px; }
+#story .cn-twin-mid { place-items: start center; padding-top: 86px; } #story .cn-twin-mid span { color: var(--ink); font: 700 17px/1.2 var(--font-text); letter-spacing: 0; text-transform: none; }
+@media (min-width: 681px) { #story .v2-fig:has(> .cn-twins) { width: min(860px, var(--bleed)); margin-left: calc(50% - min(860px, var(--bleed)) / 2); } }
+@media (max-width: 680px) { #story .cn-twins { grid-template-columns: 1fr; padding: 24px 16px; } #story .cn-twin-mid { padding: 22px 0; place-items: center start; } #story .v2-fig:has(> .cn-twins) { width: 100vw; margin-left: calc(50% - 50vw); } #story .v2-fig:has(> :is(.cn-twins, .cn-strip)) figcaption { padding: 0 16px; } }
+
+/* ---------- every Super Bowl loser, in order ---------- */
+#story .cn-strip { box-sizing: border-box; padding: clamp(24px, 2.8vw, 42px) clamp(16px, 3.4vw, 50px); border-radius: 0; background: var(--slide); box-shadow: var(--ghost); }
+#story .cn-strip-row { grid-template-columns: 250px 1fr; gap: 12px 28px; padding: 14px 0; box-shadow: none; } #story .cn-strip-lab { color: #35443c; font: 600 17px/1.3 var(--font-text); letter-spacing: 0; text-transform: none; } #story .cn-strip-lab b { margin-top: 4px; color: var(--ink); font: 400 23px/1.1 var(--font-display); letter-spacing: -.025em; }
+#story .cn-strip-sq { gap: 6px; } #story .cn-strip i { width: 21px; height: 21px; border-radius: 0; } #story .cn-strip i.is-on { background: var(--mk); } #story .cn-strip i.is-off { box-shadow: inset 0 0 0 2.5px var(--ink); } #story .cn-strip i.is-tag { box-shadow: inset 0 0 0 6px var(--ink); }
+#story .cn-strip-key { margin: 18px 0 0; color: var(--ink); font: 550 17px/1.3 var(--font-text); } #story .cn-strip-key i { width: 18px; height: 18px; }
+@media (max-width: 680px) { #story .cn-strip-row { grid-template-columns: 1fr; } #story .cn-strip i { width: 19px; height: 19px; } }
+
+/* ---------- the scoreboard that rounds ---------- */
+#story .rg-board-frame { padding: clamp(22px, 3vw, 34px) clamp(14px, 3vw, 34px) 22px; border-radius: 0; background: #060706; box-shadow: inset 0 0 0 7px #23241f, 0 24px 60px #000; } #story .rg-board-frame::before { opacity: 1; background: radial-gradient(circle, rgba(255, 240, 205, .075) 1.3px, transparent 1.8px) 0 0 / 6px 6px; }
+#story .rg-col { padding: 8px 4px; border-radius: 0; background: none; box-shadow: none; } #story .rg-col + .rg-col { border-left: 3px solid #23241f; } #story .rg-lab { color: var(--cream); font: 650 18px/1.2 var(--font-text); letter-spacing: 0; text-transform: none; } #story .rg-num { color: #fff4d8; font: 400 clamp(56px, 8vw, 112px)/1 var(--font-num); letter-spacing: -.03em; text-shadow: 0 0 26px rgba(255, 226, 160, .45); }
+#story .rg-delta { color: #3ddc97; font: 750 20px/1.4 var(--font-text); letter-spacing: 0; } #story .rg-exact { color: var(--dim); font: 550 17px/1.3 var(--font-text); } #story .rg-board-foot { color: var(--dim); font: 600 17px/1.2 var(--font-text); letter-spacing: 0; text-transform: none; } #story .rg-board-foot i.on { color: #fff; } #story .rg-board-foot i.off { color: #a59d8b; opacity: 1; }
+
+/* ---------- the schedule with two dates circled ---------- */
+#story .rg-circles svg { box-shadow: var(--ghost); } #story .rg-circles .rg-ink.real { stroke: var(--mk); stroke-width: 5; } #story .rg-circles .rg-ink.fake { stroke: #35443c; stroke-width: 3.4; }
+
+/* ---------- the backs who are still there, and the ones who are not ---------- */
+#story .clf-stage { padding: 0; border-radius: 0; background: none; box-shadow: none; } #story .clf-svg .f { color: var(--cream); } #story .clf-svg .g { color: #3ddc97; } #story .clf-age { fill: var(--cream); font: 750 17px var(--font-text); } #story .clf-age.is-hot { fill: #3ddc97; } #story .clf-n { fill: var(--dim); font: 550 14px var(--font-text); } #story .clf-floor { stroke: rgba(243, 234, 214, .35); }
+#story .clf-fog i { background: radial-gradient(closest-side, rgba(196, 188, 168, .8), rgba(120, 114, 100, .5) 55%, transparent); filter: none; }
+
+/* ---------- the last step ---------- */
+#story .cls-svg { border-radius: 0; background: linear-gradient(#0c0c0a, #1c1a15 62%, #3a3224); box-shadow: none; } #story .cls-mesa { fill: #38342a; } #story .cls-b1 { fill: #443f33; } #story .cls-b2 { fill: #2c2921; } #story .cls-lip { stroke: #cfc5b0; stroke-width: 2.6; } #story .cls-wisps ellipse { fill: #8a8069; filter: none; opacity: .16; }
+#story .cls-sign .p { fill: #8d8878; } #story .cls-sign .b { fill: var(--cream); rx: 0; } #story .cls-sign .n { fill: var(--ink); } #story .cls-sign .l { fill: var(--cream); font: 700 14px var(--font-text); } #story .cls-sign.is-hot .b { fill: #3ddc97; } #story .cls-sign.is-hot .l { fill: #3ddc97; } #story .cls-runner .hp { fill: #1c1a15; }
+
+/* ---------- the two tables of The Cliff ---------- */
+#story :is(.cliff-sheet-card, .cliff-clock) { box-sizing: border-box; padding: clamp(24px, 2.8vw, 42px) clamp(16px, 3.4vw, 50px); border-radius: 0; color: var(--ink); background: var(--slide); box-shadow: var(--ghost); }
+#story .cliff-clock { clear: both; width: min(940px, var(--bleed)); margin: 2.6em 0 2.6em calc(50% - min(940px, var(--bleed)) / 2); }
+#story .cliff-sheet caption, #story .cliff-clock h3 { padding: 0 0 14px; margin: 0; color: var(--ink); font: 400 clamp(23px, 1.9vw, 30px)/1.1 var(--font-display); letter-spacing: -.025em; text-align: left; text-wrap: balance; } #story .cliff-clock .sub { color: #35443c; font-size: 17px; line-height: 1.42; max-width: 42em; }
+#story :is(.cliff-sheet, .cliff-clock table) { font: 550 17px/1.35 var(--font-text); color: var(--ink); font-variant-numeric: tabular-nums; } #story :is(.cliff-sheet, .cliff-clock) :is(th, td) { padding: 11px 10px 11px 0; color: var(--ink); font-family: var(--font-text); font-size: 17px; font-variation-settings: normal; letter-spacing: 0; text-transform: none; vertical-align: baseline; } #story :is(.cliff-sheet, .cliff-clock) :is(th, td):last-child { padding-right: 0; }
+#story :is(.cliff-sheet, .cliff-clock) thead th { font-weight: 700; line-height: 1.2; vertical-align: bottom; white-space: normal; } #story .cliff-sheet thead tr:last-child, #story .cliff-clock thead tr { border-bottom: 4px solid var(--ink); } #story .cliff-sheet thead tr:first-child th[rowspan] { border-bottom: 4px solid var(--ink); }
+#story .cliff-sheet tbody tr, #story .cliff-clock tbody tr:not(.g) { border-top: 0; border-bottom: 2px solid rgba(23, 35, 29, .16); } #story .cliff-sheet td.is-hit { color: var(--ink); font-weight: 750; box-shadow: inset 0 -5px 0 var(--mk); } #story .cliff-sheet-note, #story .cliff-sheet-card .v2-src { color: #35443c; font-size: 16px; line-height: 1.45; }
+#story .cliff-clock tr.g th { padding: 26px 0 8px; font-size: 18px; font-weight: 750; border-bottom: 3px solid var(--ink); } #story .cliff-clock .nm { color: var(--ink); font-size: 18px; font-weight: 700; } #story .cliff-clock .tm { color: #35443c; font-size: 16px; }
+#story .cliff-clock .z { padding: 0; border-radius: 0; color: var(--ink); background: none; box-shadow: none; font: 600 17px/1.3 var(--font-text); } #story .cliff-clock .z-sell { font-weight: 800; text-decoration: underline 4px var(--mk); text-underline-offset: 5px; }
+#story .cliff-clock .foot { display: block; margin: 20px 0 0; padding: 0; background: none; color: #35443c; font-size: 16px; line-height: 1.45; } #story .cliff-clock .foot::before, #story .cliff-clock .foot::after { content: none; }
+@media (max-width: 600px) {
+  #story .cliff-sheet-fig, #story .cliff-clock { width: 100vw; margin-left: calc(50% - 50vw); } #story .cliff-sheet :is(th, td), #story .cliff-clock :is(th, td) { font-size: 16px; padding-right: 7px; }
+  /* one player is one small block: name and zone, then the three numbers with their words */
+  #story .cliff-clock :is(table, tbody, thead) { display: block; } #story .cliff-clock thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } #story .cliff-clock tr.g, #story .cliff-clock tr.g th { display: block; }
+  #story .cliff-clock tbody tr:not(.g) { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 18px; padding: 14px 0; } #story .cliff-clock tbody tr:not(.g) th { grid-column: 1 / 4; padding: 0; } #story .cliff-clock tbody td { display: block; padding: 0; text-align: left; }
+  #story .cliff-clock td:nth-child(3)::before { content: "Age "; } #story .cliff-clock td:nth-child(4)::after { content: " fpts"; } #story .cliff-clock td:nth-child(5) { grid-column: 1 / 4; } #story .cliff-clock td:nth-child(5)::after { content: " of his best"; }
+}
+
+#story .cl-moment figcaption { font-size: 18px; line-height: 1.48; color: var(--v2-note); }
+/* ---------- second pass: small labels, and colours that sit in the drawing itself ---------- */
+#story .rg-circles svg > path[fill="#1b2440"] { fill: var(--ink); d: path("M4 4H596V38H4Z"); } #story .rg-circles svg > rect[rx="18"] { rx: 0; fill: #ece5d5; } #story .rg-circles svg > path[fill="#1b2440"] + text, #story .rg-circles svg > path[fill="#1b2440"] + text + text { fill: var(--cream); font: 650 14px var(--font-text); letter-spacing: 0; }
+#story #cls-fog stop { stop-color: #14120d; } #story #cls-sky stop { stop-color: #ffd9a0; }
+#story .hf-seats, #story .is-empty .hf-seats { background-repeat: round; }
+@media (min-width: 681px) { #story .cn-twins { grid-template-columns: 1fr 128px 1fr; } #story .cn-strip-lab b { white-space: nowrap; } }
+@media (max-width: 600px) {
+  #story .clf-age { font-size: 25px; transform: translateY(-2px); } #story .clf-n { font-size: 22px; transform: translateY(4px); } #story .clf-svg { overflow: visible; margin-bottom: 14px; }
+  #story .cls-sign .l { font-size: 21px; } #story .cls-svg { box-sizing: content-box; padding-top: 16px; overflow: visible; clip-path: inset(0); } #story .cls-glow { y: -40px; height: 264px; }
+  #story .cn-pour text { font-size: 22px; } #story .cn-pour .line.is-exp + text { font-size: 20px; transform: translateX(-3px); } #story .cn-pour text.name { font-size: 22px; } #story .cn-pour text.val { font-size: 30px; }
+  #story .cliff-clock tbody tr:not(.g) { align-items: baseline; }
+}

@@ -65,6 +65,13 @@
     t.textContent = s;
     return t;
   }
+  // a long title or unit breaks into lines that fit (film room only: elsewhere it stays on one line)
+  function lines(svg, s, cls, max) {
+    if (!FILM || !s) return [s || ""];
+    var t = txt(svg, 0, 0, "", cls), out = [], cur = "";
+    String(s).split(" ").forEach(function (w) { t.textContent = cur ? cur + " " + w : w; if (cur && t.getComputedTextLength() > max) { out.push(cur); cur = w; } else cur = t.textContent; });
+    svg.removeChild(t); out.push(cur); return out;
+  }
   function ease(t) { return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t); } // outExpo
   function tween(ms, step, done) {
     if (reduce) { step(1); if (done) done(); return; }
@@ -144,14 +151,17 @@
     var anims = [];
     var AX = FILM ? 58 : 44, TH = FILM ? 40 : 30;
     // heights
+    var svg = el("svg", { "class": "v2-svg", width: W, role: "img", "aria-label": spec.title || "" }, stage);
+    panels.forEach(function (p) { p._t = p.title ? lines(svg, p.title, "t-panel", panelW) : []; p._u = lines(svg, p.unit || spec.unit || "", "t-unit", panelW); });
+    var LH = 25, TL = Math.max.apply(null, panels.map(function (p) { return p._t.length; })), more = function (p) { return Math.max(0, (side ? TL : p._t.length) - 1) * LH; };
     function panelHeight(p) {
-      var h = (p.title ? TH : 0) + 8;
+      var h = (p.title ? TH + more(p) : 0) + 8 + (p._u.length - 1) * 21;
       p.groups.forEach(function (g) { h += (g.label ? grpH : 0) + g.rows.length * rowH; });
       return h + AX; // axis + unit
     }
     var heights = panels.map(panelHeight);
     var H = side ? Math.max.apply(null, heights) : heights.reduce(function (a, b) { return a + b + 26; }, -26);
-    var svg = el("svg", { "class": "v2-svg", viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img", "aria-label": spec.title || "" }, stage);
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("height", H);
     hatchDefs(svg);
     var oy = 0;
     panels.forEach(function (p, pi) {
@@ -164,19 +174,20 @@
       var d = p.domain || [-1, 1];
       var sx = function (v) { return x0 + (Math.max(d[0], Math.min(d[1], v)) - d[0]) / (d[1] - d[0]) * (x1 - x0); };
       var y = 0;
-      if (p.title) { txt(g0, 0, 12, p.title, "t-panel"); y += TH; }
+      if (p.title) { p._t.forEach(function (l, i) { txt(g0, 0, 12 + i * LH, l, "t-panel"); }); y += TH + more(p); }
       var top = y;
       var ticks = niceTicks(d[0], d[1], narrow ? 4 : 5);
-      var bodyH = panelHeight(p) - AX - (p.title ? TH : 0);
+      var bodyH = panelHeight(p) - AX - (p.title ? TH + more(p) : 0) - (p._u.length - 1) * 21;
       var gridG = el("g", {}, g0);
       // names and numbers over the bars: a zero line that would cut through them only runs beside the bars
-      var zeroCut = over && (sx(0) < 60 || sx(0) > panelW - 64);
+      var nameW = 30 + 9 * Math.max.apply(null, p.groups.map(function (g) { return Math.max.apply(null, g.rows.map(function (r) { return ((narrow && r.short ? r.short : r.label) + (narrow || !r.n ? "" : " n " + r.n)).length; })); }));
+      var zeroCut = over && (sx(0) < nameW || sx(0) > panelW - 64);
       ticks.forEach(function (t) {
         if (!(t === 0 && zeroCut)) el("line", { x1: sx(t), x2: sx(t), y1: top, y2: top + bodyH, "class": t === 0 ? "zero" : "grid" }, gridG);
         txt(g0, sx(t), top + bodyH + (FILM ? 17 : 14), fmt(t, Math.abs(t) % 1 ? 1 : 0, spec.signed), "t-tick", !over ? "middle" : sx(t) < 14 ? "start" : sx(t) > panelW - 14 ? "end" : "middle");
       });
       if (ticks.indexOf(0) < 0 && d[0] < 0 && d[1] > 0) el("line", { x1: sx(0), x2: sx(0), y1: top, y2: top + bodyH, "class": "zero" }, gridG);
-      txt(g0, (x0 + x1) / 2, top + bodyH + (FILM ? 44 : 34), p.unit || spec.unit || "", "t-unit", "middle");
+      p._u.forEach(function (l, i) { var u = txt(g0, (x0 + x1) / 2, top + bodyH + (FILM ? 44 : 34) + i * 21, l, "t-unit", "middle"), h = FILM ? u.getComputedTextLength() / 2 : 0; if (h > Math.min((x0 + x1) / 2, panelW - (x0 + x1) / 2)) u.setAttribute("x", panelW / 2); });
       y += 8;
       p.groups.forEach(function (grp) {
         if (grp.label) { txt(g0, 0, y + grpH / 2 + (FILM ? 7 : 2), grp.label, "t-grp"); y += grpH; }
@@ -238,10 +249,10 @@
   function drawLine(stage, spec) {
     stage.innerHTML = "";
     var W = Math.max(280, stage.clientWidth || 600), narrow = W < 560;
-    var H = narrow ? 290 : 330;
+    var H = FILM ? 390 : narrow ? 290 : 330;
     var svg = el("svg", { "class": "v2-svg", viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img", "aria-label": spec.title || "" }, stage);
     var dec = spec.decimals == null ? 1 : spec.decimals;
-    var padL = narrow ? 40 : 52, padR = narrow ? 70 : 120, padT = 30, padB = 56;
+    var padL = narrow ? 40 : 52, padR = narrow ? 70 : 120, padT = 30, padB = FILM && narrow ? 74 : 56;
     var d = spec.domain || [-2, 2];
     var sy = function (v) { return padT + (d[1] - v) / (d[1] - d[0]) * (H - padT - padB); };
     var cats = spec.x.cats, n = cats.length;
@@ -255,7 +266,11 @@
     // trade marker
     el("line", { x1: markX, x2: markX, y1: padT - 10, y2: H - padB + 6, "class": "marker" }, svg);
     if (spec.marker) txt(svg, markX, H - padB + 22, spec.marker.label, "marker-t", "middle");
-    cats.forEach(function (c, i) { txt(svg, sx(i), H - padB + 22, c.label, "t-row", "middle"); });
+    cats.forEach(function (c, i) {
+      var w = c.label.split(" "), two = FILM && narrow && w.length > 1, cut = Math.ceil(w.length / 2);
+      txt(svg, sx(i), H - padB + 22, two ? w.slice(0, cut).join(" ") : c.label, "t-row", "middle");
+      if (two) txt(svg, sx(i), H - padB + 43, w.slice(cut).join(" "), "t-row", "middle");
+    });
     var pts = spec.points.map(function (p) { var i = cats.map(function (c) { return c.key; }).indexOf(p.x); return { p: p, x: sx(i), y: sy(p.v) }; });
     var path = "M" + pts.map(function (q) { return q.x + "," + q.y; }).join(" L");
     var ghost = el("path", { d: "M" + pts[pts.length - 1].x + "," + pts[pts.length - 1].y + " L" + markX + "," + pts[pts.length - 1].y, "class": "line-ghost", opacity: 0 }, svg);
@@ -268,8 +283,8 @@
       if (q.p.lo !== undefined) el("line", { x1: q.x, x2: q.x, y1: sy(q.p.lo), y2: sy(q.p.hi), "class": "ci" }, g);
       el("circle", { cx: q.x, cy: q.y, r: 7, "class": "dot" }, g);
       var above = q.p.v >= 0;
-      txt(g, q.x + 14, q.y + (above ? -16 : 16), fmt(q.p.v, dec, spec.signed), "t-val", "start");
-      if (q.p.n) txt(g, q.x + 14, q.y + (above ? -1 : 31), "n " + q.p.n + (q.p.p !== undefined && !narrow ? " · " + fmtP(q.p.p) : ""), "t-n", "start");
+      txt(g, q.x + 14, q.y + (FILM ? (above ? -40 : 20) : above ? -16 : 16), fmt(q.p.v, dec, spec.signed), "t-val", "start");
+      if (q.p.n) txt(g, q.x + 14, q.y + (FILM ? (above ? -19 : 41) : above ? -1 : 31), "n " + q.p.n + (q.p.p !== undefined && !narrow ? " · " + fmtP(q.p.p) : ""), "t-n", "start");
       el("circle", { cx: q.x, cy: q.y, r: 22, "class": "hit" }, g);
       bindTip(g, { title: cats[i].label + (q.p.label ? " (" + q.p.label.toLowerCase() + ")" : ""), v: q.p.v, lo: q.p.lo, hi: q.p.hi, n: q.p.n, p: q.p.p, sig: q.p.sig, unit: spec.unit }, spec);
       return g;
