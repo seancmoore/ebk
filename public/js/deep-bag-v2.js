@@ -327,6 +327,7 @@
     return xmod;
   }
   var GL = webglOK();
+  var FLAT = !!doc.querySelector("#story[data-flat]"); // a study whose 3D charts open flat; three.js then loads only when somebody asks for 3D
   var XTYPES = { agecurve: 1, rangeplot: 1, ridge3d: 1 };
 
   function initChart(fig) {
@@ -338,7 +339,7 @@
     if (XTYPES[spec.type]) { loadX().then(function (m) { m.initFigure(fig); }).catch(function () {}); return; }
     var head = fig.querySelector(".v2-fig-head");
     var is3d = spec.type === "bars3d" && GL;
-    var views = spec.type === "bars3d" ? (GL ? ["3D", "Flat", "Table"] : ["Chart", "Table"]) : ["Chart", "Table"];
+    var views = spec.type === "bars3d" ? (GL ? (FLAT ? ["Flat", "3D", "Table"] : ["3D", "Flat", "Table"]) : ["Chart", "Table"]) : ["Chart", "Table"];
     var current = null, animate = null, ctl3d = null, seen = false, near = false, pending3d = null;
     var group = doc.createElement("div");
     group.className = "v2-views"; group.setAttribute("role", "group"); group.setAttribute("aria-label", "Chart view");
@@ -388,7 +389,7 @@
       if (seen || user) animate(!!user);
     }
     show(views[0]);
-    if (is3d) {
+    if (is3d && !FLAT) {
       onView(fig, function () { load3d(); }, { rootMargin: "1100px 0px" });      // fetch ahead
       onView(fig, function () { near = true; if (pending3d) pending3d(); }, { rootMargin: "450px 0px" });
     }
@@ -456,6 +457,7 @@
       v.muted = true; v.loop = true; v.playsInline = true;
       v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
       var frame = v.closest(".v2-film-frame") || v.parentNode;
+      if (v.dataset.tall && frame.classList.contains("is-tall-on-phone") && matchMedia("(max-width: 760px)").matches) v.poster = v.dataset.tall;
       var btn = doc.createElement("button");
       btn.type = "button"; btn.className = "v2-film-btn";
       var PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>';

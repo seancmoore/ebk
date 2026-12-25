@@ -32,8 +32,8 @@
   <link rel="stylesheet" href="/css/home-floor.css?v=r20" />
   <link rel="stylesheet" href="/css/looks.css?v=r17" />
   <link rel="stylesheet" href="/css/foot.css?v=d1" />
-  <link rel="stylesheet" href="/css/film.css?v=f4" />
-  <link rel="stylesheet" href="/css/report.css?v=f4" />
+  <link rel="stylesheet" href="/css/film.css?v=f5" />
+  <link rel="stylesheet" href="/css/report.css?v=f5" />
   <link rel="stylesheet" href="/css/signin.css?v=d1" />
   <script src="/js/looks.js?v=r17"></script>
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
@@ -85,14 +85,14 @@
   <p class="subtitle">The method, tables and checks behind the story. Plain-language results come first, then how the data and the fake league were built, the core tests, the play-calling evidence, the placebo and the limits. Every figure is produced by a numbered, rerunnable script and traced in a numbers register.</p>
 </div><div class="doc-meta">v1 &middot; 2026-10-12<br>NFL 1999 to week 5 of 2026 &middot; NBA 2003 to 2026<br>Plain-language results first,<br>then the method</div></header>
 
-<div class="stat-strip">
+<div class="stat-strip semi">
   <div><div class="v">7,026</div><div class="k">NFL games</div></div>
   <div><div class="v">28,505</div><div class="k">NBA games</div></div>
   <div><div class="v">160,000</div><div class="k">fake NFL games</div></div>
   <div><div class="v">228,040</div><div class="k">fake NBA games</div></div>
   <div><div class="v">&minus;1.52 / &minus;3.37</div><div class="k">points given back, NFL 8+ / NBA 15+</div></div>
 </div>
-<nav class="toc"><a href="#s0">Summary</a><a href="#t1-1-question-and-definit">1 Question</a><a href="#t2-2-data">2 Data</a><a href="#t3-3-the-fake-league-null">3 Fake league</a><a href="#t4-4-core-results">4 Core results</a><a href="#t5-5-mechanisms">5 Mechanisms</a><a href="#t6-6-robustness">6 Checks</a><a href="#t7-7-answered-runs-script">7 Runs</a><a href="#t8-8-giants-hook-and-spot">8 Giants and games</a><a href="#t9-9-limitations-what-we-">9 Limits</a><a href="#t10-10-reproducibility">10 Files</a><a href="#real">Real vs illusion</a><a href="#subs">Robustness</a><a href="#giants">Giants game</a><a href="#caveats">Caveats</a><a href="#chartdata">Chart data</a></nav>
+<nav class="toc"><a href="#s0">Summary of findings</a><a href="#t1-1-question-and-definit">1. Question and definition</a><a href="#t2-2-data">2. Data</a><a href="#t3-3-the-fake-league-null">3. The fake league</a><a href="#t4-4-core-results">4. Core results</a><a href="#t5-5-mechanisms">5. Mechanisms</a><a href="#t6-6-robustness">6. Robustness</a><a href="#t7-7-answered-runs-script">7. &quot;Answered&quot; runs</a><a href="#t8-8-giants-hook-and-spot">8. Giants hook and spotlight games</a><a href="#t9-9-limitations-what-we-">9. Limitations</a><a href="#t10-10-reproducibility">10. Reproducibility</a><a href="#real">Real versus illusion</a><a href="#subs">Subgroups and robustness</a><a href="#giants">The Giants hook</a><a href="#caveats">Caveats and honesty notes</a><a href="#chartdata">Chart-ready data</a></nav>
 
 <section id="s0"><h2>Summary of findings</h2>
 
@@ -195,7 +195,7 @@
 </div>
 <section class="rest" aria-label="The story">
   <h2 class="more-h">The story</h2>
-  <div class="throws"><div class="thr thr--wide" data-slug="rubber-band" data-tags="rubber-band|momentum|play-calling|comebacks" data-date="2026-10-12">
+  <div class="throws"><div class="thr thr--wide" data-slug="rubber-band" data-tags="rubber-band|momentum|play-calling|comebacks|nfl|nba" data-date="2026-10-12">
         <a href="/deep-bag/rubber-band">
           <span class="glow"><i class="halo"><i></i></i><span class="light"><span class="seams"></span><span class="slide"><span class="fr fr-line" aria-hidden="true"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none"><path class="soft" d="M0 1000L16.7 1000L33.3 625L50 625L66.7 625L83.3 625L100 625L116.7 625L133.3 625L150 625L166.7 625L183.3 625L200 625L216.7 625L233.3 625L250 812.5L266.7 812.5L283.3 812.5L300 812.5L316.7 812.5L333.3 812.5L350 812.5L366.7 625L383.3 625L400 625L416.7 625L433.3 625L450 625L466.7 625L483.3 437.5L500 437.5L516.7 437.5L533.3 437.5L550 437.5L566.7 437.5L583.3 625L600 625L616.7 625L633.3 187.5L650 187.5L666.7 187.5L683.3 187.5L700 187.5L716.7 187.5L733.3 187.5L750 625L766.7 625L783.3 625L800 625L816.7 125L833.3 125L850 125L866.7 125L883.3 562.5L900 562.5L916.7 562.5L933.3 562.5L950 562.5L966.7 562.5L983.3 1000L1000 1000L1000 1000L0 1000Z"/><path class="ink" d="M0 1000L16.7 1000L33.3 625L50 625L66.7 625L83.3 625L100 625L116.7 625L133.3 625L150 625L166.7 625L183.3 625L200 625L216.7 625L233.3 625L250 812.5L266.7 812.5L283.3 812.5L300 812.5L316.7 812.5L333.3 812.5L350 812.5L366.7 625L383.3 625L400 625L416.7 625L433.3 625L450 625L466.7 625L483.3 437.5L500 437.5L516.7 437.5L533.3 437.5L550 437.5L566.7 437.5L583.3 625L600 625L616.7 625L633.3 187.5L650 187.5L666.7 187.5L683.3 187.5L700 187.5L716.7 187.5L733.3 187.5L750 625L766.7 625L783.3 625L800 625L816.7 125L833.3 125L850 125L866.7 125L883.3 562.5L900 562.5L916.7 562.5L933.3 562.5L950 562.5L966.7 562.5L983.3 1000L1000 1000"/><path class="hot" d="M816.7 125L833.3 125L850 125L866.7 125L883.3 562.5L900 562.5L916.7 562.5L933.3 562.5L950 562.5L966.7 562.5L983.3 1000L1000 1000"/><path class="base" d="M0 1000H1000"/></svg><b class="fl at-t big" style="left:81.7%;top:12.5%">Up 14</b><b class="fl at-side big" style="left:98.3%;top:100%">Tied</b><b class="fl at-l tick" style="left:0%;top:100%">0</b><b class="fl at-b tick" style="left:25%;top:100%">15</b><b class="fl at-b tick" style="left:50%;top:100%">30</b><b class="fl at-b tick" style="left:75%;top:100%">45</b><b class="fl at-r tick" style="left:100%;top:100%">60</b></span><span class="cap">Washington&#x27;s lead over the Giants, minute by minute</span></span></span></span>
           <span class="tx"><b class="ti">The Rubber Band Is Real. It Just Isn’t Magic.</b><span class="dek">Leaders in real NFL and NBA games give back more than team strength explains, and more than a simulated league that ignores the score does. In football it is the last five minutes. In basketball it never stops.</span><span class="when">October 12, 2026, 14 min read</span></span>
@@ -223,7 +223,7 @@
   <script src="/js/home.js?v=r3"></script>
   <script src="/js/fx.js?v=r2"></script>
   <script src="/js/ebk-sound.js?v=r3"></script>
-  <script src="/js/film-room.js?v=f4"></script>
-  <script src="/js/report.js?v=f4"></script>
+  <script src="/js/film-room.js?v=f5"></script>
+  <script src="/js/report.js?v=f5"></script>
 </body>
 </html>

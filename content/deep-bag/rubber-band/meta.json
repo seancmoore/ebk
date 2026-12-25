@@ -84,7 +84,7 @@
       -2.15,
       0.0
     ],
-    "strip": "^Up ",
+    "strip": "^Up ", "short": true,
     "values": true,
     "dec": 2,
     "hot_last": 4,

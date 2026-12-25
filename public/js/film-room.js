@@ -37,8 +37,21 @@
   /* ---- the projector ---- */
   FR.show = function () { // the next slide: the lamp catches again (css: .room.roll). The first one needs no script
     if (!room) return;
+    FR.fit();
     room.classList.remove("roll"); void room.offsetWidth; room.classList.add("roll", "quick");
   };
+
+  /* ---- a screen with only a message on it is as tall as the message (css/deep-bag-post.css: --k courses of wall come out) ---- */
+  FR.fit = function () {
+    var s = room && room.querySelector(".scr.say:not([hidden])");
+    if (!s) { if (room) room.classList.remove("fit"); return; }
+    room.style.setProperty("--k", 0); room.classList.add("fit");
+    var full = s.offsetHeight, probe = doc.createElement("i"); // one course of blocks, in pixels
+    probe.style.cssText = "position:absolute;height:var(--co)"; room.appendChild(probe); var co = probe.getBoundingClientRect().height; probe.remove();
+    s.style.height = "auto"; var need = s.offsetHeight; s.style.height = "";
+    room.style.setProperty("--k", Math.max(0, Math.floor((full - need) / co)));
+  };
+  if (doc.querySelector(".scr.say")) { window.addEventListener("resize", FR.fit); if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(FR.fit); }
 
   /* ---- dust in the beam ---- */
   function dust() {

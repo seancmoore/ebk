@@ -13,6 +13,9 @@
   var grid = $("#grid"), lead = $("#lead");
   var WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 
+  var LEAGUE = { nfl: "NFL", nba: "NBA", mlb: "MLB", nhl: "NHL", cfb: "College football", soccer: "Premier League" };
+  function named(t) { return LEAGUE[t.toLowerCase()] || t.replace(/-/g, " "); }
+
   function fmtDate(iso) {
     if (!iso) return "";
     var d = new Date(iso.length === 10 ? iso + "T12:00:00" : iso);
@@ -62,6 +65,9 @@
     lead.querySelector(".slide").innerHTML = bare ? '<span class="cap">' + esc(it.dek) + "</span>" : it.slide;
     $("#lead-go").textContent = it.post ? "Read the post" : "Read the study";
     $("#lead-note").textContent = (tag || it.draft ? "" : "Newest: ") + it.when;
+    var lg = it.tags.filter(function (t) { return LEAGUE[t.toLowerCase()]; })[0], go = $("#lead-go"); // the ball in the button is the story's own sport
+    if (lg) go.dataset.ball = lg.toLowerCase(); else delete go.dataset.ball;
+    if (window.EBKLooks && EBKLooks.ball) EBKLooks.ball();
     if (window.EBKFilm) EBKFilm.show();
   }
   function render() {
@@ -72,8 +78,8 @@
     if (!first) {
       grid.innerHTML = "";
       if (tag) {
-        $("#all-h").textContent = "Topic: " + tag.replace(/-/g, " ");
-        $("#empty-t").textContent = "Nothing on " + tag.replace(/-/g, " ") + " yet.";
+        $("#all-h").textContent = "Topic: " + named(tag);
+        $("#empty-t").textContent = "Nothing on " + named(tag) + " yet.";
         $("#empty-p").textContent = "Try another topic, or see everything in the bag.";
         $("#empty-btn").textContent = "Show all studies"; $("#empty-btn").href = "/deep-bag";
         $(".count").hidden = true;
@@ -88,7 +94,7 @@
       if (have[it.slug]) return have[it.slug];
       var d = document.createElement("div"); d.innerHTML = thrown(it); return d.firstChild;
     }));
-    $("#all-h").textContent = tag ? "Topic: " + tag.replace(/-/g, " ") : "More from the bag";
+    $("#all-h").textContent = tag ? "Topic: " + named(tag) : "More from the bag";
     $(".count").hidden = !!tag && !rest.length ? true : false;
     if (tag) $(".count").textContent = shown.length === 1 ? "One story." : (WORDS[shown.length] || shown.length) + " stories, the newest is on the screen.";
     if (window.EBKFilm) EBKFilm.watch();
@@ -98,8 +104,8 @@
     box.querySelectorAll("a").forEach(function (a) { seen[a.dataset.tag.toLowerCase()] = a; });
     items.forEach(function (it) {
       it.tags.forEach(function (t) {
-        if (seen[t.toLowerCase()]) return;
-        var a = document.createElement("a"); a.href = "/deep-bag?tag=" + encodeURIComponent(t); a.dataset.tag = t; a.textContent = t.replace(/-/g, " "); box.appendChild(a); seen[t.toLowerCase()] = a;
+        if (seen[t.toLowerCase()] || !LEAGUE[t.toLowerCase()]) return; // only leagues are topics here; ?tag= finds the others too
+        var a = document.createElement("a"); a.href = "/deep-bag?tag=" + encodeURIComponent(t); a.dataset.tag = t.toLowerCase(); a.textContent = named(t); box.appendChild(a); seen[t.toLowerCase()] = a;
       });
     });
     box.querySelectorAll("a").forEach(function (a) { if (a.dataset.tag.toLowerCase() === tag) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });

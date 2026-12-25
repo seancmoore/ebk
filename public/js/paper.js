@@ -2,6 +2,11 @@
 (function () {
   "use strict";
   var links = [].slice.call(document.querySelectorAll(".legal-toc a")), heads = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); }), now = null, wait = false;
+  var fold = document.querySelector(".toc-d"), phone = matchMedia("(max-width: 760px)"); // on a phone the contents are one line that opens
+  if (fold) {
+    phone.addEventListener("change", function () { fold.open = !phone.matches; });
+    fold.addEventListener("click", function (e) { if (phone.matches && e.target.closest("a")) fold.open = false; });
+  }
   if (!links.length || heads.indexOf(null) >= 0) return;
   function mark() {
     wait = false; var i = -1, y = Math.max(90, innerHeight * 0.12), end = innerHeight + scrollY >= heads[heads.length - 1].parentNode.getBoundingClientRect().bottom + scrollY;

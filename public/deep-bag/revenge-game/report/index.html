@@ -32,8 +32,8 @@
   <link rel="stylesheet" href="/css/home-floor.css?v=r20" />
   <link rel="stylesheet" href="/css/looks.css?v=r17" />
   <link rel="stylesheet" href="/css/foot.css?v=d1" />
-  <link rel="stylesheet" href="/css/film.css?v=f4" />
-  <link rel="stylesheet" href="/css/report.css?v=f4" />
+  <link rel="stylesheet" href="/css/film.css?v=f5" />
+  <link rel="stylesheet" href="/css/report.css?v=f5" />
   <link rel="stylesheet" href="/css/signin.css?v=d1" />
   <script src="/js/looks.js?v=r17"></script>
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
@@ -85,14 +85,14 @@
   <h1>The Revenge Game: Do Players Beat Their Former Teams?</h1>
   <p class="subtitle">A player-stint fixed-effects study of NFL skill players facing franchises they used to play for (1,547 games in the main sample, 2001 to 2025, from data covering 1999 to 2025), with a larger NBA companion study (2002-03 to 2022-23). Version 0.4, the final revision after three referee and editorial review cycles. Every number below is read from <code>ebk-revenge-game/outputs/tables</code>.</p>
 </div><div class="doc-meta">v04 &middot; September 2026<br>EBK Deep Bag<br>NFL revenge games n=1,547<br>NBA revenge games n=13,559</div></header>
-<div class="stat-strip">
+<div class="stat-strip semi">
   <div><div class="v">+0.35</div><div class="k">NFL effect, fantasy points<br>CI +0.03 to +0.68</div></div>
-  <div><div class="v">0.029</div><div class="k">NFL permutation p<br>(studentized)</div></div>
-  <div><div class="v">12 / 14</div><div class="k">NFL specifications<br>with CI above zero</div></div>
-  <div><div class="v">+0.12</div><div class="k">NBA pts, revenge<br>minus placebo</div></div>
-  <div><div class="v">&minus;0.03</div><div class="k">NBA pts, same player vs same franchise<br>(only if he faced it before joining)</div></div>
+  <div><div class="v">0.029</div><div class="k">NFL permutation p (studentized)</div></div>
+  <div><div class="v">12 / 14</div><div class="k">NFL specifications with CI above zero</div></div>
+  <div><div class="v">+0.12</div><div class="k">NBA pts, revenge minus placebo</div></div>
+  <div><div class="v">&minus;0.03</div><div class="k">NBA pts, same player vs same franchise (only if he faced it before joining)</div></div>
 </div>
-<nav class="toc"><a href="#s0">Summary</a><a href="#gl">Glossary</a><a href="#s1">Data</a><a href="#s2">Cohort</a><a href="#s3">Method</a><a href="#s4">Worked example</a><a href="#s5">Main result</a><a href="#s6">Robustness</a><a href="#s7">Placebos</a><a href="#s8">Mechanism</a><a href="#s9">Heterogeneity</a><a href="#s10">Fantasy</a><a href="#s11">NBA</a><a href="#s12">Limitations</a><a href="#s13">Reproducibility</a></nav>
+<nav class="toc"><a href="#s0">Summary of findings</a><a href="#gl">Glossary</a><a href="#s1">Question &amp; data</a><a href="#s2">Cohort construction</a><a href="#s3">Method</a><a href="#s4">Worked example</a><a href="#s5">Main result</a><a href="#s6">Robustness</a><a href="#s7">Placebo tests</a><a href="#s8">Mechanism</a><a href="#s9">Heterogeneity</a><a href="#s10">Fantasy calibration and the famous games</a><a href="#s11">NBA replication</a><a href="#s12">Limitations</a><a href="#s13">Reproducibility</a></nav>
 
 <section id="s0"><h2>Summary of findings</h2>
 <p><b>1. In the NFL there is a small positive revenge-game effect.</b> Against a franchise he played 8 or more games for, a skill player scores +0.35 PPR fantasy points (fpts from here on) more than in his other games that season, after adjusting for the opponent's defense against his position, home field, the Vegas implied team total and division games (95% player-cluster bootstrap CI <span class="nw">[+0.03, +0.68]</span>, cluster-robust p=0.027, n=1,547 games, 620 players). That is 4.6% of an average game and 0.06 standard deviations of a player's game-to-game swing.</p>
@@ -277,7 +277,7 @@
 </div>
 <section class="rest" aria-label="The story">
   <h2 class="more-h">The story</h2>
-  <div class="throws"><div class="thr thr--low" data-slug="revenge-game" data-tags="revenge-games" data-date="2026-10-04">
+  <div class="throws"><div class="thr thr--low" data-slug="revenge-game" data-tags="revenge-games|nfl|nba" data-date="2026-10-04">
         <a href="/deep-bag/revenge-game">
           <span class="glow"><i class="halo"><i></i></i><span class="light"><span class="seams"></span><span class="slide"><span class="fr fr-rows" aria-hidden="true"><span class="rw"><b>Ordinary swing (1 SD)</b><b class="v">+5.87</b><i style="--w:100%"></i></span><span class="rw hot"><b>Revenge game</b><b class="v">+0.35</b><i style="--w:6%"></i></span><span class="rw"><b>Home game</b><b class="v">+0.31</b><i style="--w:5.3%"></i></span></span><span class="cap">Revenge is worth about as much as home field</span></span></span></span>
           <span class="tx"><b class="ti">Payback Is a Rounding Error</b><span class="dek">Across 1,547 NFL games against a former team, the revenge bump comes to about a third of a fantasy point. Home field is worth about the same.</span><span class="when">October 4, 2026, 10 min read</span></span>
@@ -305,7 +305,7 @@
   <script src="/js/home.js?v=r3"></script>
   <script src="/js/fx.js?v=r2"></script>
   <script src="/js/ebk-sound.js?v=r3"></script>
-  <script src="/js/film-room.js?v=f4"></script>
-  <script src="/js/report.js?v=f4"></script>
+  <script src="/js/film-room.js?v=f5"></script>
+  <script src="/js/report.js?v=f5"></script>
 </body>
 </html>

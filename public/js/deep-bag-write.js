@@ -232,15 +232,16 @@
     room.hidden = id === "editor"; room.classList.toggle("wait", id === "loading");
     if (id === "denied" && was && window.EBKFilm) EBKFilm.show(); // the lamp comes on with the message
   }
+  $("#denied-again").addEventListener("click", function () { location.reload(); });
   var restored = false, down = false, t0 = Date.now();
   function deny() {
     var p = $("#denied-p"), t = $("#denied h1");
     t.textContent = down ? "Sign-in is down." : "Authors only.";
-    p.textContent = down ? "Check your connection and reload the page. Anything you were writing is still saved on this device."
+    p.textContent = down ? "Check your connection and try again. Anything you were writing is still saved on this device."
       : EBKF.user ? "You are signed in, but this account can\u2019t write here. Reading is open to everybody."
       : "Sign in with an author account to write here. Reading is open to everybody.";
-    $("#denied-in").hidden = down || !!EBKF.user;
-    show("denied"); $("#my-posts").hidden = true;
+    $("#denied-in").hidden = down || !!EBKF.user; $("#denied-again").hidden = !down;
+    show("denied"); $("#my-posts").hidden = true; if (window.EBKFilm && EBKFilm.fit) EBKFilm.fit();
   }
   function start() {
     if (!(window.EBKF && EBKF.onChange)) {

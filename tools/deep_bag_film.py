@@ -18,8 +18,9 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent.parent
 PUB = ROOT / "public"
 SITE = "https://eliteballknowledge.web.app"
-FILM = "?v=f4"          # film.css, deep-bag.js, film-room.js (and the chart scripts on a story)
+FILM = "?v=f5"          # film.css, deep-bag.js, film-room.js (and the chart scripts on a story)
 SPORT = {"nfl": "NFL", "nba": "NBA", "mlb": "MLB", "nhl": "NHL", "cfb": "college football", "soccer": "soccer"}
+LEAGUE = {**SPORT, "cfb": "College football", "soccer": "Premier League"}      # the topics on the list
 NUM = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten"}
 
 
@@ -179,6 +180,7 @@ def frame(spec, f):
         for name, rows, key in groups:
             x0 = x
             for i, (v, t) in enumerate(rows):
+                t = re.sub(r"(\d) to (\d)", r"\1-\2", t) if f.get("short") else t
                 t = f["first"] + t if i == 0 and f.get("first") else t
                 h = abs(v) / (hi - lo) * 1000
                 hot = key == f.get("hot") or (f.get("hot_last") and i >= len(rows) - f["hot_last"])
@@ -233,6 +235,11 @@ def leagues(it):
     return s[0] if len(s) == 1 else ", ".join(s[:-1]) + " and " + s[-1] if s else ""
 
 
+def topics_of(it):
+    """What ?tag= finds a study by: its own tags, and its leagues (the only ones the list shows as topics)."""
+    return "|".join((it.get("tags") or []) + (it.get("sports") or []))
+
+
 def when(it, fmt):
     return ", ".join(x for x in (fmt(it.get("date")), f'{it["readMins"]} min read') if x)
 
@@ -240,7 +247,7 @@ def when(it, fmt):
 def thrown(it, fmt, tag="li"):
     fr, cap = slide(it)
     shape = (it["meta"].get("frame") or {}).get("shape", "wide")
-    return f"""<{tag} class="thr thr--{shape}" data-slug="{esc(it["slug"])}" data-tags="{esc("|".join(it.get("tags") or []))}" data-date="{esc(it.get("date"))}">
+    return f"""<{tag} class="thr thr--{shape}" data-slug="{esc(it["slug"])}" data-tags="{esc(topics_of(it))}" data-date="{esc(it.get("date"))}">
         <a href="/deep-bag/{esc(it["slug"])}">
           <span class="glow"><i class="halo"><i></i></i><span class="light"><span class="seams"></span><span class="slide">{fr}<span class="cap">{esc(cap)}</span></span></span></span>
           <span class="tx"><b class="ti">{esc(it["title"])}</b><span class="dek">{esc(it["dek"])}</span><span class="when">{esc(when(it, fmt))}</span></span>
@@ -250,7 +257,7 @@ def thrown(it, fmt, tag="li"):
 
 def lead_data(it, fmt):
     f = it["meta"].get("frame") or {}
-    return "".join(f' data-{k}="{esc(v)}"' for k, v in (("slug", it["slug"]), ("tags", "|".join(it.get("tags") or [])), ("date", it.get("date")),
+    return "".join(f' data-{k}="{esc(v)}"' for k, v in (("slug", it["slug"]), ("tags", topics_of(it)), ("date", it.get("date")),
                                                        ("shape", f.get("shape", "wide")), ("dek", it["dek"]), ("when", when(it, fmt))))
 
 
@@ -266,8 +273,9 @@ def render_index(items, fmt):
     desc = "Sports research on real data. Every study comes with its full technical report."
     lead, rest = (items[0], items[1:]) if items else (None, [])
     fr, cap = slide(lead) if lead else ("", "")
-    tags = sorted({t for it in items for t in it.get("tags") or []})
     lg = {s for it in items for s in it.get("sports") or []}
+    tags = [s for s in LEAGUE if s in lg]
+    ball = f' data-ball="{esc(lead["sports"][0])}"' if lead and lead.get("sports") else ""
     n = len(items)
     main = f"""<main class="bag">
     <!-- the film room: the newest study is on the screen -->
@@ -277,7 +285,7 @@ def render_index(items, fmt):
         <h1>Deep Bag</h1>
         <p class="intro">Sports myths, tested on every season we could find. Every study comes with its full report.</p>
         <p class="now"><span id="lead-note">{esc("Newest: " + when(lead, fmt) if lead else "")}</span></p>
-        <a class="btn-main" id="lead-go" href="/deep-bag/{esc(lead["slug"]) if lead else ""}">Read the study</a>
+        <a class="btn-main" id="lead-go"{ball} href="/deep-bag/{esc(lead["slug"]) if lead else ""}">Read the study</a>
       </div>
       <a class="scr" id="lead" href="/deep-bag/{esc(lead["slug"]) if lead else ""}"{lead_data(lead, fmt) if lead else ' hidden'}>
         <h2 class="ti">{esc(lead["title"]) if lead else ""}</h2>
@@ -297,8 +305,8 @@ def render_index(items, fmt):
         <a class="btn-main" href="/deep-cut" id="empty-btn">Play the Deep Cut</a>
       </div>
       <div class="low">
-        <div class="by"><h2 id="by-h">Find one by topic</h2>
-          <nav class="topics" id="filters" aria-labelledby="by-h"><a href="/deep-bag" data-tag="">All</a>{"".join(f'<a href="/deep-bag?tag={quote(t)}" data-tag="{esc(t)}">{esc(t.replace("-", " "))}</a>' for t in tags)}</nav>
+        <div class="by"><h2 id="by-h">Find one by league</h2>
+          <nav class="topics" id="filters" aria-labelledby="by-h"><a href="/deep-bag" data-tag="">All</a>{"".join(f'<a href="/deep-bag?tag={quote(t)}" data-tag="{esc(t)}">{esc(LEAGUE[t])}</a>' for t in tags)}</nav>
         </div>
         <div class="cut"><p class="ti">One question. Three guesses.</p><p>The Deep Cut is a new question every day.</p><a class="btn-second" href="/deep-cut">Play the Deep Cut</a></div>
         <p class="rss"><a class="link-quiet" href="/deep-bag/feed.xml">Deep Bag RSS</a><a class="link-quiet" id="write-link" href="/deep-bag/write" hidden>Write a post</a></p>
@@ -306,7 +314,7 @@ def render_index(items, fmt):
     </section>
   </main>"""
     js = ["catalog", "ebk-ui", "ebk-daily", "home", "fx", "ebk-sound", "ebk-firebase"]
-    return (film_head("Deep Bag | EBK", desc, SITE + "/deep-bag", SITE + "/img/og.png", "EBK, Elite Ball Knowledge. Prove it.", "website", False, ver, pre=[p.format("wide") for p in ROOM_PRE])
+    return (film_head("Deep Bag | EBK", desc, SITE + "/deep-bag", SITE + "/img/og.png", "EBK, Elite Ball Knowledge. Prove it.", "website", False, ver, pre=[p.format("wide").replace("/tall-", "/list-") for p in ROOM_PRE])
             + '</head>\n<body class="home film">\n\n  ' + head + "\n\n  " + main + "\n\n  " + foot + "\n\n"
             + "".join(f'  <script src="{ver("/js/" + j + ".js")}"></script>\n' for j in js)
             + f'  <script src="/js/film-room.js{FILM}"></script>\n  <script src="/js/deep-bag.js{FILM}"></script>\n</body>\n</html>\n')
@@ -383,6 +391,9 @@ def render_story(it, body, study_css, others, fmt, draft, report_path, url, imag
   </div>
 </header>"""
     body = body[:m.start()] + opener + body[m.end():]
+    if it["meta"].get("clip"):  # the same clip drawn again for the film room (names <slug>_film_*); the first one stays in assets/
+        body = re.sub(rf"/{re.escape(it['slug'])}_(?=(?:16x9|4x5)[\w]*\.(?:mp4|webm|jpg))", f"/{it['slug']}_{it['meta']['clip']}_", body)
+        body = re.sub(r'(<video\b[^>]*?poster="([^"]*)_16x9_poster\.jpg")', r'\1 data-tall="\2_4x5_poster.jpg"', body)
     u = quote(url, safe="")
     share = (f'<div class="share"><h2>Send it to somebody</h2><p><button type="button" class="link-quiet" data-share="copy">Copy link</button>'
              '<button type="button" class="link-quiet" data-share="native" hidden>Share</button>'
@@ -405,6 +416,7 @@ def render_story(it, body, study_css, others, fmt, draft, report_path, url, imag
     # "ink": chart colours for a study whose words name them ("the gold bar")
     ink = "".join(f"--{k}: {v}; " for k, v in it["meta"].get("ink", {}).items()).strip()
     ink = f' style="{esc(ink)}"' if ink else ""
+    ink += " data-flat" if it["meta"].get("flat") else ""    # 3D charts open on their flat view
     return (film_head(f"{title} | EBK Deep Bag", desc, url, image, f"{title}: an EBK Deep Bag study", "article", draft, ver, extra, [p.format("near") for p in ROOM_PRE], ["film-figures"])
             + (f"  <style>\n{study_css}\n  </style>\n" if study_css.strip() else "")
             + '</head>\n<body class="home film story dbv2">\n\n  <div class="dbx-progress" aria-hidden="true"></div>\n  <a class="skip" href="#start">Skip to the story</a>\n\n  '
@@ -445,10 +457,36 @@ def report_tables(body):
     return re.sub(r"<table\b.*?</table>", table, body, flags=re.S)
 
 
+def report_menu(body):
+    """The menu says what the headings say: every name is the start of the heading it leads to, cut at the first colon,
+    bracket or comma. The numbers over it: the first one large, the others as one line (css/report.css)."""
+    def name(at):
+        i = body.find(f'id="{at}"')
+        h = re.search(r"<h([23])\b[^>]*>(.*?)</h\1>", body[body.rfind("<", 0, i):], re.S) if i > 0 else None
+        if not h:
+            return None
+        h = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", h.group(2)))).strip()
+        pre = re.match(r"(?:Results: )?(?:\u00a7?\d+[a-z]?\.? )?", h).group(0)
+        cut = re.match(r"[^:(,?]*\??", h[len(pre):]).group(0).strip()
+        return pre + (cut or h[len(pre):])
+
+    def link(m):
+        n = name(m.group(2))
+        return m.group(1) + esc(n) + "</a>" if n else m.group(0)
+    body = re.sub(r'<nav class="toc".*?</nav>', lambda m: re.sub(r'(<a href="#([^"]+)"[^>]*>).*?</a>', link, m.group(0), flags=re.S), body, count=1, flags=re.S)
+
+    def strip(m):
+        first, rest = re.match(r'(.*?<div class="k"[^>]*>.*?</div>\s*</div>)(.*)$', m.group(0), re.S).groups()
+        rest = re.sub(r"<br\s*/?>", " ", rest)
+        semi = any("," in x for x in re.findall(r'<div class="k"[^>]*>(.*?)</div>', rest, re.S))
+        return (first + rest).replace('class="stat-strip"', 'class="stat-strip semi"' if semi else 'class="stat-strip"', 1)
+    return re.sub(r'<div class="stat-strip">.*?(?=<nav class="toc")', strip, body, count=1, flags=re.S)
+
+
 def render_report(it, body, fmt, draft, art_path, title, desc, url, image):
     """The technical report: a printed paper in the film room. Its words, tables, links and pictures are not touched."""
     head, foot, ver = shell()
-    body = report_tables(body)
+    body = report_menu(report_tables(body))
     # the times sign of the wide face reads as four dots, and the numerals have none: the text face draws it
     body = re.sub(r'(<(?:div|span) class="v"[^>]*>)(.*?)(?=</(?:div|span)>)', lambda m: m.group(1) + re.sub(r"&times;|×", r'<span class="sign">\g<0></span>', m.group(2)), body, flags=re.S)
     # a bare picture gets a box to slide in on a phone
@@ -536,7 +574,7 @@ def render_write():
       <div class="scr say" id="denied" hidden>
         <h1 class="v2-title">Authors only.</h1>
         <p id="denied-p">Sign in with an author account to write here. Reading is open to everybody.</p>
-        <p class="say-go"><button type="button" class="btn-main" id="denied-in" onclick="window.EBKopenAuth&amp;&amp;EBKopenAuth()">Sign in</button><a class="btn-second" href="/deep-bag">All studies</a></p>
+        <p class="say-go"><button type="button" class="btn-main" id="denied-again" hidden>Try again</button><button type="button" class="btn-main" id="denied-in" onclick="window.EBKopenAuth&amp;&amp;EBKopenAuth()">Sign in</button><a class="btn-second" href="/deep-bag">All studies</a></p>
       </div>
     </div>
 

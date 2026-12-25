@@ -301,7 +301,9 @@ function drawPanels(stage, spec, W, narrow) {
   else cols = FILM ? (W < 560 ? 2 : W < 820 ? 3 : 4) : W < 420 ? 2 : W < 700 ? 3 : W < 980 ? 4 : 5;
   const gap = narrow ? 10 : 16;
   const pw = (W - gap * (cols - 1)) / cols;
-  const ph = FILM ? (grouped && !narrow ? 230 : 180) : grouped ? (narrow ? 158 : 178) : (narrow ? 118 : 132);
+  // film room: "NFL running backs: cliff 29" is wider than its panel, so what follows the colon gets its own line
+  const two = FILM && !narrow && !grouped && panels.some(p => p.title.includes(": ")) ? 22 : 0;
+  const ph = FILM ? (grouped && !narrow ? 230 : 180 + two) : grouped ? (narrow ? 158 : 178) : (narrow ? 118 : 132);
   const headH = grouped ? (FILM ? 38 : 26) : 0;
   // layout: grouped + narrow -> one column per group; grouped + wide -> one row per group
   const cells = [];
@@ -334,11 +336,12 @@ function drawPanels(stage, spec, W, narrow) {
   const tipCells = [];
   cells.forEach(({ p, c, r }) => {
     const ox = c * (pw + gap), oy = top0 + r * (ph + rowGap);
-    const L = FILM ? 38 : 30, R = FILM ? 12 : 6, Tp = FILM ? 40 : 32, B = FILM ? 30 : 22;
+    const L = FILM ? 38 : 30, R = FILM ? 12 : 6, Tp = FILM ? 40 + two : 32, B = FILM ? 30 : 22;
     const sx = a => ox + L + (a - xd[0]) / (xd[1] - xd[0]) * (pw - L - R);
     const sy = v => oy + Tp + (yd[1] - Math.max(yd[0], Math.min(yd[1], v))) / (yd[1] - yd[0]) * (ph - Tp - B);
     el("rect", { x: ox, y: oy, width: pw, height: ph, rx: FILM ? 0 : 12, class: "cl-panel" + (p.emph ? " is-emph" : "") }, svg);
-    txt(svg, ox + (FILM ? 0 : 10), oy + (FILM ? 16 : 13), narrow && p.short ? p.short : p.title, "t-row cl-ptitle" + (p.emph ? " cl-acc-t" : ""), "start");
+    txt(svg, ox + (FILM ? 0 : 10), oy + (FILM ? 16 : 13), narrow && p.short ? p.short : two ? p.title.split(": ")[0] : p.title, "t-row cl-ptitle" + (p.emph ? " cl-acc-t" : ""), "start");
+    if (two && p.title.includes(": ")) txt(svg, ox, oy + 38, p.title.split(": ").slice(1).join(": "), "t-tick", "start");
     (spec.y.ticks || []).forEach(t => {
       el("line", { x1: sx(xd[0]), x2: sx(xd[1]), y1: sy(t), y2: sy(t), class: "grid" }, svg);
       txt(svg, sx(xd[0]) - 4, sy(t), spec.yfmt === "sd" ? fmt(t, Math.abs(t) % 1 ? 1 : 0) : fmt(t, 0), "t-tick cl-small", "end");
@@ -762,6 +765,7 @@ async function mountRidge(host, spec, helpers) {
 }
 
 /* ------------------------------------------------------ figure init -- */
+const FLAT = !!doc.querySelector("#story[data-flat]"); // this study's 3D charts open flat; three.js loads when somebody asks for 3D
 function initFigure(fig) {
   const data = fig.querySelector("script.v2-chart-data, script.cliff-chart-data");
   if (fig.classList.contains("is-drawn")) return;
@@ -771,7 +775,7 @@ function initFigure(fig) {
   try { spec = JSON.parse(data.textContent); } catch (e) { return; }
   const head = fig.querySelector(".v2-fig-head");
   const is3d = spec.type === "ridge3d";
-  const views = is3d ? (GL ? ["3D", "Flat", "Table"] : ["Flat", "Table"]) : ["Chart", "Table"];
+  const views = is3d ? (GL ? (FLAT ? ["Flat", "3D", "Table"] : ["3D", "Flat", "Table"]) : ["Flat", "Table"]) : ["Chart", "Table"];
   let current = null, animate = null, ctl = null, seen = false, token = 0, near = false, pending = null;
   const group = doc.createElement("div");
   group.className = "v2-views"; group.setAttribute("role", "group"); group.setAttribute("aria-label", "Chart view");
@@ -795,7 +799,7 @@ function initFigure(fig) {
     if (v === current) return;
     current = v; token++;
     btns.forEach(b => b.setAttribute("aria-pressed", String(b.textContent === v)));
-    fig.classList.toggle("view-table", v === "Table");
+    fig.classList.toggle("view-table", v === "Table"); fig.classList.toggle("view-flat", v === "Flat");
     if (ctl && v !== "3D") { ctl.destroy(); ctl = null; }
     if (v === "Table") { stage.innerHTML = ""; return; }
     if (v === "3D") {
@@ -833,7 +837,7 @@ function initFigure(fig) {
     if (Math.abs(w - lastW) < 8 || current === "3D" || current === "Table") return;
     lastW = w; animate = draw2d(); if (animate) animate(true);
   }).observe(stage);
-  if (is3d && GL) {
+  if (is3d && GL && !FLAT) {
     onView(fig, () => loadThree(), { rootMargin: "1100px 0px" });
     onView(fig, () => { near = true; if (pending) pending(); }, { rootMargin: "450px 0px" });
   }

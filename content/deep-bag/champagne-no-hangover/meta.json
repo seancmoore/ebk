@@ -36,6 +36,7 @@
     ]
   },
   "film": true,
+  "clip": "film",
   "finding": "NBA champions gave back [3.3 wins] on average, where the model expected 6.5 from teams that good.",
   "ink": {
     "mk": "#a47100",

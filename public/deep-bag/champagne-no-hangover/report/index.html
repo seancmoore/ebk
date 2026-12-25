@@ -32,8 +32,8 @@
   <link rel="stylesheet" href="/css/home-floor.css?v=r20" />
   <link rel="stylesheet" href="/css/looks.css?v=r17" />
   <link rel="stylesheet" href="/css/foot.css?v=d1" />
-  <link rel="stylesheet" href="/css/film.css?v=f4" />
-  <link rel="stylesheet" href="/css/report.css?v=f4" />
+  <link rel="stylesheet" href="/css/film.css?v=f5" />
+  <link rel="stylesheet" href="/css/report.css?v=f5" />
   <link rel="stylesheet" href="/css/signin.css?v=d1" />
   <script src="/js/looks.js?v=r17"></script>
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
@@ -90,7 +90,7 @@
 <div><div class="v">352</div><div class="k">champions with a next season</div></div>
 <div><div class="v">0 of 4</div><div class="k">leagues where champions fall measurably further than their twins</div></div>
 </div>
-<nav class="toc"><a href="#s0">Summary</a><a href="#gl">Reading this report</a><a href="#v4">What changed in v0.4</a><a href="#s1">Question</a><a href="#s2">Data</a><a href="#s3">Cleaning &amp; validation</a><a href="#s4">Method</a><a href="#s5">Worked example</a><a href="#s6">Regression to the mean</a><a href="#s7">Matched results &amp; bounds</a><a href="#s8">Runners-up</a><a href="#s9">Dose-response</a><a href="#s10">Repeat rates</a><a href="#s11">Robustness</a><a href="#s12">MLB rosters</a><a href="#s13">Cases</a><a href="#s14">Limitations</a><a href="#s15">Reproducibility</a></nav>
+<nav class="toc"><a href="#s0">Summary of findings</a><a href="#gl">Reading this report</a><a href="#v4">What changed in v0.4</a><a href="#s1">Question and hypotheses</a><a href="#s2">Data sources</a><a href="#s3">Cleaning</a><a href="#s4">Method</a><a href="#s5">Worked example</a><a href="#s6">Regression to the mean is the main event</a><a href="#s7">Matched comparison</a><a href="#s8">Runners-up and the Super Bowl loser curse</a><a href="#s9">Dose-response</a><a href="#s10">How often should a champion repeat?</a><a href="#s11">Robustness and specification checks</a><a href="#s12">Mechanism check</a><a href="#s13">Famous cases</a><a href="#s14">Limitations</a><a href="#s15">Reproducibility</a></nav>
 
 <section id="s0"><h2>Summary of findings</h2>
 <ul>
@@ -404,7 +404,7 @@ champion &minus; controls         = &minus;0.0488 &minus; (&minus;0.0892) = +0.0
 </div>
 <section class="rest" aria-label="The story">
   <h2 class="more-h">The story</h2>
-  <div class="throws"><div class="thr thr--tall" data-slug="champagne-no-hangover" data-tags="championships|regression" data-date="2026-10-04">
+  <div class="throws"><div class="thr thr--tall" data-slug="champagne-no-hangover" data-tags="championships|regression|nfl|nba|mlb|nhl" data-date="2026-10-04">
         <a href="/deep-bag/champagne-no-hangover">
           <span class="glow"><i class="halo"><i></i></i><span class="light"><span class="seams"></span><span class="slide"><span class="fr fr-pairs" aria-hidden="true"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none"><rect class="out" style="--i:0" x="32.5" y="0" width="85" height="337.5"/><rect class="hotb" style="--i:0" x="130" y="0" width="85" height="214.1"/><rect class="out" style="--i:1" x="282.5" y="0" width="85" height="756.8"/><rect class="hotb" style="--i:1" x="380" y="0" width="85" height="384.7"/><rect class="out" style="--i:2" x="532.5" y="0" width="85" height="511.2"/><rect class="hotb" style="--i:2" x="630" y="0" width="85" height="234.6"/><rect class="out" style="--i:3" x="782.5" y="0" width="85" height="871.2"/><rect class="hotb" style="--i:3" x="880" y="0" width="85" height="904.3"/><path class="base" d="M0 0H1000"/></svg><b class="fl at-t tick" style="left:12.5%;top:0%">NFL</b><b class="fl at-b val" style="left:17.2%;top:21.4%">−1.8</b><b class="fl at-t tick" style="left:37.5%;top:0%">NBA</b><b class="fl at-b val" style="left:42.2%;top:38.5%">−3.3</b><b class="fl at-t tick" style="left:62.5%;top:0%">NHL</b><b class="fl at-b val" style="left:67.2%;top:23.5%">−2.0</b><b class="fl at-t tick" style="left:87.5%;top:0%">MLB</b><b class="fl at-b val" style="left:92.2%;top:90.4%">−7.8</b></span><span class="fr-key"><span><i class="out"></i>Regression expected</span><span><i class="hotb"></i>Champions actually</span></span><span class="cap">Champions fall less than the math predicts, except in baseball</span></span></span></span>
           <span class="tx"><b class="ti">Champagne, No Hangover</b><span class="dek">Champions get worse the year after a title, and so do the teams they most resemble. Across 352 title winners in four leagues, champions in the NBA and NHL, and probably the NFL, fell less far than equally good teams that didn’t win.</span><span class="when">October 4, 2026, 14 min read</span></span>
@@ -432,7 +432,7 @@ champion &minus; controls         = &minus;0.0488 &minus; (&minus;0.0892) = +0.0
   <script src="/js/home.js?v=r3"></script>
   <script src="/js/fx.js?v=r2"></script>
   <script src="/js/ebk-sound.js?v=r3"></script>
-  <script src="/js/film-room.js?v=f4"></script>
-  <script src="/js/report.js?v=f4"></script>
+  <script src="/js/film-room.js?v=f5"></script>
+  <script src="/js/report.js?v=f5"></script>
 </body>
 </html>
