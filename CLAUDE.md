@@ -21,3 +21,9 @@ NFL 1999 (nflverse; nothing earlier is free), CFB 2014 (plus lazy pre-window and
 - Higher/Lower pools: EBKD.hlEligible(p, key, label, sport) has games floors for NHL (skaters 20, goalies 15) and MLB (hitters 50, pitchers 20).
 - Team codes are folded into today's franchise in public/js/<sport>-teams.js (NHL: PHX/WIN->ARI, ATL->WPG, AFM->CGY, HFD->CAR, QUE->COL, MNS->DAL, CLR->NJD; MLB keyed by Lahman franchID: Expos->WSN, Marlins FLA, Devil Rays TBD, Angels ANA).
 - Deep Cut: edit data/deep-cuts/bank_*.json, then PATCH the affected days in public/data/deep-cuts.json with build_deep_cuts.pack(); a full rebuild reshuffles future days.
+
+## Pages, scripts and styles (revamp v2)
+- No build step for the site itself, but three things are generated: the Deep Bag pages (`python tools/build_deep_bag.py`), and the `?v=` tags. After ANY change in public/js or public/css (and after building the Deep Bag) run `python tools/stamp_assets.py` last; `--check` exits 1 on a stale tag. Browsers keep these files for an hour, so a stale tag mixes an old script with a new page.
+- The header, menu and footer are copied into every page. Change them in public/index.html, then carry them over to the other pages and rebuild the Deep Bag.
+- Every solo game waits for `#start-btn`; nothing runs or counts before that press (tools that drive the pages must press it).
+- `?look=a|b|c` switches the whole look, `?motion=on` shows motion on a PC with animations turned off.

@@ -83,15 +83,14 @@ const server = http.createServer((req, res) => {
 
       const board = await page.evaluate(() => {
         const txt = el => (el.textContent || '').trim().replace(/\s+/g, ' ');
-        // #grid lays out: corner, 3 column heads, then each row head followed by
-        // its three cells. So the heads in document order are [corner, c1..c3, r1..r3].
-        const heads = [...document.querySelectorAll('#grid .gh')].map(txt);
+        // The heads in document order are c1..c3, r1..r3, with an empty corner first on older pages.
+        const heads = [...document.querySelectorAll('#grid .gh')].filter(e => txt(e)).map(e => [...e.querySelectorAll('.gh-name, .gh-sub')].map(txt).join(' ') || txt(e));
         const status = txt(document.querySelector('#status-line'));
-        const withoutCorner = heads.slice(1);
+        const et = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());   // the same day the board is seeded with
         return {
-          cols: withoutCorner.slice(0, 3),
-          rows: withoutCorner.slice(3, 6),
-          date: (status.match(/(\d{4}-\d{2}-\d{2})/) || [])[1] || null,
+          cols: heads.slice(0, 3),
+          rows: heads.slice(3, 6),
+          date: (status.match(/(\d{4}-\d{2}-\d{2})/) || [])[1] || et,
         };
       });
 
