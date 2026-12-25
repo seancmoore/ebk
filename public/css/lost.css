@@ -1,0 +1,50 @@
+/* EBK · the 404 page: an airball. Pictures: /img/lost/ (rendered with the site's own floor engine). gym-*: the gym without ball and net,
+   net-*: 16 frames of the net on a made shot, ball: 20 frames of the ball rolling toward you. Script: js/lost.js.
+   .st holds the picture and is as high as the page's first screen; everything in it is placed in shares of that height (cqh),
+   measured from its middle, so nothing drifts at any screen shape. --f --p --ex --ey --ez are the camera of the picture. */
+.lost { --cream: #f3ead6; margin: 0; background: #0a0806; color: var(--cream); font-family: var(--font-text); }
+.lost .skip { position: absolute; left: 12px; top: -80px; z-index: 60; padding: 14px 18px; background: #0c1613; color: #fff; font-size: 18px; } .lost .skip:focus { top: 10px; }
+html:not([data-look]) body.lost { --font-display: "EBK Gothic Wide", "Arial Black", Arial, sans-serif; --font-text: "EBK Gothic", Arial, sans-serif; --font-num: "EBK Floor Numerals", "EBK Gothic Wide", Arial, sans-serif; } /* no script, no look: still look A */
+html:has(> body.lost) { background: #0a0806; }
+.gym { --f: 111.96cqh; --p: -13.1deg; --ex: -3.4; --ey: 4; --ez: -.4; --line: min(81%, 100% - 160px); position: relative; height: min(100svh, 76vw); min-height: min(680px, 76vw); overflow: hidden; background: #0a0806; }
+.st { position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 2; transform: translateX(-50%); container-type: size; }
+.st-top { z-index: 2; pointer-events: none; }
+.st-back { background: url("/img/lost/gym-wide.webp") 0 0 / 100% 100%; }
+.st-back::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0a0806, transparent 14% 86%, #0a0806); opacity: 0; pointer-events: none; }
+@media (min-aspect-ratio: 19/10) { .st-back::after { opacity: 1; } }
+
+/* the word is painted on the wood: a flat box laid on the floor by the same camera */
+.st h1 { position: absolute; inset: 0; margin: 0; perspective: var(--f); perspective-origin: 50% 50%; font: 400 1px/1 var(--font-display); pointer-events: none; }
+.st h1 b { --x: -8.95; --z: -11.5; --s: 1.62; position: absolute; left: 50%; top: 50%; display: block; transform-origin: 0 0; white-space: nowrap; font: 400 17.6cqh/1 var(--font-display); letter-spacing: -.03em; color: #15110b; -webkit-text-stroke: .1em var(--cream); paint-order: stroke fill; opacity: .95;
+  transform: translateZ(var(--f)) rotateX(var(--p)) translate3d(calc((var(--x) - var(--ex)) * 10cqh), calc(var(--ey) * 10cqh), calc((var(--z) - var(--ez)) * 10cqh)) rotateX(90deg) scaleY(var(--s)); }
+
+.net, .ball, .shade { position: absolute; pointer-events: none; }
+.net { left: calc(50% + 24.118cqh); top: 35.462cqh; width: 12.017cqh; height: 12.773cqh; background: url("/img/lost/net-wide.webp") 0 0 / 1600% 100%; z-index: 2; }
+.ball { left: 50%; top: 0; width: 10cqh; height: 10cqh; margin: -5cqh 0 0 -5cqh; border: 0; padding: 0; background: url("/img/lost/ball.webp") 0 0 / 2000% 100%; border-radius: 50%; z-index: 3; }
+.ball.in { z-index: 1; }
+.shade { left: 50%; top: 0; width: 10cqh; height: 10cqh; margin: -5cqh 0 0 -5cqh; background: radial-gradient(closest-side, rgba(10, 5, 0, .85), rgba(10, 5, 0, .5) 45%, transparent); }
+/* where the ball lies without a script (js/lost.js puts it there too) */
+.ball { transform: translate(calc(var(--bx) * 1cqh), calc(var(--by) * 1cqh)) scale(calc(var(--bs))); } .gym { --bx: 54.91; --by: 71.93; --bs: .895; }
+.shade { transform: translate(calc(var(--bx) * 1cqh + .6cqh), calc(var(--by) * 1cqh + 3.9cqh)) scale(1.12, .37); }
+
+@media (max-aspect-ratio: 29/20) { .st h1 b { --x: -8.5; font-size: 16.4cqh; } }
+
+/* shoot again: the ball itself is the button, its words stand under it */
+.again { position: absolute; z-index: 4; left: calc(50% + var(--bx) * 1cqh); top: calc(var(--by) * 1cqh - 58px); bottom: calc(100% - var(--line) - 50px); width: 130px; margin-left: -65px; padding: 0 0 10px; display: flex; align-items: flex-end; justify-content: center; border: 0; background: none; color: var(--cream); font: 600 18px/1.2 var(--font-text); cursor: pointer; pointer-events: auto; }
+.again span { text-decoration: underline 3px #3ddc97; text-underline-offset: 6px; } .again:hover span { text-decoration-thickness: 5px; } .again:focus-visible { outline: 3px solid #fff; outline-offset: -4px; } .again[disabled] { visibility: hidden; } .again[hidden] { display: none; }
+
+/* the black apron, with the way back */
+.apron { position: absolute; left: 0; right: 0; top: var(--line); bottom: 0; box-sizing: border-box; padding: clamp(12px, 2.1svh, 24px) clamp(16px, 3.4vw, 56px) 0; border-top: 6px solid #efe6d3; background: rgba(10, 8, 6, .93); }
+.apron p { margin: 0; font-size: clamp(18px, 1.4vw, 22px); line-height: 1.35; font-weight: 550; text-wrap: balance; } .apron .go { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; margin-top: clamp(10px, 1.7svh, 20px); }
+.apron .btn-main { white-space: nowrap; } .lost .foot { position: relative; z-index: 2; }
+
+@media (max-aspect-ratio: 9/10) {
+  .gym { --f: 96.07cqh; --p: -22.89deg; --ex: -.12; --ey: 5.4; --ez: .2; --line: min(69%, 100% - 262px); height: max(100svh, 125vw, 720px); min-height: 0; --bx: 14.34; --by: 63.04; --bs: .684; }
+  .st { aspect-ratio: .8; }
+  .st-back { background-image: url("/img/lost/gym-tall.webp"); }
+  .st h1 b { --x: -1.6; --z: -11.2; --s: 1.75; color: #efe5cf; -webkit-text-stroke: 0; font-size: 7.6cqh; opacity: .93; }
+  .net { left: calc(50% - 4.391cqh); top: 30.567cqh; width: 10.294cqh; height: 10.189cqh; background-image: url("/img/lost/net-tall.webp"); }
+  .shade { transform: translate(calc(var(--bx) * 1cqh + .5cqh), calc(var(--by) * 1cqh + 2.9cqh)) scale(.86, .29); }
+  .again { top: calc(var(--by) * 1cqh - 44px); width: 112px; margin-left: -56px; font-size: 17px; }
+  .apron { padding-top: 22px; } .apron p:first-child { max-width: 12.6em; }
+}

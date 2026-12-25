@@ -15,6 +15,7 @@
 .rep .doc-kicker { margin: 0 0 14px; font-weight: 700; } .rep .doc-kicker i { font-style: normal; } .rep header.head h1 { margin: 0 0 18px; font: 400 clamp(31px, 3.3vw, 52px)/1.04 var(--font-display); letter-spacing: -.03em; text-wrap: balance; }
 .rep .subtitle { margin: 0; max-width: 40em; font-size: 20px; line-height: 1.45; } .rep .doc-meta { padding-left: 20px; border-left: 3px solid var(--ink); font-size: 16px; line-height: 1.5; font-weight: 550; font-variant-numeric: tabular-nums; }
 .rep .stat-strip { display: flex; flex-wrap: wrap; gap: 20px 0; margin-top: 0; margin-bottom: 0; padding-top: 6px; padding-bottom: 12px; } .rep .stat-strip > div { flex: 1 1 auto; max-width: 270px; padding: 2px 26px 2px 0; } .rep .stat-strip .v { font: 400 clamp(26px, 2.3vw, 36px)/1.1 var(--font-num); letter-spacing: -.02em; } .rep .stat-strip .k { margin-top: 5px; font-size: 16px; line-height: 1.3; font-weight: 550; color: var(--soft); }
+.rep .v .sign { font-family: var(--font-text); font-weight: 750; font-size: .92em; }
 
 /* contents */
 .rep nav.toc { grid-column: 1; grid-row: 1 / span 80; align-self: start; position: sticky; top: 0; max-height: 100vh; overflow-y: auto; box-sizing: border-box; padding: 14px 26px 30px 0; scrollbar-width: thin; scrollbar-color: #5b5546 transparent; }

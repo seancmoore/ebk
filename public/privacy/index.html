@@ -2,10 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js?v=r1"></script>
-  <link rel="preload" href="/js/ebk-motion.js?v=r1" as="script" />
+  <script src="/js/ebk-loader.js?v=r3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0e1c" />
+  <meta name="theme-color" content="#0b0b09" />
   <meta name="description" content="EBK privacy policy — what we collect, how we use it, your rights, and your choices." />
   <title>Privacy Policy · EBK</title>
   <link rel="canonical" href="https://eliteballknowledge.web.app/privacy" />
@@ -25,44 +24,63 @@
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
-  <link rel="stylesheet" href="/css/base.css?v=r1" />
-  <link rel="stylesheet" href="/css/ebk-kit.css?v=r1" />
-  <script src="/js/ebk-kit.js?v=r1"></script>
-  <link rel="stylesheet" href="/css/home.css?v=r1" />
-  <link rel="stylesheet" href="/css/pages.css?v=r1" />
+  <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/special-gothic-var.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" as="image" href="/img/home/table-wide.webp" media="(min-width: 761px)" />
+  <link rel="preload" as="image" href="/img/home/table-tall.webp" media="(max-width: 760px)" />
+  <link rel="stylesheet" href="/css/base.css?v=r2" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=r20" />
+  <link rel="stylesheet" href="/css/looks.css?v=r17" />
+  <link rel="stylesheet" href="/css/foot.css?v=d1" />
+  <link rel="stylesheet" href="/css/paper.css?v=e1" />
+  <link rel="stylesheet" href="/css/signin.css?v=d1" />
+  <script src="/js/looks.js?v=r17"></script>
   <script src="/js/ebk-analytics.js?v=r1" defer></script>
 </head>
-<body class="pg pg-legal k2">
+<body class="home paper">
+
+  <a class="skip" href="#text">Skip to the text</a>
+
   <header class="site-header">
-    <a class="brand" href="/">
-      <span class="wordmark" aria-label="EBK">E<span>B</span>K</span>
+    <a class="brand" href="/" aria-label="EBK, Elite Ball Knowledge">
+      <span class="wordmark" aria-hidden="true">E<span>B</span>K</span>
       <span class="brand-sub">Elite Ball Knowledge</span>
     </a>
-    <a class="header-tag k-back" href="/">← <b>Home</b></a>
+    <nav class="home-nav" aria-label="Ways to play">
+      <a class="nav-w" href="/slate/">Daily Slate</a>
+      <a class="nav-xw" href="/mystery/">Mystery Player</a>
+      <a class="nav-xw" href="/rate/">Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+    </nav>
+    <a class="nav-act header-cta" href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
   </header>
-  <main>
-    <section class="band band--glow-t pg-top">
-      <div class="band-in">
-      <section class="k-hero lg-hero">
-        <span class="pg-coin" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="15" y="28" width="34" height="26" rx="7" fill="#3ddc97"/><path d="M22 28v-6a10 10 0 0 1 20 0v6" fill="none" stroke="#c9f5e2" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="39" r="4" fill="#07101f"/><path d="M32 41v6" stroke="#07101f" stroke-width="3.4" stroke-linecap="round"/></svg></span>
-        <div class="k-hero-t">
-          <span class="k-kick" data-reveal>Legal <i>What we collect, and why</i></span>
-          <h1 data-reveal style="--i:1">Privacy Policy</h1>
-          <p class="updated">Last updated: <span class="k-mled dim">July 18, 2026</span></p>
-        </div>
-      </section>
+
+  <div class="menu" id="menu" hidden>
+    <nav class="lane" aria-label="Menu">
+      <span class="lane-ball" aria-hidden="true"></span>
+      <a href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+      <a href="/slate/">Daily Slate</a>
+      <a href="/mystery/">Mystery Player</a>
+      <a href="/rate/">Your Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="lane-arc"><button type="button" class="lane-sign" data-menu-sign>Sign in</button></div>
+  </div>
+
+  <main class="desk">
+    <div class="book">
+      <div class="title-p">
+        <p class="kick"><b>Legal</b> <span>What we collect, and why</span></p>
+        <h1>Privacy Policy</h1>
+        <p class="updated">Last updated: <span>July 18, 2026</span></p>
       </div>
-    </section>
-    <section class="band pg-body lg-body">
-      <div class="band-in">
-    <article class="legal-page">
-
-      <p class="lead">EBK ("Elite Ball Knowledge", "we", "us", "our") runs a free sports trivia
-        arcade at eliteballknowledge.web.app (the "Service"). This policy explains, in plain
-        language, what information we collect, how we use it, who we share it with, and the choices
-        and rights you have. The short version: we collect only what we need to run accounts and
-        leaderboards, we do not sell your data, and we run no advertising or third-party tracking.</p>
-
       <nav class="legal-toc" aria-label="Contents">
         <ol>
           <li><a href="#collect">Data Collection</a></li>
@@ -77,7 +95,13 @@
           <li><a href="#contact">Contact</a></li>
         </ol>
       </nav>
-      <span class="k-rail lg-rail" aria-hidden="true"></span>
+    <article class="legal-page" id="text" tabindex="-1">
+
+      <p class="lead">EBK ("Elite Ball Knowledge", "we", "us", "our") runs a free sports trivia
+        arcade at eliteballknowledge.web.app (the "Service"). This policy explains, in plain
+        language, what information we collect, how we use it, who we share it with, and the choices
+        and rights you have. The short version: we collect only what we need to run accounts and
+        leaderboards, we do not sell your data, and we run no advertising or third-party tracking.</p>
 
       <h2 id="collect"><span class="lg-n">1.</span> Data Collection</h2>
       <p>We collect the following, and nothing more than we need:</p>
@@ -197,13 +221,26 @@
 
       <p class="muted">See also our <a href="/terms">Terms of Service</a>.</p>
     </article>
-      </div>
-    </section>
+    </div>
   </main>
-  <footer class="site-footer">
-    <p>EBK · Elite Ball Knowledge</p>
-    <p class="legal-links"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+
+  <footer class="foot">
+    <span class="foot-ball" aria-hidden="true"></span>
+    <div class="foot-in">
+      <p class="foot-mark"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span><span>Elite Ball Knowledge</span></p>
+      <nav aria-label="Everything else"><a href="/slate/">Daily Slate</a><a href="/mystery/">Mystery Player</a><a href="/rate/">Ball Knowledge Rating</a><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <p>Stats come from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD and FPL. EBK is not affiliated with any league, and logos and trademarks belong to their owners.</p>
+      <!-- the visitor's own motion choice (EBKMotion.set in ebk-loader.js); wired in home.js -->
+      <p class="motion-pick" data-motion-pick hidden><span id="motion-pick-l">Animations</span>
+        <span class="mp-opts" role="group" aria-labelledby="motion-pick-l"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button><button type="button" data-v="auto" title="Follow this device's reduce-motion setting">Auto</button></span></p>
+    </div>
   </footer>
-  <script src="/js/ebk-sound.js?v=r1"></script>
+
+  <script src="/js/catalog.js?v=r1"></script>
+  <script src="/js/ebk-ui.js?v=r1"></script>
+  <script src="/js/ebk-daily.js?v=r1"></script>
+  <script src="/js/home.js?v=r3"></script>
+  <script src="/js/ebk-sound.js?v=r3"></script>
+  <script src="/js/paper.js?v=e1"></script>
 </body>
 </html>

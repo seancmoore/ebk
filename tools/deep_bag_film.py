@@ -18,7 +18,7 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent.parent
 PUB = ROOT / "public"
 SITE = "https://eliteballknowledge.web.app"
-FILM = "?v=f3"          # film.css, deep-bag.js, film-room.js (and the chart scripts on a story)
+FILM = "?v=f4"          # film.css, deep-bag.js, film-room.js (and the chart scripts on a story)
 SPORT = {"nfl": "NFL", "nba": "NBA", "mlb": "MLB", "nhl": "NHL", "cfb": "college football", "soccer": "soccer"}
 NUM = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten"}
 
@@ -449,6 +449,8 @@ def render_report(it, body, fmt, draft, art_path, title, desc, url, image):
     """The technical report: a printed paper in the film room. Its words, tables, links and pictures are not touched."""
     head, foot, ver = shell()
     body = report_tables(body)
+    # the times sign of the wide face reads as four dots, and the numerals have none: the text face draws it
+    body = re.sub(r'(<(?:div|span) class="v"[^>]*>)(.*?)(?=</(?:div|span)>)', lambda m: m.group(1) + re.sub(r"&times;|×", r'<span class="sign">\g<0></span>', m.group(2)), body, flags=re.S)
     # a bare picture gets a box to slide in on a phone
     body = re.sub(r'(?<!<div class="fig-wrap">)(?<!<div class="fig-wrap tall">)<img class="fig"(?![^>]*>\s*</picture>)[^>]*>', lambda m: f'<div class="fig-wrap">{m.group(0)}</div>', body)
     ink = "".join(f"--{k}: {v}; " for k, v in it["meta"].get("reportInk", {}).items()).strip()
