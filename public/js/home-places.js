@@ -100,7 +100,7 @@
   (function () {
     var sec = $("#sports"); if (!sec || !MOVE) return;
     var strip = $(".lots-strip"), hall = $(".lots-pin"), lots = $$(".lot", strip), end = $(".lot-end"), shut = $(".shutter"), ball = $(".lots-ball"), face = $("i", ball), nav = $$(".lots-nav a");
-    var L = 1, sv = 1, travel = 1, OPEN = 45, rate = 0.6, size = 78, at = -1, who = -1, rolled = 0, lastX = 0, up = false;
+    var L = 1, sv = 1, travel = 1, OPEN = 32, rate = 0.6, size = 78, at = -1, who = -1, rolled = 0, lastX = 0, up = false;
     var KIND = ["kick", "basketball", "baseball", "hockey", "football", "soccer"], GOALY = [0.20, 0.235, 0.40, 0.37, 0.20, 0.35], SMALL = [0.62, 0.62, 0.8, 0.8, 0.62, 0.7];
     function size0() {
       sv = strip.offsetHeight / 100; L = lots[0].offsetWidth; travel = lots.reduce(function (n, l) { return n + l.offsetWidth; }, 0); size = ball.offsetWidth;
@@ -109,7 +109,7 @@
     function yFor(x) { var o = OPEN * sv; return o + x * rate; }        // page offset inside the section for a strip position
     place(sec, function (y, on) {
       if (!on) { if (y > 0) hall.style.visibility = "hidden"; return; }
-      var o = OPEN * sv, lift = ss(0.18 * o, o, y), x = clamp((y - o) / rate, 0, travel), door = clamp((y - o - travel * rate) / (53 * sv), 0, 1);
+      var o = OPEN * sv, lift = ss(0.18 * o, o, y), x = clamp((y - o) / rate, 0, travel), door = clamp((y - o - travel * rate) / (40 * sv), 0, 1);
       shut.style.transform = "translate3d(0," + (-102 * lift).toFixed(2) + "%,0)"; shut.style.visibility = lift >= 1 ? "hidden" : "";
       if (lift > 0.02 !== up) { up = lift > 0.02; if (up) snd("scrape"); }
       strip.style.transform = "translate3d(" + (-x).toFixed(1) + "px,0,0)";
@@ -180,7 +180,7 @@
     place(sec, function (y, on) {
       visible = on && y > 0 && y < sec.offsetHeight - pin.offsetHeight; if (!on) { if (y > 0) pin.style.visibility = "hidden"; if (y < 0) { lamps = -1; if (y > -6 * vh && gl === null) boot(); } return; }
       if (y <= 0) return;                              // still behind the league wall
-      var D = 0.23 * vh; P = clamp((y - D) / vh, -1, 3); var q = clamp((y - D) / Math.max(1, sec.offsetHeight - pin.offsetHeight - D), 0, 1);      // D: the door is still opening
+      var D = 0.17 * vh; P = clamp((y - D) / vh, -1, 3); var q = clamp((y - D) / Math.max(1, sec.offsetHeight - pin.offsetHeight - D), 0, 1);      // D: the door is still opening
       z = 14.5 * ss(0, 1, q * 0.9 + 0.05); out = 0.35 + 0.65 * ss(0.1, 0.9, q); white.style.opacity = ss(0.80, 0.97, q).toFixed(3); pin.classList.toggle("tn-gone", q > 0.80); pin.style.visibility = q >= 1 ? "hidden" : ""; run(step);
     }, null, 5);
   })();
@@ -235,7 +235,7 @@
     place(sec, function (y, on) {
       if (!snow.src && y > -5 * vh) snow.src = "/img/home/snow.webp"; if (!on) { lab.classList.remove("lab-under"); if (y > 0) sec.classList.add("cut-gone"); return; } if (!ready) return;
       var s = y / (strip100() || 1); if (dirty) { lay(); }
-      pin.style.setProperty("--white", s < 0.12 ? (1 - ss(0, 0.12, s)).toFixed(3) : 0); var k = clamp((s + 0.42) / 0.86, 0, 1); if (s > -0.42) {          // half of the snow is off before you can see it
+      pin.style.setProperty("--white", s < 0.05 ? (1 - ss(-0.03, 0.05, s)).toFixed(3) : 0); var k = clamp((s + 0.42) / 0.80, 0, 1); if (s > -0.42) {          // half of the snow is off before you can see it
         var guard = 0; while (did < k && guard++ < 9) go(Math.min(k, did + (k - did > 0.2 ? 0.03 : 0.012))); if (did < k) setTimeout(ask, 0); }      // a jump is caught up over a few frames
       lab.classList.toggle("lab-under", s > 0.02 && s < 0.56);                // nothing of the table shows yet: do not paint it
       var c = ss(0.74, 0.92, s), part = ss(0.94, 1.42, s); if (c > 0 && cutS === 0) snd("scrape"); cutS = c; line.style.setProperty("--cut", c.toFixed(3)); line.style.opacity = part > 0 ? 0 : 1;

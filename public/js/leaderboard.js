@@ -71,7 +71,8 @@
   }
   function fit() {
     var c = fit.c || (fit.c = document.createElement("canvas").getContext("2d"));
-    all("[data-fit]", pod).forEach(function (e) { e.style.fontSize = ""; var s = getComputedStyle(e), px = parseFloat(s.fontSize), w = e.clientWidth - 6, t = e.firstChild.firstChild.data; if (w < 20) return; c.font = s.fontWeight + " " + px + "px " + s.fontFamily; var longest = Math.max.apply(null, t.split(/[\s\u200b]+/).map(function (x) { return c.measureText(x).width; })), tot = c.measureText(t).width, k = Math.min(1, w / longest, w * 1.9 / tot); if (k < 1) e.style.fontSize = Math.max(14, Math.floor(px * k * 10) / 10) + "px"; });
+    all("[data-fit]", pod).forEach(function (e) { e.style.fontSize = ""; var s = getComputedStyle(e), px = parseFloat(s.fontSize), w = e.clientWidth - 6, t = e.firstChild.firstChild.data; if (w < 20) return; c.font = s.fontWeight + " " + px + "px " + s.fontFamily; var longest = Math.max.apply(null, t.split(/[\s\u200b]+/).map(function (x) { return c.measureText(x).width; })), tot = c.measureText(t).width, k = Math.min(1, w / longest, w * 1.9 / tot), one = !/\s/.test(t) && w / tot > 0.6;          // a one-word name is set smaller before it is ever broken
+      e.style.whiteSpace = one ? "nowrap" : ""; if (one) k = Math.min(1, w / tot); if (k < 1) e.style.fontSize = Math.max(14, Math.floor(px * k * 10) / 10) + "px"; });
     all(".nu", pod).forEach(function (e) { e.style.fontSize = ""; var s = getComputedStyle(e), px = parseFloat(s.fontSize), w = e.parentNode.clientWidth - 24; c.font = s.fontWeight + " " + px + "px " + s.fontFamily; var m = c.measureText(e.textContent).width; if (m > w) e.style.fontSize = Math.floor(px * w / m) + "px"; });
     all("li", pod).forEach(function (l) { l.style.setProperty("--roll", l.firstElementChild.offsetHeight + "px"); });
   }
