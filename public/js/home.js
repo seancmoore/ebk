@@ -24,7 +24,8 @@
       var sport = EBKDaily.sportOn(EBKDaily.etDate());
       if (!sport) return;
       var links = document.querySelectorAll("[data-play-today]");
-      for (var i = 0; i < links.length; i++) links[i].setAttribute("href", "/" + sport + "/player-grid");
+      for (var i = 0; i < links.length; i++) { links[i].setAttribute("href", "/" + sport + "/player-grid"); links[i].setAttribute("data-ball", sport); }
+      if (window.EBKLooks && EBKLooks.ball) EBKLooks.ball();
     } catch (e) { /* the links keep pointing at #sports */ }
   })();
 

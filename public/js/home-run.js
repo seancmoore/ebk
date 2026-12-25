@@ -38,12 +38,16 @@
 
   // a tap, key or wheel before the floor is even there still means: skip the film
   var early = 0; ["pointerdown", "keydown", "wheel", "touchmove"].forEach(function (n) { window.addEventListener(n, function (e) { if (n === "keydown" ? /^(Tab|Shift|Control|Alt|Meta)$/.test(e.key) : e.target && e.target.closest && e.target.closest("a,button,.menu")) return; early = 1; }, { passive: true, once: false, capture: true }); });
+  // "Take the shot" pressed that early: no film, straight to the shot, as soon as the floor is there
+  var asked = 0; function plain(e) { return !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey); }
+  function ask(e) { if (plain(e)) { e.preventDefault(); early = asked = 1; } }
+  var take = $("[data-take]"); if (take && cv && window.EBKFloor) take.addEventListener("click", ask);
   // a slow first compile: show the printed court meanwhile, and skip the blackout when the floor arrives
   var late = setTimeout(function () { pin.classList.add("floor-wait"); }, 700);
   if (window.EBKFloor && cv) EBKFloor.create(cv, begin); else begin(null);
 
   function begin(floor) {
-  F = floor; clearTimeout(late); var waited = pin.classList.contains("floor-wait");
+  F = floor; clearTimeout(late); if (take) take.removeEventListener("click", ask); var waited = pin.classList.contains("floor-wait");
 
   /* ================= the game (runs with or without the floor) ================= */
   var STAT = [{ k: 3, label: "Points", min: 1550, f: "points" }, { k: 4, label: "Rebounds", min: 700, f: "rebounds" }, { k: 5, label: "Assists", min: 500, f: "assists" }];
@@ -112,7 +116,8 @@
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(e.target.tagName) || root.classList.contains("menu-open")) return;
     if (!pin.classList.contains("at-shot")) return;
     if (film || justSkipped(e)) return;
-    if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); if (!e.repeat) answer(e.key === "ArrowUp" ? 1 : -1); }
+    var way = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];          // lower stands left, higher right
+    if (way) { e.preventDefault(); if (!e.repeat) answer(way); }
   });
 
   /* ================= scroll ================= */
@@ -214,8 +219,8 @@
       }, 1012, 1672);
     }
     function side(c, X, Z, x0, x1, al, p, v, col) {
-      fit(c, UP(brief(p.n)), X(x0), Z(-12.25), X(x1), Z(-11.35), { color: col, align: al, wide: 0.70 });
-      fit(c, UP(season(p.y) + "  " + p.t), X(x0), Z(-11.08), X(x1), Z(-10.62), { color: col, align: al, wide: 0.80, w: 700 });
+      fit(c, UP(brief(p.n)), X(x0), Z(-12.3), X(x1), Z(-11.36), { color: col, align: al, wide: 0.74 });
+      fit(c, UP(season(p.y) + "  " + p.t), X(x0), Z(-11.2), X(x1), Z(-10.6), { color: col, align: al, wide: 0.84, w: 900 });
       fit(c, v, X(x0), Z(-10.3), X(x1), Z(-8.62), { color: (LK && LK.floor.numFill) || col, lines: LK && LK.floor.numCoat, align: al, wide: 0.80, font: JERSEY, w: (LK && LK.floor.numW) || 400, caps: true });
     }
     function row(c, X, Z, z, p, v) {
@@ -559,13 +564,15 @@
     if (e.type === "pointerup" && Math.abs(dy) > 26) answer(dy < 0 ? 1 : -1); else { ball.amp = 0.75; ball.u = 0; }
   }
   grab.addEventListener("pointerup", drop); grab.addEventListener("pointercancel", drop);
-  // "Take the shot": be at the shot, whatever was going on, and show where to press
-  var take = $("[data-take]");
+  // "Take the shot": during the film or further up the floor it brings you to the shot. Standing there already, it is the link it looks like: the full game
   if (take) take.addEventListener("click", function (e) {
-    if (run.classList.contains("no-data")) return; e.preventDefault(); if (film) cutTo(); if (G.state === "done") { clearTimeout(nextT); next(); }
+    if (!plain(e) || run.classList.contains("no-data") || (!film && raw() < 0.12 && !justSkipped(e))) return; e.preventDefault(); toShot();
+  });
+  function toShot() {
+    if (film) cutTo(); if (G.state === "done") { clearTimeout(nextT); next(); }
     window.scrollTo({ top: top, behavior: MOVE ? "smooth" : "auto" }); hi.focus({ preventScroll: true }); snd("whistle"); ball.amp = 1.1; ball.u = 0;
     row.classList.remove("call"); void row.offsetWidth; row.classList.add("call");
-  });
+  }
   var fine = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches;
   if (MOVE && fine) window.addEventListener("pointermove", function (e) { mTo = [e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5]; }, { passive: true });
   // back over PROVE IT., a tap on the floor pounds the ball harder
@@ -661,6 +668,7 @@
   var seen = false; try { seen = sessionStorage.getItem("ebk_film") === "1"; } catch (e) {}
   var p0 = place(sNow); ball.p = [p0[0], S.ballR, p0[1]];
   if (MOVE && !early && raw() < 0.05 && !/[?&]film=off/.test(location.search)) roll(seen && !/[?&]film=full/.test(location.search)); else { S.bank = [1, 1, 1, 1]; if (skipB) skipB.textContent = "Replay the film"; }
+  if (asked) toShot();
   // the shared loop; if an older cached ebk-motion.js has none, run our own after two seconds
   function start() {
     if (MOVE) (function wait(n) {

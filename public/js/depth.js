@@ -49,6 +49,7 @@
       preload: function (sport, o) { if (!moves()) return; if (next) drop(next); next = make(sport, o); next.el.classList.add("dp-off"); },
       // the new ground unrolls towards you over the old one
       set: function (sport, o) {
+        if (window.EBKLooks && EBKLooks.ball) EBKLooks.ball(sport);          // the ball in the main button
         var n = next && next.sport === sport ? next : make(sport, o), old = cur; if (next && next !== n) drop(next); next = null; cur = n;
         n.el.style.zIndex = n.k; clearTimeout(late);
         if (!old) return n.f;

@@ -30,6 +30,7 @@
     if (want.sport) sportSel.value = want.sport; if (want.game && want.game !== "plays") gameSel.value = want.game;
     all("#sport-chips button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === want.sport)); });
     all("#game-chips button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === want.game)); var off = !!(want.sport && GAME[b.dataset.v] && !EBK.isLive(want.sport, b.dataset.v)); if (off) { b.setAttribute("aria-disabled", "true"); b.title = NAME[want.sport] + " has no " + GAME[b.dataset.v]; } else { b.removeAttribute("aria-disabled"); b.removeAttribute("title"); } });
+    if (window.EBKLooks && EBKLooks.ball) EBKLooks.ball(want.sport || "nba");
     var a = want.game === "plays" ? ["Most games", "played"] : [want.sport ? NAME[want.sport] : "All sports", want.game ? GAME[want.game] : "All games"];
     $("#lb-what").innerHTML = "<span>" + esc(a[0]) + "</span><span>" + esc(a[1]) + "</span>"; document.title = (want.game === "plays" ? "Most games played" : a.join(", ")) + " | Leaderboard | EBK";
     var c = catSel.value; $("#metric").textContent = c === "game" ? METRIC[want.game] : c === "plays" ? "Games played" : "Best runs added up";

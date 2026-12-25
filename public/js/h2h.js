@@ -130,22 +130,22 @@
       '<div id="signgate" hidden><button type="button" class="btn-main" id="h2h-signin" data-stub="Players">Sign in to play</button></div>' +
       '<div id="setup"><button type="button" class="btn-main" id="btn-ranked" data-stub="Live game">Find a match</button></div>' +
       '<p class="hh-msg" id="lobby-msg" role="status"></p></div>' +
-      '<div class="hh-private" id="private"><h2>Play a friend</h2><p>Open a private room for up to eight. It doesn&rsquo;t touch your rating.</p>' +
+      '<div class="hh-private" id="private"><h2>Play a friend</h2><p>Open a private room for up to eight. It doesn&rsquo;t touch your rating.</p><button type="button" class="btn-second" id="private-sign" hidden>Sign in to open a room</button>' +
       '<div class="hh-room"><button type="button" class="btn-second" id="btn-create">Open a room</button><form class="hh-join" id="join-form"><label class="field"><span>Room code</span><input id="join-code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" /></label><button class="btn-second" id="btn-join">Join</button></form></div></div></div>';
-    dress(lobby); wall("you", "You", "Unranked"); $("#mu-elo") || $(".tn-you span").setAttribute("id", "mu-elo"); wall("them", "Next opponent", "Waiting");
+    dress(lobby); window.EBKLooks && EBKLooks.ball && EBKLooks.ball(V.pick); wall("you", "You", "Unranked"); $("#mu-elo") || $(".tn-you span").setAttribute("id", "mu-elo"); wall("them", "Next opponent", "Waiting");
     const t = tunnel(); if (t) { t.man(null); t.walk(0.7, 0); t.light(0.4, 0); t.lamps("on", { bang: true }); }
-    $("#h2h-signin").addEventListener("click", () => window.EBKopenAuth && EBKopenAuth());
+    ["#h2h-signin", "#private-sign"].forEach((b) => $(b).addEventListener("click", () => window.EBKopenAuth && EBKopenAuth()));
     $("#btn-ranked").addEventListener("click", () => act("ranked"));
     $("#btn-create").addEventListener("click", () => act("create"));
     $("#join-form").addEventListener("submit", (e) => { e.preventDefault(); act("join"); });
     $("#join-code").addEventListener("input", (e) => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (v !== e.target.value) e.target.value = v; });
-    $("#rk-sport").addEventListener("change", (e) => { V.pick = e.target.value; const i = $("i", e.target.parentNode); if (moves() && i.animate) { i.animate([{ transform: "none" }, { transform: "translateY(-46px) rotate(-40deg)", easing: "cubic-bezier(.5,0,.9,.5)" }, { transform: "translateY(0) scale(1.1,.86)", offset: 0.62 }, { transform: "translateY(-10px)", offset: 0.8 }, { transform: "none" }], { duration: 560, easing: "cubic-bezier(.1,.6,.4,1)" }); setTimeout(() => sfx(V.pick === "nhl" ? "thunk" : "bounce"), 340); } showElo(); });
+    $("#rk-sport").addEventListener("change", (e) => { V.pick = e.target.value; window.EBKLooks && EBKLooks.ball && EBKLooks.ball(V.pick); const i = $("i", e.target.parentNode); if (moves() && i.animate) { i.animate([{ transform: "none" }, { transform: "translateY(-46px) rotate(-40deg)", easing: "cubic-bezier(.5,0,.9,.5)" }, { transform: "translateY(0) scale(1.1,.86)", offset: 0.62 }, { transform: "translateY(-10px)", offset: 0.8 }, { transform: "none" }], { duration: 560, easing: "cubic-bezier(.1,.6,.4,1)" }); setTimeout(() => sfx(V.pick === "nhl" ? "thunk" : "bounce"), 340); } showElo(); });
     gate();
   }
   // who is here: nobody yet, somebody signed out, or a player
   function gate() {
     if (V.view !== "lobby") return; const on = !!V.user, known = V.user !== undefined;
-    $("#signgate").hidden = !known || on; $("#setup").hidden = known && !on; $("#private").classList.toggle("off", known && !on); $$("#btn-create, #btn-join, #join-code").forEach((e) => { e.disabled = !on; });
+    $("#signgate").hidden = !known || on; $("#private-sign").hidden = !known || on; $("#setup").hidden = known && !on; $("#private").classList.toggle("off", known && !on); $$("#btn-create, #btn-join, #join-code").forEach((e) => { e.disabled = !on; });
     const b = $("#btn-ranked"); if (known) b.removeAttribute("aria-busy"); else b.setAttribute("aria-busy", "true");
     if (known && !on) { $("#rk-elo").textContent = "Your name goes on the wall. Your rating starts at 1,000."; $(".tn-you span").textContent = "Not signed in"; }
     if (on) showElo();

@@ -92,7 +92,10 @@
     mlb: "M8 5.500C17 13 17 27 8 34.500M32 5.500C23 13 23 27 32 34.500M10 13l5.500-1.500M11 20h5.500M10 27l5.500 1.500M30 13l-5.500-1.500M29 20h-5.500M30 27l-5.500 1.500",
     nhl: "M20 8.500a11.500 11.500 0 1 0 .1 0M20 14a6 6 0 1 0 .1 0",
     soccer: "M20 12l7.600 5.500-2.900 9h-9.400l-2.900-9zM20 12V1M27.600 17.500L38 14M24.700 26.500L31 35.500M15.300 26.500L9 35.500M12.400 17.500L2 14"
-  }; SEAM.cfb = SEAM.nfl;
+  }; SEAM.cfb = SEAM.nfl; SEAM.nba = "M20 1v38M1 20h38M6.5 6.5C15 13 15 27 6.5 33.5M33.5 6.5C25 13 25 27 33.5 33.5";
+  function sportOf(el) { var b = document.body.dataset; return el.dataset.ball || b.ball || b.sport; }
+  // a page that changes sport says so here; without one: the pages with a sport of their own
+  function ball(sport) { if (sport) document.body.dataset.ball = sport; if (look === "a") [].forEach.call(document.querySelectorAll(".btn-main .bx-ball path"), function (p) { p.setAttribute("d", SEAM[sportOf(p.closest(".btn-main"))] || SEAM.nba); }); }
   function dress(scope) {
     if (!look) return;
     ["btn-main", "btn-second", "nav-act", "answer"].forEach(function (k) {
@@ -100,7 +103,7 @@
         if (el.hasAttribute("data-dressed")) return; el.setAttribute("data-dressed", "");
         if (!el.querySelector(".lb")) { var s = document.createElement("span"); s.className = "lb"; while (el.firstChild) s.appendChild(el.firstChild); el.appendChild(s); }
         if (PART[look][k]) el.insertAdjacentHTML("beforeend", PART[look][k]);
-        var sm = look === "a" && k === "btn-main" && SEAM[document.body.dataset.sport]; if (sm) el.querySelector(".bx-ball path").setAttribute("d", sm);
+        var sm = look === "a" && k === "btn-main" && SEAM[sportOf(el)]; if (sm) el.querySelector(".bx-ball path").setAttribute("d", sm);
         var d = el.querySelector(".bx-day"); if (d) { var n = new Date(); d.innerHTML = "<b>" + n.toLocaleDateString("en-US", { weekday: "short" }) + "</b><b>" + n.getDate() + "</b>"; }
         var t = el.querySelector(".bx-stub"); if (t) t.textContent = el.getAttribute("data-stub") || "Admit one";
       });
@@ -108,5 +111,5 @@
   }
   if (look) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { dress(); }); else dress(); }
 
-  window.EBKLooks = { look: look, data: DATA, paint: paint, stop: stop, floor: F, ready: ready, dress: dress, word: function (s) { return !F || F.caps ? String(s).toUpperCase() : String(s); } };
+  window.EBKLooks = { look: look, data: DATA, paint: paint, stop: stop, floor: F, ready: ready, dress: dress, ball: ball, word: function (s) { return !F || F.caps ? String(s).toUpperCase() : String(s); } };
 })();

@@ -53,7 +53,7 @@ html.motion-on .rack-today:not(.off):hover img { animation: none; transition: tr
 }
 
 /* ---------- six leagues ---------- */
-.lots { position: relative; z-index: 6; color: var(--cream); --lot: calc(114.3 * var(--svh)); --rate: .6; --open: 80; --door: 85; }
+.lots { position: relative; z-index: 6; color: var(--cream); --lot: calc(114.3 * var(--svh)); --rate: .6; --open: 45; --door: 58; }
 .lots-pin { position: relative; overflow: hidden; background: #05070a; }
 .lots-strip { position: relative; display: flex; height: calc(100 * var(--svh)); min-height: 560px; }
 .lot { position: relative; flex: none; width: var(--lot); height: 100%; overflow: hidden; }
@@ -119,9 +119,9 @@ html.motion-on .lots-ball { position: absolute; z-index: 2; left: 50%; top: 0; d
 .tunnel { position: relative; z-index: 5; color: var(--cream); }
 .tunnel-pin { position: relative; height: calc(100 * var(--svh)); min-height: 600px; overflow: hidden; background: #000; }
 /* the next place already stands behind the last one: through the door and you are in the tunnel, out of its light and you are on the ice */
-html.motion-on .cut { margin-top: calc(-100 * var(--lvh)); } html.motion-on .tunnel { margin-top: calc(-100 * var(--lvh) - 55 * var(--svh)); }
+html.motion-on .cut { margin-top: calc(-100 * var(--lvh)); } html.motion-on .tunnel { margin-top: calc(-100 * var(--lvh) - 38 * var(--svh)); }
 html.motion-on .lots, html.motion-on .tunnel { pointer-events: none; } html.motion-on .lots-pin, html.motion-on .tunnel-pin { pointer-events: auto; }
-html.motion-on .tunnel { height: calc(100 * var(--lvh) + 205 * var(--svh)); }
+html.motion-on .tunnel { height: calc(100 * var(--lvh) + 170 * var(--svh)); }
 html.motion-on .tunnel-pin { position: sticky; top: 0; height: calc(100 * var(--lvh)); }
 .tunnel canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* motion off, or no WebGL: a still of the same tunnel, lamps on */
@@ -144,7 +144,7 @@ html:not(.motion-on) .tunnel-pin, .tunnel-pin.no-gl { background: #000 url("/img
 /* ---------- the ice ---------- */
 .cut { position: relative; z-index: 4; color: #0a2036; pointer-events: none; }
 .cut-pin { position: relative; height: calc(100 * var(--svh)); min-height: 600px; overflow: hidden; --a: 71%; --b: 61%; }
-html.motion-on .cut { height: calc(100 * var(--lvh) + 185 * var(--svh)); }
+html.motion-on .cut { height: calc(100 * var(--lvh) + 143 * var(--svh)); }
 html.motion-on .cut-pin { position: sticky; top: 0; height: calc(100 * var(--lvh)); }
 html.motion-on .cut-pin::after { content: ""; position: absolute; inset: 0; background: #eef1f4; opacity: var(--white, 0); pointer-events: none; }
 .half { position: absolute; inset: 0; pointer-events: auto; background: #c3d6e4 url("/img/home/ice.webp") center / cover; }
