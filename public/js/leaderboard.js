@@ -67,7 +67,7 @@
   function soft(n) { return esc(parts(n)); }
   function banner(r, i, d, uid) {
     if (!r) return '<div class="cl"><span class="pl">' + PLACE[i] + '</span><p class="ml">is open</p></div>'; var isMe = uid && r.uid === uid, v = num(d.of(r));
-    return '<div class="cl"><span class="pl">' + PLACE[i] + '</span><div class="nm" data-fit><span>' + soft(r.name || "Player") + (isMe ? '<em class="you" style="font-style:normal">You</em>' : "") + '</span></div><b class="nu" data-len="' + v.length + '">' + v + '</b><p class="ml">' + esc($("#metric").textContent) + (catSel.value === "plays" ? "" : "<span>" + plays(r) + "</span>") + "</p>" + flag(r, isMe) + "</div>";
+    return '<div class="cl"><span class="pl">' + PLACE[i] + '</span><div class="nm" data-fit><span>' + soft(r.name || "Player") + (isMe ? '<em class="you" style="font-style:normal">You</em>' : "") + '</span></div><b class="nu" data-len="' + v.length + '">' + v + '</b><p class="ml">' + (catSel.value === "plays" ? esc($("#metric").textContent) : plays(r)) + "</p>" + flag(r, isMe) + "</div>";
   }
   function fit() {
     var c = fit.c || (fit.c = document.createElement("canvas").getContext("2d"));
