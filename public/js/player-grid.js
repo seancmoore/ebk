@@ -10,7 +10,7 @@
   const DATA_URL = EBKD.dataUrl(SPORT);
   const ROSTER_URL = (SPORT === "nfl" ? "/data/grid-roster.json" : "/data/" + SPORT + "/grid-roster.json") + "?v=19";
   const BEST_KEY = SPORT === "nfl" ? "ebk_grid_best" : "ebk_grid_" + SPORT + "_best";
-  (function () { if (!window.EBKF) { var s = document.createElement("script"); s.src = "/js/ebk-firebase.js?v=r1"; document.head.appendChild(s); } })();
+  (function () { if (!window.EBKF) { var s = document.createElement("script"); s.src = "/js/ebk-firebase.js?v=82fb812a"; document.head.appendChild(s); } })();
   const ebkRecord = (score) => { try { window.EBKF && EBKF.recordScore(SPORT, "player-grid", score); } catch (e) {} };
   const sfx = (n) => { try { window.EBKS && EBKS.play(n); } catch (e) {} };
 
@@ -181,7 +181,7 @@
     function place() {
       if ($("#game").hidden || !S.rows.length || !area.offsetWidth) return;
       const g = $("#ground").getBoundingClientRect(), a = area.getBoundingClientRect(), x0 = a.left - g.left, y0 = a.top - g.top, y1 = a.bottom - g.top;
-      G.shift((x0 + a.width / 2) / g.width * 2 - 1, G.tall() ? 0.13 : 0.12);      // the goal stands over the middle column, just clear of its label
+      G.shift((x0 + a.width / 2) / g.width * 2 - 1, G.tall() ? (SPORT === "nba" ? 0.25 : 0.13) : SPORT === "nba" ? 0.17 : 0.12);      // the goal stands over the middle column, just clear of its label
       Q = (G.live ? (fn) => G.at("pg", fn) : own)((pick, project) => {
         const n0 = pick(x0, y1), n1 = pick(x0 + a.width, y1), f = pick(x0 + a.width / 2, y0); if (!n0 || !n1 || !f) return null;
         const X = [0, 1, 2, 3].map((i) => n0[0] + (n1[0] - n0[0]) * i / 3), Z = [0, 1, 2, 3].map((i) => f[1] + (n0[1] - f[1]) * i / 3), P = Z.map((z) => X.map((x) => project([x, 0, z])));
@@ -460,7 +460,7 @@
     line.textContent = "";
     starter = EBKG.start($(".pg-info"), again
       ? { rule: `Your board is as you left it: ${S.entries} ${S.entries === 1 ? "guess" : "guesses"} left, and ${secs} ${secs === 1 ? "second" : "seconds"} on this one.`, go: "Carry on", stub: "Go on" }
-      : { rule: "Nine squares, nine guesses, twenty seconds each. Today’s names come up when you start, and there is one try.", go: "Uncover the board", stub: "Today" }, () => {
+      : { rule: "Each square needs one player who fits its row and its column. Nine guesses, twenty seconds each, one try.", go: "Uncover the board", stub: "Today" }, () => {
       if (etDate() !== S.date) { location.reload(); return; }          // it lay here past midnight
       reveal(); try { window.EBKA && EBKA.send("start"); } catch (e) {}
       line.textContent = again ? "Where you left off. Everybody gets this board today, and one try at it." : "Everybody gets this board today. Nine guesses, twenty seconds each, one try.";

@@ -14,7 +14,7 @@
   const LEAGUE = window[SPORT.toUpperCase()] || window.NFL;
   const DATA_URL = EBKD.dataUrl(SPORT);
   const BEST_KEY = SPORT === "nfl" ? "ebk_careerpath_best_v2" : "ebk_careerpath_" + SPORT + "_best";
-  (function () { if (!window.EBKF) { var s = document.createElement("script"); s.src = "/js/ebk-firebase.js?v=r1"; document.head.appendChild(s); } })();
+  (function () { if (!window.EBKF) { var s = document.createElement("script"); s.src = "/js/ebk-firebase.js?v=82fb812a"; document.head.appendChild(s); } })();
   const ebkRecord = (score) => { try { window.EBKF && EBKF.recordScore(SPORT, "career-path", score); } catch (e) {} };
   const sfx = (n) => { try { window.EBKS && EBKS.play(n); } catch (e) {} };
   const NAME = { nfl: "NFL", nba: "NBA", mlb: "MLB", nhl: "NHL", cfb: "College football", soccer: "Premier League" }[SPORT];
@@ -355,14 +355,15 @@
 
   // every clue of the old fact list, as one object for the ground to lay out
   function facts(c) {
-    const stops = c.path.map((k) => ({ logo: LEAGUE.logo(k), name: LEAGUE.name(k) }));
+    // the clubs under the names they had in the years played (club-eras.js); without it, today's names
+    const E = window.EBKEras, stops = E ? E.stays(SPORT, LEAGUE, [...c.years.keys()].sort((a, b) => a - b), c.years) : c.path.map((k) => ({ logo: LEAGUE.logo(k), name: LEAGUE.name(k) }));
     if (CFG.facts.includes("college")) stops.unshift({ logo: S.colleges[c.college], name: c.college || "College unknown", cls: " cp-college" });
     return {
       pos: posName(c.pos), stops,
       from: CFG.seasonFmt(c.min), to: c.max !== c.min ? CFG.seasonFmt(c.max) : "",
       seasons: c.count + " season" + (c.count > 1 ? "s" : ""),
       draft: !CFG.facts.includes("draft") ? "" : c.dy
-        ? `<span>${c.dy} draft, round ${c.dr || "?"}, pick ${c.dp || "?"}</span>${c.dt ? `<span class="cp-dt">${LEAGUE.name(c.dt)}</span>` : ""}`
+        ? `<span>${c.dy} draft, round ${c.dr || "?"}, pick ${c.dp || "?"}</span>${c.dt ? `<span class="cp-dt">${E ? E.name(SPORT, LEAGUE, c.dt, c.dy) : LEAGUE.name(c.dt)}</span>` : ""}`
         : "Undrafted",
     };
   }

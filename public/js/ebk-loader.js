@@ -142,7 +142,7 @@ var HL_MIN = {};
     };
     // shared reveal / parallax / dust helpers, for every page
     var s = document.createElement("script");
-    s.src = "/js/ebk-motion.js?v=r3"; s.async = true;
+    s.src = "/js/ebk-motion.js?v=99379f3d"; s.async = true;
     (document.head || root).appendChild(s);
     // if that script is slow or never arrives, nothing may stay hidden
     if (on) setTimeout(function () { if (!window.EBKMotion.ready) root.classList.add("rv-all"); }, 1500);

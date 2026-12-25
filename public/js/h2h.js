@@ -20,8 +20,8 @@
   const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
   (function () {
-    if (!window.EBKF) { const s = document.createElement("script"); s.src = "/js/ebk-firebase.js?v=r1"; document.head.appendChild(s); }
-    if (!window.EBKH) { const s = document.createElement("script"); s.src = "/js/ebk-h2h.js?v=r1"; document.head.appendChild(s); }
+    if (!window.EBKF) { const s = document.createElement("script"); s.src = "/js/ebk-firebase.js?v=82fb812a"; document.head.appendChild(s); }
+    if (!window.EBKH) { const s = document.createElement("script"); s.src = "/js/ebk-h2h.js?v=b3df5e2d"; document.head.appendChild(s); }
   })();
 
   function seededRng(str) {
@@ -621,14 +621,14 @@
     return seq;
   }
   function cpFacts(c) {
-    const cfg = CP[M.sport];
-    const draft = c.dy ? `${c.dy}, round ${c.dr || "?"}, pick ${c.dp || "?"}${c.dt ? ", " + teamName(c.dt) : ""}` : "Undrafted";
+    const cfg = CP[M.sport], E = window.EBKEras;      // clubs under the names they had in the years played (club-eras.js)
+    const draft = c.dy ? `${c.dy}, round ${c.dr || "?"}, pick ${c.dp || "?"}${c.dt ? ", " + (E ? E.name(M.sport, M.league, c.dt, c.dy) : teamName(c.dt)) : ""}` : "Undrafted";
     const all = {
       position: ["Position", cfg.posNames[c.pos] || c.pos],
       draft: ["Draft", draft],
       college: ["College", c.college || "Unknown"],
       career: ["Career", `${cfg.fmt(c.min)} to ${cfg.fmt(c.max)}, ${c.count} season${c.count > 1 ? "s" : ""}`],
-      teampath: ["Teams", c.path.map(teamName).join(", ")],
+      teampath: ["Teams", E ? E.stays(M.sport, M.league, [...c.years.keys()].sort((a, b) => a - b), c.years).map((s) => s.name.replace(/, then /g, " then ")).join(", ") : c.path.map(teamName).join(", ")],
     };
     return cfg.facts.map((key) => all[key]);
   }

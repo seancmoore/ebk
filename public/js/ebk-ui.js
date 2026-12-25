@@ -6,11 +6,11 @@
   window.__ebkui = true;
 
   if (!document.querySelector('link[href^="/css/ebk-ui.css"]')) {
-    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/css/ebk-ui.css?v=r1";
+    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/css/ebk-ui.css?v=8b72d6a4";
     document.head.appendChild(l);
   }
   if (!window.EBKF) {
-    var s = document.createElement("script"); s.src = "/js/ebk-firebase.js?v=r1";
+    var s = document.createElement("script"); s.src = "/js/ebk-firebase.js?v=82fb812a";
     document.head.appendChild(s);
   }
 

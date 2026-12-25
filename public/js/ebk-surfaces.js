@@ -28,6 +28,7 @@
    floor.board("27.4", tone)    the stadium board; tone "right" | "wrong" | none
    floor.camera(name, ms)       ease to another camera
    floor.ball                   { show(), hide(), to(x, z), hop(power), home(x, z) = its own waiting place }
+   S.extra.uHush = 1            (football, baseball, soccer) lines, stripes, chalk and plate fade where the lettering or its shade lies; 2 (baseball) takes the whole plate and both boxes away; S.noBat hides the resting bat
    text opts, both optional     cut: [wide, tall] metres off the near edge (keeps the ball off the lettering); comma: true draws 1,743 with a long comma
    floor.light(k)               house lights, 1 = normal, 0.3 = dark
    floor.lay(el, [x0,z0,x1,z1]) lay a DOM element flat on the floor and keep it there
@@ -295,9 +296,9 @@
           // worn patches between the hashes, where the ball is always snapped
           " float wr=smoothstep(.60,.95,textureGrad(uNoise,p*.13,dx*.13,dy*.13).r)*smoothstep(3.6,.6,abs(p.x))*step(-14.,p.y);a=mix(a,vec3(.075,.062,.030)*(.4+h),wr*.42);",
           " float ez=step(-22.2,p.y)*step(p.y,-14.2)*step(abs(p.x),11.5);a=mix(a,vec3(.0075,.026,.019)*(.45+1.1*h),onGrass(ez,h,n.g)*.94);",
-          " float bd=max(abs(q.x)-10.7,abs(q.y+18.2)-3.25);a=mix(a,vec3(.80,.77,.67)*(.60+.55*h),onGrass(ln(bd,.10),h,n.g)*.95);",
-          " float L=grid(q,dx,dy);a=mix(a," + GCREAM + "*(.60+.55*h),onGrass(L,h,n.g)*.95);",
-          " vec4 t=layer(uPlay,uPlayR,q,dx,dy);a=mix(a,t.rgb*(.72+.36*h),onGrass(t.a*uPlayA,h+.12,n.g)*.98);",
+          " vec4 t=layer(uPlay,uPlayR,q,dx,dy);float hu=1.-uHush*smoothstep(.05,.38,t.a);float bd=max(abs(q.x)-10.7,abs(q.y+18.2)-3.25);a=mix(a,vec3(.80,.77,.67)*(.60+.55*h),onGrass(ln(bd,.10),h,n.g)*.95*hu);",
+          " float L=grid(q,dx,dy);a=mix(a," + GCREAM + "*(.60+.55*h),onGrass(L,h,n.g)*.95*hu);",
+          " a=mix(a,t.rgb*(.72+.36*h),onGrass(t.a*uPlayA,h+.12,n.g)*.98);",
           " float hm=hotAt(p)*(1.-t.a);if(hm>.002)emi+=coals(p,dx,dy,hm,a);",
           " wet=.35;return a;}",
           "vec3 sheen(vec3 P,vec3 V,float h,float w){float f=pow(1.-V.y,4.);return vec3(.50,.62,.70)*f*h*.050*uDim*uBank.x+lampOn(P.xz)*.03*h;}"].join("\n"),
@@ -326,7 +327,7 @@
         },
         cams: { play: [[[0, 3.9, -0.1], [0, 2.35, -11.2], 0.80], [[0, 5.6, 0.4], [0, 2.2, -11.2], 0.92]], wide: [[[-3.6, 0.95, -3.6], [1.2, 2.9, -16], 0.86], [[-0.95, 1.05, -2.6], [0.2, 4.2, -16], 0.98]], top: [[[0, 13.5, -6.4], [0, 0, -8.6], 0.80], [[0, 15, -6.6], [0, 0, -8.8], 0.86]] },
         text: [[-4.6, -12.9, 9.2, 3.7], [-1.75, -12.9, 3.5, 4.0]], ink: CREAM, board: true, flame: [[4.9, -20.6, 7.6], [3.3, -19.6, 6.6]], goal: [0, 3.1, -22.4], heatC: [0, -9.6], heatK: [[0.72, 0.62], [1.9, 0.5]],
-        setup: function (F, S) { S.playA = 1; S.expo = 1; S.bank = [1, 1, 1, 1]; S.crowdC = [0.10, 0.95, 0.46]; gridiron(F, S, CREAM); },
+        setup: function (F, S) { S.playA = 1; S.expo = 1; S.bank = [1, 1, 1, 1]; S.crowdC = [0.10, 0.95, 0.46]; gridiron(F, S, CREAM); S.extra = { uHush: 0 }; }, uniforms: "uniform float uHush;",
         idle: upright, pose: true,
         right: function (b, m) { var x = rnd(-0.7, 0.7); kickOff(m, b); m.fly([{ to: [x, 5.9, -22.4], apex: 7.4, T: 0.70, spin: [-17, 0, 0], cb: function () { m.hit(); } }, { to: [x * 1.4, 3.2, -36], apex: 5.95, T: 0.52, spin: [-17, 0, 0], cb: function () { m.gone(0.5); } }]); },
         wrong: function (b, m) { var s = Math.random() < 0.5 ? -1 : 1; kickOff(m, b); m.fly([{ to: [s * 2.92, 6.3, -22.3], apex: 7.3, T: 0.70, spin: [-17, 0, 0], cb: function () { m.rattle(1); m.hit(); m.burst("spark", s * 3.0, 6.3, -22.2, 14, 0.8); b.v = [s * 3.6, 1.8, 5.6]; m.loose(1.6); } }]); },
@@ -351,9 +352,9 @@
           "vec3 ground(vec2 p,vec3 V,float dist,vec2 dx,vec2 dy,out float h,out float wet,inout vec3 emi){vec2 q;vec3 a=turf(p,V,dist,dx,dy,vec3(.034,.082,.014),vec3(.135,.235,.036),h,q);",
           // mown the long way, a wider and softer pattern than the pro field
           " float b=smoothstep(-.10,.10,sin(p.x*3.14159/2.9)*.3);a*=mix(vec3(.84,.88,.92),vec3(1.16,1.10,1.0),b);vec4 n=textureGrad(uNoise,q*.9,dx*.9,dy*.9);",
-          " float ez=step(-22.2,p.y)*step(p.y,-14.2)*step(abs(p.x),11.5);float dg=smoothstep(-.03,.03,sin((q.x+q.y)*3.14159/1.15)*.2);a=mix(a,mix(vec3(.60,.27,.018),vec3(.74,.70,.58),dg)*(.42+.60*h),onGrass(ez,h,n.g)*.93);",
-          " float L=grid(q,dx,dy);a=mix(a,vec3(.82,.80,.74)*(.60+.45*h),onGrass(L,h,n.g)*.95);",
-          " vec4 t=layer(uPlay,uPlayR,q,dx,dy);a=mix(a,t.rgb*(.72+.36*h),onGrass(t.a*uPlayA,h+.12,n.g)*.98);",
+          " vec4 t=layer(uPlay,uPlayR,q,dx,dy);float hu=1.-uHush*smoothstep(.05,.38,t.a);float ez=step(-22.2,p.y)*step(p.y,-14.2)*step(abs(p.x),11.5);float dg=smoothstep(-.03,.03,sin((q.x+q.y)*3.14159/1.15)*.2);a=mix(a,mix(vec3(.60,.27,.018),vec3(.74,.70,.58),dg)*(.42+.60*h),onGrass(ez,h,n.g)*.93*hu);",
+          " float L=grid(q,dx,dy);a=mix(a,vec3(.82,.80,.74)*(.60+.45*h),onGrass(L,h,n.g)*.95*hu);",
+          " a=mix(a,t.rgb*(.72+.36*h),onGrass(t.a*uPlayA,h+.12,n.g)*.98);",
           " float hm=hotAt(p)*(1.-t.a);if(hm>.002)emi+=coals(p,dx,dy,hm,a);",
           // light coming through the blades from behind
           " emi+=a*vec3(1.1,.95,.25)*h*h*.42*uBank.x*uDim*(1.-shadows(vec3(p.x,0.,p.y)));wet=0.;return a;}",
@@ -384,7 +385,7 @@
         },
         cams: { play: [[[0, 3.9, -0.1], [0, 2.35, -11.2], 0.80], [[0, 5.6, 0.4], [0, 2.2, -11.2], 0.92]], wide: [[[-3.4, 0.85, -3.4], [1.6, 3.1, -16], 0.86], [[-0.95, 0.95, -2.6], [0.3, 4.2, -16], 0.98]], top: [[[0, 13.5, -6.4], [0, 0, -8.6], 0.80], [[0, 15, -6.6], [0, 0, -8.8], 0.86]] },
         text: [[-4.6, -12.9, 9.2, 3.7], [-1.75, -12.9, 3.5, 4.0]], ink: "#fbf6ea", board: true, flame: [[4.9, -20.6, 7.6], [3.3, -19.6, 6.6]], goal: [0, 3.1, -22.4], heatC: [0, -9.6], heatK: [[0.72, 0.62], [1.9, 0.5]], day: true,
-        setup: function (F, S) { S.playA = 1; S.expo = 0.86; S.bank = [1, 1, 1, 1]; S.crowdC = [0.30, 1.0, 0.55]; gridiron(F, S, "#fbf6ea"); },
+        setup: function (F, S) { S.playA = 1; S.expo = 0.86; S.bank = [1, 1, 1, 1]; S.crowdC = [0.30, 1.0, 0.55]; gridiron(F, S, "#fbf6ea"); S.extra = { uHush: 0 }; }, uniforms: "uniform float uHush;",
         idle: upright, pose: true,
         right: function (b, m) { var x = rnd(-0.7, 0.7); kickOff(m, b); m.fly([{ to: [x, 5.6, -22.4], apex: 7.2, T: 0.70, spin: [-17, 0, 0], cb: function () { m.hit(); } }, { to: [x * 1.4, 3.4, -38], apex: 5.65, T: 0.55, spin: [-17, 0, 0], cb: function () { m.gone(0.5); } }]); },
         wrong: function (b, m) { var x = rnd(-1.4, 1.4); kickOff(m, b); m.fly([{ to: [x, 3.28, -22.2], apex: 6.4, T: 0.72, spin: [-17, 0, 0], cb: function () { m.rattle(1); m.hit(); m.burst("dust", x, 3.2, -22.1, 12, 0.8); b.v = [x * 0.8, 2.7, 4.6]; m.loose(1.6); } }]); },
@@ -419,17 +420,17 @@
           " e*=1.-.35*smoothstep(-.35,.0,d)*(1.-g);e*=1.-.30*smoothstep(.60,.86,textureGrad(uNoise,p*vec2(.55,.8)+.2,dx*vec2(.55,.8),dy*vec2(.55,.8)).b)*smoothstep(3.4,1.,length(H*vec2(.6,1.)));",
           " a=mix(e,a,g);if(g<.5)h=.62+.3*n.g;",
           // chalk: foul lines, two batter's boxes, broken by the grain of the dirt
-          " float L=0.;vec2 b=abs(vec2(abs(H.x)-1.62,H.y));L=max(L,ln(max(b.x-.86,b.y-1.75),.055));float fl=max(ln(r.x,.085)*step(0.,r.y),ln(r.y,.085)*step(0.,r.x));L=max(L,fl*step(2.2,length(H)));",
-          " float dust=smoothstep(.20,.62,n.g*.6+textureGrad(uWood,p*.62,dx*.62,dy*.62).b*.75);a=mix(a,vec3(.86,.84,.79),L*mix(dust,.93,g*.6)*.94);a=mix(a,vec3(.60,.44,.34),smoothstep(.34,.0,abs(max(b.x-.86,b.y-1.75)))*.16*(1.-L));",
+          " vec4 t=layer(uPlay,uPlayR,q,dx,dy);float hu=1.-min(uHush,1.)*smoothstep(.05,.38,t.a);float hb=hu*(1.-step(1.5,uHush));float L=0.;vec2 b=abs(vec2(abs(H.x)-1.62,H.y));L=max(L,ln(max(b.x-.86,b.y-1.75),.055)*hb);float fl=max(ln(r.x,.085)*step(0.,r.y),ln(r.y,.085)*step(0.,r.x));L=max(L,fl*step(2.2,length(H)))*hu;",
+          " float dust=smoothstep(.20,.62,n.g*.6+textureGrad(uWood,p*.62,dx*.62,dy*.62).b*.75);a=mix(a,vec3(.86,.84,.79),L*mix(dust,.93,g*.6)*.94);a=mix(a,vec3(.60,.44,.34),smoothstep(.34,.0,abs(max(b.x-.86,b.y-1.75)))*.16*(1.-L)*hb);",
           // home plate, the rubber
-          " vec2 pl=vec2(abs(H.x),H.y);float pd=max(max(pl.x-.62,-pl.y-.60),max(pl.y-.62,(pl.x+pl.y)-.70));float aa=fwidth(pd)+.004;float on=1.-smoothstep(-aa,aa,pd);a*=1.-.42*smoothstep(.12,.0,pd)*(1.-on);a=mix(a,vec3(.80,.79,.75)*(.86+.20*n.g)*(1.-.45*smoothstep(-.06,-.045,pd)*smoothstep(-.03,-.045,pd)),on);",
+          " vec2 pl=vec2(abs(H.x),H.y);float pd=max(max(pl.x-.62,-pl.y-.60),max(pl.y-.62,(pl.x+pl.y)-.70));float aa=fwidth(pd)+.004;float on=(1.-smoothstep(-aa,aa,pd))*hb;a*=1.-.42*smoothstep(.12,.0,pd)*(1.-on)*hb;a=mix(a,vec3(.80,.79,.75)*(.86+.20*n.g)*(1.-.45*smoothstep(-.06,-.045,pd)*smoothstep(-.03,-.045,pd)),on);",
           " float rb=max(abs(mc.x)-.5,abs(mc.y)-.12);a=mix(a,vec3(.80),1.-smoothstep(0.,fwidth(rb)+.01,rb));a*=mix(1.,.90+.22*smoothstep(2.5,-2.5,mc.x),step(mound,0.));",
-          " vec4 t=layer(uPlay,uPlayR,q,dx,dy);a=mix(a,t.rgb*mix(1.,.72+.36*h,g),t.a*uPlayA*mix(mix(dust,1.,.62),smoothstep(.05,.36,h+.1),g)*.98);",
+          " a=mix(a,t.rgb*mix(1.,.72+.36*h,g),t.a*uPlayA*mix(mix(dust,1.,.62),smoothstep(.05,.36,h+.1),g)*.98);",
           " vec4 k=layer(uHero,uHeroR,p,dx,dy);a=mix(a,k.rgb,k.a*mix(dust,1.,.35)*uK);",
           " float hm=hotAt(p)*(1.-t.a);if(hm>.002)emi+=coals(p,dx,dy,hm,a);",
           " return a;}",
           "vec3 sheen(vec3 P,vec3 V,float h,float w){return vec3(.60,.72,.85)*pow(1.-V.y,5.)*.05*h*uDim+lampOn(P.xz)*.03*h;}"].join("\n"),
-        uniforms: "uniform float uK,uBat;",
+        uniforms: "uniform float uK,uBat,uHush;",
         sky: BG("46.", "50.", "0.", [
           "vec3 scene(vec2 q,vec3 d){float y=q.y,x=q.x;float e=max(d.y,0.);vec3 c=mix(vec3(.60,.74,.88),vec3(.105,.255,.58),smoothstep(.0,.42,e));",
           " vec2 cu=d.xz/max(d.y+.06,.04);float cl=textureLod(uNoise,cu*.045+vec2(uT*.0007,.1),0.).r*.62+textureLod(uNoise,cu*.17+.3,0.).g*.38;float cm=smoothstep(.55,.76,cl)*smoothstep(.02,.10,e);float cs=smoothstep(.50,.85,textureLod(uNoise,cu*.045+vec2(uT*.0007-.012,.114),0.).r);c=mix(c,mix(vec3(1.06,1.03,.98),vec3(.60,.66,.75),cs*.75),cm*.88);c*=mix(.5,1.,uDim);",
@@ -445,7 +446,7 @@
         props: function (k) {
           var bat = k.lathe([[0, 0], [0.062, 0], [0.066, 0.03], [0.036, 0.07], [0.034, 0.75], [0.050, 1.15], [0.092, 1.65], [0.100, 1.95], [0.092, 2.12], [0.05, 2.17], [0, 2.18]], 16);
           return [
-            { arr: bat, col: [0.52, 0.27, 0.10, 0.9], kind: 0, model: batPose },
+            { arr: bat, col: [0.52, 0.27, 0.10, 0.9], kind: 0, model: batPose, show: function (S) { return !!S.bat || !S.noBat; } },
             { arr: k.box(-15.6, 3.7, -46.6, -5.4, 11.4, -46.0).concat(k.box(-13.6, 11.4, -46.5, -7.4, 12.1, -46.1)), col: [0.014, 0.050, 0.034, 0.2], kind: 0 },
             { arr: k.planeZ(-14.9, 5.9, -6.1, 10.9, -45.9), col: [1, 1, 1, 1], kind: 5, tex: "clock" },
             { arr: k.tube([[-33.5, 0, -38.8], [-33.5, 14, -38.8]], 0.16, 8).concat(k.tube([[33.5, 0, -38.8], [33.5, 14, -38.8]], 0.16, 8)), col: [0.85, 0.52, 0.04, 0.4], kind: 0 },
@@ -454,7 +455,7 @@
         cams: { play: [[[0, 4.4, 0.45], [0, 1.78, -10.8], 0.83], [[0, 6.5, 0.9], [0, 0.7, -10.6], 0.86]], wide: [[[-2.3, 0.72, -3.6], [0.7, 1.35, -12], 0.80], [[-1.0, 0.95, -2.9], [0.2, 1.9, -12], 0.92]], top: [[[0, 11.8, -4.9], [0, 0, -7.2], 0.80], [[0, 13.5, -5.2], [0, 0, -7.6], 0.86]] },
         text: [[-4.4, -15.2, 8.8, 3.4], [-1.9, -15.2, 3.8, 4.2]], ink: "#fbf6ea", board: true, flame: [[5.6, -13.4, 4.8], [2.5, -13.6, 4.2]], goal: [0, 0.4, -7.4], heatC: [0, -9.4], heatK: [[0.80, 0.8], [2.1, 0.6]], day: true,
         setup: function (F, S) {
-          S.playA = 1; S.expo = 0.80; S.bank = [1, 1, 1, 1]; S.crowdC = [0.30, 1.0, 0.55]; S.bat = null; S.extra = { uK: 0, uBat: 1 };
+          S.playA = 1; S.expo = 0.80; S.bank = [1, 1, 1, 1]; S.crowdC = [0.30, 1.0, 0.55]; S.bat = null; S.extra = { uK: 0, uBat: 1, uHush: 0 };
           S.heroR = [-1.0, -11.9, 2.0, 2.0];
           F.paint("hero", function (c) { c.strokeStyle = "#fbf6ea"; c.lineWidth = 40; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); c.moveTo(92, 44); c.lineTo(84, 214); c.moveTo(196, 48); c.lineTo(90, 140); c.lineTo(208, 210); c.stroke(); }, 256, 256);
         },
@@ -486,12 +487,12 @@
           "vec3 ground(vec2 p,vec3 V,float dist,vec2 dx,vec2 dy,out float h,out float wet,inout vec3 emi){vec2 q;vec3 a=turf(p,V,dist,dx,dy,vec3(.018,.056,.013),vec3(.066,.150,.034),h,q);",
           // the checker: mown across, then up and down
           " float c1=smoothstep(-.05,.05,sin((p.y+19.)*3.14159/2.55)*.3),c2=smoothstep(-.05,.05,sin((p.x+1.65)*3.14159/3.3)*.3);a*=mix(vec3(.50,.60,.68),vec3(1.55,1.42,1.16),c1*.60+c2*.40);",
-          " vec4 n=textureGrad(uNoise,q*.9,dx*.9,dy*.9);float gz=p.y+19.;float L=0.;L=max(L,ln(gz,.065)*step(abs(p.x),24.));",
+          " vec4 t=layer(uPlay,uPlayR,q,dx,dy);float hu=1.-uHush*smoothstep(.05,.38,t.a);vec4 n=textureGrad(uNoise,q*.9,dx*.9,dy*.9);float gz=p.y+19.;float L=0.;L=max(L,ln(gz,.065)*step(abs(p.x),24.));",
           " L=max(L,ln(max(abs(p.x)-6.6,gz-4.3),.06)*step(-.06,gz));L=max(L,ln(max(abs(p.x)-13.,gz-13.2),.06)*step(-.06,gz));",
           " L=max(L,1.-smoothstep(.16,.19,length(p-vec2(0.,-8.9))));L=max(L,ln(length(p-vec2(0.,-8.9))-7.3,.06)*step(13.2,gz));",
-          " a=mix(a,vec3(.80,.82,.78)*(.60+.55*h),onGrass(L,h,n.g)*.95);",
+          " a=mix(a,vec3(.80,.82,.78)*(.60+.55*h),onGrass(L,h,n.g)*.95*hu);",
           " float wr=smoothstep(.55,.9,textureGrad(uNoise,p*.16,dx*.16,dy*.16).r)*smoothstep(3.5,.4,length(p-vec2(0.,-18.2))*.8);a=mix(a,vec3(.060,.055,.030)*(.4+h),wr*.5);",
-          " vec4 t=layer(uPlay,uPlayR,q,dx,dy);a=mix(a,t.rgb*(.72+.36*h),onGrass(t.a*uPlayA,h+.12,n.g)*.98);",
+          " a=mix(a,t.rgb*(.72+.36*h),onGrass(t.a*uPlayA,h+.12,n.g)*.98);",
           " float hm=hotAt(p)*(1.-t.a);if(hm>.002)emi+=coals(p,dx,dy,hm,a);",
           " wet=smoothstep(.35,.85,textureGrad(uNoise,p*.06+.4,dx*.06,dy*.06).r)*(1.-t.a*.8);return a;}",
           // rain on the grass: the LED boards and the floodlights smear towards you
@@ -525,7 +526,7 @@
         },
         cams: { play: [[[0, 4.1, -1.2], [0, 1.65, -13.0], 0.74], [[0, 5.9, -0.7], [0, 1.4, -12.8], 0.84]], wide: [[[-4.4, 0.95, -4.7], [0.9, 1.75, -17], 0.80], [[-0.9, 1.1, -3.6], [0.1, 2.7, -17], 0.94]], top: [[[0, 13.5, -7.6], [0, 0, -9.8], 0.80], [[0, 14.5, -7.6], [0, 0, -9.9], 0.86]] },
         text: [[-4.6, -14.2, 9.2, 3.8], [-1.75, -14.1, 3.5, 3.9]], ink: "#fbf6ea", board: true, flame: [[5.2, -18.6, 6.0], [3.1, -17.6, 5.0]], goal: [0, 1.6, -19], heatC: [0, -11], heatK: [[0.78, 0.72], [2.0, 0.55]],
-        setup: function (F, S) { S.playA = 1; S.expo = 1.02; S.bank = [1, 1, 1, 1]; S.crowdC = [0.10, 0.95, 0.46]; },
+        setup: function (F, S) { S.playA = 1; S.expo = 1.02; S.bank = [1, 1, 1, 1]; S.crowdC = [0.10, 0.95, 0.46]; S.extra = { uHush: 0 }; }, uniforms: "uniform float uHush;",
         idle: function (b, t, dt, m) { b.p[1] = m.r; },
         right: function (b, m) { var s = Math.random() < 0.5 ? -1 : 1; m.burst("grass", b.p[0], 0.05, b.p[2], 18, 0.9); m.burst("water", b.p[0], 0.05, b.p[2], 16, 0.9); m.fly([{ to: [s * 3.25, 2.42, -19], apex: 2.75, T: 0.50, bend: -s * 1.1, spin: [6, -s * 14, 0] }, { to: [s * 3.30, 2.15, -20.35], apex: null, T: 0.09, spin: [6, -s * 14, 0], cb: function () { m.net([s * 3.1, 1.95, -20.2], [0, 0.12, -1], 1.0); m.burst("water", s * 3.3, 2.1, -20.3, 26, 0.7); m.hit(); b.v = [-s * 0.4, -0.4, 0.9]; b.box = [-3.4, 3.4, -20.9, -19.3]; m.loose(1.4); } }]); },
         wrong: function (b, m) { var x = rnd(-1.6, 1.6); m.burst("grass", b.p[0], 0.05, b.p[2], 24, 1.0); m.fly([{ to: [x, 3.22, -19], apex: 3.6, T: 0.48, spin: [-9, 0, 0], cb: function () { m.rattle(1); m.hit(); m.burst("water", x, 3.1, -18.9, 22, 0.8); } }, { to: [x * 1.5, 6.4, -28.5], apex: 7.2, T: 0.62, spin: [-14, 0, 0], cb: function () { m.gone(0.55); } }]); },
@@ -677,7 +678,7 @@
       L.shT += dt; S.shakeA = L.shake * Math.exp(-L.shT * 3.4) * Math.sin(L.shT * 46);
       L.netT += dt; S.hit[3] = L.netA * Math.exp(-L.netT * 3.0) * Math.cos(L.netT * 13) * ss(0, 0.05, L.netT);
       if (S.bat) { S.bat.t += dt; if (S.bat.t > 1.0) S.bat = null; }
-      if (S.extra) S.extra.uBat = S.bat ? 0 : 1;
+      if (S.extra) S.extra.uBat = S.bat || S.noBat ? 0 : 1;
       ballStep(dt); F.step(dt);
       if (def.breath && Math.random() < dt * 0.6) F.burst("mote", rnd(-5, 5), rnd(0.4, 3), rnd(-12, -5), 1, 1);
       if (camK < 1) { camK = Math.min(1, camK + dt / camD); if (camK >= 1) cam = camTo; }

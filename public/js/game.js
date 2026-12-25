@@ -8,7 +8,7 @@
   const LEAGUE = window[SPORT.toUpperCase()] || window.NFL; // team logo/name helper
   const DATA_URL = EBKD.dataUrl(SPORT);
   const BEST_KEY = SPORT === "nfl" ? "ebk_best" : "ebk_" + SPORT + "_best";
-  (function () { if (!window.EBKF) { var s = document.createElement("script"); s.src = "/js/ebk-firebase.js?v=r1"; document.head.appendChild(s); } })();
+  (function () { if (!window.EBKF) { var s = document.createElement("script"); s.src = "/js/ebk-firebase.js?v=82fb812a"; document.head.appendChild(s); } })();
   const ebkRecord = (score) => { try { window.EBKF && EBKF.recordScore(SPORT, "higher-lower", score); } catch (e) {} };
   const sfx = (n) => { try { window.EBKS && EBKS.play(n); } catch (e) {} };
   const REVEAL_PAUSE = 1100;            // ms to admire the reveal before advancing
@@ -133,7 +133,7 @@
         });
         // the whole ground goes a shade quieter behind the words: no patch, no edge
         const W = b.width, H = b.height, all = [[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => pick(x, y)).filter(Boolean); all.forEach((p) => grow(p[0], p[1]));
-        requestAnimationFrame(() => stand(on));
+        requestAnimationFrame(() => stand(on)); const S = G.floor._S && G.floor._S(); if (S && S.extra && "uHush" in S.extra) S.extra.uHush = 0;
         const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0])), z0 = Math.min(...all.map((p) => p[1])), z1 = Math.max(...all.map((p) => p[1]));
         return (c, X, Z, q) => { c.fillStyle = G.ice ? "rgba(232,242,246,.5)" : "rgba(6,14,9,.46)"; c.fillRect(X(x0), Z(z0), (x1 - x0) * q, (z1 - z0) * q); rings.forEach((r) => {
           if (!r) return; [[0.26, G.ice ? "#fff" : K.INK], [0.12, G.ice ? K.NAVY : K.CREAM]].forEach(([w, col]) => { c.strokeStyle = col; c.lineWidth = r[2] * w * q; c.beginPath(); c.arc(X(r[0]), Z(r[1]), r[2] * 0.86 * q, 0, 7); c.stroke(); });
@@ -149,9 +149,14 @@
         const r = G.tall() ? 0.52 : 0.62, dash = []; grow(HOME[0] - r - 0.1, HOME[1] - r - 0.1); grow(HOME[0] + r + 0.1, HOME[1] + r + 0.2);
         for (let i = 0; i < left; i++) { const a = -Math.PI / 2 - (i + 0.5) * Math.PI * 2 / 7, d = Math.PI * 0.105; dash.push([a - d, a + d]); }
         let tl = null; const e = $("#tally"); if (e && e.offsetParent && n) { const q = e.getBoundingClientRect(), b = $("#ground").getBoundingClientRect(), p0 = pick(q.left - b.left, q.top - b.top), p1 = pick(q.left - b.left, q.bottom - b.top); if (p0 && p1) { const w = pick(q.right - b.left, q.bottom - b.top)[0] - p1[0]; tl = [p1[0], p0[1], p1[1], Math.min(0.16, w / (Math.min(n, 15) + 1))]; } }
+        // yard lines, end zone stripes and chalk fade under the stat, with no edge to it
+        const S = G.floor._S && G.floor._S(), turf = S && S.extra && /nfl|cfb|mlb/.test(SPORT); let bx = null; if (turf) { S.extra.uHush = 1;
+          const rs = [...document.querySelectorAll(".hl-lane .on-g")].filter((e) => e.offsetParent && e.textContent.trim()).map((e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }), b = $("#ground").getBoundingClientRect();
+          if (rs.length) { const l = Math.min(...rs.map((r) => r.left)) - b.left, t = Math.min(...rs.map((r) => r.top)) - b.top, rr = Math.max(...rs.map((r) => r.right)) - b.left, bt = Math.max(...rs.map((r) => r.bottom)) - b.top, p0 = pick(l, t), p1 = pick(l, bt), p2 = pick(rr, bt); if (p0 && p1 && p2) { bx = [Math.min(p0[0], p1[0]), p0[1], p2[0], p1[1]]; grow(bx[0] - 1, bx[1] - 1.6); grow(bx[2] + 1, bx[3] + 0.8); } } }
         return (c, X, Z, q) => {
+          if (bx) { c.save(); c.shadowColor = "rgba(6,14,9,.46)"; c.shadowBlur = 0.7 * q; c.shadowOffsetX = 9000; c.fillStyle = "#000"; c.fillRect(X(bx[0]) - 9000, Z(bx[1]), (bx[2] - bx[0]) * q, (bx[3] - bx[1]) * q); c.restore(); }
           dash.forEach(([a0, a1]) => [[0.17, G.ice ? "#fff" : K.INK], [0.09, left <= 2 ? "#ffb648" : G.ice ? K.NAVY : K.CREAM]].forEach(([w, col]) => { c.strokeStyle = col; c.lineCap = "round"; c.lineWidth = w * q; c.beginPath(); c.arc(X(HOME[0]), Z(HOME[1]), r * q, a0, a1); c.stroke(); }));
-          if (tl) K.tallies(c, X, Z, tl[0], tl[1], tl[2], Math.min(n, 15), tl[3], G.ice ? K.NAVY : K.CREAM);
+          if (tl && n > 1) K.tallies(c, X, Z, tl[0], tl[1], tl[2], Math.min(n, 15), tl[3], G.ice ? K.NAVY : K.CREAM);
         };
       });
     }

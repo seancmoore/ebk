@@ -28,7 +28,7 @@
   "use strict";
   if (window.EBKFX) return;
   function on() { return !!(window.EBKMotion && EBKMotion.on); }
-  var link = document.createElement("link"); link.rel = "stylesheet"; link.href = "/css/fx.css?v=r2";
+  var link = document.createElement("link"); link.rel = "stylesheet"; link.href = "/css/fx.css?v=062074b3";
   document.head.appendChild(link);
 
   var root = document.documentElement, layer, cv, ctx, dip, lift, heat, live, parts = [], run = null, W = 0, H = 0, D = 1, level = 0, soft = null;
