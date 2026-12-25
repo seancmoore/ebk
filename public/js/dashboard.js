@@ -117,7 +117,8 @@
 
   var rz = 0; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { title($("#hello").textContent); }, 120); });
 
-  var ringSeen = null;
+  var ringSeen = null, TOLD = { "higher-lower": "Did the next player have more or fewer?", "stat-line": "One season’s numbers. Name the player.", "career-path": "A career, team by team. Who is it?", "player-grid": "Nine squares, one player for each." };
+  $("#db-pick").innerHTML = Object.keys(TOLD).map(function (g) { return "<li><div><h3>" + GAME[g] + "</h3><p>" + TOLD[g] + '</p></div><div class="balls">' + S.map(function (s) { return s === "cfb" && g === "player-grid" ? "<i></i>" : '<a href="/' + s + "/" + g + '" aria-label="' + GAME[g] + ", " + NAME[s] + '"><img src="/img/home/rack-ball-' + BALLS[s] + '.webp" alt="" width="52" height="52" loading="lazy"><span>' + (s === "soccer" ? "Soccer" : NAME[s]) + "</span></a>"; }).join("") + "</div></li>"; }).join("");
   function board(rows, best) {
     var map = {}; rows.forEach(function (r) { map[r.sport + "/" + r.game] = r; });
     all("#gametable td[data-g]").forEach(function (td) { var s = td.parentNode.dataset.s, g = td.dataset.g, r = map[s + "/" + g];
@@ -128,7 +129,9 @@
       var r = td.querySelector(".ring"); if (moving && window.IntersectionObserver) { ringSeen = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { r.classList.add("go"); ringSeen.disconnect(); } }, { threshold: .9 }); ringSeen.observe(td); } else r.classList.add("go"); }
     var n = Object.keys(map).filter(function (k) { return GAME[k.split("/")[1]]; }).length;
     $("#bd-h").textContent = rows.length ? "Your best in every game" : state === "out" ? "Nothing on the board yet" : "Every game";
-    $("#db-nsports").textContent = rows.length ? n + " of 23 games played" : "";
+    // nothing to show yet: not 23 empty cells but the four games, told in a line each, with a ball to pick up for every sport
+    var pick = !rows.length && (state === "out" || state === "empty"); $("#db-pick").hidden = !pick; $("#db-has").hidden = pick;
+    $("#db-nsports").textContent = pick ? "Pick a game and a ball" : rows.length ? n + " of 23 games played" : "";
   }
 
   /* ---------- the daily grid week (this device) ---------- */

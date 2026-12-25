@@ -97,7 +97,7 @@
   var OUT_L = [[-13.4, -14.1], [-8.95, -14.1]].concat(arc(3.05, 1.76, R3, 14), [[-2.5, -1.2], [-13.4, -1.2]]), OUT_R = OUT_L.map(function (p) { return [-p[0], p[1]]; });
   P.nba = {
     // house lights for reading the whole half: one wide spot on each corner, the third one is yours and goes where you point
-    def: function (def) { var s = def.setup; def.beams = false; def.setup = function (F, S) { s(F, S); S.bank = [0.66, 0.7, 0.8, 0.8]; S.spot[0] = [-7.6, -4.4, 8.4, 0.46]; S.spot[1] = [7.6, -4.4, 8.4, 0.46]; S.spotC[0] = S.spotC[1] = [1, 0.84, 0.62]; }; },
+    def: function (def) { var s = def.setup; def.beams = false; def.setup = function (F, S) { s(F, S); S.bank = [0.82, 0.82, 0.84, 0.8]; S.spot[0] = [-6.6, -7.4, 9.6, 0.62]; S.spot[1] = [6.6, -7.4, 9.6, 0.62]; S.spotC[0] = S.spotC[1] = [1, 0.84, 0.62]; }; },
     frame: function (S) { var a = P.at = P.at || [0, -8.5, 0], b = P.to; a[2] += ((b ? 1 : 0) - a[2]) * 0.12; if (b) { a[0] += (b[0] - a[0]) * 0.14; a[1] += (b[1] - a[1]) * 0.14; } if (a[2] > 0.01) { S.spot[2] = [a[0], a[1], 4.2, 1.5 * a[2]]; S.spotC[2] = [1, 0.9, 0.7]; } },
     cam: [[[0, 16.4, -1.2], [0, 0, -8.1], 0.85], [[0, 20.5, -1.4], [0, 0, -7.2], 0.96]],
     wide: {
@@ -119,17 +119,17 @@
       }
     },
     paint: function (p, D, best) {
-      var W = "#f7efdc", K = [[26, "#22110a"]];
+      var W = "#f7efdc", T = "#170d08", K = [];                                    // like a real floor: one solid coat of dark stain on the wood, cream only on the painted lane
       if (p.tall) { p.word("NBA", 0, -10.9, 1.35, { fit: 3.1, coat: [], color: W }); p.line([[0, -4], [0, 1.9]], 0.09, W); }
-      else { p.word("NBA", 0, -1.7, 2.1, { fit: 5.4, coat: K, color: W }); p.line([[-3, -4.6], [-4.4, -1]], 0.1, W); p.line([[3, -4.6], [4.4, -1]], 0.1, W); }
+      else { p.word("NBA", 0, -1.7, 2.1, { fit: 5.4, coat: K, color: T }); p.line([[-3, -4.6], [-4.4, -1]], 0.1, W); p.line([[3, -4.6], [4.4, -1]], 0.1, W); }
       each(D.at, function (g, d) {
         var w = NAMES[g], n = best(g), s = best(g, 1), i, o = d.dots, st = p.tall ? 0.52 : 0.72, sz = p.tall ? 0.52 : 0.64;
         // the makes first, clear of the words: as many as the best, up to a full zone; a word with a best under it moves up to make room
         for (n = Math.min(n, o[3]), i = 0; i < n; i++) p.ring(o[0] + (i % o[2]) * st + (P.r(i) - 0.5) * 0.2, o[1] + (i / o[2] | 0) * sz + (P.r(i + 40) - 0.5) * 0.16, 0.17, 0.07, "#3ddc97");
         lift(d, s && !p.tall ? -0.24 : 0);
-        if (d.two) { var q = w === "Higher or Lower" ? ["Higher", "or Lower"] : w.split(" "); p.word(q[0], d.w[0], d.w[1], D.cap, { mate: q[1], coat: K, color: W, max: D.max }); p.word(q[1], d.w[0], d.w[1] + D.dy, D.cap, { mate: q[0], coat: K, color: W, max: D.max, keep: d }); d.uy = D.dy + 0.27; }
-        else p.word(w, d.w[0], d.w[1], D.cap, { coat: K, color: W, max: D.max, keep: d });
-        if (s) p.word(s, d.w[0], d.w[1] + D.dy + (p.tall ? 0.98 : 1.16), D.sub, { coat: K, color: W, max: D.max });
+        if (d.two) { var q = w === "Higher or Lower" ? ["Higher", "or Lower"] : w.split(" "); p.word(q[0], d.w[0], d.w[1], D.cap, { mate: q[1], coat: K, color: T, max: D.max }); p.word(q[1], d.w[0], d.w[1] + D.dy, D.cap, { mate: q[0], coat: K, color: T, max: D.max, keep: d }); d.uy = D.dy + 0.27; }
+        else p.word(w, d.w[0], d.w[1], D.cap, { coat: K, color: T, max: D.max, keep: d });
+        if (s) p.word(s, d.w[0], d.w[1] + D.dy + (p.tall ? 0.98 : 1.16), D.sub, { coat: K, color: T, max: D.max });
       });
     },
     // the zone lights like the floor under a follow spot

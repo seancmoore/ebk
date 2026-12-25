@@ -248,10 +248,14 @@
     // rows are painted in batches; fill in more as the table scrolls
     const wrap = $(".table-wrap");
     wrap.addEventListener("scroll", () => {
-      if (wrap.scrollTop + wrap.clientHeight > wrap.scrollHeight - 600) more();
+      if (!SLIM.matches && wrap.scrollTop + wrap.clientHeight > wrap.scrollHeight - 600) more();
       wrap.classList.toggle("is-x", wrap.scrollLeft > 4); side();
     }, { passive: true });
     $("#tb-more button").addEventListener("click", () => wrap.scrollBy({ left: Math.max(120, (wrap.clientWidth - $("#thead th").offsetWidth) * 0.8), behavior: MOVE ? "smooth" : "auto" }));
+    // phones: the page itself scrolls; fifteen rows, then as many as you ask for
+    wrap.insertAdjacentHTML("afterend", '<div class="tb-foot" id="tb-foot" hidden><button type="button" class="link-quiet"></button><span></span></div>');
+    $("#tb-foot button").addEventListener("click", () => { const at = S.shown; more(25); const b = $("#tbody").rows[at]; if (b) b.querySelector("button").focus({ preventScroll: true }); snd("click"); });
+    if (SLIM.addEventListener) SLIM.addEventListener("change", () => { if (S.list) render(); });
     $("#tbody").addEventListener("click", (e) => { const b = e.target.closest(".pname"); if (b) { seek(b.textContent); snd("click"); } });
     $("#top-list").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k; if (CFG.colsets[S.group].includes(k)) { S.sortKey = k; S.sortDir = -1; render(); } else seek(b.dataset.n); snd("click"); });
     scrub();
@@ -310,7 +314,7 @@
     const tbody = $("#tbody");
     S.list = rows; S.cols = cols; S.shown = 0;
     marks(); tops(rows);
-    if (!rows.length) { tbody.innerHTML = `<tr><td class="empty" colspan="${cols.length}">No players match these filters.</td></tr>`; hl(); return; }
+    if (!rows.length) { tbody.innerHTML = `<tr><td class="empty" colspan="${cols.length}">No players match these filters.</td></tr>`; $("#tb-foot").hidden = true; hl(); return; }
     tbody.innerHTML = "";
     $(".table-wrap").scrollTop = 0;   // new order or filter starts at its top
     more(); inView();
@@ -324,12 +328,14 @@
   // Append the next batch of rows. Laying out all 400-1,200 rows on every
   // sort, filter or keystroke cost 1-4s on phones; the first batch fills the
   // table box and the scroll handler adds the rest as it is reached.
-  const BATCH = 100;
+  const BATCH = 100, SLIM = matchMedia("(max-width: 1000px)");
   function lit(n) { if (!S.q) return esc(n); const i = n.toLowerCase().indexOf(S.q); return i < 0 ? esc(n) : esc(n.slice(0, i)) + "<mark>" + esc(n.slice(i, i + S.q.length)) + "</mark>" + esc(n.slice(i + S.q.length)); }
-  function more() {
+  function more(n) {
     if (!S.list || S.shown >= S.list.length) return;
-    const cols = S.cols, part = S.list.slice(S.shown, S.shown + BATCH);
+    const cols = S.cols, part = S.list.slice(S.shown, S.shown + (n || (SLIM.matches ? 15 : BATCH)));
     S.shown += part.length;
+    const left = S.list.length - S.shown, foot = $("#tb-foot"); foot.hidden = !SLIM.matches || !left;
+    foot.children[0].textContent = `Show ${Math.min(25, left)} more`; foot.children[1].textContent = `${S.shown.toLocaleString()} of ${S.list.length.toLocaleString()}`;
     $("#tbody").insertAdjacentHTML("beforeend", part.map((r) =>
       "<tr>" + cols.map((c) => {
         if (c.key === "name") return `<td class="tx"><button type="button" class="pname">${lit(r.name)}</button></td>`;
