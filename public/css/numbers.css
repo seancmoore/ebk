@@ -1,0 +1,34 @@
+/* EBK · /jersey-number and its 101 pages (tools/build_numbers.cjs). A locker room rail, four jerseys on wooden hangers, each cut like its league.
+   The room is college.css's, the round step buttons are born.css's. */
+.jn .cg-top { justify-content: center; text-align: center; } .jn .cg-top h1 { text-wrap: balance; }
+.jn-pick { display: flex; justify-content: center; align-items: center; gap: clamp(8px, 1.6vw, 20px); margin: clamp(10px, 2vh, 18px) auto 0; }
+.jn-pick select { min-height: 56px; padding: 0 14px; border: 0; border-radius: 18px; background: #3b2a1a; color: #ffd257; font: 400 clamp(28px, 3vw, 42px)/1 var(--font-display); cursor: pointer; } .jn-pick select:hover { background: #503a25; } .jn-pick option { font: 400 18px var(--font-text); color: #f3ead6; background: #241a10; }
+.jn :is(select, .bn-step, .jn-one):focus-visible { outline: 3px solid #7ff0c0; outline-offset: 3px; }
+.jn-say { min-height: 1.4em; margin: 10px auto 0; text-align: center; font-size: 19px; line-height: 1.4; text-wrap: balance; } .jn-say b { color: #ffd257; }
+.jn-defs { position: absolute; }
+.jn-rail { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 clamp(4px, 1.4vw, 22px); max-width: 1120px; margin: clamp(14px, 3vh, 30px) auto 0; }
+.jn-rail::before { content: ""; position: absolute; z-index: 0; left: -18px; right: -18px; top: 0; height: 11px; border-radius: 6px; background: linear-gradient(#fff3cf, #c9993a 45%, #7d5714); box-shadow: 0 9px 12px rgba(0, 0, 0, .45); }
+.jn-one { position: relative; z-index: 1; display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0 0 6px; border: 0; border-radius: 18px; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; } .jn-one.is-none { cursor: default; }
+.jn-cloth { position: relative; display: block; transform-origin: 50% 5px; } .jn-cloth svg { display: block; height: clamp(190px, 37vh, 300px); max-width: 100%; margin: -3px auto 0; overflow: visible; filter: drop-shadow(0 16px 14px rgba(0, 0, 0, .5)); }
+.jn-hook { fill: none; stroke: #e6dfcd; stroke-width: 4; stroke-linecap: round; } .jn-wood { fill: none; stroke: #b98546; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.jn-name { font: 400 19px/1 var(--font-display); text-anchor: middle; } .jn-num { font: 400 136px/1 var(--font-jersey); text-anchor: middle; }
+.jn-tag { display: block; padding: 8px 6px 0; } .jn-tag > i { display: block; font-style: normal; font-size: 16px; font-weight: 700; color: #ffd257; } .jn-tag > b { display: block; margin: 3px 0 5px; font: 400 clamp(22px, 2.1vw, 30px)/1 var(--font-display); letter-spacing: -.01em; text-wrap: balance; overflow-wrap: break-word; } .jn-tag > span { display: block; font-size: 16px; line-height: 1.35; text-wrap: balance; }
+.jn-one.is-long .jn-tag > b { font-size: clamp(19px, 1.7vw, 24px); }
+button.jn-one:hover .jn-cloth { transform: rotate(-2deg); } .jn-one[aria-pressed="true"] { background: rgba(255, 210, 87, .13); box-shadow: inset 0 0 0 2px #ffd257; }
+/* your pick gets a gold star pinned to the chest */
+.jn-pin { position: absolute; top: 30%; left: 50%; width: 46px; height: 46px; margin-left: clamp(28px, 4vw, 58px); opacity: 0; transform: scale(2.4) rotate(-40deg); background: linear-gradient(140deg, #fff1b8, #f0b429 55%, #b77a0c); clip-path: polygon(50% 0, 62% 35%, 98% 35%, 69% 57%, 79% 92%, 50% 71%, 21% 92%, 31% 57%, 2% 35%, 38% 35%); }
+.jn-one[aria-pressed="true"] .jn-pin { opacity: 1; transform: none; }
+html.motion-on .jn-cloth { transition: transform .35s cubic-bezier(.2, .8, .3, 1); } html.motion-on .jn-pin { transition: transform .32s cubic-bezier(.2, .9, .3, 1.2), opacity .12s; }
+html.motion-on button.jn-one .jn-cloth, html.motion-on .is-none .jn-cloth { animation: jn-hang .95s cubic-bezier(.3, .1, .3, 1) both; animation-delay: calc(var(--i) * 70ms); }
+@keyframes jn-hang { 0% { transform: translateX(70px) rotate(-13deg); opacity: 0; } 30% { transform: none; opacity: 1; } 42% { transform: rotate(8deg); } 62% { transform: rotate(-5deg); } 82% { transform: rotate(2deg); } 100% { transform: none; } }
+.jn-rail.is-wait { min-height: 440px; }
+.jn-acts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 12px; margin-top: clamp(12px, 2.4vh, 24px); } .jn-second { background: #3b2a1a; color: #f3ead6; } .jn-second:hover { background: #503a25; } .jn-acts .cg-said { flex-basis: 100%; min-height: 1.3em; margin: 0; text-align: center; }
+.jn-src { max-width: 76ch; margin: 6px auto 0; text-align: center; font-size: 16px; line-height: 1.5; color: #d9ccb0; }
+.jn-t td, .jn-t th { font-variant-numeric: tabular-nums; } .jn-t th small { display: block; font-weight: 400; } .jn-t td a { display: inline-block; min-width: 24px; padding: 4px 3px; }
+.jn-all { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px 18px; margin: 14px 0 0; padding: 0; list-style: none; } .jn-all a { display: flex; align-items: center; gap: 12px; min-height: 48px; text-decoration: none; } .jn-all a:hover span { text-decoration: underline; } .jn-all b { flex: none; width: 52px; text-align: right; font: 400 40px/1 var(--font-jersey); } .jn-all span { font-size: 17px; line-height: 1.2; }
+@media (max-width: 720px) {
+  .jn-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 8px; } .jn-rail::after { content: ""; position: absolute; left: -18px; right: -18px; top: calc(50% + 13px); height: 0; }
+  .jn-one { padding-top: 0; } .jn-one::before { content: ""; position: absolute; z-index: -1; top: 0; left: -14px; right: -14px; height: 11px; background: linear-gradient(#fff3cf, #c9993a 45%, #7d5714); } .jn-rail::before { display: none; }
+  .jn-cloth svg { height: clamp(150px, 25vh, 210px); } .jn-tag > b { font-size: 22px; } .jn-one.is-long .jn-tag > b { font-size: 18px; } .jn-rail.is-wait { min-height: 640px; }
+}
+@media (max-width: 960px) and (max-height: 480px) { .jn-cloth svg { height: 170px; } .jn-tag > b { font-size: 20px; } .jn-one.is-long .jn-tag > b { font-size: 17px; } }

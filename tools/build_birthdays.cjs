@@ -32,7 +32,7 @@ let wrote = page("birthday", "Athletes Who Share Your Birthday | EBK", "Which at
         ${table(["Day", "Best known", "Players"], [...order.slice(0, 5), ...order.slice(-5)].map((a) => [`<a href="${a.r}">${a.name}</a>`, esc(best(a)[0]), a.n]))}</section>
       <section class="ga-sheet" id="days"><h2>Every day of the year</h2>
         <div class="bd-year">${MONTHS.map((m, i) => `<div><h3>${m}</h3><div class="bd-days">${all.filter((a) => a.m === i + 1).map((a) => `<a href="${a.r}" aria-label="${a.name}">${a.d}</a>`).join("")}</div></div>`).join("")}</div>
-        <p class="gb-end"><a class="ga-go" href="/birth-year">Who won the year you were born?</a><a href="/trivia">Sports trivia</a></p></section>
+        <p class="gb-end"><a class="ga-go" href="/birth-year">Who won the year you were born?</a><a href="/jersey-number">Who wore your number best?</a><a href="/trivia">Sports trivia</a></p></section>
     </div>
   </main>
 `, script);
@@ -53,7 +53,7 @@ all.forEach((a, i) => {
 ${say.length ? `      <section class="ga-sheet bd-side"><h2>Oldest and youngest</h2><ul>${say.map((s) => `<li>${s}</li>`).join("")}</ul></section>\n` : ""}${LG.filter((l) => a.x[l].length).map((l) => `      <section class="ga-sheet"><h2>${NAME[l]} players born on ${a.name}</h2>${a.x.n[l] > a.x[l].length ? `<p class="ga-n">The ${a.x[l].length} best known of ${a.x.n[l]}.</p>` : ""}
         ${table(["Player", "Played", "Born"], a.x[l].map((m) => [`${esc(m[0])}<small>${esc([cap(pos(l, m[1])), m[5].length > 4 ? m[5].slice(0, 3).join(", ") + ` and ${m[5].length - 3} more teams` : m[5].join(", ")].filter(Boolean).join(": "))}</small>`, span(l, m[3], m[4]), m[2]]))}</section>`).join("\n")}
       <section class="ga-sheet"><h2>The days beside it</h2><p class="gb-end"><a href="${prev.r}">${prev.name}</a><a href="${next.r}">${next.name}</a><a href="/birthday#days">Every day</a></p>
-        <p class="gb-end"><a class="ga-go" href="/birth-year">Who won the year you were born?</a>${LG.map((l) => `<a href="${WHERE[l]}">${NAME[l]} trivia</a>`).join("")}</p><p class="ga-n">${SRC} Seasons and teams from our own data, through the ${C.nfl.last} NFL season, the ${nba(C.nba.last)} NBA and NHL seasons and the ${C.mlb.last} MLB season.</p></section>
+        <p class="gb-end"><a class="ga-go" href="/birth-year">Who won the year you were born?</a><a href="/jersey-number">Who wore your number best?</a>${LG.map((l) => `<a href="${WHERE[l]}">${NAME[l]} trivia</a>`).join("")}</p><p class="ga-n">${SRC} Seasons and teams from our own data, through the ${C.nfl.last} NFL season, the ${nba(C.nba.last)} NBA and NHL seasons and the ${C.mlb.last} MLB season.</p></section>
     </div>
   </main>
 `, script);
