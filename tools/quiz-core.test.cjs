@@ -313,6 +313,22 @@ test("higher or lower link: the same run on both sides, changed data caught, rub
   for (const bad of ["", null, "abc", "abc123-nope-9-1", "abc123-pts-zzz-1", "<b>-pts-1-1", "a-constructor-1-1"]) assert.equal(Q.readHl(bad, of), null);
 });
 
+test("higher or lower opens with known names, far apart, and never the same player twice", () => {
+  const d = JSON.parse(fs.readFileSync(path.join(PUB, "data/soccer/players.json"))), pool = d.players.filter((p) => p.stats.goals > 0);
+  const sum = {}; pool.forEach((p) => { sum[p.id] = (sum[p.id] || 0) + p.stats.goals; });
+  const place = Object.keys(sum).sort((a, b) => sum[b] - sum[a]).reduce((o, id, i) => ((o[id] = i), o), {});
+  const gap = [0, 0], N = 60;
+  for (let s = 0; s < N; s++) {
+    const run = Q.hlRun(pool, "goals", "t" + s), l = Array.from({ length: 21 }, () => run.next());
+    assert.equal(new Set(l.map((p) => p.id)).size, 21);
+    l.forEach((p, i) => { if (i) assert.notEqual(p.stats.goals, l[i - 1].stats.goals); });
+    // the 100 best known by recent goals sit well inside the 250 with the most goals; the pool holds many more
+    l.slice(0, 4).forEach((p) => assert.ok(place[p.id] < 250, p.name));
+    [1, 20].forEach((i, k) => { gap[k] += Math.abs(l[i].stats.goals - l[i - 1].stats.goals) / N; });
+  }
+  assert.ok(gap[0] > 1.5 * gap[1], gap.join(" then "));
+});
+
 test("grid link: day and squares come back; rubbish refused", () => {
   const cells = [1, 0, 1, 1, 0, 0, 1, 1, 0].map(Boolean), r = Q.readGrid(Q.gridCode("2026-12-26", cells));
   assert.deepEqual(r, { date: "2026-12-26", cells, score: 5 });

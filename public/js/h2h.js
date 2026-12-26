@@ -508,26 +508,15 @@
 
   // ===================== HIGHER / LOWER =====================
   function genHL(room) {
-    const rng = seededRng(room.seed + "|hl|" + room.cat);
     M._cat = (M.data.categories || []).find((c) => c.key === room.cat) || { key: room.cat, label: room.cat, decimals: 0 };
-    // same eligibility rule as solo play; deterministic given identical data,
-    // so both clients still generate the identical sequence from the seed
+    // dealt by the same rule as a solo run (EBKQuiz.hlRun: known names first, then harder), so both clients still
+    // make the same sequence from the seed; it ends early when every number left would tie
     const pool = M.data.players.filter((p) => EBKD.hlEligible(p, room.cat, M._cat.label, room.sport || M.sport));
-    const chain = []; let prev = null, prevVal = null;
-    for (let i = 0; i < SEQ_MAX + 1 && pool.length; i++) {
-      // ties are unanswerable (higher/lower only): bounded retries, then a
-      // deterministic forward scan that guarantees a non-tying pick
-      let pick = null;
-      for (let t = 0; t < 80; t++) { const c = pool[(rng() * pool.length) | 0]; if (c !== prev && c.stats[room.cat] !== prevVal) { pick = c; break; } }
-      if (!pick) {
-        const start = (rng() * pool.length) | 0;
-        for (let t = 0; t < pool.length; t++) {
-          const c = pool[(start + t) % pool.length];
-          if (c !== prev && c.stats[room.cat] !== prevVal) { pick = c; break; }
-        }
-      }
-      if (!pick) break; // every remaining value ties — end the sequence early
-      chain.push(pick); prev = pick; prevVal = pick.stats[room.cat];
+    const chain = [], run = pool.length ? EBKQuiz.hlRun(pool, room.cat, room.seed) : null;
+    for (let i = 0, prev = null; run && i < SEQ_MAX + 1; i++) {
+      const p = run.next();
+      if (prev && p.stats[room.cat] === prev.stats[room.cat]) break;
+      chain.push(prev = p);
     }
     return chain;
   }

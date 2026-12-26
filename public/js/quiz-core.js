@@ -206,12 +206,56 @@
   }
 
   /* Higher or Lower as a run two people can share: the seed deals the player-seasons, always the same ones in the
-     same order from the same pool, never two level numbers in a row. next() gives the first player, then each caller. */
+     same order from the same pool, never two level numbers in a row. next() gives the first player, then each caller.
+     It starts with names people know, in seasons that were normal for them, and numbers far apart; then the names get
+     rarer and the numbers closer. A step = [up to this call, best known names (0 = all), smallest and largest gap,
+     how far a season may be from that player's average (0 = any season)].
+     Known = the most of this stat over the seasons in the pool, older seasons counting less. A gap is the distance in
+     rank among the seasons of that step, 0 to 1, so it means the same for yards and for batting average. */
+  var HL_STEPS = [[1, 100, .5, 1, .3], [3, 120, .3, 1, .35], [6, 180, .2, .9, .5], [10, 320, .1, .8, 0], [15, 640, .05, .55, 0], [Infinity, 0, .02, .4, 0]];
+  var hlDecks = typeof WeakMap === "function" ? new WeakMap() : null;
+  function hlDeck(pool, key) {
+    var kept = hlDecks && hlDecks.get(pool);
+    if (kept && kept.key === key) return kept;
+    var last = pool.reduce(function (y, p) { return Math.max(y, p.season); }, 0), fame = new Map(), sum = new Map(), who = function (p) { return p.id == null ? p.name : p.id; };
+    pool.forEach(function (p) {
+      var w = who(p), v = p.stats[key], old = last - p.season, t = sum.get(w) || [0, 0];
+      fame.set(w, (fame.get(w) || 0) + v * (old < 12 ? 1 : old < 24 ? .5 : .25)); sum.set(w, [t[0] + v, t[1] + 1]);
+    });
+    var place = new Map();
+    Array.from(fame.keys()).map(function (w, i) { return [w, i]; }).sort(function (a, b) { return fame.get(b[0]) - fame.get(a[0]) || a[1] - b[1]; })
+      .forEach(function (x, i) { place.set(x[0], i); });
+    var up = pool.map(function (p) { return p.stats[key]; }).sort(function (a, b) { return a - b; }), low = up[Math.floor(up.length * .4)];
+    var usual = function (p, d) { var t = sum.get(who(p)), avg = t[0] / t[1]; return !d || Math.abs(p.stats[key] - avg) <= avg * d; };
+    var steps = HL_STEPS.map(function (s) {
+      var rows = pool.filter(function (p) { return !s[1] || (place.get(who(p)) < s[1] && p.stats[key] >= low && usual(p, s[4])); });
+      return { till: s[0], min: s[2], max: s[3], rows: rows, vals: rows.map(function (p) { return p.stats[key]; }).sort(function (a, b) { return a - b; }) };
+    });
+    kept = { key: key, who: who, steps: steps };
+    if (hlDecks) hlDecks.set(pool, kept);
+    return kept;
+  }
+  // the share of a sorted list that lies below v, level ones counting half
+  function hlRank(vals, v) {
+    var cut = function (over) { var a = 0, b = vals.length; while (a < b) { var m = (a + b) >> 1; if (over ? vals[m] <= v : vals[m] < v) a = m + 1; else b = m; } return a; };
+    return (cut(false) + cut(true)) / 2 / (vals.length || 1);
+  }
   function hlRun(pool, key, seed) {
-    var rnd = rng("hl|" + key + "|" + seed), at = null;
+    var rnd = rng("hl|" + key + "|" + seed), deck = hlDeck(pool, key), at = null, call = 0, met = new Set();
     return { next: function () {
-      var from = at ? pool.filter(function (p) { return p !== at && p.stats[key] !== at.stats[key]; }) : pool;
-      return (at = from[Math.floor(rnd() * from.length)] || at);
+      var step = deck.steps.filter(function (s) { return call <= s.till; })[0], from = step.rows;
+      if (at) {
+        var v = at.stats[key], r = hlRank(step.vals, v), other = function (p) { return p !== at && p.stats[key] !== v; };
+        var fresh = function (p) { return other(p) && !met.has(deck.who(p)); };
+        from = step.rows.filter(function (p) { if (!fresh(p)) return false; var g = Math.abs(hlRank(step.vals, p.stats[key]) - r); return g >= step.min && g <= step.max; });
+        // a thin pool: first the gap goes, then the known names, then the rule that nobody comes twice
+        if (!from.length) from = step.rows.filter(fresh);
+        if (!from.length) from = pool.filter(fresh);
+        if (!from.length) from = pool.filter(other);
+      }
+      if (!from.length) from = pool;
+      call++; at = from[Math.floor(rnd() * from.length)] || at; if (at) met.add(deck.who(at));
+      return at;
     } };
   }
   function hlFirst(pool, key, seed, n) { var run = hlRun(pool, key, seed), out = []; while (out.length < n) out.push(run.next()); return out; }
