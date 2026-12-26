@@ -29,3 +29,10 @@ Grep this before touching a sport's data or its career files.
 - Two sources: nflverse and ESPN. The build stops when they disagree on a man from the season; settle it by hand with a source in the comment (Demontrey Jacobs, South Florida). About 40 older players have broken ESPN rows (Owens, Culpepper, Cunningham): nflverse's school on the pages, left out of the game.
 - One spelling per school: tools/college_names.cjs. The hide-the-names game on the school pages is js/leaders.js with `data-ask`.
 - The game is dealt from a seed in the link, from public/data/college/nfl.json (572 players, 140 schools). A new file changes what old friend links deal.
+
+## NBA colleges and Guess the College (/nba/colleges, /nba/guess-the-college)
+- Order: `node tools/college_facts_nba.cjs` (ESPN's athlete records and Basketball Reference's 26 index pages, cached in the git-ignored data/raw/nba_college.json, 90 s; `--fresh` for a new season), `node tools/build_colleges_nba.cjs` (`--dry` only prints), then page_meta.py, gen_sitemap.py, stamp_assets.py. New season: `YEAR`.
+- Counted: one regular season game or more since 2001-02 (2,513 men; ESPN keeps two records of Daryl Macon, Wayne Selden and Trevon Scott, the build joins them; JamesOn Curry and Alex Scales, one game each, are not in our data), under the last college listed. A school gets a page from 12 men (`MIN`). Career points include the seasons before 2001-02.
+- Basketball Reference lists every school in order, ESPN one. 2,136 of 2,169 agree. The rest are printed by every build and stay out of the game; Basketball Reference's list counts (ESPN mostly shows an earlier junior college).
+- tools/college_facts_nba_map.cjs: spellings, names the index writes differently, and men who never played at the school a list names (Mitchell Robinson, Shawn Kemp; sources there). data/colleges/cbb_teams.json: school colours and conferences from ESPN.
+- The page of the game is made from the NFL one: run build_colleges.cjs first when its markup changes.

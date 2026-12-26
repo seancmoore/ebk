@@ -1,12 +1,12 @@
 /* EBK · Guess the College (/<sport>/guess-the-college): one player, four felt pennants. The right one flies up to the string and
-   stays there, a wrong one drops off the wall. Three misses end the run. Data: /data/college/<sport>.json (tools/build_colleges.cjs):
+   stays there, a wrong one drops off the wall. Three misses end the run. Data: /data/college/<sport>.json (tools/build_colleges.cjs, build_colleges_nba.cjs):
    schools [name, colour, second colour, conference, players in the game, address of its page or 0],
    who [name, photo, position, from, to, clubs, [last school, schools before]] from best known to least.
-   ?vs=<run>.<score> brings a friend the same players in the same order. Saved: ebk_college_best. */
+   ?vs=<run>.<score> brings a friend the same players in the same order. Saved: ebk_college_best (NFL), ebk_college_best_nba. */
 (function () {
   "use strict";
   var root = document.getElementById("cg"); if (!root) return;
-  var SPORT = document.body.dataset.sport, LIVES = 3, BEST = "ebk_college_best", $ = function (s) { return root.querySelector(s); };
+  var SPORT = document.body.dataset.sport, LIVES = 3, BEST = "ebk_college_best" + (SPORT === "nfl" ? "" : "_" + SPORT), $ = function (s) { return root.querySelector(s); };
   var card = $(".cg-card"), wall = $(".cg-wall"), line = $(".cg-line"), say = $(".cg-say"), pins = $(".cg-pins"), tally = $(".cg-n"), motion = document.documentElement.classList.contains("motion-on");
   var D = null, run = null, busy = false, timer = 0;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -15,6 +15,7 @@
   function best(v) { try { if (v != null) localStorage.setItem(BEST, v); return +localStorage.getItem(BEST) || 0; } catch (e) { return 0; } }
   var vs = /[?&]vs=([a-z0-9]{1,8})\.(\d{1,3})\b/.exec(location.search), friend = vs ? { seed: vs[1], n: +vs[2] } : null;
   var POS = { QB: "Quarterback", RB: "Running back", FB: "Fullback", WR: "Wide receiver", TE: "Tight end", DE: "Defensive end", DT: "Defensive tackle", NT: "Nose tackle", DL: "Defensive lineman", LB: "Linebacker", OLB: "Outside linebacker", ILB: "Inside linebacker", MLB: "Middle linebacker", CB: "Cornerback", DB: "Defensive back", S: "Safety", FS: "Safety", SS: "Safety", SAF: "Safety" };
+  if (SPORT === "nba") POS = { G: "Guard", F: "Forward", C: "Center" };
 
   /* ---------- colours: felt in the school's own colour, letters that can be read on it ---------- */
   function light(h) { var c = [0, 2, 4].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
@@ -46,7 +47,7 @@
 
   function deal() {
     var q = run.q = run.next(); if (!q) return end(); var p = q.p, img = new Image();
-    card.innerHTML = '<div class="cg-photo"></div><h2>' + esc(p[0]) + "</h2><p>" + esc(POS[p[2]] || p[2]) + ", " + (p[3] === p[4] ? p[3] : p[3] + " to " + p[4]) + "</p><p>" + esc(p[5]) + "</p>";
+    card.innerHTML = '<div class="cg-photo"></div><h2>' + esc(p[0]) + "</h2><p>" + esc(POS[p[2]] || p[2]) + ", <span>" + (p[3] === p[4] ? p[3] : p[3] + " to " + p[4]) + "</span></p><p>" + esc(p[5]) + "</p>";
     img.alt = ""; img.width = 260; img.height = 190; img.onload = function () { card.querySelector(".cg-photo").classList.add("is-in"); }; img.onerror = function () { this.remove(); }; img.src = "https://" + p[1]; card.querySelector(".cg-photo").appendChild(img);
     wall.innerHTML = q.four.map(function (s, i) { return '<button type="button" class="pn' + (/\S{10}|.{16}/.test(D.schools[s][0]) ? " is-long" : "") + '" data-s="' + s + '" style="' + felt(D.schools[s]) + ";--i:" + i + '"><span class="pn-f"><b>' + esc(D.schools[s][0]) + "</b></span></button>"; }).join("");
     card.classList.remove("is-new"); void card.offsetWidth; card.classList.add("is-new"); busy = false; $(".cg-next").hidden = true;
@@ -77,12 +78,12 @@
     var note = rec && top ? "Your best yet. It was " + top + "." : rec ? "That is the number to beat." : n === top && n ? "Level with your best." : top ? "Your best is " + top + "." : "The first few are the famous ones. Go again.";
     box.innerHTML = "<h2>" + head + "</h2><p>" + note + '</p><div class="cg-acts"><button type="button" class="ga-go cg-send">Send it to a friend</button><button type="button" class="cg-again">Go again</button></div><p class="cg-said" role="status"></p>' +
       (missed.length ? '<h3>The ones that got away</h3><ul class="cg-miss">' + missed.map(function (x) { var s = D.schools[x.q.right], w = D.schools[x.said][0]; return "<li><b>" + esc(x.q.p[0]) + "</b><span>" + (s[5] ? '<a href="/' + SPORT + "/colleges/" + s[5] + '">' + esc(s[0]) + "</a>" : esc(s[0])) + ", not " + esc(w) + "</span></li>"; }).join("") + "</ul>" : "") +
-      '<p class="cg-more"><a href="/' + SPORT + '/colleges">Which college has the most NFL players?</a></p>';
+      '<p class="cg-more"><a href="/' + SPORT + '/colleges">Which college has the most ' + SPORT.toUpperCase() + ' players?</a></p>';
     box.querySelector(".cg-again").onclick = function () { friend = null; start(seed()); };
     box.querySelector(".cg-send").onclick = share; box.querySelector("h2").tabIndex = -1; box.querySelector("h2").focus({ preventScroll: true }); window.scrollTo(0, 0);
   }
   function share() {
-    var sq = run.log.map(function (x) { return x.ok ? "🟩" : "🟥"; }), text = "Guess the College: " + run.n + " right before my third miss.\n" + (sq.length > 30 ? sq.slice(0, 30).join("") + " +" + (sq.length - 30) : sq.join("")) + "\nSame players, your turn: " + location.origin + location.pathname + "?vs=" + run.seed + "." + run.n + "&utm_source=challenge";
+    var sq = run.log.map(function (x) { return x.ok ? "🟩" : "🟥"; }), text = "Guess the College, " + SPORT.toUpperCase() + ": " + run.n + " right before my third miss.\n" + (sq.length > 30 ? sq.slice(0, 30).join("") + " +" + (sq.length - 30) : sq.join("")) + "\nSame players, your turn: " + location.origin + location.pathname + "?vs=" + run.seed + "." + run.n + "&utm_source=challenge";
     var out = root.querySelector(".cg-said"), no = function () { out.textContent = "Copying is blocked here. The address of this page works too."; }, copy = function () { try { navigator.clipboard.writeText(text).then(function () { out.textContent = "Copied. Paste it anywhere."; }, no); } catch (e) { no(); } };
     send("share"); if (navigator.share) navigator.share({ text: text }).catch(function (e) { if (!e || e.name !== "AbortError") copy(); }); else copy();
   }

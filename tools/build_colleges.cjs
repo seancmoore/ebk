@@ -107,6 +107,7 @@ ${moved.length ? `        <p class="ga-n" data-spoil>Also spent time at ${esc(s.
       <section class="ga-sheet" data-spoil><h2>Colleges with ten or more</h2><p class="ga-n">Open one for every name.</p>${table("College", "Biggest group", "Players", S.filter((s) => s.page).map((s) => { const c = GROUP.map(([n], i) => [n, s.who.filter((m) => groupOf(m) === i).length]).sort((a, b) => b[1] - a[1])[0]; return tr(link(s.name), `${c[0]}, ${c[1]}`, s.n); }).join(""))}</section>
       <section class="ga-sheet" data-spoil><h2>All the others</h2>${tiers}</section>
       <section class="ga-sheet"><h2>Know where they played?</h2><p class="ga-n">One player, four pennants. It starts with names everybody knows.</p>
+        <p class="ga-n">The other league: <a href="/nba/colleges">which college has the most NBA players</a>.</p>
         <p class="ga-n">${esc(HOW)}</p>
         ${play}</section>
     </div>
@@ -118,12 +119,12 @@ ${moved.length ? `        <p class="ga-n" data-spoil>Also spent time at ${esc(s.
 {
   const bars = [["passing_yards", 3800], ["passing_tds", 26], ["rushing_yards", 1050], ["rushing_tds", 10], ["receiving_yards", 1050], ["receiving_tds", 9], ["def_sacks", 10], ["def_interceptions", 6]], fame = Q.fameOf(D.players, bars), order = [...fame.keys()].sort((a, b) => fame.get(a) - fame.get(b));
   const color = {}, raw = JSON.parse(fs.readFileSync(path.join(ROOT, "data/raw/cfb_teams.json"), "utf8")); (raw.sports ? raw.sports[0].leagues[0].teams : raw).forEach(({ team: t }) => { const n = clean(t.location || t.shortDisplayName); if (t.color && !color[n]) color[n] = [t.color, t.alternateColor || "ffffff"]; });
-  const names = [], who = [], noColor = new Set();
+  const names = [], who = [], noColor = new Set(); const cut = (a) => a.length > 6 ? a.slice(0, 5).join(", ") + ` and ${a.length - 5} more` : a.join(", ");
   for (const id of order) {
     const p = byId.get(id), t = T.get(id); if (!p || !t.hs || who.length >= 700) continue; const s = schools(p.college_name), start = Math.min(+p.rookie_season || t.from, t.from);
     if (!s[0] || espn(p) !== s[0] || start < 1996 || (start < 1999 && !(p.draft_team && t.clubs.includes(L.keyOf(p.draft_team))))) continue; if (!color[s[0]]) { noColor.add(s[0]); continue; }
     const at = s.map((n) => { if (!names.includes(n)) names.push(n); return names.indexOf(n); });
-    who.push([t.name, t.hs.replace("https://", ""), t.pos, start, t.to, t.clubs.map(L.name).join(", "), at]);
+    who.push([t.name, t.hs.replace("https://", ""), t.pos, start, t.to, cut(t.clubs.map(L.name)), at]);
   }
   const main = [...new Set(who.map((x) => x[6][0]))], conf = {}; P.forEach((p) => { const n = schools(p.college_name)[0]; if (n && p.college_conference) { conf[n] = conf[n] || {}; conf[n][p.college_conference] = (conf[n][p.college_conference] || 0) + 1; } });
   const cf = (n) => Object.entries(conf[n] || {}).sort((a, b) => b[1] - a[1]).map((x) => x[0])[0] || "";

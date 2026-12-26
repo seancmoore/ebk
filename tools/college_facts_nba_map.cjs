@@ -1,0 +1,17 @@
+/* One spelling per school for the NBA lists, on top of college_names.cjs: Basketball Reference's or ESPN's spelling -> the site's.
+ * And the men the two lists do not settle by themselves, each with where the answer comes from. */
+"use strict";
+const { clean } = require("./college_names.cjs");
+const NAME = { "UNC": "North Carolina", "Pitt": "Pittsburgh", "Miami University": "Miami (OH)", "Loyola (MD)": "Loyola Maryland", "UW-Milwaukee": "Milwaukee", "UNC Charlotte": "Charlotte", "Dixie State (UT)": "Utah Tech", "Cal State Long Beach": "Long Beach State",
+  "SE Missouri State": "Southeast Missouri State", "South Carolina Upstate": "USC Upstate", "Austin Peay State University": "Austin Peay", "IUPUI": "IU Indianapolis", "University of Tennessee at Martin": "UT Martin", "University of Illinois at Chicago": "UIC", "Illinois-Chicago": "UIC", "Southern University and A&M College": "Southern",
+  "LSU New Orleans": "New Orleans", "Cal State San Bernardino": "San Bernardino", "Purdue-Fort Wayne": "Purdue Fort Wayne", "Alabama-Huntsville": "Alabama Huntsville", "Tennessee Technological University": "Tennessee Tech", "University of Wisconsin-Stevens Point": "Wisconsin Stevens Point", "United States Naval Academy": "Navy",
+  "Brigham Young University Hawaii": "BYU-Hawaii", "Virginia Military Institute": "VMI", "University of California, Riverside": "UC Riverside", "Barton County Community College": "Barton", "The Master's University": "Master's", "Master's College": "Master's", "UC-Davis": "UC Davis", "Augusta State University": "Augusta",
+  "University of Hartford": "Hartford", "University of Portland": "Portland", "University of the Pacific": "Pacific", "University of North Dakota": "North Dakota", "University of Delaware": "Delaware", "University of Akron": "Akron", "University of Northern Iowa": "Northern Iowa", "University of Vermont": "Vermont", "University of North Texas": "North Texas",
+  "University of Central Arkansas": "Central Arkansas", "University of Central Oklahoma": "Central Oklahoma", "University of Indianapolis": "Indianapolis", "University of West Florida": "West Florida", "Central Connecticut State University": "Central Connecticut", "College of Charleston": "Charleston", "Westchester CC": "Westchester Community",
+  "University of North Florida": "North Florida", "University of Evansville": "Evansville", "University of South Alabama": "South Alabama", "Missouri-Kansas City": "Kansas City", "NC Central": "North Carolina Central" };
+const school = (s) => NAME[String(s || "").trim()] || clean(s);
+// no game for the school both or one of the lists name, so he counts with the men without a college
+const NOT = { "Mitchell Robinson": "left Western Kentucky before a game: en.wikipedia.org/wiki/Mitchell_Robinson, cbssports.com (Dear future one-and-done prospects)", "Shawn Kemp": "never played at Kentucky or Trinity Valley: upi.com/Archives/1989/09/06/Sonics-sign-Kemp/7180621057600, en.wikipedia.org/wiki/Shawn_Kemp" };
+// Basketball Reference's index has another first name or a newer edition: ESPN id -> its name there ("" = not in the index)
+const SAME = { 972: "Wang Zhizhi", 2447: "Vassilis Spanoulis", 2460: "Ibo Kutluay", 2790: "Roko Uki\u0107", 3036: "Marcus Vinicius", 3058: "Walter Herrmann", 3414: "\u00d6mer A\u015f\u0131k", 4284: "Tibor Plei\u00df", 4400: "Chris Johnson|1985-07-15", 5159486: "Cui Yongxi", 4396679: "", 4397537: "", 4397999: "" };
+module.exports = { school, NOT, SAME };

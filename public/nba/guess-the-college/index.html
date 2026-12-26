@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <script src="/js/ebk-loader.js?v=b604e209"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0a08" />
+  <title>Guess the College: NBA Players Quiz | EBK</title>
+  <meta name="description" content="Where did he play college ball? One NBA player, four college pennants, three misses. Starts with the stars, then gets hard. Challenge a friend. Free." />
+  <link rel="canonical" href="https://eliteballknowledge.web.app/nba/guess-the-college" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Elite Ball Knowledge" />
+  <meta property="og:title" content="Guess the College: NBA Players Quiz" />
+  <meta property="og:description" content="Where did he play college ball? One NBA player, four college pennants, three misses. Starts with the stars, then gets hard. Challenge a friend. Free." />
+  <meta property="og:url" content="https://eliteballknowledge.web.app/nba/guess-the-college" />
+  <meta property="og:image" content="https://eliteballknowledge.web.app/img/share/nba-guess-the-college.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="4 pennants painted on the floor. Where did he play college ball?" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json" data-meta>{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Elite Ball Knowledge", "item": "https://eliteballknowledge.web.app/"}, {"@type": "ListItem", "position": 2, "name": "NBA", "item": "https://eliteballknowledge.web.app/nba"}, {"@type": "ListItem", "position": 3, "name": "Guess the College", "item": "https://eliteballknowledge.web.app/nba/guess-the-college"}]}</script>
+  <script type="application/ld+json" data-meta>{"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": "NBA Guess the College", "url": "https://eliteballknowledge.web.app/nba/guess-the-college", "description": "Where did he play college ball? One NBA player, four college pennants, three misses. Starts with the stars, then gets hard. Challenge a friend. Free.", "applicationCategory": "GameApplication", "genre": "Sports trivia", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/css/base.css?v=9b8c5120" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=82d43a71" />
+  <link rel="stylesheet" href="/css/looks.css?v=341f45ef" />
+  <link rel="stylesheet" href="/css/surface.css?v=f7aa416f" />
+  <link rel="stylesheet" href="/css/foot.css?v=19ce7ec4" />
+  <link rel="stylesheet" href="/css/study.css?v=0a0eecc9" />
+  <link rel="stylesheet" href="/css/answers.css?v=f7c4f175" />
+  <link rel="stylesheet" href="/css/leaders.css?v=e65398b6" />
+  <link rel="stylesheet" href="/css/college.css?v=7bf560d5" />
+  <link rel="stylesheet" href="/css/signin.css?v=23531884" />
+  <script src="/js/looks.js?v=69d42cef"></script>
+  <script src="/js/ebk-analytics.js?v=9143e773" defer></script>
+</head>
+<body class="home bkroom" data-sport="nba">
+
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="EBK, Elite Ball Knowledge">
+      <span class="wordmark" aria-hidden="true">E<span>B</span>K</span>
+      <span class="brand-sub">Elite Ball Knowledge</span>
+    </a>
+    <nav class="home-nav" aria-label="Ways to play">
+      <a class="nav-w" href="/slate/">Daily Slate</a>
+      <a class="nav-xw" href="/mystery/">Mystery Player</a>
+      <a class="nav-xw" href="/rate/">Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+    </nav>
+    <a class="nav-act header-cta" href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
+  </header>
+
+  <div class="menu" id="menu" hidden>
+    <nav class="lane" aria-label="Menu">
+      <span class="lane-ball" aria-hidden="true"></span>
+      <a href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+      <a href="/slate/">Daily Slate</a>
+      <a href="/mystery/">Mystery Player</a><a href="/top-ten">Top Ten</a><a href="/four-in-common">Four in Common</a>
+      <a href="/rate/">Your Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+      <a href="/group">Group Table</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="lane-arc"><button type="button" class="lane-sign" data-menu-sign>Sign in</button></div>
+  </div>
+
+  <main>
+    <section class="cg" id="cg" data-src="/data/college/nba.json" aria-label="Guess the College">
+      <div class="cg-top"><h1>Guess the College</h1><div class="cg-hud"><p class="cg-n"></p><div class="cg-pins"></div></div></div>
+      <div class="cg-line" aria-hidden="true"></div>
+      <div class="cg-intro">
+        <div><p>One NBA player, four pennants. Pick the college he left for the pros. The famous names come first, then it gets harder. Three misses and the run is over.</p>
+          <p class="cg-hello">480 players, from Kevin Durant to names only scouts know.</p><button type="button" class="ga-go" id="start-btn">Start</button></div>
+        <div class="cg-show" aria-hidden="true"><span class="pn" style="--f:#00539b;--t:#ffffff"><span class="pn-f"><b>Duke</b></span></span><span class="pn" style="--f:#0033a0;--t:#ffffff"><span class="pn-f"><b>Kentucky</b></span></span><span class="pn" style="--f:#2774ae;--t:#fffaf0"><span class="pn-f"><b>UCLA</b></span></span></div>
+      </div>
+      <div class="cg-play"><div class="cg-card"></div><div class="cg-wall" role="group" aria-label="Which college?"></div></div>
+      <div class="cg-foot"><p class="cg-say" role="status"></p><button type="button" class="cg-next" hidden>Next player</button></div>
+      <div class="cg-end" hidden></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span class="foot-ball" aria-hidden="true"></span>
+    <div class="foot-in">
+      <p class="foot-mark"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span><span>Elite Ball Knowledge</span></p>
+      <nav aria-label="Everything else"><a href="/slate/">Daily Slate</a><a href="/mystery/">Mystery Player</a><a href="/top-ten">Top Ten</a><a href="/four-in-common">Four in Common</a><a href="/rate/">Ball Knowledge Rating</a><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/group">Group Table</a><a href="/trivia">Sports Trivia</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <p>Stats come from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD and FPL. EBK is not affiliated with any league, and logos and trademarks belong to their owners.</p>
+      <!-- the visitor's own motion choice (EBKMotion.set in ebk-loader.js); wired in home.js -->
+      <p class="motion-pick" data-motion-pick hidden><span id="motion-pick-l">Animations</span>
+        <span class="mp-opts" role="group" aria-labelledby="motion-pick-l"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button><button type="button" data-v="auto" title="Follow this device's reduce-motion setting">Auto</button></span></p>
+    </div>
+  </footer>
+
+  <script src="/js/catalog.js?v=883ef039"></script>
+  <script src="/js/ebk-ui.js?v=2b92e68c"></script>
+  <script src="/js/ebk-daily.js?v=01db8f8b"></script>
+  <script src="/js/home.js?v=37894094"></script>
+  <script src="/js/fx.js?v=25916ad7"></script>
+  <script src="/js/ebk-sound.js?v=1d14bac4"></script>
+  <script src="/js/quiz-core.js?v=4246f5ab"></script>
+  <script src="/js/college.js?v=c05c0cea"></script>
+</body>
+</html>
