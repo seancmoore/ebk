@@ -9,33 +9,51 @@ function deal(flat, seed) {
   const rnd = (n) => (seed = (seed * 48271) % 2147483647) % n, mix = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   let at; do at = mix([...Array(40)].map((_, i) => i % 4)); while (at.some((x, i) => i > 1 && x === at[i - 1] && x === at[i - 2]));
   const num = (x) => +x.replace(/,/g, "");
-  return flat.map(([q, a, n], i) => { const w = mix(a.slice(1)); if (a.every((x) => /^[\d,]+$/.test(x))) { const s = [...a].sort((x, y) => num(x) - num(y)); return { q, a: s, r: s.indexOf(a[0]), n }; } w.splice(at[i], 0, a[0]); return { q, a: w, r: at[i], n }; });
+  return flat.map(([q, a, n, s], i) => { const w = mix(a.slice(1)); if (a.every((x) => /^[\d,]+$/.test(x))) { const o = [...a].sort((x, y) => num(x) - num(y)); return { q, a: o, r: o.indexOf(a[0]), n, s }; } w.splice(at[i], 0, a[0]); return { q, a: w, r: at[i], n, s }; });
 }
 
-const football = `<svg viewBox="0 0 60 38" aria-hidden="true"><path d="M2 19C10 6 20 2 30 2s20 4 28 17C50 32 40 36 30 36S10 32 2 19z" fill="#8a4a22"/><path d="M4 16.500C12 6.500 21 4 30 4s18 2.500 26 12.500C46 11 38 10 30 10S14 11 4 16.500z" fill="#a9622f"/><path d="M12.500 8.500q5 10.500 0 21M47.500 8.500q-5 10.500 0 21" fill="none" stroke="#f3ead6" stroke-width="3"/><path d="M21 19h18M24 15.500v7M28 15.500v7M32 15.500v7M36 15.500v7" stroke="#f3ead6" stroke-width="2" stroke-linecap="round"/></svg>`;
+// the pro ball has no stripes; the college ball has a white one on each side of the laces, on the top half only
+const ball = (stripes) => `<svg viewBox="0 0 60 38" aria-hidden="true"><path d="M2 19C10 6 20 2 30 2s20 4 28 17C50 32 40 36 30 36S10 32 2 19z" fill="#8a4a22"/><path d="M4 16.500C12 6.500 21 4 30 4s18 2.500 26 12.500C46 11 38 10 30 10S14 11 4 16.500z" fill="#a9622f"/>${stripes ? `<path d="M13.500 6.500q3 6 3 12.500M46.500 6.500q-3 6-3 12.500" fill="none" stroke="#f3ead6" stroke-width="4"/>` : ""}<path d="M21 19h18M24 15.500v7M28 15.500v7M32 15.500v7M36 15.500v7" stroke="#f3ead6" stroke-width="2" stroke-linecap="round"/></svg>`;
+const football = ball(false), college = ball(true);
 const yards = [10, 20, 30, 40, 50, 40, 30, 20, 10].map((n, i) => `<i style="left:${((10 + (i + 1) * 10) / 1.2).toFixed(3)}%">${n}</i>`).join("");
 const basketball = `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28.500" fill="#b9501a"/><path d="M30 1.500A28.500 28.500 0 0 0 4.500 17.500C13 9.500 24 6 34 7.500S51 13 55.500 17.500A28.500 28.500 0 0 0 30 1.500z" fill="#dd7a35"/><path d="M1.500 30h57M30 1.500v57M10.500 9.500C21 19 21 41 10.500 50.500M49.500 9.500C39 19 39 41 49.500 50.500" fill="none" stroke="#27130a" stroke-width="2.600"/><circle cx="30" cy="30" r="28.500" fill="none" stroke="#27130a" stroke-width="2.200"/></svg>`;
 // a real court from above, ten units to the foot; only the rims are drawn bigger, as the ball is
 const end = `<path d="M0 170H190V330H0z" fill="#14573a"/><path d="M0 170H190V330H0M190 190A60 60 0 0 1 190 310M0 30H142A237.500 237.500 0 0 1 142 470H0M52 210A40 40 0 0 1 52 290" fill="none"/><path d="M190 190A60 60 0 0 0 190 310" fill="none" stroke-dasharray="16 13"/><path d="M30 218V282" stroke-width="7"/><circle cx="52.500" cy="250" r="24" fill="#0e3a27" stroke="#e8622a" stroke-width="6"/>`;
 const court = `<svg viewBox="0 0 940 500" aria-hidden="true"><g stroke="#f8efdc" stroke-width="3.500"><g>${end}</g><g transform="matrix(-1 0 0 1 940 0)">${end}</g><path d="M470 0V500"/><circle cx="470" cy="250" r="60" fill="#14573a"/><circle cx="470" cy="250" r="20" fill="none"/><path d="M2 0V500M938 0V500"/></g></svg>`;
+// a rink from above, ten units to the foot, only the nets and the puck drawn bigger. The stick is there for the moment it hits the puck
+const puck = `<svg viewBox="0 0 60 60" aria-hidden="true"><g class="pk"><circle cx="30" cy="30" r="27" fill="#15181b"/><circle cx="30" cy="30" r="20.500" fill="#23282d" stroke="#3d454c" stroke-width="1.500"/><path d="M19 24h22M19 30h14M19 36h22" fill="none" stroke="#e9b949" stroke-width="3" stroke-linecap="round"/></g><g class="stk"><path d="M-7 52L-66 118" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/><path d="M-3 6Q-10 30-7 54" fill="none" stroke="#1b1612" stroke-width="9" stroke-linecap="round"/><path d="M-6.500 14l5 1M-8.500 24l6 .5M-9 34l6-.5M-8.500 44l6-1" stroke="#cfc7b4" stroke-width="1.500"/></g></svg>`;
+const net = `<path d="M110 340A92 92 0 0 1 110 510z" fill="#a9d3ea" stroke="#c0392b" stroke-width="5"/><path d="M110 362H70Q34 362 34 398V452Q34 488 70 488H110" fill="#f4f7f8" stroke="#c0392b" stroke-width="11"/><path d="M52 372V478M72 364V486M92 364V486M36 398H108M34 425H108M36 452H108" stroke="#8fa0a9" stroke-width="2.500"/><path d="M110 60V790" stroke="#c0392b" stroke-width="5"/>`;
+const spots = [205, 645].map((y) => `<circle cx="310" cy="${y}" r="150" fill="none" stroke="#c0392b" stroke-width="5"/><circle cx="310" cy="${y}" r="11" fill="#c0392b"/><circle cx="800" cy="${y}" r="11" fill="#c0392b"/>`).join("");
+const rinkEnd = `${net}${spots}<path d="M750 0V850" stroke="#2358a6" stroke-width="13"/>`;
+const rink = `<svg viewBox="0 0 2000 850" aria-hidden="true"><path d="M420 330q190 60 420-20M1180 520q160-70 380 10M620 560q120 40 260 0M1290 330q120 50 250 20M900 250q90 60 60 190" fill="none" stroke="#b9cbd3" stroke-width="3"/><circle cx="1000" cy="425" r="150" fill="none" stroke="#2358a6" stroke-width="5"/><path d="M1000 0V850" stroke="#c0392b" stroke-width="13"/><path d="M1000 0V850" stroke="#f4f7f8" stroke-width="6" stroke-dasharray="16 22"/><circle cx="1000" cy="425" r="11" fill="#2358a6"/><g>${rinkEnd}</g><g transform="matrix(-1 0 0 1 2000 0)">${rinkEnd}</g><rect x="5" y="5" width="1990" height="840" rx="280" fill="none" stroke="#e9b949" stroke-width="10"/></svg>`;
+const cup = `<svg viewBox="0 0 80 100" aria-hidden="true"><path d="M20 16H8q0 26 18 30M60 16h12q0 26-18 30" fill="none" stroke="#c8931f" stroke-width="6"/><path d="M16 8h48q0 44-19 50v12h-10V58Q16 52 16 8z" fill="#e9b949"/><path d="M22 13h9q0 28 7 40Q23 48 22 13z" fill="#f8dd8c"/><ellipse cx="40" cy="8" rx="24" ry="5" fill="#8f6512"/><path d="M27 70h26l4 10H23z" fill="#c8931f"/><path d="M18 80h44v14H18z" fill="#3a2412"/><path d="M28 87h24" stroke="#e9b949" stroke-width="3"/></svg>`;
 const SCENES = {
   field: { ball: football, ground: `<div class="sb-turf"></div>${yards}`, at: 100 / 12, h: "A right answer moves the ball two and a half yards.", p: "All forty is a touchdown." },
   court: { ball: basketball, ground: `<div class="sb-turf">${court}</div>`, at: 5.25 / .94, h: "A right answer takes the ball two feet up the court.", p: "All forty is a basket at the far end." },
+  campus: { ball: college, ground: `<div class="sb-turf"></div>${yards}`, at: 100 / 12, h: "A right answer moves the ball two and a half yards.", p: "All forty is a touchdown." },
+  rink: { ball: puck, ground: `<div class="sb-turf">${rink}<span class="sb-lamp"></span></div>`, at: 7, h: "A right answer slides the puck four feet up the ice.", p: "All forty is a goal.", parts: "Three periods and overtime" },
 };
+// every ground in a row, each with its own ball, and a cup at the end (trivia.js, SCENES.mix has the same sums)
+const mix = (zones) => {
+  const edge = (k) => k === zones.length ? 92 : k ? 2.9 + 88 * k / zones.length : 0;
+  SCENES.mix = { ball: zones.map((z) => SCENES[z].ball).join(""), ground: zones.map((z, k) => `<div class="mx mx-${z}" style="left:${edge(k).toFixed(2)}%;width:${(edge(k + 1) - edge(k)).toFixed(2)}%"></div>`).join("") + `<div class="mx mx-cup">${cup}</div>`, at: 4, h: "A right answer moves you on, ground by ground, to the cup.", p: "All forty and it is yours." };
+};
+// a strip of one ground with its ball on it, for a list of the pages
+const strip = (scene) => `<span class="tl-pic is-${scene}" aria-hidden="true"><span class="sb-field">${SCENES[scene].ground.replace(/<(\/?)div/g, "<$1span").replace(/<i .*?<\/i>/g, "")}<span class="sb-ball">${SCENES[scene].ball}</span></span></span>`;
 
 const stage = (scene) => { const s = SCENES[scene]; return `<section class="sb-stage is-${scene}" id="sb" aria-label="The game">
-        <div class="sb-field">${s.ground}<div class="sb-lanes"><div class="sb-lane"><span class="sb-ball" style="left:${s.at.toFixed(3)}%">${s.ball}</span></div></div></div>
+        <div class="sb-field">${s.ground}<div class="sb-lanes"><div class="sb-lane"><span class="sb-ball"${scene === "mix" ? ` data-z="0"` : ""} style="left:${s.at.toFixed(3)}%">${s.ball}</span></div></div></div>
         <div class="sb-card">
           <h2>${s.h}</h2>
-          <p>${s.p} Four quarters, no clock, and you can stop after any of them.</p>
+          <p>${s.p} ${s.parts || "Four quarters"}, no clock, and you can stop after any of them.</p>
           <p class="sb-acts"><button type="button" class="ga-go" id="start-btn">Play it yourself</button><button type="button" class="sb-dark" id="sb-room">Put it on the TV</button><button type="button" class="sb-dark" id="sb-paper">Print it</button></p>
           <p class="sb-note" role="status"></p>
         </div>
       </section>`; };
 // Q: [[level, [[question, options, note], ...]], ...]
-const answers = (Q) => `<section class="ga-sheet"><h2>All 40 questions with answers</h2><p class="ga-n">Playing first? Leave these closed.</p>
-${Q.map(([name, qs], i) => `        <h3>${quarters[i]} quarter: ${name.toLowerCase()}</h3>\n${qs.map(([q, a, n]) => `        <details><summary>${esc(q)}</summary><p><b>${esc(a[0])}.</b> ${esc(n)}</p></details>`).join("\n")}`).join("\n")}</section>`;
+const answers = (Q, scene) => `<section class="ga-sheet"><h2>All 40 questions with answers</h2><p class="ga-n">Playing first? Leave these closed.</p>
+${Q.map(([name, qs], i) => `        <h3>${scene === "rink" ? ["First period", "Second period", "Third period", "Overtime"][i] : quarters[i] + " quarter"}: ${name.toLowerCase()}</h3>\n${qs.map(([q, a, n, s]) => `        <details><summary>${s ? `<span>${esc(s)}: ` : ""}${esc(q)}${s ? "</span>" : ""}</summary><p><b>${esc(a[0])}.</b> ${esc(n)}</p></details>`).join("\n")}`).join("\n")}</section>`;
 const json = (id, x) => `<script type="application/json" id="${id}">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`;
 const data = (conf, dealt) => json("sb-conf", conf) + "\n    " + json("sb-data", dealt);
 
-module.exports = { deal, stage, answers, data };
+module.exports = { deal, stage, answers, data, mix, strip };

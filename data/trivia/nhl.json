@@ -1,0 +1,805 @@
+{
+ "asOf": "2026-12-26",
+ "q": [
+  {
+   "level": "Easy",
+   "q": "Which player is known as The Great One?",
+   "a": [
+    "Wayne Gretzky",
+    "Mario Lemieux",
+    "Gordie Howe",
+    "Bobby Orr"
+   ],
+   "n": "He led the Edmonton Oilers to four Stanley Cups in five years in the 1980s.",
+   "src": [
+    "https://www.espn.com/classic/biography/s/Gretzky_Wayne.html",
+    "https://en.wikipedia.org/wiki/Wayne_Gretzky"
+   ],
+   "must": [
+    "The Great One",
+    "four Stanley Cup"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "How many skaters does each team have on the ice to start overtime in the regular season?",
+   "a": [
+    "Three",
+    "Two",
+    "Four",
+    "Five"
+   ],
+   "n": "It was four a side until the 2015-16 season. The league wanted fewer games to end in a shootout.",
+   "src": [
+    "https://www.cbc.ca/sports/hockey/nhl/nhl-moving-to-3-on-3-overtime-next-season-1.3125331",
+    "https://en.wikipedia.org/wiki/Overtime_(ice_hockey)"
+   ],
+   "must": [
+    "shootout"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Who passed Wayne Gretzky for the most career goals in April 2025?",
+   "a": [
+    "Alex Ovechkin",
+    "Sidney Crosby",
+    "Jaromir Jagr",
+    "Steven Stamkos"
+   ],
+   "n": "Goal 895 came against the Islanders in his 1,487th game, the same number of games Gretzky played.",
+   "src": [
+    "https://www.nhl.com/news/alex-ovechkin-passes-wayne-gretzky-for-nhl-goals-record",
+    "https://en.wikipedia.org/wiki/Alexander_Ovechkin"
+   ],
+   "must": [
+    "895",
+    "1,487"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which team’s fans throw an octopus on the ice at playoff time?",
+   "a": [
+    "Detroit Red Wings",
+    "New York Rangers",
+    "Chicago Blackhawks",
+    "Boston Bruins"
+   ],
+   "n": "It began in 1952, when a team needed eight wins to take the Cup. One arm for each win.",
+   "src": [
+    "https://www.nhl.com/news/this-date-in-nhl-history-april-15-280304050",
+    "https://en.wikipedia.org/wiki/Legend_of_the_Octopus"
+   ],
+   "must": [
+    "1952",
+    "eight"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which team reached the Stanley Cup Final in its very first season, in 2018?",
+   "a": [
+    "Vegas Golden Knights",
+    "Seattle Kraken",
+    "Minnesota Wild",
+    "Nashville Predators"
+   ],
+   "n": "They beat the Kings, Sharks and Jets on the way, then lost to Washington in five games.",
+   "src": [
+    "https://www.nhl.com/news/vegas-golden-knights-end-unbelievable-year-with-loss-in-cup-final-298992170",
+    "https://en.wikipedia.org/wiki/2018_Stanley_Cup_Final"
+   ],
+   "must": [
+    "Winnipeg Jets",
+    "San Jose Sharks",
+    "Los Angeles Kings",
+    "inaugural season"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "What do many players stop doing until their team is out of the playoffs?",
+   "a": [
+    "Shaving",
+    "Giving interviews",
+    "Signing autographs",
+    "Drinking coffee"
+   ],
+   "n": "The playoff beard is said to have started with the New York Islanders in 1980.",
+   "src": [
+    "https://www.nhl.com/islanders/news/maven-s-memories-playoff-beards-an-islanders-invention-306976620",
+    "https://en.wikipedia.org/wiki/Playoff_beard"
+   ],
+   "must": [
+    "1980",
+    "Islanders"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which team took Sidney Crosby with the first pick in 2005?",
+   "a": [
+    "Pittsburgh Penguins",
+    "Washington Capitals",
+    "Chicago Blackhawks",
+    "Atlanta Thrashers"
+   ],
+   "n": "The season before was lost to a lockout, so all 30 teams had a chance to win the first pick.",
+   "src": [
+    "https://www.espn.com/nhl/news/story?id=2114426",
+    "https://en.wikipedia.org/wiki/2005_NHL_entry_draft"
+   ],
+   "must": [
+    "Pittsburgh Penguins|Penguins",
+    "Crosby",
+    "lockout",
+    "30 "
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which team has won the most Stanley Cups?",
+   "a": [
+    "Montreal Canadiens",
+    "Toronto Maple Leafs",
+    "Detroit Red Wings",
+    "Boston Bruins"
+   ],
+   "n": "They won five in a row from 1956 to 1960.",
+   "src": [
+    "https://www.espn.com/nhl/story/_/id/40344315/which-nhl-teams-won-most-stanley-cup-titles",
+    "https://en.wikipedia.org/wiki/List_of_Stanley_Cup_champions",
+    "https://www.nhl.com/news/1959-60-montreal-canadiens-stanley-cup-champions-300308826"
+   ],
+   "must": [
+    "Montreal Canadiens",
+    "1956|fifth straight"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Why are pucks frozen before a game?",
+   "a": [
+    "So they bounce less",
+    "So they show up better on TV",
+    "So they don’t mark the ice",
+    "So they weigh more"
+   ],
+   "n": "A puck is made of hard rubber, and warm rubber bounces.",
+   "src": [
+    "https://www.nhl.com/news/professor-of-the-puck-308491498",
+    "https://www.cbsnews.com/pittsburgh/news/ppg-color-changing-coating-nhl-pucks/"
+   ],
+   "must": [
+    "rubber",
+    "bounc",
+    "fr[eo]e?ze"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which team got its first name from a Disney movie?",
+   "a": [
+    "Anaheim Ducks",
+    "San Jose Sharks",
+    "Florida Panthers",
+    "Tampa Bay Lightning"
+   ],
+   "n": "The Mighty Ducks came out in 1992. A year later Disney had a real team with the same name.",
+   "src": [
+    "https://www.nhl.com/news/nhl-team-nickname-origins-explained-283976168",
+    "https://en.wikipedia.org/wiki/Anaheim_Ducks"
+   ],
+   "must": [
+    "Mighty Ducks",
+    "1993",
+    "Disney"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "What name did fans in Utah pick for their team in 2025?",
+   "a": [
+    "Mammoth",
+    "Outlaws",
+    "Yeti",
+    "Blizzard"
+   ],
+   "n": "The fans cast more than 850,000 votes over 13 months.",
+   "src": [
+    "https://www.nhl.com/news/mammoth-unveiled-as-utah-nickname",
+    "https://www.espn.com/nhl/story/_/id/45036623/utah-picks-mammoth-mascot-end-yearlong-search"
+   ],
+   "must": [
+    "Mammoth",
+    "850,000",
+    "13.month"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which city lost its team in 1995, then saw it win the Stanley Cup a year later?",
+   "a": [
+    "Quebec City",
+    "Winnipeg",
+    "Hartford",
+    "Minneapolis"
+   ],
+   "n": "The Nordiques became the Colorado Avalanche and won in their first season in Denver.",
+   "src": [
+    "https://www.nhl.com/news/colorado-avalanche-built-success-off-rise-of-nordiques-in-quebec",
+    "https://en.wikipedia.org/wiki/Colorado_Avalanche"
+   ],
+   "must": [
+    "Nordiques",
+    "1996",
+    "Denver"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "What did the Hartford Whalers become in 1997?",
+   "a": [
+    "Carolina Hurricanes",
+    "Phoenix Coyotes",
+    "Dallas Stars",
+    "Florida Panthers"
+   ],
+   "n": "They began as the New England Whalers in 1972, in a rival league called the WHA.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Hartford_Whalers",
+    "https://en.wikipedia.org/wiki/Carolina_Hurricanes",
+    "https://www.nhl.com/news/nhl-team-nickname-origins-explained-283976168"
+   ],
+   "must": [
+    "New England Whalers",
+    "1972",
+    "1997"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which Bruin was photographed flying through the air after winning the 1970 Cup in overtime?",
+   "a": [
+    "Bobby Orr",
+    "Phil Esposito",
+    "Johnny Bucyk",
+    "Derek Sanderson"
+   ],
+   "n": "The goal came just 40 seconds into overtime against the St. Louis Blues.",
+   "src": [
+    "https://www.nhl.com/bruins/news/bobby-orr-s-cup-winning-goal-in-1970-played-out-to-perfection-316886220",
+    "https://en.wikipedia.org/wiki/Bobby_Orr"
+   ],
+   "must": [
+    "40 seconds|0:40",
+    "Blues",
+    "photo"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which team lost its first three playoff games in 2014 and still won the Stanley Cup?",
+   "a": [
+    "Los Angeles Kings",
+    "New York Rangers",
+    "Chicago Blackhawks",
+    "Anaheim Ducks"
+   ],
+   "n": "San Jose led them three games to none, then lost Game 7 at home 5 to 1.",
+   "src": [
+    "https://www.nhl.com/news/this-date-in-nhl-history-april-30-280495816",
+    "https://en.wikipedia.org/wiki/2014_Stanley_Cup_playoffs"
+   ],
+   "must": [
+    "San Jose Sharks",
+    "5.1"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "What did David Ayres drive at his rink before he won an NHL game in goal in 2020?",
+   "a": [
+    "A Zamboni",
+    "A school bus",
+    "A forklift",
+    "A snowplow"
+   ],
+   "n": "He was 42 when Carolina called on him as an emergency goalie. They beat Toronto 6 to 3.",
+   "src": [
+    "https://www.espn.com/nhl/story/_/id/28761372",
+    "https://www.cbc.ca/1.5472758"
+   ],
+   "must": [
+    "Zamboni",
+    "42",
+    "6.3"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Where did the Red Wings host a 2014 outdoor game in front of 105,491 people?",
+   "a": [
+    "Michigan Stadium",
+    "Ohio Stadium",
+    "Soldier Field",
+    "Beaver Stadium"
+   ],
+   "n": "Toronto won the Winter Classic 3 to 2 in a shootout.",
+   "src": [
+    "https://www.nhl.com/news/greatest-nhl-moments-candidate-2014-winter-classic-292124850",
+    "https://en.wikipedia.org/wiki/2014_NHL_Winter_Classic"
+   ],
+   "must": [
+    "105,491",
+    "3.2",
+    "shootout"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Count only his assists and none of his goals. Where would Gretzky rank in career points?",
+   "a": [
+    "First",
+    "Second",
+    "Fifth",
+    "Tenth"
+   ],
+   "n": "He had 1,963 assists. Jaromir Jagr is next in points with 1,921, goals included.",
+   "src": [
+    "https://www.espn.com/nhl/story/_/id/41679163/which-player-most-career-points-nhl-history",
+    "https://en.wikipedia.org/wiki/Jaromír_Jágr",
+    "https://en.wikipedia.org/wiki/Wayne_Gretzky"
+   ],
+   "must": [
+    "1,963",
+    "1,921"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "What makes up a Gordie Howe hat trick?",
+   "a": [
+    "A goal, an assist and a fight",
+    "Three goals and a fight",
+    "Three goals in one period",
+    "A goal in each period"
+   ],
+   "n": "Howe himself is usually credited with only two of them.",
+   "src": [
+    "https://www.nhl.com/news/gordie-howe-mr-hockey-dies-280930060",
+    "https://en.wikipedia.org/wiki/Gordie_Howe_hat_trick"
+   ],
+   "must": [
+    "fight",
+    "assist",
+    "two"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which Ranger promised a Game 6 win over the Devils in 1994, then scored three goals?",
+   "a": [
+    "Mark Messier",
+    "Brian Leetch",
+    "Adam Graves",
+    "Alexei Kovalev"
+   ],
+   "n": "All three came in the third period. The Rangers went on to win their first Cup in 54 years.",
+   "src": [
+    "https://www.espn.com/classic/s/moment010525messier-guarantee.html",
+    "https://en.wikipedia.org/wiki/Mark_Messier"
+   ],
+   "must": [
+    "third period",
+    "54.year",
+    "guarantee"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which goalie put on a mask during a 1959 game and refused to play on without it?",
+   "a": [
+    "Jacques Plante",
+    "Terry Sawchuk",
+    "Glenn Hall",
+    "Gump Worsley"
+   ],
+   "n": "He already wore one in practice. His coach, Toe Blake, was against it. Montreal won 3 to 1.",
+   "src": [
+    "https://www.nhl.com/news/this-date-in-nhl-history-november-1-283218672",
+    "https://en.wikipedia.org/wiki/Jacques_Plante"
+   ],
+   "must": [
+    "practice",
+    "Blake",
+    "3.1"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Why is the team in Calgary called the Flames?",
+   "a": [
+    "Atlanta burned in the Civil War",
+    "A fire in Calgary in 1886",
+    "Alberta’s gas wells",
+    "The 1988 Olympic flame"
+   ],
+   "n": "The team began in Atlanta in 1972 and kept the name when it moved to Calgary in 1980.",
+   "src": [
+    "https://www.nhl.com/news/nhl-team-nickname-origins-explained-283976168",
+    "https://en.wikipedia.org/wiki/Atlanta_Flames"
+   ],
+   "must": [
+    "Civil War",
+    "1972",
+    "1980"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "The 2005 rule on where goalies may play the puck is nicknamed after which goalie?",
+   "a": [
+    "Martin Brodeur",
+    "Ed Belfour",
+    "Marty Turco",
+    "Dominik Hasek"
+   ],
+   "n": "A goalie behind his goal line may only touch the puck inside a marked shape, a trapezoid.",
+   "src": [
+    "https://www.nhl.com/news/martin-brodeur-found-winning-formula-on-road-to-hall-of-fame-299293304",
+    "https://en.wikipedia.org/wiki/Martin_Brodeur"
+   ],
+   "must": [
+    "Brodeur Rule",
+    "trapezoid",
+    "goal line"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which team had the big 1990s line known as the Legion of Doom?",
+   "a": [
+    "Philadelphia Flyers",
+    "Detroit Red Wings",
+    "New Jersey Devils",
+    "St. Louis Blues"
+   ],
+   "n": "Teammate Jim Montgomery named the line of Eric Lindros, John LeClair and Mikael Renberg.",
+   "src": [
+    "https://www.nhl.com/news/legion-of-doom-line-reunited-283701700",
+    "https://en.wikipedia.org/wiki/Legion_of_Doom_(ice_hockey)"
+   ],
+   "must": [
+    "Montgomery",
+    "Lindros",
+    "LeClair",
+    "Renberg"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Who was the first NHL goalie to shoot the puck into the other net for a goal?",
+   "a": [
+    "Ron Hextall",
+    "Billy Smith",
+    "Chris Osgood",
+    "Patrick Roy"
+   ],
+   "n": "He did it against Boston in 1987. Billy Smith was credited with one in 1979 without shooting it.",
+   "src": [
+    "https://www.nhl.com/news/this-date-in-nhl-history-december-8-284340322",
+    "https://en.wikipedia.org/wiki/Ron_Hextall"
+   ],
+   "must": [
+    "Boston",
+    "1987",
+    "Billy Smith",
+    "1979"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Who was the last man to play in the NHL without a helmet?",
+   "a": [
+    "Craig MacTavish",
+    "Guy Lafleur",
+    "Rod Langway",
+    "Brad Marsh"
+   ],
+   "n": "Helmets became a must for new players in 1979, but he had already signed. He retired in 1997.",
+   "src": [
+    "https://www.nhl.com/news/this-date-in-nhl-history-april-20-280352464",
+    "https://en.wikipedia.org/wiki/Craig_MacTavish"
+   ],
+   "must": [
+    "helmet",
+    "1979",
+    "1997"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which team lost the first three games of the 1942 Final and still won the Cup?",
+   "a": [
+    "Toronto Maple Leafs",
+    "Detroit Red Wings",
+    "Boston Bruins",
+    "Montreal Canadiens"
+   ],
+   "n": "Coach Hap Day benched his star scorer, Gordie Drillon, and the team won four in a row.",
+   "src": [
+    "https://www.nhl.com/news/centennial-maple-leafs-win-1942-stanley-cup-with-comeback-286283244",
+    "https://en.wikipedia.org/wiki/1942_Stanley_Cup_Final"
+   ],
+   "must": [
+    "Drillon",
+    "Day",
+    "1942"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Mario Lemieux scored five goals on New Year’s Eve in 1988. What was special about them?",
+   "a": [
+    "Each came in a different way",
+    "All came in one period",
+    "All came on power plays",
+    "All came in the third period"
+   ],
+   "n": "Even strength, power play, short-handed, penalty shot and empty net. Pittsburgh beat New Jersey.",
+   "src": [
+    "https://www.nhl.com/news/ken-daneyko-remembers-mario-lemieux-scoring-five-ways-292265468",
+    "https://en.wikipedia.org/wiki/Mario_Lemieux"
+   ],
+   "must": [
+    "penalty shot",
+    "short-?handed",
+    "empty.net",
+    "New Jersey Devils"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "What was dug up in downtown Nashville and became the Predators’ logo?",
+   "a": [
+    "A saber-toothed cat",
+    "A woolly mammoth",
+    "A giant wolf",
+    "A cave bear"
+   ],
+   "n": "Its bones were found in the early 1970s, when workers were digging for a new tower.",
+   "src": [
+    "https://www.nhl.com/news/nhl-team-nickname-origins-explained-283976168",
+    "https://en.wikipedia.org/wiki/Nashville_Predators"
+   ],
+   "must": [
+    "sab(er|re).tooth",
+    "1971|1970s"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Detroit beat the Montreal Maroons 1 to 0 in 1936. How many overtimes did it take?",
+   "a": [
+    "Six",
+    "Three",
+    "Four",
+    "Eight"
+   ],
+   "n": "Mud Bruneteau scored the only goal at 2:25 in the morning.",
+   "src": [
+    "https://www.nhl.com/news/this-date-in-nhl-history-march-24-279805016",
+    "https://en.wikipedia.org/wiki/Mud_Bruneteau"
+   ],
+   "must": [
+    "2:25",
+    "sixth overtime",
+    "1936"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Buffalo picked Taro Tsujimoto in the 1974 draft. What was odd about him?",
+   "a": [
+    "He did not exist",
+    "He was a sumo wrestler",
+    "He was 12 years old",
+    "He was a baseball star"
+   ],
+   "n": "Buffalo’s boss, Punch Imlach, made him up. His team was meant to be the Tokyo Katanas.",
+   "src": [
+    "https://www.espn.com/espn/page2/index/_/id/6777842",
+    "https://en.wikipedia.org/wiki/Taro_Tsujimoto"
+   ],
+   "must": [
+    "Imlach",
+    "Katanas",
+    "1974"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "How is Boston spelled on the Stanley Cup for 1972?",
+   "a": [
+    "BQSTQN",
+    "BOSTIN",
+    "BOSTEN",
+    "BOTSON"
+   ],
+   "n": "The Cup also has the 1963 Toronto LEAES and the 1981 New York ILANDERS.",
+   "src": [
+    "https://www.hhof.com/thecollection/stanleycup_factsfirstsfauxpaus.html",
+    "https://en.wikipedia.org/wiki/Stanley_Cup"
+   ],
+   "must": [
+    "BQSTQN",
+    "LEAES",
+    "ILANDERS"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Why is there a row of X’s on the Stanley Cup beside the 1984 Oilers?",
+   "a": [
+    "The owner added his father",
+    "A player was traded",
+    "A name was spelled wrong",
+    "A player said no to the honor"
+   ],
+   "n": "Peter Pocklington had his father Basil put on the Cup. Basil had no job with the team.",
+   "src": [
+    "https://www.hhof.com/thecollection/stanleycup_factsfirstsfauxpaus.html",
+    "https://en.wikipedia.org/wiki/Stanley_Cup"
+   ],
+   "must": [
+    "Basil",
+    "Pocklington"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Where did the Canadiens leave the Stanley Cup by mistake on the way to a party in 1924?",
+   "a": [
+    "By the side of the road",
+    "In a hotel bathtub",
+    "On a train",
+    "In a church"
+   ],
+   "n": "They had stopped because of car trouble. The Cup was still there when they went back.",
+   "src": [
+    "https://www.popsci.com/science/craziest-stanley-cup-celebrations/",
+    "https://www.nhl.com/news/stanley-cup-has-strange-and-colorful-past",
+    "https://en.wikipedia.org/wiki/Traditions_and_anecdotes_associated_with_the_Stanley_Cup"
+   ],
+   "must": [
+    "1924",
+    "Dandurand|Canadiens"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Why was a 1988 Final game between Edmonton and Boston never finished?",
+   "a": [
+    "The power went out",
+    "A snowstorm hit",
+    "The ice melted",
+    "Fans ran onto the ice"
+   ],
+   "n": "The score was 3 to 3. Two days later the Oilers won the Cup at home in Edmonton.",
+   "src": [
+    "https://www.cbc.ca/1.5579029",
+    "https://en.wikipedia.org/wiki/1988_Stanley_Cup_Final"
+   ],
+   "must": [
+    "power",
+    "3.3",
+    "May 26"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "What kept jumping on the ice when the Kings played outdoors in Las Vegas in 1991?",
+   "a": [
+    "Grasshoppers",
+    "Frogs",
+    "Lizards",
+    "Rabbits"
+   ],
+   "n": "The Kings beat the Rangers 5 to 2 outside Caesars Palace.",
+   "src": [
+    "https://www.nhl.com/goldenknights/news/oral-history-of-1991-nhl-outdoor-game-in-las-vegas-283792482",
+    "https://en.wikipedia.org/wiki/1991_outdoor_NHL_game_in_Las_Vegas"
+   ],
+   "must": [
+    "grasshoppers",
+    "5.2",
+    "Caesars Palace"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Who was the first woman to have her name put on the Stanley Cup?",
+   "a": [
+    "Marguerite Norris",
+    "Sonia Scurfield",
+    "Marian Ilitch",
+    "Denise Ilitch"
+   ],
+   "n": "She was president of the Detroit Red Wings when they won in 1954 and 1955.",
+   "src": [
+    "https://www.hhof.com/thecollection/stanleycup_factsfirstsfauxpaus.html",
+    "https://en.wikipedia.org/wiki/Marguerite_Norris"
+   ],
+   "must": [
+    "1954",
+    "1955",
+    "president"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "What did the 1975 Capitals carry around like the Cup after their only road win?",
+   "a": [
+    "A garbage can",
+    "A water cooler",
+    "A goal net",
+    "A stuffed bear"
+   ],
+   "n": "They beat the California Golden Seals 5 to 3 after losing 37 road games in a row.",
+   "src": [
+    "https://wtop.com/washington-capitals/2020/03/this-date-capitals-history-march-28",
+    "https://www.si.com/nhl/2017/01/11/washington-capitals-franchise-oral-history-worst-nhl-season"
+   ],
+   "must": [
+    "garbage",
+    "5.3",
+    "37",
+    "California"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Two struggling teams became one in 1978. Who joined up with the Minnesota North Stars?",
+   "a": [
+    "Cleveland Barons",
+    "Kansas City Scouts",
+    "Colorado Rockies",
+    "Atlanta Flames"
+   ],
+   "n": "The Barons had been the California Golden Seals until two years before.",
+   "src": [
+    "https://www.nhl.com/news/nhl-expansion-history-281005106",
+    "https://en.wikipedia.org/wiki/Cleveland_Barons_(NHL)"
+   ],
+   "must": [
+    "Barons",
+    "1978",
+    "California Golden Seals",
+    "North Stars"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Who played goal for the Rangers in a 1928 Final game when they had no goalie left?",
+   "a": [
+    "Their coach",
+    "Their equipment man",
+    "A fan from the stands",
+    "A newspaper writer"
+   ],
+   "n": "Lester Patrick was 44. The Rangers won the game 2 to 1 in overtime.",
+   "src": [
+    "https://www.nhl.com/news/this-date-in-nhl-history-april-7-280139278",
+    "https://en.wikipedia.org/wiki/1928_Stanley_Cup_Final"
+   ],
+   "must": [
+    "Patrick",
+    "44",
+    "2.1",
+    "overtime"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,813 @@
+{
+ "asOf": "2026-12-26",
+ "q": [
+  {
+   "level": "Easy",
+   "q": "Who was the first player to win the Heisman Trophy twice?",
+   "a": [
+    "Archie Griffin",
+    "Herschel Walker",
+    "Tim Tebow",
+    "Billy Sims"
+   ],
+   "n": "The Ohio State running back won it in 1974 as a junior and in 1975 as a senior.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Archie_Griffin",
+    "https://www.heisman.com/heisman-winners/archie-griffin/"
+   ],
+   "must": [
+    "Archie Griffin",
+    "1974",
+    "Heisman Troph"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which school plays its home games at the Big House?",
+   "a": [
+    "Michigan",
+    "Penn State",
+    "Ohio State",
+    "Tennessee"
+   ],
+   "n": "Michigan Stadium in Ann Arbor lists room for 107,601 people.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Michigan_Stadium",
+    "https://www.ncaa.com/news/football/article/2018-07-30/25-biggest-college-football-stadiums-country"
+   ],
+   "must": [
+    "Big House",
+    "107,601"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which school’s band spells out its state and dots the “i”?",
+   "a": [
+    "Ohio State",
+    "Michigan",
+    "Illinois",
+    "Iowa"
+   ],
+   "n": "It is called Script Ohio. The dot is a sousaphone player who struts out and bows to the crowd.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Script_Ohio",
+    "https://tbdbitl.osu.edu/marching-band/traditions"
+   ],
+   "must": [
+    "sousaphone",
+    "bow",
+    "Script Ohio"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which school’s live mascot is a steer named Bevo?",
+   "a": [
+    "Texas",
+    "Texas A&M",
+    "Oklahoma State",
+    "Colorado"
+   ],
+   "n": "The first Bevo met the crowd at halftime of the 1916 game with Texas A&M.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Bevo_(mascot)",
+    "https://texaslonghorns.com/sports/2013/7/28/traditions_0728135205",
+    "https://texaslsn.org/naming-bevo-folklore-and-fables/"
+   ],
+   "must": [
+    "Bevo",
+    "1916"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which bowl game is called “The Granddaddy of Them All”?",
+   "a": [
+    "Rose Bowl",
+    "Sugar Bowl",
+    "Cotton Bowl",
+    "Orange Bowl"
+   ],
+   "n": "Michigan beat Stanford 49 to 0 in the first one, on New Year’s Day 1902.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Rose_Bowl_Game",
+    "https://www.ncaa.com/news/football/article/2024-01-01/rose-bowl-memorable-moments-all-time-history",
+    "https://rosebowlgame.com/sports/2021/9/30/history-of-the-granddaddy-of-them-all"
+   ],
+   "must": [
+    "Granddaddy of Them All",
+    "1902",
+    "49"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which coach won national titles at both LSU and Alabama?",
+   "a": [
+    "Nick Saban",
+    "Les Miles",
+    "Bear Bryant",
+    "Gene Stallings"
+   ],
+   "n": "One at LSU and six at Alabama, seven in all. In between he coached the Miami Dolphins.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Nick_Saban",
+    "https://www.britannica.com/biography/Nick-Saban"
+   ],
+   "must": [
+    "LSU",
+    "Miami Dolphins",
+    "Alabama"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which school’s 1924 backfield was called the Four Horsemen?",
+   "a": [
+    "Notre Dame",
+    "Army",
+    "Illinois",
+    "Michigan"
+   ],
+   "n": "Sportswriter Grantland Rice named them after a win over Army. A photo on real horses did the rest.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Four_Horsemen_(American_football)",
+    "https://giving.nd.edu/stories/100-years-of-the-four-horsemen-a-legacy-like-no-other/",
+    "https://www.espn.com/college-football/features/the100?index=50"
+   ],
+   "must": [
+    "Four Horsemen",
+    "Army",
+    "1924"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "How many feet must a college receiver get down in bounds for a catch?",
+   "a": [
+    "One",
+    "Two",
+    "Three",
+    "None"
+   ],
+   "n": "The pros need two, so some catches that count on Saturday would not count on Sunday.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Forward_pass",
+    "https://thesportscast.net/2026/01/02/nfl-vs-college-football-rules-whats-different-and-why-it-matters/",
+    "https://legionreport.com/nfl-rules-vs-college-football-rules/"
+   ],
+   "must": [
+    "one foot"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Where did Peyton Manning play college football?",
+   "a": [
+    "Tennessee",
+    "Ole Miss",
+    "LSU",
+    "Florida"
+   ],
+   "n": "Many fans expected Ole Miss, where his father Archie had been a star quarterback.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Peyton_Manning",
+    "https://www.profootballhof.com/players/peyton-manning/",
+    "https://msfame.com/inductees/archie-manning/"
+   ],
+   "must": [
+    "Manning",
+    "Archie"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which school is Alabama’s rival in the Iron Bowl?",
+   "a": [
+    "Auburn",
+    "LSU",
+    "Tennessee",
+    "Georgia"
+   ],
+   "n": "The name comes from Birmingham, an iron and steel city that hosted the game for decades.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Iron_Bowl",
+    "https://abouttown.io/features/history-of-the-iron-bowl-in-birmingham-at-legion-field/"
+   ],
+   "must": [
+    "Birmingham",
+    "Auburn",
+    "Legion Field"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Who ran back the Kick Six as time ran out in November 2013?",
+   "a": [
+    "Chris Davis",
+    "Nick Marshall",
+    "Tre Mason",
+    "Sammie Coates"
+   ],
+   "n": "It counts as 100 yards. Auburn beat No. 1 Alabama 34 to 28 on a field goal that fell short.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Kick_Six",
+    "https://www.ironbowlhistory.com/history/2013"
+   ],
+   "must": [
+    "Chris Davis",
+    "100"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which team lost to Doug Flutie’s Hail Mary in November 1984?",
+   "a": [
+    "Miami",
+    "Florida State",
+    "Notre Dame",
+    "Penn State"
+   ],
+   "n": "Gerard Phelan caught it as time ran out, and Boston College won 47 to 45.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Hail_Flutie",
+    "https://www.massmoments.org/moment-details/doug-flutie-throws-hail-mary-pass.html"
+   ],
+   "must": [
+    "Phelan",
+    "Miami",
+    "Boston College"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Whose marching band was on the field during The Play in 1982?",
+   "a": [
+    "Stanford",
+    "California",
+    "USC",
+    "UCLA"
+   ],
+   "n": "California threw five laterals on the kickoff and ran over a trombone player to win 25 to 20.",
+   "src": [
+    "https://en.wikipedia.org/wiki/The_Play_(American_football)",
+    "https://www.history.com/this-day-in-history/november-20/cal-beats-stanford-as-band-blocks-field",
+    "https://news.stanford.edu/stories/2022/11/stanford-marks-40-years-since-play"
+   ],
+   "must": [
+    "trombon",
+    "Stanford",
+    "1982"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which small school stunned No. 5 Michigan in the 2007 opener?",
+   "a": [
+    "Appalachian State",
+    "James Madison",
+    "Youngstown State",
+    "Delaware"
+   ],
+   "n": "The score was 34 to 32. Corey Lynch blocked a field goal in the final seconds to seal it.",
+   "src": [
+    "https://en.wikipedia.org/wiki/2007_Appalachian_State_vs._Michigan_football_game",
+    "https://appstatesports.com/news/2007/9/1/1544638.aspx"
+   ],
+   "must": [
+    "Lynch",
+    "blocked",
+    "Appalachian State"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Who scored the winning touchdown in the January 2006 Rose Bowl?",
+   "a": [
+    "Vince Young",
+    "Matt Leinart",
+    "LenDale White",
+    "Jamaal Charles"
+   ],
+   "n": "He ran it in on fourth down with 19 seconds left. Texas beat USC 41 to 38 for the title.",
+   "src": [
+    "https://en.wikipedia.org/wiki/2006_Rose_Bowl",
+    "https://texaslonghorns.com/news/2006/1/4/010406aaa_835"
+   ],
+   "must": [
+    "19 seconds",
+    "Young",
+    "fourth"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which trick play won Boise State the Fiesta Bowl in January 2007?",
+   "a": [
+    "Statue of Liberty",
+    "Flea flicker",
+    "Fumblerooski",
+    "Double pass"
+   ],
+   "n": "Ian Johnson ran it in to beat Oklahoma 43 to 42, then proposed to his girlfriend on live TV.",
+   "src": [
+    "https://en.wikipedia.org/wiki/2007_Fiesta_Bowl",
+    "https://www.cfbhall.com/news-and-happenings/blog/greatest-moments-in-college-football-boise-state-vs-oklahoma-2007-fiesta-bowl-game/",
+    "https://www.ncaa.com/news/football/article/2017-01-01/david-vs-goliath-retold-looking-back-boise-states-2007-fiesta-bowl"
+   ],
+   "must": [
+    "Statue of Liberty",
+    "Johnson",
+    "propos"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "What do Clemson players rub before they run down the hill?",
+   "a": [
+    "A rock",
+    "A bronze tiger paw",
+    "A horseshoe",
+    "An old helmet"
+   ],
+   "n": "A friend picked it up in Death Valley, California, and gave it to coach Frank Howard.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Howard%27s_Rock",
+    "https://clemsontigers.com/howards-rock",
+    "https://www.clemson.edu/about/traditions.html"
+   ],
+   "must": [
+    "Death Valley",
+    "Howard",
+    "Rock"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Where did Barry Sanders play when he won the Heisman Trophy?",
+   "a": [
+    "Oklahoma State",
+    "Oklahoma",
+    "Kansas State",
+    "Nebraska"
+   ],
+   "n": "He sat behind Thurman Thomas the year before, then ran for 2,628 yards in 1988.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Barry_Sanders",
+    "https://www.heisman.com/heisman-winners/barry-sanders/"
+   ],
+   "must": [
+    "Thurman Thomas",
+    "2,628",
+    "Oklahoma State"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which school won its first national title in January 2026?",
+   "a": [
+    "Indiana",
+    "Oregon",
+    "Texas Tech",
+    "Vanderbilt"
+   ],
+   "n": "The Hoosiers beat Miami 27 to 21 in Miami’s own stadium and finished 16 and 0.",
+   "src": [
+    "https://en.wikipedia.org/wiki/2026_College_Football_Playoff_National_Championship",
+    "https://www.pbs.org/newshour/nation/indiana-completes-improbable-undefeated-season-and-wins-first-national-title-beating-miami-27-21-in-cfp-final"
+   ],
+   "must": [
+    "Indiana",
+    "Miami",
+    "Hard Rock Stadium"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "In college overtime, what do teams trade from the third round on?",
+   "a": [
+    "Two point tries",
+    "Field goal tries",
+    "Drives from the 25",
+    "Drives from midfield"
+   ],
+   "n": "The rule came in for 2021. That October Illinois beat Penn State 20 to 18 in nine overtimes.",
+   "src": [
+    "https://en.wikipedia.org/wiki/2021_Illinois_vs._Penn_State_football_game",
+    "https://www.cbsnews.com/chicago/news/illinois-stuns-no-7-penn-state-20-18-in-ncaas-1st-9ot-game/"
+   ],
+   "must": [
+    "nine",
+    "Illinois",
+    "Penn State"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Who coached Oklahoma when it won 47 games in a row?",
+   "a": [
+    "Bud Wilkinson",
+    "Barry Switzer",
+    "Bob Stoops",
+    "Bennie Owen"
+   ],
+   "n": "The run began in 1953. Notre Dame came to Norman in November 1957 and ended it, 7 to 0.",
+   "src": [
+    "https://en.wikipedia.org/wiki/1957_Oklahoma_Sooners_football_team",
+    "http://www.espn.com/classic/biography/s/wilkinson_bud.html"
+   ],
+   "must": [
+    "47",
+    "Notre Dame",
+    "Wilkinson"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "What is Floyd of Rosedale, the prize for Iowa against Minnesota?",
+   "a": [
+    "A bronze pig",
+    "A wooden axe",
+    "A copper kettle",
+    "A stone turtle"
+   ],
+   "n": "In 1935 the two governors bet a real hog on the game, and Minnesota won it.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Iowa–Minnesota_football_rivalry",
+    "https://news.minnesota.publicradio.org/features/2005/11/14_steilm_floydofrosedale/"
+   ],
+   "must": [
+    "bronze",
+    "prize hog",
+    "1935"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Who won the 1956 Heisman Trophy on a team that went 2 and 8?",
+   "a": [
+    "Paul Hornung",
+    "Jim Brown",
+    "Johnny Majors",
+    "Tommy McDonald"
+   ],
+   "n": "He was Notre Dame’s quarterback. Jim Brown of Syracuse came fifth in the vote.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Paul_Hornung",
+    "https://www.heisman.com/heisman-winners/paul-hornung/",
+    "https://www.espn.com/classic/s/moment011204-hornung-herschel.html"
+   ],
+   "must": [
+    "Hornung",
+    "losing team"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Who was the first Black player to win the Heisman Trophy?",
+   "a": [
+    "Ernie Davis",
+    "Mike Garrett",
+    "Gale Sayers",
+    "Bobby Bell"
+   ],
+   "n": "He won it in 1961 at Syracuse, where he wore No. 44 just as Jim Brown had.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Ernie_Davis",
+    "https://www.heisman.com/heisman-winners/ernie-davis/",
+    "http://www.espn.com/classic/biography/s/davis_ernie.html"
+   ],
+   "must": [
+    "first",
+    "1961",
+    "Heisman Trophy"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Who was “Mr. Inside” in Army’s great backfield of the 1940s?",
+   "a": [
+    "Doc Blanchard",
+    "Glenn Davis",
+    "Arnold Tucker",
+    "Pete Dawkins"
+   ],
+   "n": "Glenn Davis was Mr. Outside. Blanchard won the Heisman in 1945 and Davis won it in 1946.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Doc_Blanchard",
+    "https://www.heisman.com/heisman-winners/glenn-davis/"
+   ],
+   "must": [
+    "Mr. Inside",
+    "Blanchard",
+    "1945"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which school beat Missouri on a fifth down in 1990?",
+   "a": [
+    "Colorado",
+    "Nebraska",
+    "Kansas State",
+    "Oklahoma"
+   ],
+   "n": "The officials lost count, and the score stood: 33 to 31. Colorado went on to share the national title.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Fifth_Down_Game_(1990)",
+    "https://www.denvergazette.com/2026/02/21/cu-buffs-win-fifth-down-game-against-missouri-oct-6-1990-colorados-top-150-sports-moments/",
+    "https://www.ncaa.com/news/football/article/college-football-national-championship-history"
+   ],
+   "must": [
+    "Colorado",
+    "1990"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which conference did Texas leave when the Big 12 was formed?",
+   "a": [
+    "Southwest Conference",
+    "Big Eight",
+    "Western Athletic Conference",
+    "Missouri Valley Conference"
+   ],
+   "n": "It folded in 1996. Arkansas, the only member outside Texas by then, had already left for the SEC.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Southwest_Conference",
+    "https://www.collegefootballforever.com/2025/05/15/the-southwest-conference-1914-1966/"
+   ],
+   "must": [
+    "1996",
+    "Arkansas",
+    "Southeastern Conference"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Who coached Georgia Tech to a 222 to 0 win in 1916?",
+   "a": [
+    "John Heisman",
+    "Pop Warner",
+    "Knute Rockne",
+    "Fielding Yost"
+   ],
+   "n": "Yes, the man on the trophy. Cumberland’s baseball team had beaten his 22 to 0.",
+   "src": [
+    "https://en.wikipedia.org/wiki/1916_Cumberland_vs._Georgia_Tech_football_game",
+    "https://www.ncaa.com/news/football/article/2016-10-08/college-football-100th-anniversary-georgia-techs-222-0",
+    "https://www.history.com/this-day-in-history/october-7/lopsided-college-football-games-georgia-tech-cumberland"
+   ],
+   "must": [
+    "Heisman",
+    "222",
+    "Cumberland"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which school won the first college football game, in 1869?",
+   "a": [
+    "Rutgers",
+    "Princeton",
+    "Yale",
+    "Harvard"
+   ],
+   "n": "It beat Princeton 6 to 4 with 25 players a side. Nobody was allowed to carry the ball.",
+   "src": [
+    "https://en.wikipedia.org/wiki/1869_Princeton_vs._Rutgers_football_game",
+    "https://www.ncaa.com/news/football/article/2017-11-06/college-football-history-heres-when-1st-game-was-played",
+    "https://www.princetonmagazine.com/first-smackdown-1869/"
+   ],
+   "must": [
+    "Rutgers",
+    "25",
+    "1869"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Where was the Rose Bowl game of January 1942 played?",
+   "a": [
+    "Durham, North Carolina",
+    "New Orleans, Louisiana",
+    "Dallas, Texas",
+    "Chicago, Illinois"
+   ],
+   "n": "It moved after Pearl Harbor. Oregon State beat Duke 20 to 16 on Duke’s own field.",
+   "src": [
+    "https://en.wikipedia.org/wiki/1942_Rose_Bowl",
+    "https://goduke.com/sports/2012/12/1/205819069"
+   ],
+   "must": [
+    "Durham",
+    "Oregon State",
+    "Duke"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Why was Rice’s Dicky Moegle given a touchdown in the 1954 Cotton Bowl?",
+   "a": [
+    "A man off the bench tackled him",
+    "The band blocked his path",
+    "A dog ran in front of him",
+    "The goal line was misplaced"
+   ],
+   "n": "Alabama’s Tommy Lewis jumped up without a helmet to stop him. It went down as a 95-yard run.",
+   "src": [
+    "https://en.wikipedia.org/wiki/1954_Cotton_Bowl_Classic",
+    "https://www.espn.com/classic/s/moment0101moegle.html"
+   ],
+   "must": [
+    "Lewis",
+    "95-yard",
+    "bench"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "What was first done under the stands of Chicago’s Stagg Field in 1942?",
+   "a": [
+    "A nuclear chain reaction",
+    "A color TV broadcast",
+    "A basketball game on ice",
+    "A jet engine test"
+   ],
+   "n": "Enrico Fermi and his team built the first reactor in a squash court there.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Stagg_Field",
+    "https://news.uchicago.edu/explainer/first-nuclear-reactor-explained",
+    "https://www.uchicago.edu/features/how_the_first_chain_reaction_changed_science/"
+   ],
+   "must": [
+    "squash court",
+    "Fermi",
+    "Stagg Field"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "What did Michigan never get as it won the 1950 Snow Bowl at Ohio State?",
+   "a": [
+    "A first down",
+    "A punt away",
+    "A blocked kick",
+    "A yard on the ground"
+   ],
+   "n": "It completed no passes and punted 24 times, and still won 9 to 3 in the blizzard.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Snow_Bowl_(1950)",
+    "https://www.weather.gov/iln/19501125"
+   ],
+   "must": [
+    "first down",
+    "24 times"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "How did the first Smokey win the job of Tennessee’s mascot in 1953?",
+   "a": [
+    "He howled along with the crowd",
+    "He won a race around the field",
+    "He found a lost game ball",
+    "He chased a rival’s mascot away"
+   ],
+   "n": "The hounds were called out one by one. Smokey came last, and the louder the cheers, the more he howled.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Smokey_(mascot)",
+    "https://mascothalloffame.com/mascots/smokey/"
+   ],
+   "must": [
+    "howled",
+    "1953",
+    "Blue Smokey"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "What picked up the crowd noise when LSU beat Auburn in 1988?",
+   "a": [
+    "A seismograph",
+    "A lie detector",
+    "A weather radar",
+    "A submarine’s sonar"
+   ],
+   "n": "Tommy Hodson hit Eddie Fuller for the winning touchdown, and a campus lab logged it as a quake.",
+   "src": [
+    "https://lsusports.net/news/2008/09/17/164367",
+    "https://lsureveille.com/240718/sports/it-was-like-an-explosion-looking-back-on-the-earthquake-game-36-years-later/"
+   ],
+   "must": [
+    "seismograph",
+    "Fuller",
+    "Howe-Russell"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Where did Northwestern’s goalposts go when a 34-game losing run ended?",
+   "a": [
+    "Into Lake Michigan",
+    "Onto the library roof",
+    "Into the dean’s office",
+    "Onto a train to Chicago"
+   ],
+   "n": "Fans carried them there in 1982, after a 31 to 6 win over Northern Illinois.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Northwestern_Wildcats_football",
+    "https://www.insidenu.com/2024/6/25/24185302/a-look-back-at-laking-the-posts"
+   ],
+   "must": [
+    "Lake Michigan",
+    "34",
+    "1982"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "What did Harvard’s student paper print after a 29 to 29 tie in 1968?",
+   "a": [
+    "Harvard Beats Yale",
+    "Yale Saved by the Bell",
+    "Nobody Wins The Game",
+    "All Square at Harvard"
+   ],
+   "n": "Harvard scored 16 points in the last 42 seconds. Actor Tommy Lee Jones was on the team.",
+   "src": [
+    "https://en.wikipedia.org/wiki/1968_Yale_vs._Harvard_football_game",
+    "https://www.ncaa.com/news/football/article/2025-11-22/harvard-yale-football-memorable-moments-all-time-history",
+    "https://www.harvardmagazine.com/2018/11/29-29-reliving-the-game",
+    "https://yalealumnimagazine.org/articles/4802-yale-harvard-1968-tie"
+   ],
+   "must": [
+    "42 seconds",
+    "Tommy Lee Jones",
+    "Beats Yale"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Which College Hall of Fame halfback became a Supreme Court justice?",
+   "a": [
+    "Byron White",
+    "Potter Stewart",
+    "Harry Blackmun",
+    "William Brennan"
+   ],
+   "n": "“Whizzer” White starred at Colorado, led the NFL in rushing twice, and joined the court in 1962.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Byron_White",
+    "https://footballfoundation.org/hof_search.aspx?hof=1549",
+    "https://pigskindispatch.com/whizzer-white/"
+   ],
+   "must": [
+    "Whizzer",
+    "Colorado",
+    "1962"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Which player was the model for the statue on the Heisman Trophy?",
+   "a": [
+    "Ed Smith",
+    "Jay Berwanger",
+    "Red Grange",
+    "Bronko Nagurski"
+   ],
+   "n": "The NYU back posed for a sculptor friend and only learned what it had become in 1982.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Heisman_Trophy",
+    "https://www.espn.com/classic/s/2001/0813/1238983.html"
+   ],
+   "must": [
+    "Ed Smith",
+    "1982",
+    "Eliscu"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "What were Nebraska’s teams called before they were Cornhuskers?",
+   "a": [
+    "Bugeaters",
+    "Haymakers",
+    "Sodbusters",
+    "Grasshoppers"
+   ],
+   "n": "Sportswriter Cy Sherman could not stand the name and pushed Cornhuskers. It stuck in 1900.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Nebraska_Cornhuskers",
+    "https://huskers.com/origin-of-the-cornhusker-nickname"
+   ],
+   "must": [
+    "Bugeaters",
+    "Sherman",
+    "1900"
+   ]
+  }
+ ]
+}
