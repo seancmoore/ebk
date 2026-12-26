@@ -207,7 +207,7 @@
     }[SPORT];
     // where the thrown ball enters the picture
     const FROM = { nba: [0, 1.5, -6], nhl: [0, 0.05, -9.6], nfl: [0, 0.4, -8.6], cfb: [0, 0.4, -8.6], mlb: [0, 1.7, -4.2], soccer: [0, 0.3, -10.4] }[SPORT];
-    let live = null; const lit = new Promise((r) => { live = r; });
+    let live = null; const lit = new Promise((r) => { live = r; }), cap = new Promise((r) => setTimeout(r, 1600));   // counted from here, while the data loads
     const G = K.stage($("#ground"), SPORT, { ready: () => live(), cams: { sl: CAMS }, camera: "sl", app, board: "#board", ball: false, tee: false, layout: () => paint() });
     G.floor.on("land", () => G.floor.ball.hide());
     let flight = null, best = 0;
@@ -225,7 +225,7 @@
     return {
       G, paint,
       // the first sheet waits for the ground (never more than 1.6 s), so the clock does not run on an empty page
-      ready: () => Promise.race([lit, new Promise((r) => setTimeout(r, 1600))]),
+      ready: () => Promise.race([lit, cap]),
       run() { best = S.best; G.floor.heat(0); if (window.EBKFX) try { EBKFX.streak(0, { scene: true, silent: true }); } catch (e) {} },
       best: () => best,
       // the numbers share the width of the sheet by their own length

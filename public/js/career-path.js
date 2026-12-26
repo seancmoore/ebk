@@ -152,7 +152,7 @@
       mlb: [[[0, 9, 1.8], [0, -2.23, -11], 0.86], [[0, 12, 3.45], [0, -3.99, -11], 0.92]],
       soccer: [[[0, 9, 3.0], [0, -0.25, -11], 0.86], [[0, 12, 4.95], [0, -1.65, -11], 0.92]],
     }[SPORT];
-    let live = null; const lit = new Promise((r) => { live = r; });
+    let live = null; const lit = new Promise((r) => { live = r; }), cap = new Promise((r) => setTimeout(r, 1600));   // counted from here, while the data loads
     const SHIFT = [0, 0], tallNow = () => innerWidth / innerHeight < 0.85;
     const G = K.stage($("#ground"), SPORT, { cams: { cp: CAMS }, bare: true, camera: "cp", app, ball: false, tee: false, shift: SHIFT, ready: () => { live(); }, layout: () => { if (path.length) lay(); } });
     G.floor.on("land", () => G.floor.ball.hide());
@@ -238,7 +238,7 @@
     }
     return {
       G, paint,
-      ready: () => Promise.race([lit, new Promise((r) => setTimeout(r, 1600))]),
+      ready: () => Promise.race([lit, cap]),
       run() { best = S.best; G.floor.heat(0); if (window.EBKFX) try { EBKFX.streak(0, { scene: true, silent: true }); } catch (e) {} },
       facts(f) {
         const el = $("#facts"), stop = (x) => `<li class="cp-stop${x.cls || ""}">${x.logo ? `<img src="${x.logo}" alt="" onerror="this.remove()" />` : `<i aria-hidden="true">${K.esc((x.name || "?").charAt(0))}</i>`}<span class="cp-n">${K.esc(x.name)}</span></li>`;

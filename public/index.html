@@ -2,7 +2,7 @@
 <html lang="en" data-quiet>
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js?v=b604e209"></script>
+  <script src="/js/ebk-loader.js?v=f24dc9e2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0c0a08" />
   <title>Elite Ball Knowledge: Free Daily Sports Trivia Games</title>
@@ -27,8 +27,9 @@
   <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/special-gothic-var.woff2" as="font" type="font/woff2" crossorigin />
   <script>try { if (sessionStorage.getItem("ebk_film")) document.documentElement.classList.add("film-seen"); } catch (e) {}</script>
-  <link rel="preload" as="image" href="/img/home/film-first-wide.webp" media="(min-aspect-ratio: 85/100)" />
-  <link rel="preload" as="image" href="/img/home/film-first-tall.webp" media="(max-aspect-ratio: 85/100)" />
+  <link rel="preload" as="image" href="/img/home/film-first-wide.webp" fetchpriority="high" media="(min-aspect-ratio: 85/100)" />
+  <link rel="preload" as="image" href="/img/home/film-first-tall.webp" fetchpriority="high" media="(max-aspect-ratio: 85/100)" />
+  <link rel="preload" as="image" href="/img/home/film-ball.webp" fetchpriority="high" />
   <link rel="stylesheet" href="/css/base.css?v=9b8c5120" />
   <link rel="stylesheet" href="/css/home-floor.css?v=82d43a71" />
   <link rel="stylesheet" href="/css/home-places.css?v=f95655d4" />

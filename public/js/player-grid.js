@@ -77,7 +77,7 @@
       mlb: [[[0, 12.6, -1.8], [0, 0, -8.4], 0.8], [[0, 14.4, -3], [0, 0, -8.4], 0.9]],
       soccer: [[[0, 16, -2.6], [0, 0, -11.9], 0.8], [[0, 18, -3.2], [0, 0, -11.0], 0.94]],
     }[SPORT];
-    let live = null; const lit = new Promise((r) => { live = r; });
+    let live = null; const lit = new Promise((r) => { live = r; }), cap = new Promise((r) => setTimeout(r, 1600));   // counted from here, while the data loads
     const OK = SPORT === "nhl" ? "#128a57" : SPORT === "nba" ? K.GREEN : "#45d45c";      // the lamps outdoors turn the site's green to blue
     const G = K.stage($("#ground"), SPORT, { cams: { pg: CAMS }, camera: "pg", app: stage, shift: [0, 0], ball: false, tee: false, ready: () => live(), layout: () => place() });
     G.floor.on("land", () => G.floor.ball.hide());
@@ -161,7 +161,7 @@
 
     return {
       G, place, paint,
-      ready: () => Promise.race([lit, new Promise((r) => setTimeout(r, 1600))]),
+      ready: () => Promise.race([lit, cap]),
       start(prev) { best0 = typeof prev === "number" ? prev : S.best; },
       show() { place(); },
       uncover() { [...document.querySelectorAll("#grid .gh")].forEach((e, i) => { if (K.moves() && e.animate && !document.hidden) e.animate([{ transform: "perspective(500px) rotateX(-88deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 240, delay: i * 35, fill: "backwards", easing: "cubic-bezier(.2,.9,.3,1)" }); }); },

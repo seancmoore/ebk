@@ -31,6 +31,9 @@ body.depth { margin: 0; background: #0a0c0b; }
 .dp-fan i:nth-child(5) { background-image: url("/img/result/soccer.webp"); clip-path: polygon(66.6% 0, 83.3% 0, 52.5% 17%, 100% 58%, 100% 100%, 69% 100%, 51.4% 17%); }
 .dp-fan i:nth-child(6) { background-image: url("/img/result/nfl.webp"); clip-path: polygon(83.3% 0, 100% 0, 100% 58%, 52.5% 17%); background-position: 70% 0; }
 
+/* a phone shows a narrow strip of each: the same strip, cut out (576 of the 1600 pixels) */
+@media (max-aspect-ratio: 7/10) { .dp-fan i:nth-child(1) { background-image: url("/img/result/nba-tall.webp"); } .dp-fan i:nth-child(2) { background-image: url("/img/result/nhl-tall.webp"); } .dp-fan i:nth-child(3) { background-image: url("/img/result/cfb-tall.webp"); } .dp-fan i:nth-child(4) { background-image: url("/img/result/mlb-tall.webp"); } .dp-fan i:nth-child(5) { background-image: url("/img/result/soccer-tall.webp"); } .dp-fan i:nth-child(6) { background-image: url("/img/result/nfl-tall.webp"); } }
+
 /* the lamps: the clock, or the guesses you have left */
 .dp-lamps { position: absolute; z-index: 3; top: calc(var(--hd) + 4px); left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 16px; }
 .dp-truss { position: relative; display: flex; gap: clamp(9px, 1.05vw, 17px); padding: 8px 14px; }

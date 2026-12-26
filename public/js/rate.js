@@ -10,7 +10,7 @@
   var G = D.ground(box), lamps = null, run = null, asking = null, seedAsked = new URLSearchParams(location.search).get("seed"), ready = false, vs = null, stale = false, vsAsked = new URLSearchParams(location.search).get("vs");
 
   function get() {
-    D.load("/data/quiz-bank.json").then(function (j) { Q.useBank(j); ready = true; if (vsAsked) { vs = Q.readChallenge(vsAsked); stale = !vs || !!vs.stale; if (stale) vs = null; } start(); }, function () { fan.hidden = false; D.fail(band, "The questions didn’t load.", function () { band.querySelector("button").setAttribute("aria-busy", "true"); get(); }); });
+    D.load("/data/quiz-bank.json").then(function (j) { Q.useBank(j); ready = true; if (vsAsked) { vs = Q.readChallenge(vsAsked); stale = !vs || !!vs.stale; if (stale) vs = null; } start(); }, function () { fan.hidden = false; band.style.visibility = ""; D.fail(band, "The questions didn’t load.", function () { band.querySelector("button").setAttribute("aria-busy", "true"); get(); }); });
   }
   function start() {
     var old = Q.loadRate(), last = old.runs[old.runs.length - 1];
@@ -26,7 +26,7 @@
         had = f.right + " of 10 right, " + f.tier.name + "." + (mine ? " You have seen these ten before, so this run isn’t saved." : "");
       }
     }
-    stage.classList.remove("dp-over", "dp-play"); band.className = "dp-band dp-start";
+    stage.classList.remove("dp-over", "dp-play"); band.className = "dp-band dp-start"; band.style.visibility = "";
     band.innerHTML = '<div class="dp-say"><h1>' + D.esc(title) + '</h1><p>' + D.esc(how) + '</p><p class="dp-had">' + D.esc(had) + '</p></div><div class="dp-do"><button type="button" class="btn-main" data-go data-stub="Tryout">' + go + '</button><button type="button" class="link-quiet" data-slow>Play without the clock</button></div>';
     D.dress(band); band.querySelector("[data-go]").onclick = function () { begin(true); }; band.querySelector("[data-slow]").onclick = function () { begin(false); };
   }

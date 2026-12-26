@@ -52,6 +52,9 @@ changed = [f for f in files if text[f] != before[f]]
 if not CHECK:
     for f in changed:
         f.write_bytes(text[f].encode("utf8"))
+rosters = [re.search(r"grid-roster\.json.*?(\?v=\d+)", load(ROOT / "js" / f)) for f in ("grid-engine.js", "ebk-loader.js")]
+if not all(rosters) or rosters[0][1] != rosters[1][1]:
+    sys.exit("the grid roster has another ?v= in ebk-loader.js than in grid-engine.js: pages would download it twice")
 print(f"{len(pages)} pages, {len(code)} scripts, {len(changed)} files {'stale' if CHECK else 'written'}")
 for m in sorted(missing):
     print("not found:", m)

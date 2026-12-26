@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script src="/js/ebk-loader.js?v=b604e209"></script>
+  <script src="/js/ebk-loader.js?v=f24dc9e2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0c0a08" />
   <title>Ball Knowledge Test: Ten Questions, One Rating | EBK</title>
@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="/css/looks.css?v=341f45ef" />
   <link rel="stylesheet" href="/css/surface.css?v=f7aa416f" />
   <link rel="stylesheet" href="/css/ebk-result.css?v=3c0dc6a4" />
-  <link rel="stylesheet" href="/css/depth.css?v=0dd463f9" />
+  <link rel="stylesheet" href="/css/depth.css?v=937f1d3b" />
   <link rel="stylesheet" href="/css/signin.css?v=23531884" />
   <script src="/js/looks.js?v=69d42cef"></script>
   <script src="/js/ebk-analytics.js?v=9143e773" defer></script>
@@ -73,7 +73,8 @@
   <main class="dp" id="stage">
     <div class="dp-ground" aria-hidden="true"><div class="dp-fan" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
     
-    <div class="dp-band"><noscript><div class="dp-say"><h1>Rate My Ball Knowledge</h1><p>This game needs JavaScript.</p></div></noscript></div>
+    <div class="dp-band dp-start"><div class="dp-say"><h1>Rate my ball knowledge</h1><p>Ten questions on six grounds. They start easy and end hard, and harder ones count for more. Each gives you twelve seconds, one lamp at a time.</p><p class="dp-had">It ends in a rating out of 100.</p><noscript><p>This game needs JavaScript.</p></noscript></div><div class="dp-do"><button type="button" class="btn-main" data-stub="Tryout" disabled>Start the tryout</button><button type="button" class="link-quiet" disabled>Play without the clock</button></div></div>
+    <script>if (/[?&]vs=/.test(location.search)) document.querySelector(".dp-band").style.visibility = "hidden";</script>
   </main>
 
   <script src="/js/catalog.js?v=883ef039"></script>
@@ -87,6 +88,6 @@
   <script src="/js/ebk-result.js?v=d3690dc2"></script>
   <script src="/js/depth.js?v=42d4fed0"></script>
   <script src="/js/depth-ground.js?v=ade0dc1c"></script>
-  <script src="/js/rate.js?v=f8bfdbe0"></script>
+  <script src="/js/rate.js?v=ae99d8e1"></script>
 </body>
 </html>

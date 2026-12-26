@@ -120,6 +120,21 @@ window.EBKD = {
 var HL_MIN = {};
 var FBS = { "James Madison": [2022, 9999], "Jacksonville State": [2023, 9999], "Sam Houston": [2023, 9999], "Kennesaw State": [2024, 9999], "Missouri State": [2025, 9999], "Delaware": [2025, 9999], "Liberty": [2018, 9999], "Idaho": [0, 2017] };
 
+// A game's data starts to download now, beside its scripts, and not after the last of them has run: the game
+// can start without its stadium, never without its data. The roster's address must be the one in grid-engine.js (tools/stamp_assets.py checks it).
+(function () {
+  var m = /^\/(nfl|nba|mlb|nhl|cfb|soccer)\/(higher-lower|stat-line|career-path|player-grid)(?:\/unlimited)?(?:\/|\/index\.html)?$/.exec(location.pathname);
+  var q = /^\/(rate|slate|mystery)(?:\/|\/index\.html)?$/.exec(location.pathname), urls = [];
+  if (m && m[2] === "player-grid") urls = [(m[1] === "nfl" ? "/data/" : "/data/" + m[1] + "/") + "grid-roster.json?v=19"];
+  else if (m) urls = m[2] === "career-path" ? [EBKD.dataUrl(m[1]), EBKD.careerUrl(m[1])] : [EBKD.dataUrl(m[1])];
+  else if (q) urls = [q[1] === "mystery" ? "/data/mystery.json" : "/data/quiz-bank.json"];
+  urls.forEach(function (u) {
+    var l = document.createElement("link");
+    l.rel = "preload"; l.as = "fetch"; l.crossOrigin = "anonymous"; l.href = u;
+    document.head.appendChild(l);
+  });
+})();
+
 (function () {
   "use strict";
 
