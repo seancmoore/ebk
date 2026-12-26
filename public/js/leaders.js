@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var main = document.querySelector("main[data-ld]"), game = document.getElementById("ld-game"); if (!main || !game) return;
-  var SPORT = document.body.dataset.sport, WHAT = JSON.parse(main.dataset.ld).what, OUTS = 3;
+  var SPORT = document.body.dataset.sport, ASK = game.dataset.ask, WHAT = JSON.parse(main.dataset.ld).what, OUTS = 3;
   var rows = [].map.call(document.querySelectorAll("#ld-top li"), function (li) { var b = li.querySelector("b"); return { li: li, b: b, id: li.dataset.p, name: b.textContent, got: false }; });
   var who = rows.filter(function (r, i) { return rows.findIndex(function (q) { return q.id === r.id; }) === i; });      // one per player, however many lines he fills
   var outs = 0, on = false, said = {}, box, say, count;
@@ -14,6 +14,7 @@
   // the whole name, or the last name with or without the start of the first ("j allen"); soccer also takes the one name a player goes by
   function fits(guess, name) {
     var g = words(guess), w = words(name), last = w.slice(1).join(" "), q = g.join(" ");
+    if (ASK) return q === fold(name) || q === fold(name).replace(/ state$/, " st");      // colleges: the whole name
     if (q === w.join(" ") || q === last) return true;
     if (SPORT === "soccer" && g.length < w.length && g.join("").length > 2) return g.every(function (x) { return w.indexOf(x) >= 0; });
     return g.length > 1 && g.slice(1).join(" ") === last && w[0].indexOf(g[0]) === 0;
@@ -26,7 +27,7 @@
   function tally() { count.textContent = found() + " of " + who.length + " names, " + (OUTS - outs) + (OUTS - outs === 1 ? " miss" : " misses") + " left"; }
   function start() {
     outs = 0; on = true; said = {}; rows.forEach(function (r) { r.got = false; r.li.classList.remove("is-got", "is-lost"); }); hide(true); send("start");
-    game.innerHTML = '<form class="ld-ask"><label for="ld-in">Name a player</label><div><input id="ld-in" type="text" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="ga-go" type="submit">Guess</button></div></form><p class="ld-count"></p><p class="ga-say" role="status"></p><button type="button" class="ld-quit">Show me the names</button>';
+    game.innerHTML = '<form class="ld-ask"><label for="ld-in">' + (ASK || "Name a player") + '</label><div><input id="ld-in" type="text" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="ga-go" type="submit">Guess</button></div></form><p class="ld-count"></p><p class="ga-say" role="status"></p><button type="button" class="ld-quit">Show me the names</button>';
     box = game.querySelector("input"); say = game.querySelector(".ga-say"); count = game.querySelector(".ld-count"); tally();
     game.querySelector("form").onsubmit = function (e) { e.preventDefault(); if (on) guess(box.value); };
     game.querySelector(".ld-quit").onclick = function () { end(); };

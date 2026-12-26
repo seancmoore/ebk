@@ -22,3 +22,10 @@ Grep this before touching a sport's data or its career files.
 - `LEVELS` counts names in the thinnest square and was measured per sport on the rosters of December 2026. The page prints the real count, so a small club that misses its level is still told truthfully.
 - The pages are generated from the daily grid page and the answers page's footer. After a change to either, to the roster or to LEVELS: `node tools/build_grid_unlimited.cjs`, page_meta.py, gen_sitemap.py, stamp_assets.py.
 - grid-roster.json keeps NBA, NHL and Premier League seasons by the year they END (2026 = 2025-26).
+
+## NFL colleges and Guess the College (/nfl/colleges, /nfl/guess-the-college)
+- Order: `node tools/college_pool.cjs` (who to look up), `node tools/college_facts.cjs` (ESPN colleges, cached in the git-ignored data/raw/espn_college.json), `node tools/build_colleges.cjs`, then page_meta.py, gen_sitemap.py, stamp_assets.py. Needs players.csv, snap_counts_<year>.csv and roster_<year>.csv from nflverse in data/raw.
+- Counted: every man with at least one snap in the 2025 regular season, under the LAST college he played for (nflverse lists that one first). A school gets its own page from 10 players. For a new season change `YEAR` in build_colleges.cjs and fetch the two files for that year.
+- Two sources: nflverse and ESPN. The build stops when they disagree on a man from the season; settle it by hand with a source in the comment (Demontrey Jacobs, South Florida). About 40 older players have broken ESPN rows (Owens, Culpepper, Cunningham): nflverse's school on the pages, left out of the game.
+- One spelling per school: tools/college_names.cjs. The hide-the-names game on the school pages is js/leaders.js with `data-ask`.
+- The game is dealt from a seed in the link, from public/data/college/nfl.json (572 players, 140 schools). A new file changes what old friend links deal.

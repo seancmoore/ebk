@@ -1,0 +1,13 @@
+/* One spelling per school. NAME: nflverse's or ESPN's spelling -> the one the site prints. clean() handles "University"/"College" tails. */
+"use strict";
+const NAME = { "Mississippi": "Ole Miss", "N.C. State": "NC State", "Southern Mississippi": "Southern Miss", "Connecticut": "UConn", "Louisiana-Lafayette": "Louisiana", "Texas-El Paso": "UTEP", "University of South Florida": "South Florida",
+  "App State": "Appalachian State", "Middle Tennessee State": "Middle Tennessee", "Hawai'i": "Hawaii", "UMass Amherst": "UMass", "Massachusetts": "UMass", "San José State": "San Jose State", "Texas-San Antonio": "UTSA", "Tennessee-Chattanooga": "Chattanooga",
+  "Pittsburg State (KS)": "Pittsburg State", "Miami (Ohio)": "Miami (OH)", "Sam Houston State": "Sam Houston", "Wayne State (MI)": "Wayne State", "University of British Columbia": "British Columbia", "Texas State-San Marcos": "Texas State",
+  "Grand Valley": "Grand Valley State", "NW Missouri State University": "Northwest Missouri State", "Colorado State (Pueblo)": "CSU Pueblo", "Stephen F. Austin State": "Stephen F. Austin", "University of Arkansas at Pine Bluff": "Arkansas-Pine Bluff",
+  "Louisiana-Monroe": "UL Monroe", "Grambling State": "Grambling", "Manitoba (Canada)": "Manitoba", "Southern Utah State": "Southern Utah", "Missouri Southern": "Missouri Southern State", "Pennsylvania": "Penn", "Virginia Commonwealth Univ.": "VCU",
+  "St. John's (MN)": "Saint John's (MN)", "University of West Florida": "West Florida", "McNeese State": "McNeese", "Humboldt State": "Cal Poly Humboldt", "Western State": "Western Colorado", "Mary Hardin Baylor": "Mary Hardin-Baylor", "University of Shippensburg": "Shippensburg",
+  "Regina (Canada)": "Regina", "Itawamba CC MS": "Itawamba CC", "Itawamba JC": "Itawamba CC", "Wisconsin Whitewater": "Wisconsin-Whitewater", "West Texas State": "West Texas A&M", "Friends U.": "Friends", "Cal Poly (San Luis Obispo)": "Cal Poly", "Albany State (GA)": "Albany State",
+  "Tennessee-Martin": "UT Martin", "Indiana PA,  University of": "Indiana (PA)", "IU Pennsylvania": "Indiana (PA)", "University of Ottawa (Kans.)": "Ottawa (KS)", "Southeastern Louisiana": "SE Louisiana", "Nicholls State": "Nicholls", "Towson State": "Towson",
+  "Missouri-Rolla": "Missouri S&T", "Winston Salem State": "Winston-Salem State", "Texas A&M-Kingsville": "Texas A&M-Kingsville", "Southern California": "USC", "Texas Christian": "TCU", "Brigham Young": "BYU", "Central Florida": "UCF", "Miami (FL)": "Miami" };
+const clean = (s) => { s = String(s || "").trim(); if (NAME[s]) return NAME[s]; const t = s.replace(/ (University|College)$/, ""); return NAME[t] || (/^(Boston|Connecticut|Dartmouth)$/.test(t) ? s : t); };
+module.exports = { clean };
