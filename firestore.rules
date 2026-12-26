@@ -297,7 +297,7 @@ service cloud.firestore {
             || (request.resource.data.v is string && request.resource.data.v.size() <= 32))
         && (!('r' in request.resource.data)
             || (request.resource.data.r is string && request.resource.data.r.size() <= 40))
-        && request.resource.data.e in ['view', 'start', 'finish']
+        && request.resource.data.e in ['view', 'start', 'finish', 'share']
         && request.resource.data.t is int && request.resource.data.t > 0
         && (!('x' in request.resource.data) || request.resource.data.x is timestamp);
     }

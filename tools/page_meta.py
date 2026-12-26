@@ -1,0 +1,152 @@
+# Titles, descriptions, share previews and structured data for every page a visitor can land on,
+# plus the small /rate/beat/<score> pages that carry a friend's score into a chat preview.
+#
+#   python tools/page_meta.py           write the tags and the beat pages
+#   python tools/page_meta.py --check   exit 1 if a page or a picture is out of date
+#   python tools/page_meta.py --cards   print the list of pictures (tools/share_cards.cjs draws them)
+#
+# The words live here and nowhere else. Counts and years are read off each sport's hub page,
+# which tools/build_team_index.cjs and the data builders keep right. Deep Bag pages have their own builder.
+import html, json, re, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PUB, SITE = ROOT / "public", "https://eliteballknowledge.web.app"
+SPORTS = {"nfl": "NFL", "nba": "NBA", "mlb": "MLB", "nhl": "NHL", "cfb": "College Football", "soccer": "Premier League"}
+NO_GRID = {"cfb"}
+
+
+def card(sport, score, head, note, max=None, unit=None, kind="great"):
+    return {"sport": sport, "score": score, "max": max, "unit": unit, "kind": kind, "head": head, "note": note}
+
+
+def facts(k):
+    s = (PUB / k / "index.html").read_text(encoding="utf-8")
+    m = re.search(r"([\d,]+) player-seasons from ([\d-]+) to ([\d-]+), (\d+) (?:teams|clubs|schools)", s)
+    if not m:
+        sys.exit("no counts on public/%s/index.html" % k)
+    return m.groups()
+
+
+def pages():
+    """route -> (title, description, picture name, picture, breadcrumb)"""
+    P = {}
+    six = "the NFL, NBA, MLB, NHL, college football and the Premier League"
+    home = card("nba", 100, "How elite is your ball knowledge?", "Free daily sports trivia, built on real stats", max=100, kind="perfect")
+    P[""] = ("Elite Ball Knowledge: Free Daily Sports Trivia Games", "Free sports trivia on real stats: a daily grid, Higher or Lower, Mystery Player and live head-to-head for " + six + ".", "home", home, "EBK")
+    P["rate"] = ("Ball Knowledge Test: Ten Questions, One Rating | EBK", "Ten questions across " + six + ", from easy to nearly impossible. Get a rating out of 100, then send a friend the same ten.", "rate", card("nfl", 100, "How deep is your ball knowledge?", "Ten questions, six sports, one rating", max=100, kind="perfect"), "Rate My Ball Knowledge")
+    P["slate"] = ("Daily Slate: One Sports Trivia Score a Day | EBK", "One card a day: five Higher or Lower calls, Deep Cut and the day’s Player Grid, added up to one score out of 100.", "slate", card("soccer", 100, "One card a day. One score.", "Daily Slate: five calls, a Deep Cut and a grid", max=100, kind="perfect"), "Daily Slate")
+    P["mystery"] = ("Mystery Player: Guess the Athlete in Eight | EBK", "One hidden player a day and eight guesses. Every guess shows how close you are on team, position, age and more. Free, no account.", "mystery", card("mlb", 8, "Who is today’s mystery player?", "One hidden player a day. Every guess gets you closer", unit="guesses"), "Mystery Player")
+    P["h2h"] = ("Sports Trivia Head-to-Head: Play a Friend Live | EBK", "Play a friend or a stranger live. Same questions, same clock, and the longer run wins. " + "Pick from " + six + ".", "h2h", card("nba", 1, "Play a friend, live.", "Same questions, same clock, longer run wins", unit="on 1"), "Head-to-Head")
+    P["deep-cut"] = ("Deep Cut: One Hard Sports Question a Day | EBK", "One deep sports trivia question a day, from any sport. Three guesses, and a hint after each miss.", "deep-cut", card("nhl", 3, "One hard question a day.", "Deep Cut: any sport, any era", unit="guesses"), "Deep Cut")
+    P["leaderboard"] = ("Sports Trivia Leaderboards | EBK", "The best runs on EBK, for every game and every sport.", "home", home, "Leaderboards")
+    for r, t, d in (("dashboard", "Your Locker | EBK", "Your EBK locker: games played, streaks, best scores and top sport."), ("privacy", "Privacy Policy | EBK", "What EBK collects, how it is used, your rights and your choices."), ("terms", "Terms of Service | EBK", "EBK terms: accounts, acceptable use, IP, liability, disputes and governing law.")):
+        P[r] = (t, d, "home", home, t.split(" |")[0])
+    for k, n in SPORTS.items():
+        rows, a, b, teams = facts(k)
+        clubs = {"soccer": "clubs", "cfb": "schools"}.get(k, "teams")
+        grid = k not in NO_GRID
+        hub = card(k, 5 if grid else 4, n + " trivia, five ways to play." if grid else n + " trivia, four ways.", "Real stats, free, no account", unit="games")
+        P[k] = ("%s Trivia Games: %s | EBK" % (n, "Daily Grid, Higher or Lower" if grid else "Higher or Lower, Career Path"), "Free %s trivia from real stats, %s to %s: Higher or Lower, Guess the Stat Line, Career Path%s and every player-season for %s %s." % (n, a, b, ", a daily grid" if grid else "", teams, clubs), k, hub, n)
+        if grid:
+            P[k + "/player-grid"] = ("%s Grid: Free Daily Player Puzzle | EBK" % n, "A new %s grid every day. Name a player who fits both the row and the column in all nine squares. Free, no account." % n, k + "-grid", card(k, 9, "Today’s %s grid is open." % n, "Name a player for all nine squares", max=9, kind="perfect"), "Player Grid")
+        P[k + "/higher-lower"] = ("%s Higher or Lower: Player Stats Game | EBK" % n, "Two real %s seasons, one stat. Call it higher or lower and keep the run alive. Free, no account." % n, k + "-higher-lower", card(k, 12, "Higher or lower?", "Two real %s seasons, one stat. How long can you last?" % n, unit="in a row"), "Higher or Lower")
+        P[k + "/stat-line"] = ("Guess the %s Player From the Stat Line | EBK" % n, "Real numbers from a real %s season, and the name is covered. Name the player and keep your run going." % n, k + "-stat-line", card(k, 7, "Whose season is this?", "%s stat lines with the name covered" % n, unit="in a row"), "Guess the Stat Line")
+        P[k + "/career-path"] = ("%s Career Path: Guess the Player by Teams | EBK" % n, "Every %s of one %s career, in order. Work out whose it is and keep your run going." % ({"clubs": "club", "schools": "stop", "teams": "team"}[clubs], n), k + "-career-path", card(k, 6, "Whose career is this?", "Guess the %s player from the teams" % n, unit="in a row"), "Career Path")
+        d = "Every %s player-season from %s to %s, by %s: %s rows you can filter and sort." % (n, a, b, {"clubs": "club", "schools": "school", "teams": "team"}[clubs], rows)
+        P[k + "/teams"] = ("%s Stats by %s, %s to %s | EBK" % (n, {"clubs": "Club", "schools": "School", "teams": "Team"}[clubs], a, b), d, k, hub, "Teams")
+        P[k + "/team"] = ("%s Team Study: Every Player, Every Season | EBK" % n, d, k, hub, "Team Study")
+    return P
+
+
+GONE = re.compile(r'[ \t]*<(?:title>[^<]*</title>|meta (?:name="description"|property="og:[^"]*"|name="twitter:[^"]*")[^>]*>|link rel="canonical"[^>]*>|script type="application/ld\+json" data-meta>.*?</script>)[ \t]*\r?\n', re.S)
+
+
+def esc(s):
+    return html.escape(s, quote=True).replace("&#x27;", "'")
+
+
+def alt(c):
+    return "%s%s painted on the floor. %s" % (c["score"], " of %s" % c["max"] if c["max"] else " " + c["unit"] if c["unit"] else "", c["head"])
+
+
+def tags(url, title, desc, img, c):
+    return ["<title>%s</title>" % esc(title), '<meta name="description" content="%s" />' % esc(desc), '<link rel="canonical" href="%s" />' % url,
+            '<meta property="og:type" content="website" />', '<meta property="og:site_name" content="Elite Ball Knowledge" />', '<meta property="og:title" content="%s" />' % esc(title.replace(" | EBK", "")),
+            '<meta property="og:description" content="%s" />' % esc(desc), '<meta property="og:url" content="%s" />' % url, '<meta property="og:image" content="%s/img/share/%s.jpg" />' % (SITE, img),
+            '<meta property="og:image:width" content="1200" />', '<meta property="og:image:height" content="630" />', '<meta property="og:image:alt" content="%s" />' % esc(alt(c)), '<meta name="twitter:card" content="summary_large_image" />']
+
+
+def data(route, url, desc, name, P):
+    if not route:
+        return [{"@context": "https://schema.org", "@type": "WebSite", "name": "Elite Ball Knowledge", "alternateName": "EBK", "url": SITE + "/", "description": desc, "publisher": {"@type": "Organization", "name": "Elite Ball Knowledge", "url": SITE + "/", "logo": SITE + "/img/apple-touch-icon.png"}}]
+    steps, parts = [("Elite Ball Knowledge", SITE + "/")], route.split("/")
+    if len(parts) > 1:
+        steps.append((P[parts[0]][4], SITE + "/" + parts[0]))
+    steps.append((name, url))
+    out = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(steps)]}]
+    if parts[-1] in ("player-grid", "higher-lower", "stat-line", "career-path", "rate", "slate", "mystery", "h2h", "deep-cut"):
+        full = (P[parts[0]][4] + " " if len(parts) > 1 else "") + name
+        out.append({"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": full, "url": url, "description": desc, "applicationCategory": "GameApplication", "genre": "Sports trivia", "operatingSystem": "Any", "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}})
+    return out
+
+
+def page(route, P):
+    f = PUB / route / "index.html" if route else PUB / "index.html"
+    s = f.read_bytes().decode("utf-8")
+    title, desc, img, c, name = P[route]
+    url = SITE + "/" + route
+    nl = "\r\n" if "\r\n" in s else "\n"
+    lines = tags(url, title, desc, img, c)
+    if route not in ("dashboard", "privacy", "terms"):
+        lines += ['<script type="application/ld+json" data-meta>%s</script>' % json.dumps(d, ensure_ascii=False).replace("</", "<\\/") for d in data(route, url, desc, name, P)]
+    at = GONE.search(s)
+    if not at:
+        sys.exit("no title in %s" % f)
+    block = "".join("  " + x + nl for x in lines)
+    return f, s, s[:at.start()] + block + GONE.sub("", s[at.start():])
+
+
+# A friend's finished rating, one page per score: chat apps read the picture and the words, people are sent on to the game.
+def beat(n):
+    order = ["nba", "nhl", "mlb", "nfl", "soccer", "cfb"]
+    return card(order[n % 6], n, "Think you can beat it?", "The same ten questions, no account needed", max=100, kind="zero" if n == 0 else "miss" if n < 40 else "fair" if n < 80 else "perfect" if n == 100 else "great")
+
+
+def beat_page(n):
+    t = tags(SITE + "/rate/beat/%d" % n, "%d of 100 on ball knowledge. Beat it." % n, "The same ten questions, across six sports. No account needed.", "rate-%d" % n, beat(n))
+    t[2] = '<link rel="canonical" href="%s/rate" />' % SITE
+    return ('<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n  <meta name="theme-color" content="#0c0a08" />\n  <meta name="robots" content="noindex" />\n'
+            + "".join("  " + x + "\n" for x in t)
+            + '  <script>location.replace("/rate" + location.search);</script>\n  <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0c0a08;color:#f3ead6;font:600 20px/1.5 system-ui,sans-serif}a{color:inherit}</style>\n</head>\n<body>\n  <p><a href="/rate">Take the ball knowledge test</a></p>\n</body>\n</html>\n')
+
+
+def main():
+    P = pages()
+    cards = {v[2]: v[3] for v in P.values()}
+    cards["deep-bag"] = card("cfb", 1, "Sports questions, settled with data.", "Deep Bag: studies you can check yourself", unit="question")
+    cards.update({"rate-%d" % n: beat(n) for n in range(101)})
+    if "--cards" in sys.argv:
+        sys.stdout.reconfigure(encoding="utf-8")
+        return print(json.dumps(cards, ensure_ascii=False))
+    todo = [page(r, P) for r in P]
+    for n in range(101):
+        f = PUB / "rate" / "beat" / str(n) / "index.html"
+        todo.append((f, f.read_bytes().decode("utf-8").replace("\r\n", "\n") if f.exists() else None, beat_page(n)))
+    stale = [t for t in todo if t[1] != t[2]]
+    for v in P.values():
+        if len(v[0]) > 65 or len(v[1]) > 175:
+            print("long:", len(v[0]), len(v[1]), v[0])
+    missing = [c for c in cards if not (PUB / "img" / "share" / (c + ".jpg")).exists()]
+    if missing:
+        print("%d pictures missing: node tools/share_cards.cjs" % len(missing))
+    if "--check" in sys.argv:
+        print("%d pages out of date" % len(stale))
+        sys.exit(1 if stale or missing else 0)
+    for f, _, new in stale:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(new.encode("utf-8"))
+    print("%d pages checked, %d written" % (len(todo), len(stale)))
+
+
+main()

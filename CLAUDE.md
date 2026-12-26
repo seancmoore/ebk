@@ -27,3 +27,4 @@ NFL 1999 (nflverse; nothing earlier is free), CFB 2014 (plus lazy pre-window and
 - The header, menu and footer are copied into every page. Change them in public/index.html, then carry them over to the other pages and rebuild the Deep Bag.
 - Every solo game waits for `#start-btn`; nothing runs or counts before that press (tools that drive the pages must press it).
 - `?look=a|b|c` switches the whole look, `?motion=on` shows motion on a PC with animations turned off.
+- Titles, descriptions, share previews and structured data come from `python tools/page_meta.py` (never edit them in a page); the pictures in public/img/share/ from `node tools/share_cards.cjs`. `/rate/beat/<score>` are generated preview pages for the challenge link (`/rate?vs=code`, EBKQuiz.readChallenge).

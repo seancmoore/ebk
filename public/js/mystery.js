@@ -70,7 +70,9 @@
   function place() { var v = window.visualViewport; if (v) { stage.style.setProperty("--vt", v.offsetTop + "px"); stage.style.setProperty("--vh", v.height + "px"); } }
   if (window.visualViewport) { visualViewport.addEventListener("resize", place); visualViewport.addEventListener("scroll", place); }
 
+  function count(e) { try { window.EBKA && EBKA.send(e); } catch (x) {} }
   function guess(p, told, inp) {                              // same tick as the tap: ball, lamp, board, words, save
+    if (!ids.length) count("start");
     ids.push(p.id); var st = Q.saveMystery(date, target, ids), f = G.floor();
     f.play(st.win ? "right" : "wrong"); if (window.EBKFX) EBKFX[st.win ? "right" : "wrong"](null);
     if (!st.win) lamps.left(st.left); f.heat(st.win ? 5 : Math.min(4, Math.floor(ids.length / 2)));
@@ -82,7 +84,7 @@
 
   /* ---------- who it was ---------- */
   function finish(st) {
-    over = true; typing(false); var all = Q.mysteryBoard(target, [target.id]); was = all.map(function () { return { text: "" }; });
+    over = true; count("finish"); typing(false); var all = Q.mysteryBoard(target, [target.id]); was = all.map(function () { return { text: "" }; });
     all.forEach(function (r) { var e = board.querySelector('[data-k="' + r.key + '"]'); if (e) { e.setAttribute("data-s", "hit"); e.querySelector("dd").textContent = r.text; } });
     board.classList.add("my-found"); board.querySelector("h1").textContent = target.n;
     if (target.headshot) { var i = new Image(); i.alt = ""; i.className = "my-face"; i.referrerPolicy = "no-referrer"; EBKG.face(i, EBKG.photo(target.headshot, 540), function (real) { if (real) { board.appendChild(i); board.classList.add("has-face"); stage.classList.add("has-photo"); } }); }

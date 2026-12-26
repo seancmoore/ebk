@@ -88,6 +88,20 @@ test("buildRating: ten questions, all six sports, rising levels, nobody twice, s
   assert.equal(Q.rng("ebk")().toFixed(9), "0.577269835");
 });
 
+test("challenge links: the marks come back, the rating is worked out again, bad or old links are caught", () => {
+  for (const mask of [0, 1, 512, 677, 1023]) for (const clock of [true, false]) {
+    const seed = "k" + mask, qs = Q.buildRating(seed).questions, list = qs.map((q, i) => !!((mask >> i) & 1));
+    const code = Q.challengeCode(seed, list, clock), c = Q.readChallenge(code);
+    assert.match(code, /^[0-9a-z-]+$/);
+    assert.deepEqual(c.list, list); assert.equal(c.seed, seed); assert.equal(c.clock, clock);
+    assert.equal(c.result.rating, Q.scoreRating(qs.map((q, i) => Q.grade(q, list[i] ? q.ans : null))).rating);
+  }
+  const good = Q.challengeCode("abc", Array(10).fill(true), true);
+  assert.deepEqual(Q.readChallenge(good.replace(/-[0-9a-z]+$/, "-0")), { stale: true });
+  for (const bad of ["", null, "abc", "abc-zz-1", "<b>-1-1", "abc-1-1-x", good + "&", "A".repeat(40)]) assert.equal(Q.readChallenge(bad), null);
+  for (let i = 0; i < 300; i++) assert.match(Q.newSeed(), /^[0-9a-z]{1,10}$/);
+});
+
 const run = (mask) => Q.buildRating("score").questions.map((q, i) => Q.grade(q, (mask >> i) & 1 ? q.ans : null));
 test("scoreRating: weights, bounds, same answers same rating, a right answer never hurts", () => {
   assert.equal(Q.scoreRating(run(0)).rating, 0);

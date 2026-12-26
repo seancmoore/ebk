@@ -77,7 +77,7 @@
   }
 
   function calls() {
-    relay = null; stage.classList.add("dp-play"); D.sound("whistle"); clearInterval(clock); put();
+    relay = null; if (!saved.picks.length) count("start"); stage.classList.add("dp-play"); D.sound("whistle"); clearInterval(clock); put();
   }
   function put() {
     var i = saved.picks.length, q = slate.questions[i], next = slate.questions[i + 1];
@@ -88,7 +88,9 @@
       next: function () { if (saved.picks.length < 5) return put(); var s = refresh(); if (Q.etDate() !== date) return begin(); hub(); if (s.done) setTimeout(function () { over(s, false); }, D.moves() ? 1100 : 0); else band.querySelector("h1").focus({ preventScroll: true }); } });
     if (next) setTimeout(function () { if (saved.picks.length === i) G.preload(next.sport, { tee: false, heat: i + 1, under: 1 }); }, 1100);
   }
+  function count(e) { try { window.EBKA && EBKA.send(e); } catch (x) {} }
   function over(s, was) {
+    if (!was) count("finish");
     var P = stops(s), best = Q.bestSlate(date), L = legs || saved.legs; Q.seeSlate(date); if (!box.firstChild) G.set(slate.grid.sport, { tee: false, heat: 0 });
     D.over(stage, { game: "slate", sport: slate.grid.sport, score: s.total, max: 100, best: Math.max(best, s.total), isBest: best > 0 && s.total > best, prev: best, restored: was, gameName: "Daily Slate",
       note: "Five calls " + s.hl + ", Deep Cut " + s.deepCut + ", " + P[2].name + " " + s.grid + ". A new slate goes up in " + left() + ".",

@@ -186,6 +186,23 @@
              weakest: weak ? { sport: weak.sport, name: weak.name, right: weak.right, of: weak.of } : null, bySport: sports };
   }
 
+  /* A finished test as a short code for a link: the seed, which of the ten were right, and a print of the
+     questions, so a link made before the bank changed is caught ("stale") instead of comparing two different tests.
+     The rating is worked out again from the marks; nothing in the link is taken at its word or shown as text. */
+  function printOf(test) { return Math.floor(rng(test.questions.map(function (q) { return q.id + q.ans; }).join())() * 1679616).toString(36); }
+  function challengeCode(seed, list, clock) {
+    var bits = list.reduce(function (n, ok, i) { return n + (ok ? 1 << i : 0); }, 0);
+    return [seed, bits.toString(36), printOf(buildRating(seed))].join("-") + (clock === false ? "-s" : "");
+  }
+  function readChallenge(code) {
+    var m = /^([0-9a-z]{1,10})-([0-9a-z]{1,2})-([0-9a-z]{1,4})(-s)?$/.exec(code || ""), bits = m ? parseInt(m[2], 36) : 1024;
+    if (bits > 1023) return null;
+    var test = buildRating(m[1]);
+    if (printOf(test) !== m[3]) return { stale: true };
+    var list = test.questions.map(function (q, i) { return !!(bits >> i & 1); });
+    return { seed: m[1], list: list, clock: !m[4], result: scoreRating(test.questions.map(function (q, i) { return grade(q, list[i] ? q.ans : null); })) };
+  }
+
   /* ---- Daily Slate ------------------------------------------------------ */
 
   var SLATE = { hlEach: 8, hl: 40, deepCut: 30, grid: 30, deepCutBy: [30, 20, 10], total: 100 };
@@ -465,7 +482,7 @@
     buildSlate: buildSlate, slateScore: slateScore, readLegs: readLegs, readStreak: readStreak, deepCutPoints: deepCutPoints, gridPoints: gridPoints,
     useMystery: useMystery, mysterySport: mysterySport, pickMystery: pickMystery, mysteryPlayer: mysteryPlayer,
     searchMystery: searchMystery, compareMystery: compareMystery, clueText: clueText, mysteryBoard: mysteryBoard, mysteryState: mysteryState,
-    loadRate: loadRate, saveRate: saveRate, loadSlate: loadSlate, saveSlate: saveSlate, seeSlate: seeSlate, bestSlate: bestSlate, loadMystery: loadMystery, saveMystery: saveMystery, prune: prune,
+    challengeCode: challengeCode, readChallenge: readChallenge, loadRate: loadRate, saveRate: saveRate, loadSlate: loadSlate, saveSlate: saveSlate, seeSlate: seeSlate, bestSlate: bestSlate, loadMystery: loadMystery, saveMystery: saveMystery, prune: prune,
   };
   return api;
 });

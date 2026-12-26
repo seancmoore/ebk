@@ -1,7 +1,7 @@
 /* EBK · first-party, cookieless usage counter. No SDK, no cookies, no
    personal data: each event is one anonymous Firestore doc
    { p: path, s: traffic source (utm_source), v: rotating random visitor id,
-     r: referring host, e: view|start|finish, t: ms }.
+     r: referring host, e: view|start|finish|share, t: ms }.
    Reads are admin-only (see firestore.rules /hits). Silently no-ops off the
    live Firebase domain (init.json 404s on localhost). Opt out with
    localStorage.ebk_optout = "1". */

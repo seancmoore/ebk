@@ -11,6 +11,7 @@
        score: 7, max: 9,      max null = a streak with no ceiling
        best: 8, isBest: false,   best on this device, this game included
        shareText: "…",        spoiler-free, as player-grid.js and deep-cut.js already build it
+       shareLabel: "…",       optional: the words on the share button
        restored: false,       true = the finished picture at once, no effects, focus stays where it is
        onReplay: fn,          leave it out for a once-a-day game
        prev: 6,               optional: the old best; it is on the floor until the new one lands
@@ -173,7 +174,7 @@
       '<p class="rz-note"><span>' + esc(full) + ".</span> " + esc(T.note) + "</p></div>" +
       (o.onReplay ? '<div class="rz-act"><div class="rz-next"><button type="button" class="btn-main rz-replay" data-stub="Go">Play again</button></div>'
         : '<div class="rz-act"><div class="rz-next"><a class="btn-main" data-stub="Next" href="' + esc(nx.href) + '">Play ' + esc(nx.title) + '</a><p class="rz-why">' + esc(nx.why || "") + "</p></div>") +
-      '<div class="rz-more">' + (o.onReplay ? '<a class="btn-second" href="' + esc(nx.href) + '">' + esc(nx.title) + "</a>" : "") + (o.shareText ? '<button type="button" class="btn-second rz-share">Share</button>' : "") + '<button type="button" class="link-quiet rz-save">Save the picture</button></div>' +
+      '<div class="rz-more">' + (o.onReplay ? '<a class="btn-second" href="' + esc(nx.href) + '">' + esc(nx.title) + "</a>" : "") + (o.shareText ? '<button type="button" class="btn-second rz-share' + (o.shareLabel ? " rz-dare" : "") + '">' + esc(o.shareLabel || "Share") + "</button>" : "") + '<button type="button" class="link-quiet rz-save">Save the picture</button></div>' +
       '<p class="rz-said" role="status"></p></div></div>';
     [].forEach.call(o.host.children, function (c) { if (c.classList.contains("rz")) c.remove(); });
     o.host.appendChild(el); if (window.EBKLooks) window.EBKLooks.dress(el);
@@ -255,6 +256,7 @@
     /* ---------- share, save, again ---------- */
     var sb = $(".rz-share"), rb = $(".rz-replay"), vb = $(".rz-save");
     if (sb) sb.onclick = function () {
+      try { window.EBKA && EBKA.send("share"); } catch (e) {}
       function copy() {
         function old() { var t = document.createElement("textarea"), ok = false; t.value = o.shareText; t.style.cssText = "position:fixed;top:0;opacity:0"; el.appendChild(t); t.select(); try { ok = document.execCommand("copy"); } catch (e) {} t.remove(); sb.focus({ preventScroll: true }); say(ok ? "Result copied. Paste it anywhere." : "Copying is blocked in this browser."); }
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(o.shareText).then(function () { say("Result copied. Paste it anywhere."); }, old); else old();

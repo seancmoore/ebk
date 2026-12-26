@@ -718,7 +718,7 @@ def render_article(meta, info, base, others):
     url_path = f"{base}/{slug}"
     report_path = f"{url_path}/report" if (CONTENT / slug / "report.html").exists() else ""
     url = SITE + f"/deep-bag/{slug}"
-    image = SITE + f"/deep-bag/{slug}/share.png" if (CONTENT / slug / "share.png").exists() else SITE + "/img/og.png"
+    image = SITE + f"/deep-bag/{slug}/share.png" if (CONTENT / slug / "share.png").exists() else SITE + "/img/share/deep-bag.jpg"
     title = info["title"]
     desc = info["description"] or info["dek"]
     body = rewrite_links(info["body"], url_path, report_path, meta.get("assets"))
@@ -808,7 +808,7 @@ def render_report(meta, src, base, art_info):
     url = SITE + f"/deep-bag/{slug}/report"
     title = (info["title"] or art_info["title"] + ": Technical Report")
     desc = f"The full methods, tables and robustness checks behind \"{art_info['title']}\"."
-    image = SITE + f"/deep-bag/{slug}/share.png" if (CONTENT / slug / "share.png").exists() else SITE + "/img/og.png"
+    image = SITE + f"/deep-bag/{slug}/share.png" if (CONTENT / slug / "share.png").exists() else SITE + "/img/share/deep-bag.jpg"
     body = rewrite_links(info["body"], art_path, f"{art_path}/report", meta.get("assets"))
     if info.get("v2") and meta.get("film"):
         return film.render_report(film_item(meta, art_info), body, fmt_date, draft, art_path, f"{title} | EBK Deep Bag", desc, url, image)

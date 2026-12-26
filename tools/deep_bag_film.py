@@ -314,7 +314,7 @@ def render_index(items, fmt):
     </section>
   </main>"""
     js = ["catalog", "ebk-ui", "ebk-daily", "home", "fx", "ebk-sound", "ebk-firebase"]
-    return (film_head("Deep Bag | EBK", desc, SITE + "/deep-bag", SITE + "/img/og.png", "EBK, Elite Ball Knowledge. Prove it.", "website", False, ver, pre=[p.format("wide").replace("/tall-", "/list-") for p in ROOM_PRE])
+    return (film_head("Deep Bag | EBK", desc, SITE + "/deep-bag", SITE + "/img/share/deep-bag.jpg", "EBK, Elite Ball Knowledge. Prove it.", "website", False, ver, pre=[p.format("wide").replace("/tall-", "/list-") for p in ROOM_PRE])
             + '</head>\n<body class="home film">\n\n  ' + head + "\n\n  " + main + "\n\n  " + foot + "\n\n"
             + "".join(f'  <script src="{ver("/js/" + j + ".js")}"></script>\n' for j in js)
             + f'  <script src="/js/film-room.js{FILM}"></script>\n  <script src="/js/deep-bag.js{FILM}"></script>\n</body>\n</html>\n')
@@ -519,7 +519,7 @@ def render_report(it, body, fmt, draft, art_path, title, desc, url, image):
 def _shell_page(main, title, desc, cls, ver, head, foot, js, own, noindex, skip):
     """A page whose words come later (js/deep-bag-post.js, js/deep-bag-write.js). It may not claim an address or a
     picture it does not have yet, so those lines of the common head stay out."""
-    h = film_head(title, desc, SITE + "/deep-bag", SITE + "/img/og.png", "", "article", noindex, ver, "", [p.format("near") for p in ROOM_PRE], ["deep-bag-post"])
+    h = film_head(title, desc, SITE + "/deep-bag", SITE + "/img/share/deep-bag.jpg", "", "article", noindex, ver, "", [p.format("near") for p in ROOM_PRE], ["deep-bag-post"])
     h = re.sub(r'  <(?:link rel="canonical"|meta property="og:(?:url|image:width|image:height|image:alt)"|meta name="twitter:(?:title|description|image|image:alt)")[^>]*>\n', "", h)
     for a, b in (("<title>", '<title id="doc-title">'), ('<meta property="og:title"', '<meta id="og-title" property="og:title"'),
                  ('<meta property="og:description"', '<meta id="og-desc" property="og:description"'), ('<meta property="og:image"', '<meta id="og-image" property="og:image"')):
