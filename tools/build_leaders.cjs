@@ -33,7 +33,7 @@ const SPORTS = {
     ["hr", "home-runs", "home runs"], ["rbi", "rbi", "RBI"], ["hits", "hits", "hits"], ["runs", "runs", "runs scored"], ["sb", "stolen-bases", "stolen bases"], ["w", "wins", "wins", { of: "by a pitcher" }], ["k", "strikeouts", "strikeouts", { of: "by a pitcher" }], ["sv", "saves", "saves"]],
     note: "Regular season only, both leagues together." },
   nhl: { name: "NHL", a: "an NHL", art: "nhl", artAlt: "EBK, the NHL floor", since: "1979-80", lead: "led the NHL", stats: [
-    ["pts", "points", "points"], ["g", "goals", "goals"], ["a", "assists", "assists"], ["ppg_g", "power-play-goals", "power-play goals"], ["shots", "shots", "shots on goal"], ["plus", "plus-minus", "plus/minus", { title: "Best Plus/Minus", h: "The best plus/minus", plus: true }], ["w", "goalie-wins", "wins", { of: "by a goalie" }], ["so", "shutouts", "shutouts"], ["sv", "saves", "saves"]],
+    ["pts", "points", "points"], ["g", "goals", "goals"], ["a", "assists", "assists"], ["ppg_g", "power-play-goals", "power-play goals"], ["shots", "shots", "shots on goal"], ["plus", "plus-minus", "plus/minus", { title: "Best Plus/Minus", h: "The best plus/minus", plus: true, note: "These are the NHL’s own figures. For some 1980s seasons other record books differ by a few." }], ["w", "goalie-wins", "wins", { of: "by a goalie" }], ["so", "shutouts", "shutouts"], ["sv", "saves", "saves"]],
     note: "Regular season only. 2004-05 is missing because the lockout wiped it out." },
   // no sacks or tackles: checked against the NCAA lists, the leader was off in 8 of the 20 seasons (box files miss games)
   cfb: { name: "College Football", a: "a college football", art: "cfb", artAlt: "EBK, the college football floor", since: "2014", lead: "led the country", stats: [
@@ -43,6 +43,8 @@ const SPORTS = {
     ["goals", "goals", "goals"], ["cs", "clean-sheets", "clean sheets", { of: "by a goalkeeper", only: (p) => p.grp === "GK", full: "Most Premier League Clean Sheets in a Season", note: "Counted the Fantasy Premier League way: at least 60 minutes played without conceding." }], ["pts", "fpl-points", "FPL points", { note: "Points under each season’s own Fantasy Premier League scoring rules." }]],
     note: "League games only. A player who changed clubs in January stands under the club he finished with." },
 };
+// the data also holds these schools' seasons outside FBS; first and last FBS season, from the yearly CollegeFootballData /teams/fbs lists
+const FBS = { Delaware: [2025], Idaho: [2014, 2017], "Jacksonville State": [2023], "James Madison": [2022], "Kennesaw State": [2024], Liberty: [2018], "Missouri State": [2025], "Sam Houston": [2023] };
 const num = (n, dec) => n.toLocaleString("en-US", dec ? { minimumFractionDigits: 1, maximumFractionDigits: 1 } : {}), list = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 const words = (n) => ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] || String(n);
 const cap = (s) => s[0].toUpperCase() + s.slice(1), titled = (s) => s.replace(/(^|[ -])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace("Per Game", "per Game").replace(" On ", " on ");
@@ -53,9 +55,10 @@ for (const sport of args.length ? args : Object.keys(SPORTS)) {
   const C = SPORTS[sport], w = {}; if (!C) throw new Error("no such sport: " + sport);
   for (const f of [TEAM_FILE[sport], "club-eras.js"]) new Function("window", fs.readFileSync(path.join(PUB, "js", f), "utf8"))(w);
   const L = w[sport.toUpperCase()], page = shell(sport, C, ["study", "answers", "leaders"]);
-  const data = JSON.parse(fs.readFileSync(path.join(PUB, "data", sport === "nfl" ? "" : sport, "players.json"), "utf8")).players;
+  let data = JSON.parse(fs.readFileSync(path.join(PUB, "data", sport === "nfl" ? "" : sport, "players.json"), "utf8")).players;
   const yr = (p) => p.seasonLabel || (sport === "nhl" || sport === "nba" || sport === "soccer" ? p.season - 1 + "-" + String(p.season).slice(2) : String(p.season));
   const clubs = (p) => p.teams && p.teams.length ? p.teams : [p.team], club = (p) => list(clubs(p).map((t) => w.EBKEras.name(sport, L, t, p.season)));
+  if (sport === "cfb") data = data.filter((p) => { const [from, to] = FBS[p.team] || []; return !(p.season < from || p.season > to); });
   // FPL spells some names longer in some years: one player, one name, the shortest he has had
   if (sport === "soccer") { const nm = new Map(); data.forEach((p) => { const n = nm.get(p.id); if (!n || p.name.length < n.length) nm.set(p.id, p.name); }); data.forEach((p) => { p.name = nm.get(p.id); }); }
   const known = new Set(L.franchises.map((f) => f.key)), latest = Math.max(...data.map((p) => p.season)), root = `${sport}/leaders`, cards = [];
