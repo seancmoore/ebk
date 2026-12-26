@@ -2,7 +2,7 @@
 
 Standing rules (owner): every sport runs through its latest COMPLETE season (check against today's date); only real sources; never invent player-seasons or position overrides. Pinning a figure to the official record is allowed only in an `OFFICIAL_FIXES` table (data/build_players.py, build_cfb.py, build_soccer.py) with the source URL beside it.
 
-Sourced correction tables read by the builders (added 2026-12-24, every row carries its source): `data/nfl_official_offense.json`, `data/nba_official_totals.json`, `data/cfb_official_totals.json` pin season totals to the official record; `data/nba_position_overrides.json` replaces ESPN's single NBA position label with the positions Basketball Reference lists. No row without a source; nothing guessed. The position table still needs the owner's OK against the rule above.
+Sourced correction tables read by the builders (every row carries its source): `data/nfl_official_offense.json`, `data/nba_official_totals.json`, `data/cfb_official_totals.json` pin season totals to the official record; `data/nba_position_overrides.json` replaces ESPN's single NBA position label with the positions Basketball Reference lists. No row without a source; nothing guessed. The position table still needs the owner's OK against the rule above.
 
 ## Windows (first season in the data)
 NFL 1999 (nflverse; nothing earlier is free), CFB 2014 (plus lazy pre-window and 2014-15 rows from ESPN), NBA 2002 (ESPN box scores; nothing earlier reachable), MLB 1990 (Lahman through 2021 + MLB Stats API), NHL 1979-80 (NHL stats API), Premier League 2016-17 (FPL; labelled "FPL Assists"). Veterans' pre-window seasons come from lazy side files (see Source quirks), so grid career categories read "(career)" for NFL, NBA, MLB and NHL; soccer keeps "(since 1992-93)" for goals and "(since 2016)" for FPL assists/points/clean sheets.
@@ -22,5 +22,6 @@ Moved to `docs/data-notes.md`: games and tackles sources, how the career files a
 - The header, menu and footer are copied into every page. Change them in public/index.html, then carry them over to the other pages and rebuild the Deep Bag.
 - The daily grid's rules live once, in `public/js/grid-engine.js`: the game, the answer pages (`/<sport>/player-grid/answers`) and the node tools all run it. Past boards (`?day=`) save under `ebk_past_`, never `ebk_daily_`: they must not reach streak, best, leaderboard or rarity counts.
 - Every solo game waits for `#start-btn`; nothing runs or counts before that press (tools that drive the pages must press it).
+- Career Path and Stat Line deal through `EBKQuiz.climb` (known names first); their challenge links are `EBKG.runs`.
 - `?look=a|b|c` switches the whole look, `?motion=on` shows motion on a PC with animations turned off.
 - Titles, descriptions, share previews and structured data come from `python tools/page_meta.py` (never edit them in a page); the pictures in public/img/share/ from `node tools/share_cards.cjs`. `/remind/*.ics`: `python tools/build_remind.py`. `/rate/beat/<score>` are generated preview pages for the challenge link (`/rate?vs=code`, EBKQuiz.readChallenge).

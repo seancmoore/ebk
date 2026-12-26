@@ -63,7 +63,7 @@
   function script(src) { return new Promise(function (yes, no) { var s = document.createElement("script"); s.src = src; s.onload = yes; s.onerror = no; document.head.appendChild(s); }); }
   var readyP = null;
   function ready() {
-    if (!readyP) { readyP = Promise.all([window.EBKDaily || script("/js/ebk-daily.js?v=0aaf6d02"), window.EBKQuiz || script("/js/quiz-core.js?v=b14d2588")]); readyP.catch(function () { readyP = null; }); }
+    if (!readyP) { readyP = Promise.all([window.EBKDaily || script("/js/ebk-daily.js?v=0aaf6d02"), window.EBKQuiz || script("/js/quiz-core.js?v=4e1c07a3")]); readyP.catch(function () { readyP = null; }); }
     return readyP;
   }
   function points() {

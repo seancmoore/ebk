@@ -222,8 +222,48 @@
     b.addEventListener("click", function (k) { k.stopPropagation(); run(); }); document.addEventListener("keydown", key); b.focus({ preventScroll: true });
     return { stop: stop };
   }
+  /* A run a friend can take up (Career Path, Guess the Stat Line): the link carries the seed, the score and a print of the rounds.
+     o = { key, path, title, sport, name, best: the number's element, deal(seed) -> { next() -> { who, sign } } } */
+  function runs(o) {
+    var Q = window.EBKQuiz, store = "ebk_" + o.key + "_seen_" + o.sport, asked = new URLSearchParams(location.search).get("vs");
+    var ask = null, said = "", vs = null, seed = "", top = 15;      // pages above 15 share one: page_meta.py
+    function seen() { try { return JSON.parse(localStorage.getItem(store)) || {}; } catch (e) { return {}; } }
+    function mark(n) { var all = seen(), k; delete all[seed]; all[seed] = n; k = Object.keys(all); k.slice(0, Math.max(0, k.length - 60)).forEach(function (x) { delete all[x]; }); try { localStorage.setItem(store, JSON.stringify(all)); } catch (e) {} }
+    function rounds(s, n) { var r = o.deal(s), out = []; while (out.length < n) out.push(r.next()); return out; }
+    function signs(s, n) { return rounds(s, n).map(function (r) { return r.sign; }); }
+    return {
+      // the words of the opening screen, for somebody who came by link their friend's number
+      open: function (w) {
+        if (asked) {
+          var r = Q.readRun(asked, signs), mine = r && r.seed ? seen()[r.seed] : null; ask = null;
+          if (!r || r.stale) said = "The players behind that link have changed since it was sent, so this is a fresh run.";
+          else if (mine == null) ask = r;
+          else said = mine === r.streak ? "You got " + mine + " in a row on that link too. This is a fresh run." : "You have already met those players: they got " + r.streak + ", you got " + mine + ". This is a fresh run to send back.";
+        }
+        if (ask) return Object.assign({}, w, { rule: "<b>" + (ask.streak ? "Your friend got " + ask.streak + " in a row. Beat it." : "Your friend went out on the first one.") + "</b> " + w.same, go: "Take them on" });
+        return said ? Object.assign({}, w, { rule: said }) : w;
+      },
+      begin: function (best) {
+        vs = ask; ask = null; seed = vs ? vs.seed : Q.newSeed(); mark(0);
+        if (asked && /[?&]vs=/.test(location.search)) try { history.replaceState(null, "", location.pathname); } catch (e) {}
+        asked = null; said = ""; o.best.textContent = vs ? vs.streak : best; o.best.nextElementSibling.textContent = vs ? "to beat" : "best";
+        return o.deal(seed);
+      },
+      // one more right: the word for it. A best of your own only shows when no friend's number stands there
+      right: function (n, best) { mark(n); if (!vs) o.best.textContent = best; return !vs || n < vs.streak ? "Correct!" : n === vs.streak ? "Level with them!" : n === vs.streak + 1 ? "You beat them!" : "Correct!"; },
+      // what the end card says and sends
+      end: function (n, answer) {
+        var F = vs, w = { shareLabel: F ? "Send yours back" : "Challenge a friend",
+          shareText: "EBK " + o.title + ", " + o.name + ": " + (n ? n + " in a row" : "out on the first one") + ".\nSame players for you. Beat it:\nhttps://eliteballknowledge.web.app/" + o.sport + "/" + o.path + (n ? "/beat/" + (n > top ? "more" : n) : "") + "?vs=" + Q.runCode(seed, n, signs(seed, n + 1)) + "&utm_source=challenge" };
+        if (!F) return Object.assign(w, { answer: answer });
+        w.line = n > F.streak ? "You win, " + n + " to " + F.streak + "." : n < F.streak ? "They hold on, " + F.streak + " to " + n + "." : n ? "Dead level at " + n + "." : "Dead level. Both out on the first one.";
+        w.note = answer + (n > F.streak ? " They went out on " + rounds(F.seed, F.streak + 1).pop().who.replace(/\.$/, "") + "." : n === F.streak ? " The same one stopped you both." : "");
+        return w;
+      },
+    };
+  }
   // the button that had the focus is gone: the heading of what came up takes it
   function focus(h) { if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
   var TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l6 6L21 5"/></svg>', CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
-  window.EBKG = { stage: stage, short: short, esc: esc, dress: dress, moves: moves, photo: photo, face: face, tallies: tallies, result: result, fail: fail, start: start, focus: focus, TICK: TICK, CROSS: CROSS, INK: INK, CREAM: CREAM, GREEN: GREEN, RED: RED, NAVY: NAVY };
+  window.EBKG = { stage: stage, short: short, esc: esc, dress: dress, moves: moves, photo: photo, face: face, tallies: tallies, result: result, fail: fail, start: start, runs: runs, focus: focus, TICK: TICK, CROSS: CROSS, INK: INK, CREAM: CREAM, GREEN: GREEN, RED: RED, NAVY: NAVY };
 })();

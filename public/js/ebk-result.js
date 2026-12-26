@@ -62,7 +62,7 @@
     if (o.isBest && o.score > 0 && kind !== "perfect") h = "Your best yet.";
     else h = { zero: max ? "Nothing on the board." : "Out on the first one.", miss: "A tough one.", fair: "A fair day’s work.", great: left === 1 ? "One away from perfect." : "That’s a strong score.", perfect: "Perfect. You missed nothing." }[kind];
     if (o.isBest && o.score > 0) n = (o.answer ? "Your best yet. " : "") + (o.prev > 0 ? "Your old best was " + num(o.prev) + "." : kind === "perfect" ? "Nobody can beat that, only match it." : "That’s the number to beat.");
-    else if (best > 0) n = "Your best is " + num(best) + (max ? " of " + num(max) : "") + (off > 0 && kind !== "zero" ? ", " + num(off) + " more than this one." : off === 0 ? ". You matched it." : ".");
+    else if (best > 0) n = "Your best is\u00a0" + num(best) + (max ? " of " + num(max) : "") + (off > 0 && kind !== "zero" ? ", " + num(off) + " more than this one." : off === 0 ? ". You matched it." : ".");
     else n = "";
     return { say: o.answer || o.line || h, head: o.line || h, note: o.note || n.replace(/(\d) of (\d)/g, "$1\u00a0of\u00a0$2") };
   }

@@ -112,9 +112,9 @@
   const fmt = (v, d = 0) => (NF[d] || (NF[d] = new Intl.NumberFormat("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }))).format(Number(v));
   // reveal-sized photo (raw headshots are up to 600px / several MB)
   const photo = (url) => EBKG.photo(url, 160);
-  const rand = (a) => a[(Math.random() * a.length) | 0];
-  const take = (a) => a.splice((Math.random() * a.length) | 0, 1)[0];
-  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  let dice = Math.random;               // a round's own dice (EBKQuiz.climb), so a friend's link brings the same names in the same places
+  const take = (a) => a.splice((dice() * a.length) | 0, 1)[0];
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = (dice() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const sideOf = (g) => CFG.sides[g] || "all";
   const decOf = (k) => CFG.dec[k] || 0;
   const posName = (p) => CFG.posNames[p] || (p === "NA" ? "" : p);     // some rows carry no position
@@ -253,8 +253,8 @@
       over(m) {
         app.classList.add("dp-over"); $("#game").hidden = true; $("#over").hidden = false; G.board("");
         const r = K.result($("#over"), {
-          game: "stat-line", sport: SPORT, score: S.score, max: null, best: S.best, isBest: S.score > best, prev: best || undefined, unit: "in a row", answer: (S.said ? "It was " : "Time ran out. It was ") + m.name.replace(/\.$/, "") + ".", onReplay: () => { document.querySelector(".sl-next").id = "next-row"; newRun(); },
-          shareText: `EBK Guess the Stat Line, ${NAME}: ${S.score} in a row.\nhttps://eliteballknowledge.web.app/${SPORT}/stat-line`,
+          game: "stat-line", sport: SPORT, score: S.score, max: null, best: S.best, isBest: S.score > best, prev: best || undefined, unit: "in a row", onReplay: () => { document.querySelector(".sl-next").id = "next-row"; newRun(); },
+          ...duel.end(S.score, (S.said ? "It was " : "Time ran out. It was ") + m.name.replace(/\.$/, "") + "."),
         });
         const d = document.createElement("div"); d.className = "hl-last";
         d.innerHTML = `<p class="sl-was">${CFG.seasonFmt(m.season)} ${K.esc(LEAGUE.name(m.team))}.${S.said ? " You said " + K.esc(S.said.replace(/\.$/, "")) + "." : ""}</p>`;
@@ -268,6 +268,8 @@
   const getBest = () => { try { return +localStorage.getItem(BEST_KEY) || 0; } catch { return 0; } };
   const setBest = (v) => { try { localStorage.setItem(BEST_KEY, v); } catch {} };
   const isNotable = (p) => CFG.notable.some(([k, thr]) => (p.stats[k] || 0) >= thr);
+  // a season people remember: double the bar in anything
+  const isStar = (p) => CFG.notable.some(([k, thr]) => (p.stats[k] || 0) >= thr * 2);
 
   async function load() {
     try {
@@ -289,7 +291,8 @@
       for (const [grp, set] of S.posIndex) S.posIndex.set(grp, [...set]);
       S.sideIndex = {};
       for (const b of S.byId.values()) (S.sideIndex[sideOf(b.grp)] = S.sideIndex[sideOf(b.grp)] || []).push(b);
-      S.notable = S.players.filter(isNotable);
+      S.notable = S.players.filter((p) => p.id && isNotable(p));
+      S.place = EBKQuiz.fameOf(S.players, CFG.notable);
       S.best = getBest();
       $("#best").textContent = S.best;
       await view.ready();
@@ -297,7 +300,7 @@
       $("#game").hidden = false;
       // the sheet is there, its numbers are not: nothing counts before the player starts
       app0.classList.add("is-start"); view.paint();
-      EBKG.start($(".sl-sheet"), { rule: "One real season, and the ball sits on the name. Say whose it is inside seven seconds; one miss ends the run.", go: "Show the numbers", stub: "7 sec" }, () => {
+      EBKG.start($(".sl-sheet"), duel.open({ rule: "One real season, and the ball sits on the name. Say whose it is inside seven seconds; one miss ends the run.", same: "The same seasons in the same order: seven seconds each.", go: "Show the numbers", stub: "7 sec" }), () => {
         app0.classList.remove("is-start");
         try { window.EBKA && EBKA.send("start"); } catch (e) {}
         newRun(); EBKG.focus($(".sl-sheet h1"));
@@ -309,24 +312,32 @@
     }
   }
 
-  function newRun() { S.score = 0; S.exactLeft = EXACT_REVEALS; view.run(); $("#score").textContent = 0; nextRound(); }
+  function newRun() { S.score = 0; S.exactLeft = EXACT_REVEALS; view.run(); S.run = duel.begin(S.best); $("#score").textContent = 0; nextRound(); }
 
   function seasonRange(season) {
     const W = 3;
-    let lo = season - ((Math.random() * (W + 1)) | 0);
+    let lo = season - ((dice() * (W + 1)) | 0);
     lo = Math.min(Math.max(lo, CFG.yMin), CFG.yMax - W);
     return [lo, lo + W];
   }
 
-  function pickOptions(mystery) {
+  // the rounds of one seed: big seasons of known players first, then rarer ones
+  function deal(seed) {
+    const run = EBKQuiz.climb(S.notable, S.place, seed, "sl", isStar);
+    return { next() { const r = run.next(), p = r.at; dice = r.rnd; const range = seasonRange(p.season), options = pickOptions(p, r.near); return { at: p, who: p.name, range, options, sign: p.id + p.season + CFG.display.map(([k]) => p.stats[k]).join() + options.map((o) => o.id).join() }; } };
+  }
+  const duel = EBKG.runs({ key: "sl", path: "stat-line", title: "Guess the Stat Line", sport: SPORT, name: NAME, best: $("#best"), deal });
+
+  function pickOptions(mystery, near) {
     const grp = mystery.grp || mystery.pos;
     const side = sideOf(grp);
-    const samePos = (S.posIndex.get(grp) || []).map((id) => S.byId.get(id)).filter((b) => b.id !== mystery.id);
-    const era = samePos.filter((b) => b.max >= mystery.season - 6 && b.min <= mystery.season + 6);
+    const samePos = (S.posIndex.get(grp) || []).map((id) => S.byId.get(id)).filter((b) => b.id !== mystery.id && b.name !== mystery.name);
+    const known = samePos.filter((b) => near(b.id));
+    const era = (known.length >= 6 ? known : samePos).filter((b) => b.max >= mystery.season - 6 && b.min <= mystery.season + 6);
     const samePool = (era.length >= 2 ? era : samePos).slice();
     const picks = [];
     while (picks.length < 2 && samePool.length) picks.push(take(samePool));
-    const sidePool = (S.sideIndex[side] || []).filter((b) => b.id !== mystery.id && !picks.some((x) => x.id === b.id));
+    const free = (S.sideIndex[side] || []).filter((b) => b.id !== mystery.id && b.name !== mystery.name && !picks.some((x) => x.id === b.id)), sideEra = free.filter((b) => near(b.id) && b.max >= mystery.season - 6 && b.min <= mystery.season + 6), sidePool = sideEra.length ? sideEra : free;
     if (sidePool.length) picks.push(take(sidePool));
     const fb = samePos.filter((b) => !picks.some((x) => x.id === b.id));
     while (picks.length < 3 && fb.length) picks.push(take(fb));
@@ -339,12 +350,13 @@
   function nextRound() {
     bornAt = performance.now();          // it came up under a tap: Start, Next or Play again
     clearTimeout(endTO);
-    S.mystery = rand(S.notable);
+    const r = S.run.next();
+    S.mystery = r.at;
     S.answerId = S.mystery.id;
     S.exactShown = false;
-    S.range = seasonRange(S.mystery.season);
+    S.range = r.range;
     S.locked = false; S.said = "";
-    S.options = pickOptions(S.mystery);
+    S.options = r.options;
     preloadImg(photo(S.mystery.headshot));           // reveal photo, ahead of time
     render();
     view.round();
@@ -405,8 +417,8 @@
     if (correct) {
       S.score += 1;
       $("#score").textContent = S.score;
-      if (S.score > S.best) { S.best = S.score; setBest(S.best); $("#best").textContent = S.best; }
-      banner.textContent = "Correct!"; banner.className = "banner good";
+      if (S.score > S.best) { S.best = S.score; setBest(S.best); }
+      banner.textContent = duel.right(S.score, S.best); banner.className = "banner good";
       showReveal(m); view.told("right"); addBtn("Next player", "primary", nextRound); toldAt = performance.now();
     } else {
       ebkRecord(S.score);

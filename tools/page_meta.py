@@ -117,7 +117,7 @@ def beat(n):
     return card(order[n % 6], n, "Think you can beat it?", "The same ten questions, no account needed", max=100, kind="zero" if n == 0 else "miss" if n < 40 else "fair" if n < 80 else "perfect" if n == 100 else "great")
 
 
-TOP = 15          # higher or lower: longer runs share the page "more" (game.js: top)
+TOP = 15          # runs: longer ones share the page "more" (top in game.js and games-v2.js)
 HL_TITLE = {"nfl": "NFL", "cfb": "college football", "nba": "NBA", "mlb": "MLB", "nhl": "NHL", "soccer": "Premier League"}
 GRID_SPORTS = ("nfl", "nba", "mlb", "nhl", "soccer")
 
@@ -131,6 +131,13 @@ def beats(P):
             c = card(sp, n, "Think you can beat it?", "The same players in the same order, no account needed", unit="in a row", kind="miss" if n < 4 else "fair" if n < 8 else "great")
             out.append(("%s/beat/%d" % (game, n), "%d in a row on %s higher or lower. Beat it." % (n, name), desc, "%s-hl-%d" % (sp, n), c, game, "Play higher or lower"))
         out.append((game + "/beat/more", "More than %d in a row on %s higher or lower. Beat it." % (TOP, name), desc, P[game][2], None, game, "Play higher or lower"))
+        # the two name-the-player games use the same pictures: "5 in a row", the same players in the same order
+        for g, words, ask, plain in (("career-path", "Career Path", "Whose career is this? The same players in the same order. No account needed.", "Play Career Path"), ("stat-line", "stat lines", "Whose season is this? The same seasons in the same order. No account needed.", "Play Guess the Stat Line")):
+            game, title, desc = sp + "/" + g, name + " " + words, ask
+            for n in range(1, TOP + 1):
+                c = card(sp, n, "Think you can beat it?", "The same players in the same order, no account needed", unit="in a row", kind="miss" if n < 4 else "fair" if n < 8 else "great")
+                out.append(("%s/beat/%d" % (game, n), "%d in a row on %s. Beat it." % (n, title), desc, "%s-hl-%d" % (sp, n), c, game, plain))
+            out.append((game + "/beat/more", "More than %d in a row on %s. Beat it." % (TOP, title), desc, P[game][2], None, game, plain))
     for sp in GRID_SPORTS:
         game = sp + "/player-grid"
         for n in range(10):

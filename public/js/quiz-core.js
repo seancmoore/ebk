@@ -271,6 +271,41 @@
     return { seed: m[1], key: m[2], streak: n, fell: list.slice(-2) };
   }
 
+  /* Career Path and Guess the Stat Line as a run two people can share: the seed deals the players, known ones first.
+     Known = the good seasons of a player added up, each worth how many times over it clears the game's own bar
+     (bars = [[stat, bar]]), older seasons counting less as above. A step = [up to this round, best known names, 0 = all]. */
+  var CLIMB = [[2, 50], [5, 120], [9, 260], [14, 560], [Infinity, 0]];
+  function fameOf(rows, bars) {
+    var last = rows.reduce(function (y, p) { return Math.max(y, p.season); }, 0), fame = new Map(), place = new Map();
+    rows.forEach(function (p) {
+      var top = bars.reduce(function (t, b) { return Math.max(t, (p.stats[b[0]] || 0) / b[1]); }, 0), hits = top >= 1, old = last - p.season;
+      if (p.conf && !/^(SEC|ACC|Big Ten|Big 12|Pac-1[02]|FBS Independents)$/.test(p.conf)) top *= .5;      // college: fewer people saw the smaller leagues
+      if (p.id && hits) fame.set(p.id, (fame.get(p.id) || 0) + top * (old < 12 ? 1 : old < 24 ? .5 : .25));
+    });
+    Array.from(fame.keys()).map(function (w, i) { return [w, i]; }).sort(function (a, b) { return fame.get(b[0]) - fame.get(a[0]) || a[1] - b[1]; })
+      .forEach(function (x, i) { place.set(x[0], i); });
+    return place;
+  }
+  // next() = { at: who it is, rnd: the round's own dice, near(id): known well enough to stand beside them as a wrong answer }
+  function climb(pool, place, seed, kind, good) {
+    var met = new Set(), n = 0;
+    return { next: function () {
+      var top = CLIMB.filter(function (s) { return n < s[0]; })[0][1], rnd = rng(kind + "|" + seed + "|" + n);
+      var fresh = pool.filter(function (p) { return !met.has(p.id); }); if (!fresh.length) fresh = pool;
+      var from = top ? fresh.filter(function (p) { return place.get(p.id) < top && (!good || good(p)); }) : fresh; if (!from.length) from = fresh;
+      var at = from[Math.floor(rnd() * from.length)]; met.add(at.id); n++;
+      return { at: at, rnd: rnd, near: function (id) { return top ? place.get(id) < top * 3 : place.has(id); } };
+    } };
+  }
+  // signs = one string per round dealt, up to and with the one they went out on: a link whose players changed since is caught
+  function runPrint(signs) { return Math.floor(rng(signs.join())() * 1679616).toString(36); }
+  function runCode(seed, streak, signs) { return [seed, streak.toString(36), runPrint(signs)].join("-"); }
+  function readRun(code, signsOf) {
+    var m = /^([0-9a-z]{1,10})-([0-9a-z]{1,2})-([0-9a-z]{1,4})$/.exec(code || ""); if (!m) return null;
+    var n = parseInt(m[2], 36);
+    return runPrint(signsOf(m[1], n + 1)) === m[3] ? { seed: m[1], streak: n } : { stale: true };
+  }
+
   /* A finished daily grid for a link: the day and which squares were filled. No names, so no spoiler. The rarity
      score stays out: it depends on how many people had played by then, so it cannot settle anything between two. */
   function gridCode(date, cells) {
@@ -563,7 +598,7 @@
     buildSlate: buildSlate, slateScore: slateScore, readLegs: readLegs, readStreak: readStreak, deepCutPoints: deepCutPoints, gridPoints: gridPoints,
     useMystery: useMystery, mysterySport: mysterySport, pickMystery: pickMystery, mysteryPlayer: mysteryPlayer,
     searchMystery: searchMystery, compareMystery: compareMystery, clueText: clueText, mysteryBoard: mysteryBoard, mysteryState: mysteryState,
-    challengeCode: challengeCode, readChallenge: readChallenge, hlRun: hlRun, hlCode: hlCode, readHl: readHl, gridCode: gridCode, readGrid: readGrid, loadRate: loadRate, saveRate: saveRate, loadSlate: loadSlate, saveSlate: saveSlate, seeSlate: seeSlate, bestSlate: bestSlate, loadMystery: loadMystery, saveMystery: saveMystery, prune: prune,
+    challengeCode: challengeCode, readChallenge: readChallenge, fameOf: fameOf, climb: climb, runCode: runCode, readRun: readRun, hlRun: hlRun, hlCode: hlCode, readHl: readHl, gridCode: gridCode, readGrid: readGrid, loadRate: loadRate, saveRate: saveRate, loadSlate: loadSlate, saveSlate: saveSlate, seeSlate: seeSlate, bestSlate: bestSlate, loadMystery: loadMystery, saveMystery: saveMystery, prune: prune,
   };
   return api;
 });

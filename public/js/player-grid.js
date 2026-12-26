@@ -201,7 +201,9 @@
         const n = document.createElement("p"), gone = E.missed(S.date), link = (href, words) => { const a = document.createElement("a"); a.className = "link-quiet pg-past"; a.href = "/" + SPORT + "/player-grid" + href; a.textContent = words; return a; };
         if (!DAY) n.textContent = "Every right name for today’s board opens at midnight ET.";
         else if (!E.finished(etDate())) n.append(link("", "Play today’s board"));
-        d.append(b, l, n); if (gone) { const m = document.createElement("p"); m.append("Want another one? ", link("?day=" + gone, "Play " + E.longDay(gone))); d.append(m); } r.el.querySelector(".rz-say").appendChild(d);
+        d.append(b, l, n); if (gone) { const m = document.createElement("p"); m.append("Want another one? ", link("?day=" + gone, "Play " + E.longDay(gone))); d.append(m); }
+        // one column (phones): the next game and the challenge come first, the reading matter after them
+        r.el.querySelector(matchMedia("(max-width: 1080px)").matches ? ".rz-band" : ".rz-say").appendChild(d);
         if (!restored) scrollTo(0, 0); requestAnimationFrame(place);
       },
       later(ms, total) { clearTimeout(overT); overT = setTimeout(() => view.over(total), ms); },

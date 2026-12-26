@@ -64,7 +64,7 @@ html[data-look="c"] .rz-cloth strong { font-weight: 800; letter-spacing: -.03em;
 .rz-why { margin: 0; max-width: 9.5em; text-wrap: balance; font-size: 16px; line-height: 1.3; color: #ded7c6; }
 .rz-more { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; }
 html[data-look="c"] .rz-more .btn-second { min-width: 178px; }
-.rz-more .link-quiet { padding: 0; border: 0; background-color: transparent; color: var(--cream); cursor: pointer; }
+.rz-more .link-quiet { padding: 0; text-align: left; border: 0; background-color: transparent; color: var(--cream); cursor: pointer; }
 .rz-said { margin: -6px 0 0; min-height: 22px; font-size: 16px; line-height: 22px; color: var(--cream); }
 
 @media (max-width: 1080px) { .rz-band { grid-template-columns: minmax(0, 1fr); padding-top: 24px; } }
@@ -86,4 +86,4 @@ html[data-look="c"] .rz-more .btn-second { min-width: 178px; }
   html[data-look="b"] .rz-more .btn-second { padding: 0 26px 1px 52px; font-size: 17px; }
   .rz-said { min-height: 20px; }
 }
-@media (max-width: 379px) { html[data-look="a"] .rz-next .btn-main { --h: 58px; padding-left: 18px; font-size: 17px; } html[data-look="a"] .rz-next .rz-long { font-size: clamp(14px, 4.4vw, 16px); } }
+@media (max-width: 379px) { .rz-more:has(> .btn-second + .rz-share:not(.rz-dare)) { grid-template-columns: 1.5fr 1fr; gap: 6px 10px; } html[data-look="a"] .rz-more .btn-second { padding-left: 34px; padding-right: 6px; } html[data-look="a"] .rz-next .btn-main { --h: 58px; padding-left: 18px; font-size: 17px; } html[data-look="a"] .rz-next .rz-long { font-size: clamp(14px, 4.4vw, 16px); } }

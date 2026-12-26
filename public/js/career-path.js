@@ -4,9 +4,9 @@
 (() => {
   "use strict";
   const $ = (s, r = document) => r.querySelector(s);
-  const rand = (a) => a[(Math.random() * a.length) | 0];
-  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const take = (a) => a.splice((Math.random() * a.length) | 0, 1)[0];
+  let dice = Math.random;               // a round's own dice (EBKQuiz.climb), so a friend's link brings the same names in the same places
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = (dice() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const take = (a) => a.splice((dice() * a.length) | 0, 1)[0];
   // reveal-sized photo (raw headshots are up to 600px / several MB)
   const photo = (url) => EBKG.photo(url, 160);
 
@@ -271,8 +271,8 @@
       over(c) {
         app.classList.add("dp-over"); game.hidden = true; $("#over").hidden = false; 
         const r = K.result($("#over"), {
-          game: "career-path", sport: SPORT, score: S.score, max: null, best: S.best, isBest: S.score > best, prev: best || undefined, unit: "in a row", answer: (S.said ? "It was " : "Time ran out. It was ") + c.name.replace(/\.$/, "") + ".", onReplay: () => { $(".cp-next").id = "next-row"; newRun(); },
-          shareText: `EBK Career Path, ${NAME}: ${S.score} in a row.\nhttps://eliteballknowledge.web.app/${SPORT}/career-path`,
+          game: "career-path", sport: SPORT, score: S.score, max: null, best: S.best, isBest: S.score > best, prev: best || undefined, unit: "in a row", onReplay: () => { $(".cp-next").id = "next-row"; newRun(); },
+          ...duel.end(S.score, (S.said ? "It was " : "Time ran out. It was ") + c.name.replace(/\.$/, "") + "."),
         });
         const d = document.createElement("div"); d.className = "hl-last";
         d.innerHTML = `<p class="sl-was">${CFG.seasonFmt(c.min)}${c.max !== c.min ? " to " + CFG.seasonFmt(c.max) : ""}.${S.said ? " You said " + K.esc(S.said.replace(/\.$/, "")) + "." : ""}</p>`;
@@ -320,6 +320,7 @@
         c.path = teamPath(yrs, c.years, (t) => LEAGUE.keyOf(t));
         S.pool.push(c);
       }
+      S.place = EBKQuiz.fameOf(data.players, CFG.notable);
 
       S.best = getBest();
       $("#best").textContent = S.best;
@@ -327,7 +328,7 @@
       $("#loading").hidden = true;
       // a route without a single club on it, and the ball standing at its start: nothing counts before the player starts
       view.wait();
-      EBKG.start($(".cp-side"), { rule: "Every club of one career, in order. Name the player before the ball reaches them: twelve seconds, and one miss ends the run.", go: "Roll the ball", stub: "12 sec" }, () => {
+      EBKG.start($(".cp-side"), duel.open({ rule: "Every club of one career, in order. Name the player before the ball reaches them: twelve seconds, and one miss ends the run.", same: "The same careers in the same order: twelve seconds each, and one miss ends it.", go: "Roll the ball", stub: "12 sec" }), () => {
         $("#app").classList.remove("is-start");
         try { window.EBKA && EBKA.send("start"); } catch (e) {}
         newRun(); EBKG.focus($(".cp-notes h1"));
@@ -368,14 +369,22 @@
     };
   }
 
-  function pickOptions(c) {
-    let cand = S.pool.filter((o) => o.id !== c.id && o.max >= c.min - 8 && o.min <= c.max + 8);
-    if (cand.length < 6) cand = S.pool.filter((o) => o.id !== c.id);
+  // the rounds of one seed: known players first, then rarer ones
+  function deal(seed) {
+    const run = EBKQuiz.climb(S.pool, S.place, seed, "cp");
+    return { next() { const r = run.next(); dice = r.rnd; const options = pickOptions(r.at, r.near); return { at: r.at, who: r.at.name, options, sign: r.at.id + r.at.path.join() + options.map((o) => o.id).join() }; } };
+  }
+  const duel = EBKG.runs({ key: "cp", path: "career-path", title: "Career Path", sport: SPORT, name: NAME, best: $("#best"), deal });
+
+  function pickOptions(c, near) {
+    let cand = S.pool.filter((o) => o.id !== c.id && o.name !== c.name && near(o.id) && o.max >= c.min - 8 && o.min <= c.max + 8);
+    if (cand.length < 6) cand = S.pool.filter((o) => o.id !== c.id && o.name !== c.name && o.max >= c.min - 8 && o.min <= c.max + 8);
+    if (cand.length < 6) cand = S.pool.filter((o) => o.id !== c.id && o.name !== c.name);
     const byPos = {};
     cand.forEach((o) => { (byPos[o.pos] = byPos[o.pos] || []).push(o); });
     const picks = [];
     if (byPos[c.pos] && byPos[c.pos].length) picks.push(take(byPos[c.pos]));
-    else { const sp = S.pool.filter((o) => o.id !== c.id && o.pos === c.pos); if (sp.length) picks.push(take(sp)); }
+    else { const sp = S.pool.filter((o) => o.id !== c.id && o.name !== c.name && o.pos === c.pos); if (sp.length) picks.push(take(sp)); }
     for (const p of shuffle(Object.keys(byPos).filter((p) => p !== c.pos))) {
       if (picks.length >= 3) break;
       if (byPos[p].length) picks.push(take(byPos[p]));
@@ -387,14 +396,13 @@
     return shuffle(opts);
   }
 
-  function newRun() { S.score = 0; view.run(); $("#score").textContent = 0; nextRound(); }
+  function newRun() { S.score = 0; view.run(); S.run = duel.begin(S.best); $("#score").textContent = 0; nextRound(); }
 
   let bornAt = 0;
   function nextRound() {
     bornAt = performance.now();          // it came up under a tap: Start, Next or Play again
     clearTimeout(endTO);
-    S.mystery = rand(S.pool);
-    S.options = pickOptions(S.mystery);
+    const r = S.run.next(); S.mystery = r.at; S.options = r.options;
     S.solved = false;
     S.wrongId = null; S.said = "";
     $("#banner").textContent = ""; $("#banner").className = "banner";
@@ -440,8 +448,8 @@
     if (correct) {
       S.score += 1;
       $("#score").textContent = S.score;
-      if (S.score > S.best) { S.best = S.score; setBest(S.best); $("#best").textContent = S.best; }
-      banner.textContent = "Correct!"; banner.className = "banner good";
+      if (S.score > S.best) { S.best = S.score; setBest(S.best); }
+      banner.textContent = duel.right(S.score, S.best); banner.className = "banner good";
       showReveal(c); view.told("right");
       addBtn("Next player", "primary", nextRound); toldAt = performance.now();
     } else {
