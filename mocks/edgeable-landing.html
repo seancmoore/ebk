@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<!-- Edgeable x EBK partner landing page. Dusk Ledger design system (LOCKED), dark theme.
+     Tokens verbatim from C:\Users\panky\Desktop\edgeable\DESIGN.md. Structural/CSS patterns
+     (gradient hero, glow-ring cards, pill buttons, device-frame chrome) adapted from
+     mocks/join.html. Wordmark SVG embedded inline from public/edgeable-wordmark.svg (cream,
+     for dark backgrounds). No purple/blue/green accent anywhere; gold is the only chroma. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edgeable: Claim your first month free</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Spline+Sans+Mono:wght@500;600&family=Bodoni+Moda:wght@600&display=swap');
+
+  /* ===== Dusk Ledger tokens, dark theme (DESIGN.md .dark block, verbatim) ===== */
+  :root {
+    --background: 60 2.7% 7.3%;          /* #131312 */
+    --foreground: 43 14.3% 90.4%;        /* #eae8e3 */
+    --card: 30 4% 9.8%;                  /* #1a1918 */
+    --card-foreground: 43 14.3% 90.4%;
+    --primary: 41 65% 59.6%;             /* #dbb155 gold, fills only */
+    --primary-foreground: 42 61.9% 4.1%; /* #110d04 ink-on-gold */
+    --primary-text: 40 42.9% 65.7%;      /* #cdb482 gold-colored text, 9.25:1 on bg */
+    --secondary: 45 4.9% 16.1%;
+    --secondary-foreground: 43 14.3% 90.4%;
+    --muted: 40 4.5% 13.1%;              /* #232220 */
+    --muted-foreground: 42 6.8% 71%;     /* #bab7b0 9.29:1 */
+    --accent: 40 35.6% 11.6%;            /* #282113 gold tint */
+    --accent-foreground: 40 42.9% 65.7%; /* #cdb482 7.93:1 */
+    --border: 38 6.9% 22.7%;
+    --input: 41 7% 44.7%;
+    --ring: 41 65% 59.6%;                /* #dbb155 */
+    --gold: 41 65% 59.6%;
+    --gold-ink: 42 61.9% 4.1%;
+    --brass: 40 42.9% 65.7%;
+    --hairline: 40 4.5% 13.1%;
+    --loss: 4 81.2% 77.1%;
+    --win: 122 39.2% 66.5%;
+    --hero-g1: 23 19% 8.2%;              /* #191411 deep espresso */
+    --hero-g2: 30 33.3% 10.6%;           /* #241b12 dark bronze */
+    --hero-g3: 28 36.6% 16.1%;           /* #38281a amber ember */
+    --hero-wash-a: 0.15;                 /* gold atmospheric wash cap, dark theme */
+    --elev-ring: 0 0 0 5px hsl(40 5% 13% / 0.8), 0 24px 64px -32px hsl(0 0% 0% / 0.55);
+    --radius: 0.875rem;
+    --radius-card: 1.5rem;
+    --radius-panel: 1.75rem;
+    --radius-pill: 9999px;
+    --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'Spline Sans Mono', ui-monospace, monospace;
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.25rem;
+    --text-xl: 1.5625rem;
+    --text-2xl: 1.9375rem;
+    --text-3xl: 2.4375rem;
+    --text-4xl: 3.0625rem;
+    --text-display: 3.8125rem;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    color-scheme: dark;
+    /* 3D mark render reads these directly (raw hex, not HSL triples) */
+    --letter: #eae8e3;
+    --blade: #dbb155;
+    --glow: #dbb155;
+    --glow-mode: additive;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-display);
+    background: hsl(var(--background));
+    color: hsl(var(--foreground));
+    line-height: 1.55;
+    font-size: var(--text-base);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: hsl(var(--primary-text)); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+  .measure { max-width: 640px; margin-left: auto; margin-right: auto; }
+  .mono { font-family: var(--font-mono); }
+  .section { margin-top: 112px; }
+  .section-head { text-align: center; margin-bottom: 48px; }
+  .section-head h2 { font-size: var(--text-2xl); font-weight: 700; letter-spacing: -0.02em; }
+  .section-head .sub { color: hsl(var(--muted-foreground)); margin-top: 12px; }
+
+  .soft-card {
+    background: hsl(var(--card));
+    color: hsl(var(--card-foreground));
+    border-radius: var(--radius-card);
+    box-shadow: var(--elev-ring);
+  }
+
+  /* ===== Hero: dusk gradient with atmospheric gold washes, capped 15% alpha (dark) ===== */
+  .dusk {
+    background:
+      radial-gradient(90% 55% at 50% 104%, hsl(var(--gold) / var(--hero-wash-a)) 0%, transparent 62%),
+      radial-gradient(150% 40% at 50% 100%, hsl(var(--hero-g3)) 0%, transparent 70%),
+      radial-gradient(70% 45% at 14% 0%, hsl(var(--hero-g1)) 0%, transparent 72%),
+      linear-gradient(180deg,
+        hsl(var(--hero-g1)) 0%,
+        hsl(var(--hero-g2)) 44%,
+        hsl(var(--hero-g3)) 78%,
+        hsl(var(--background)) 100%);
+    padding-bottom: 96px;
+  }
+  header.site {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 28px;
+  }
+  .wordmark img { height: 34px; width: auto; display: block; }
+
+  .partner-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 40px;
+    padding: 6px 16px;
+    border-radius: var(--radius-pill);
+    background: hsl(var(--muted) / 0.6);
+    color: hsl(var(--muted-foreground));
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .partner-badge .ebk-mark {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: hsl(var(--foreground));
+    letter-spacing: 0.02em;
+  }
+
+  .hero { padding-top: 40px; }
+  .hero h1 {
+    margin-top: 24px;
+    font-size: var(--text-display);
+    line-height: 1.08;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: hsl(var(--foreground));
+    max-width: 820px;
+  }
+  .hero .subhead {
+    margin-top: 24px;
+    color: hsl(var(--muted-foreground));
+    max-width: 640px;
+    font-size: var(--text-lg);
+    line-height: 1.7;
+  }
+
+  /* ===== Offer mechanics (on --background) ===== */
+  .offer-panel { padding: 3rem 3.5rem; max-width: 720px; margin: 0 auto; text-align: center; }
+  .offer-panel .due-today { margin-top: 8px; }
+  .due-today .amount {
+    font-family: var(--font-mono); font-weight: 600; font-size: var(--text-display);
+    line-height: 1.0; color: hsl(var(--foreground));
+  }
+  .due-today .label { margin-top: 8px; color: hsl(var(--muted-foreground)); font-size: var(--text-sm); }
+  .offer-panel .offer-copy {
+    margin: 24px auto 0; max-width: 480px;
+    color: hsl(var(--muted-foreground)); font-size: var(--text-base); line-height: 1.7;
+  }
+  .offer-disclosure {
+    margin-top: 20px;
+    font-size: var(--text-xs);
+    color: hsl(var(--muted-foreground));
+    max-width: 460px;
+    margin-left: auto; margin-right: auto;
+    line-height: 1.6;
+  }
+
+  /* ===== Credibility cards ===== */
+  .cred-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .cred-card { padding: 2rem; }
+  .cred-icon {
+    width: 44px; height: 44px; border-radius: var(--radius);
+    background: hsl(var(--accent)); color: hsl(var(--accent-foreground));
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .cred-icon svg { width: 22px; height: 22px; }
+  .cred-card h3 { margin-top: 20px; font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.01em; }
+  .cred-card p { margin-top: 10px; font-size: var(--text-sm); color: hsl(var(--muted-foreground)); line-height: 1.6; }
+
+  /* ===== CTA panel ===== */
+  .cta-wrap { text-align: center; max-width: 520px; margin: 0 auto; }
+  .cta-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 52px; padding: 0 28px;
+    width: 100%; max-width: 420px;
+    border-radius: var(--radius-pill);
+    background: hsl(var(--gold)); color: hsl(var(--gold-ink));
+    font-weight: 700; font-size: var(--text-base); cursor: pointer;
+    text-decoration: none;
+    transition: transform 140ms var(--ease), filter 140ms var(--ease);
+  }
+  .cta-btn:hover { filter: brightness(1.04); text-decoration: none; }
+  .cta-btn:active { transform: scale(0.99); }
+  .cta-reassure { margin-top: 20px; color: hsl(var(--muted-foreground)); font-size: var(--text-sm); }
+  .signin-link {
+    display: inline-block; margin-top: 20px;
+    color: hsl(var(--muted-foreground)); font-size: var(--text-sm); font-weight: 500;
+  }
+  .signin-link:hover { color: hsl(var(--muted-foreground)); }
+
+  /* ===== Scroll reveal (DESIGN.md motion spec: 600ms fade+rise, 80ms stagger, once only) ===== */
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal-ready [data-reveal] {
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 600ms var(--ease), transform 600ms var(--ease);
+      transition-delay: var(--reveal-delay, 0ms);
+    }
+    .reveal-ready [data-reveal].in { opacity: 1; transform: none; }
+  }
+
+  footer.legal { margin-top: 112px; padding: 40px 0 32px; text-align: center; }
+  footer.legal p { font-size: var(--text-xs); color: hsl(var(--muted-foreground)); line-height: 1.5; }
+  .copyright { margin-top: 12px; font-family: var(--font-mono); font-size: var(--text-xs); color: hsl(var(--muted-foreground)); }
+
+  @media (max-width: 900px) {
+    .container { padding: 0 1.25rem; }
+    .section { margin-top: 64px; }
+    .hero h1 { font-size: clamp(1.9375rem, 8.4vw, 2.4375rem); }
+    .cred-grid { grid-template-columns: 1fr; }
+    .offer-panel { padding: 2rem 1.5rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* ===== 3D mark centerpiece (namespaced mark3d- to avoid clashing with page classes) ===== */
+  .mark3d-stage {
+    position: relative;
+    width: 100%;
+    max-width: 820px;
+    height: 420px;
+    margin: 40px auto 8px;
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    background:
+      radial-gradient(120% 80% at 50% 108%, hsl(var(--hero-g3) / 0.55) 0%, transparent 62%),
+      linear-gradient(180deg, hsl(var(--hero-g1)) 0%, hsl(var(--hero-g2)) 100%);
+  }
+  .mark3d-stage canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    display: block; touch-action: none; cursor: grab;
+  }
+  .mark3d-stage canvas:active { cursor: grabbing; }
+  .mark3d-fallback {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    padding: 24px; text-align: center; color: hsl(var(--muted-foreground)); font-size: 14px;
+  }
+  @media (max-width: 640px) {
+    .mark3d-stage { height: 340px; }
+    .mark3d-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Section 0 + 1: dusk gradient hero. Above-the-fold law: no scroll-reveal here. -->
+  <div class="dusk">
+    <div class="container">
+      <header class="site">
+        <a class="wordmark" href="https://edgeabled.web.app" aria-label="Edgeable home">
+          <img src="edgeable-wordmark.svg" alt="Edgeable" width="520" height="150">
+        </a>
+      </header>
+
+      <section class="hero" aria-label="Offer">
+        <span class="partner-badge">An <span class="ebk-mark">EBK</span> partner</span>
+        <h1>Your first month is on us.</h1>
+        <p class="subhead">Edgeable is a picks service built on a verifiable record: every pick is posted before the game starts and stays there, wins and losses alike. Because you found us through Elite Ball Knowledge, your first month of full access costs nothing.</p>
+      </section>
+
+      <!-- 3D mark centerpiece: the real Edgeable logotype, extruded and rendered live in WebGL.
+           Fixed slow ease-in/ease-out loop, plays automatically; the only user control is
+           drag-to-rotate (OrbitControls), no visible UI chrome. -->
+      <div class="mark3d-stage" id="mark3dStage">
+        <canvas id="mark3dGl" aria-label="3D render of the Edgeable logo, animating on a slow loop. Drag to rotate."></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- Section 2: offer mechanics -->
+    <section class="section" aria-label="How the offer works">
+      <div class="soft-card offer-panel">
+        <p class="eyebrow" style="font-weight:600; font-size: var(--text-xs); letter-spacing: 0.14em; text-transform: uppercase; color: hsl(var(--muted-foreground));">Due today</p>
+        <div class="due-today">
+          <div class="amount mono">$0</div>
+        </div>
+        <p class="offer-copy">Your first month of full VIP access is free. There is no trial you need to remember to cancel and no card charged today. You get the complete record, every pick, and the performance chart from day one.</p>
+        <p class="offer-disclosure">The free month is applied once your first payment method is reviewed and manually approved, which usually happens within one business day. There is no automatic charge before that approval, and you can cancel anytime.</p>
+      </div>
+    </section>
+
+    <!-- Section 3: credibility -->
+    <section class="section" aria-label="Why subscribers trust Edgeable">
+      <div class="section-head">
+        <h2>Built on a record you can check</h2>
+        <p class="sub">No promises, just the numbers.</p>
+      </div>
+      <div class="cred-grid">
+        <div class="soft-card cred-card" data-reveal style="--reveal-delay:0ms;">
+          <div class="cred-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+          </div>
+          <h3>A public track record</h3>
+          <p>Built on Elite Ball Knowledge's public reputation for straight numbers, Edgeable posts every pick before the game and never edits or deletes a result.</p>
+        </div>
+        <div class="soft-card cred-card" data-reveal style="--reveal-delay:80ms;">
+          <div class="cred-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          </div>
+          <h3>Manual, transparent approval</h3>
+          <p>A person reviews and approves your first payment by hand, usually within one business day. No hidden auto-renew charges before that review happens.</p>
+        </div>
+        <div class="soft-card cred-card" data-reveal style="--reveal-delay:160ms;">
+          <div class="cred-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </div>
+          <h3>Cancel anytime</h3>
+          <p>There is no long-term commitment. Cancel whenever you want, with nothing further owed.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: primary CTA -->
+    <section class="section" aria-label="Claim the offer" style="margin-bottom: 40px;">
+      <div class="cta-wrap">
+        <a class="cta-btn" href="https://edgeabled.web.app/signup?promo=EBK">Claim your first month free</a>
+        <p class="cta-reassure">$0 due today. Approved within one business day, usually sooner.</p>
+        <a class="signin-link" href="https://edgeabled.web.app/login">Already a subscriber? Sign in</a>
+      </div>
+    </section>
+
+    <footer class="legal">
+      <p>Edgeable sells picks and analysis, not financial or wagering advice. 21+. Please wager responsibly.</p>
+      <p class="copyright">&copy; Edgeable</p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      if (!('IntersectionObserver' in window)) return;
+      document.documentElement.classList.add('reveal-ready');
+      var els = document.querySelectorAll('[data-reveal]');
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15 });
+      els.forEach(function (el) { io.observe(el); });
+    })();
+  </script>
+
+  <!-- ===== 3D mark render (extrudes the real Edgeable letterforms in WebGL) ===== -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+  <script>
+  (() => {
+    const stage = document.getElementById('mark3dStage');
+    const canvas = document.getElementById('mark3dGl');
+    if (!window.THREE) {
+      stage.insertAdjacentHTML('beforeend', '<div class="mark3d-fallback">The 3D library did not load. Reload the page to try again.</div>');
+      return;
+    }
+    THREE.ColorManagement.legacyMode = false;
+
+    // Glyph outlines: Bodoni Moda 600, laid out exactly as EdgeableLogo.jsx sets them
+    // (icon: 132px "E" centred at x=55, baseline 116 . wordmark: 104px, centred at 260, baseline 113, +0.5 tracking).
+    const G = {"icon": "M16.62 116V113.43H28.5V19.57H16.62V17H90.28V44.06H87.7Q87.11 37 84.37 31.45Q81.63 25.91 76.48 22.74Q71.34 19.57 63.61 19.57H45.86V63.53H51.4Q55.16 63.53 58.37 61.91Q61.57 60.3 63.71 57.23Q65.86 54.16 66.45 49.74H69.03V80.43H66.45Q65.86 76 63.71 72.8Q61.57 69.6 58.37 67.85Q55.16 66.1 51.4 66.1H45.86V113.43H62.29Q71.34 113.43 77.01 110.13Q82.69 106.83 85.56 100.75Q88.43 94.68 89.02 86.3H91.6V116Z", "word": "M28.06 113V110.97H37.42V37.03H28.06V35H86.09V56.32H84.06Q83.59 50.76 81.43 46.39Q79.28 42.02 75.22 39.52Q71.16 37.03 65.08 37.03H51.09V71.66H55.46Q58.42 71.66 60.95 70.39Q63.47 69.11 65.16 66.69Q66.85 64.28 67.32 60.79H69.34V84.97H67.32Q66.85 81.49 65.16 78.97Q63.47 76.44 60.95 75.07Q58.42 73.69 55.46 73.69H51.09V110.97H64.04Q71.16 110.97 75.64 108.37Q80.11 105.77 82.37 100.99Q84.63 96.2 85.1 89.6H87.13V113Z M117.94 113.99Q112.43 113.99 107.49 111.02Q102.55 108.06 99.46 102.5Q96.36 96.93 96.36 89.13Q96.36 81.33 99.46 75.74Q102.55 70.15 107.49 67.16Q112.43 64.17 117.94 64.17Q124.29 64.17 128.53 68.38Q132.76 72.6 134.43 79.93V37.03H127.46V35H146.96V110.97H153.88V113H134.43V98.34Q132.76 105.67 128.53 109.83Q124.29 113.99 117.94 113.99ZM120.86 110.87Q124.24 110.87 127.36 108.35Q130.48 105.82 132.45 100.99Q134.43 96.15 134.43 89.13Q134.43 82.11 132.45 77.22Q130.48 72.34 127.36 69.81Q124.24 67.29 120.86 67.29Q117.48 67.29 115.19 69.74Q112.9 72.18 111.73 77.04Q110.56 81.9 110.56 89.13Q110.56 96.36 111.73 101.2Q112.9 106.03 115.19 108.45Q117.48 110.87 120.86 110.87Z M184.48 140.04Q179.75 140.04 175.41 139.26Q171.07 138.48 167.69 136.84Q164.31 135.2 162.36 132.6Q160.41 130 160.41 126.36Q160.41 123.04 162.07 120.8Q163.74 118.56 166.23 117.26Q168.73 115.96 171.28 115.44Q172.78 115.13 174.03 115.03Q170.76 114.46 168.31 113.21Q163.74 110.97 163.74 105.93Q163.74 102.86 165.48 100.7Q167.22 98.54 170.18 97.14Q172.89 95.89 176.22 95.22Q176.16 95.22 176.16 95.22Q172.58 94.33 169.59 92.41Q166.6 90.48 164.78 87.47Q162.96 84.45 162.96 80.14Q162.96 75.82 164.78 72.8Q166.6 69.79 169.59 67.86Q172.58 65.94 176.14 65.06Q179.7 64.17 183.13 64.17Q186.62 64.17 190.1 65.06Q193.58 65.94 196.5 67.86Q198.06 68.9 199.25 70.2Q199.56 69.74 199.98 69.32Q202.22 66.77 204.89 65.71Q207.57 64.64 209.81 64.64Q212.82 64.64 215.01 65.91Q217.19 67.19 218.39 69.16Q219.58 71.14 219.58 73.27Q219.58 76.96 217.58 78.37Q215.58 79.77 213.29 79.77Q211 79.77 209.13 78.21Q207.26 76.65 207.26 73.74Q207.26 70.78 209.18 69.45Q211.11 68.12 213.29 68.12Q214.28 68.12 215.22 68.38Q213.24 66.62 209.96 66.62Q208.04 66.62 205.65 67.53Q203.26 68.44 201.23 70.78Q200.81 71.19 200.5 71.71Q200.86 72.23 201.18 72.8Q202.94 75.82 202.94 80.14Q202.94 84.45 201.18 87.47Q199.41 90.48 196.5 92.41Q193.58 94.33 190.1 95.22Q186.62 96.1 183.13 96.1Q181.88 96.1 180.69 96Q180.48 96 180.32 96.05Q178.35 96.41 176.55 97.17Q174.76 97.92 173.59 98.96Q172.42 100 172.42 101.35Q172.42 103.69 175.07 104.26Q177.72 104.84 181.99 104.84Q183.81 104.84 185.5 104.81Q187.19 104.78 188.8 104.76Q190.41 104.73 191.87 104.73Q194.78 104.73 197.9 105.38Q201.02 106.03 203.67 107.83Q206.32 109.62 207.96 112.92Q209.6 116.22 209.6 121.53Q209.6 126.52 207.55 130.06Q205.49 133.59 201.96 135.78Q198.42 137.96 193.9 139Q189.37 140.04 184.48 140.04ZM176.42 115.29Q174.14 116.69 172.94 118.93Q171.54 121.48 171.54 125.06Q171.54 128.39 173.23 131.3Q174.92 134.22 178.3 135.98Q181.68 137.75 186.67 137.75Q190.31 137.75 193.56 136.92Q196.81 136.09 199.36 134.48Q201.9 132.86 203.36 130.42Q204.82 127.98 204.82 124.7Q204.82 121.58 203.15 119.55Q201.49 117.52 198.68 116.51Q195.87 115.5 192.49 115.5H180.48Q178.3 115.5 176.42 115.29ZM183.13 94.07Q185.68 94.07 187.32 92.23Q188.96 90.38 189.74 87.21Q190.52 84.04 190.52 80.14Q190.52 76.03 189.74 72.91Q188.96 69.79 187.32 67.99Q185.68 66.2 183.13 66.2Q180.64 66.2 179 67.99Q177.36 69.79 176.58 72.91Q175.8 76.03 175.8 80.14Q175.8 84.04 176.24 87.21Q176.68 90.38 178.24 92.23Q179.8 94.07 183.13 94.07Z M251.7 114.04Q244.73 114.04 239.17 111.1Q233.6 108.16 230.38 102.6Q227.16 97.04 227.16 89.08Q227.16 81.12 230.22 75.56Q233.29 70 238.73 67.08Q244.16 64.17 251.18 64.17Q258.77 64.17 263.53 67.21Q268.29 70.26 270.55 75.22Q272.81 80.19 272.81 85.86H241.09Q241.04 87.16 241.04 88.46Q241.04 93.29 241.59 97.48Q242.13 101.66 243.48 104.86Q244.84 108.06 247.25 109.85Q249.67 111.65 253.42 111.65Q260.18 111.65 264.7 108.09Q269.22 104.52 271.15 99.06H273.38Q271.36 105.46 266.03 109.75Q260.7 114.04 251.7 114.04ZM241.14 83.78H259.14Q259.08 80.92 258.88 77.82Q258.67 74.73 257.91 72.08Q257.16 69.42 255.55 67.79Q253.94 66.15 251.18 66.15Q248.11 66.15 246.14 67.94Q244.16 69.74 243.04 72.86Q241.92 75.98 241.51 79.98Q241.3 81.85 241.14 83.78Z M323.39 114.04Q320.42 114.04 318.01 113.13Q315.59 112.22 314.18 110.19Q312.78 108.16 312.78 104.89V102.6Q312.47 103.59 312.05 104.52Q310.02 109.05 306.28 111.54Q302.54 114.04 297.23 114.04Q290.47 114.04 286.44 110.58Q282.41 107.12 282.41 101.2Q282.41 94.23 288.42 90.25Q294.42 86.27 305.5 86.27H312.78V81.33Q312.78 77.59 312.1 74.16Q311.43 70.72 309.37 68.54Q307.32 66.36 303.16 66.36Q300.87 66.36 298.35 66.85Q295.83 67.34 293.64 68.44Q293.49 68.49 293.33 68.59Q296.19 68.59 298.48 70.26Q300.77 71.92 300.77 75.04Q300.77 78.52 298.43 80.21Q296.09 81.9 293.28 81.9Q290.16 81.9 288.11 80.16Q286.05 78.42 286.05 75.25Q286.05 72.54 287.72 70.49Q289.38 68.44 292.16 67.08Q294.94 65.73 298.38 65.03Q301.81 64.33 305.34 64.33Q312.99 64.33 317.28 66.67Q321.57 69.01 323.34 72.88Q325.1 76.76 325.1 81.33V106.55Q325.1 108.27 325.75 109.46Q326.4 110.66 328.33 110.66Q329.63 110.66 331.37 109.62Q333.11 108.58 334.1 106.66L335.19 108.16Q333.79 110.82 330.69 112.43Q327.6 114.04 323.39 114.04ZM312.78 88.04H307.48Q303.32 88.04 300.77 89.89Q298.22 91.73 297.05 94.49Q295.88 97.24 295.88 99.95Q295.88 102.44 296.58 104.63Q297.28 106.81 298.79 108.16Q300.3 109.52 302.59 109.52Q305.08 109.52 307.42 107.83Q309.76 106.14 311.27 102.7Q312.78 99.27 312.78 94.02Z M375.47 114.04Q369.18 114.04 364.89 109.83Q360.6 105.62 358.94 98.34V113H339.49V110.97H346.46V37.03H339.49V35H358.94V79.88Q360.6 72.54 364.89 68.38Q369.18 64.22 375.47 64.22Q380.98 64.22 385.92 67.19Q390.86 70.15 393.96 75.72Q397.05 81.28 397.05 89.08Q397.05 96.88 393.96 102.47Q390.86 108.06 385.92 111.05Q380.98 114.04 375.47 114.04ZM372.56 110.92Q375.94 110.92 378.23 108.48Q380.52 106.03 381.69 101.17Q382.86 96.31 382.86 89.08Q382.86 81.85 381.69 77.02Q380.52 72.18 378.23 69.76Q375.94 67.34 372.56 67.34Q369.13 67.34 366.01 69.84Q362.89 72.34 360.91 77.2Q358.94 82.06 358.94 89.08Q358.94 96.1 360.91 100.99Q362.89 105.88 366.01 108.4Q369.13 110.92 372.56 110.92Z M426.62 35V110.97H435.62V113H405.09V110.97H414.14V37.03H405.09V35Z M468.3 114.04Q461.34 114.04 455.77 111.1Q450.21 108.16 446.98 102.6Q443.76 97.04 443.76 89.08Q443.76 81.12 446.83 75.56Q449.9 70 455.33 67.08Q460.76 64.17 467.78 64.17Q475.38 64.17 480.13 67.21Q484.89 70.26 487.15 75.22Q489.42 80.19 489.42 85.86H457.7Q457.64 87.16 457.64 88.46Q457.64 93.29 458.19 97.48Q458.74 101.66 460.09 104.86Q461.44 108.06 463.86 109.85Q466.28 111.65 470.02 111.65Q476.78 111.65 481.3 108.09Q485.83 104.52 487.75 99.06H489.99Q487.96 105.46 482.63 109.75Q477.3 114.04 468.3 114.04ZM457.75 83.78H475.74Q475.69 80.92 475.48 77.82Q475.27 74.73 474.52 72.08Q473.76 69.42 472.15 67.79Q470.54 66.15 467.78 66.15Q464.72 66.15 462.74 67.94Q460.76 69.74 459.65 72.86Q458.53 75.98 458.11 79.98Q457.9 81.85 457.75 83.78Z"};
+
+    // Geometry straight from the site's SVG: clip polygons, top-half offsets, blade endpoints.
+    const ICON = { d: G.icon, cut: [[-30, 90.9], [140, 49.1]], rest: [-17, 4.7], travel: -10,
+                   blade: [[12, 82], [98, 58]], bladeW: 5, depth: 16, w: 110, h: 130 };
+    const WORD = { d: G.word, cut: [[-60, 103.1], [580, 51.9]], rest: [-14, 1.12], travel: -10,
+                   blade: [[6, 97.8], [520, 56.7]], bladeW: 4.5, depth: 13, w: 520, h: 150 };
+    const PERIOD = 4.5; // fixed slow ease-in/ease-out loop (no user control over speed/pause)
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true });
+    } catch (e) {
+      stage.insertAdjacentHTML('beforeend', '<div class="mark3d-fallback">This browser could not start WebGL, so the 3D render can’t be shown.</div>');
+      return;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x000000, 0);
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.88;
+    renderer.localClippingEnabled = true;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+
+    const camera = new THREE.PerspectiveCamera(26, 1, 1, 6000);
+    const controls = new THREE.OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.enablePan = false;
+
+    const key = new THREE.DirectionalLight(0xfff1dc, 1.6);
+    key.position.set(-300, 420, 520);
+    const rim = new THREE.DirectionalLight(0xffd79a, 1.4);
+    rim.position.set(420, 160, -380);
+    scene.add(key, rim, new THREE.AmbientLight(0xffffff, 0.05));
+
+    const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    const palette = {};
+    const materials = { letter: [], cap: [], blade: [], tip: [], glow: [] };
+
+    function readPalette() {
+      palette.letter = new THREE.Color(css('--letter') || '#f4efe6');
+      palette.blade = new THREE.Color(css('--blade') || '#d8b773');
+      palette.glow = new THREE.Color(css('--glow') || '#dbb155');
+      palette.additive = css('--glow-mode') === 'additive';
+      palette.dark = palette.additive;
+    }
+    function applyPalette() {
+      readPalette();
+      const cap = palette.letter.clone().lerp(palette.blade, palette.dark ? 0.14 : 0.1);
+      materials.letter.forEach(m => { m.color.copy(palette.letter); m.roughness = palette.dark ? 0.42 : 0.28; });
+      materials.cap.forEach(m => { m.color.copy(cap); });
+      materials.blade.forEach(m => m.color.copy(palette.blade));
+      materials.tip.forEach(m => { m.color.copy(palette.blade); m.emissive.copy(palette.blade); });
+      materials.glow.forEach(m => {
+        m.color.copy(palette.glow);
+        m.blending = palette.additive ? THREE.AdditiveBlending : THREE.NormalBlending;
+        m.needsUpdate = true;
+      });
+    }
+
+    function pathToShapes(d) {
+      const sp = new THREE.ShapePath();
+      const tok = d.match(/[MLHVQCZ]|-?\d*\.?\d+(?:e-?\d+)?/gi);
+      let i = 0, x = 0, y = 0, cmd;
+      const n = () => parseFloat(tok[i++]);
+      while (i < tok.length) {
+        if (/[A-Z]/i.test(tok[i])) cmd = tok[i++];
+        if (cmd === 'M') { x = n(); y = n(); sp.moveTo(x, -y); cmd = 'L'; }
+        else if (cmd === 'L') { x = n(); y = n(); sp.lineTo(x, -y); }
+        else if (cmd === 'H') { x = n(); sp.lineTo(x, -y); }
+        else if (cmd === 'V') { y = n(); sp.lineTo(x, -y); }
+        else if (cmd === 'Q') { const a = n(), b = n(); x = n(); y = n(); sp.quadraticCurveTo(a, -b, x, -y); }
+        else if (cmd === 'C') { const a = n(), b = n(), c = n(), e = n(); x = n(); y = n(); sp.bezierCurveTo(a, -b, c, -e, x, -y); }
+      }
+      return sp.toShapes(false);
+    }
+
+    function cubicBezier(x1, y1, x2, y2) {
+      const bx = (s) => 3 * (1 - s) * (1 - s) * s * x1 + 3 * (1 - s) * s * s * x2 + s * s * s;
+      const by = (s) => 3 * (1 - s) * (1 - s) * s * y1 + 3 * (1 - s) * s * s * y2 + s * s * s;
+      const dbx = (s) => 3 * (1 - s) * (1 - s) * x1 + 6 * (1 - s) * s * (x2 - x1) + 3 * s * s * (1 - x2);
+      return (t) => {
+        let s = t;
+        for (let k = 0; k < 8; k++) {
+          const d = dbx(s); if (Math.abs(d) < 1e-6) break;
+          s = Math.min(1, Math.max(0, s - (bx(s) - t) / d));
+        }
+        return by(s);
+      };
+    }
+    const ease = cubicBezier(0.42, 0, 0.58, 1);
+    function kf(t, frames) {
+      for (let i = 0; i < frames.length - 1; i++) {
+        const [a, va] = frames[i], [b, vb] = frames[i + 1];
+        if (t <= b) return va + (vb - va) * ease((t - a) / (b - a));
+      }
+      return frames[frames.length - 1][1];
+    }
+    const K = {
+      draw:  [[0, 0], [0.58, 1], [1, 1]],
+      alpha: [[0, 0], [0.18, 1], [0.82, 1], [1, 0]],
+      slide: [[0, 0], [0.55, 1], [1, 0]],
+      glowA: [[0, 0.18], [0.5, 0.5], [1, 0.18]],
+      glowS: [[0, 0.82], [0.5, 1.12], [1, 0.82]]
+    };
+
+    let stencilOrder = 1;
+    const stencilBack = { side: THREE.BackSide, op: THREE.IncrementWrapStencilOp };
+    const stencilFront = { side: THREE.FrontSide, op: THREE.DecrementWrapStencilOp };
+
+    function glowTexture() {
+      const c = document.createElement('canvas'); c.width = c.height = 256;
+      const g = c.getContext('2d');
+      const r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+      r.addColorStop(0, 'rgba(255,255,255,0.55)');
+      r.addColorStop(0.68, 'rgba(255,255,255,0)');
+      r.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = r; g.fillRect(0, 0, 256, 256);
+      const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+    }
+    const glowTex = glowTexture();
+
+    function makePiece(geo, localPlane, parent) {
+      const group = new THREE.Group();
+      parent.add(group);
+      const plane = localPlane.clone();
+      const order = stencilOrder++;
+
+      for (const s of [stencilBack, stencilFront]) {
+        const m = new THREE.MeshBasicMaterial({
+          depthWrite: false, depthTest: false, colorWrite: false,
+          stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc,
+          side: s.side, stencilFail: s.op, stencilZFail: s.op, stencilZPass: s.op,
+          clippingPlanes: [plane]
+        });
+        const mesh = new THREE.Mesh(geo, m); mesh.renderOrder = order; group.add(mesh);
+      }
+
+      const capMat = new THREE.MeshPhysicalMaterial({
+        roughness: 0.5, metalness: 0, clearcoat: 0.2, side: THREE.DoubleSide,
+        stencilWrite: true, stencilRef: 0, stencilFunc: THREE.NotEqualStencilFunc,
+        stencilFail: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp, stencilZPass: THREE.ReplaceStencilOp
+      });
+      materials.cap.push(capMat);
+      const cap = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), capMat);
+      cap.renderOrder = order + 0.1;
+      cap.onAfterRender = (r) => r.clearStencil();
+      const n3 = new THREE.Vector3(localPlane.normal.x, localPlane.normal.y, 0).normalize();
+      cap.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n3);
+      localPlane.coplanarPoint(cap.position);
+      group.add(cap);
+
+      const mat = new THREE.MeshPhysicalMaterial({
+        roughness: 0.3, metalness: 0, clearcoat: 0.75, clearcoatRoughness: 0.22, clippingPlanes: [plane]
+      });
+      materials.letter.push(mat);
+      const mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = 100; group.add(mesh);
+
+      return { group, plane, localPlane, cap };
+    }
+
+    function makeMark(cfg) {
+      const outer = new THREE.Group();
+      const inner = new THREE.Group();
+      inner.position.set(-cfg.w / 2, cfg.h / 2, -cfg.depth / 2);
+      outer.add(inner);
+
+      const geo = new THREE.ExtrudeGeometry(pathToShapes(cfg.d), {
+        depth: cfg.depth, curveSegments: 10,
+        bevelEnabled: true, bevelThickness: 0.9, bevelSize: 0.32, bevelSegments: 3
+      });
+
+      const [c1, c2] = cfg.cut;
+      const p1 = new THREE.Vector2(c1[0], -c1[1]), p2 = new THREE.Vector2(c2[0], -c2[1]);
+      const dir = p2.clone().sub(p1).normalize();
+      const nUp = new THREE.Vector3(-dir.y, dir.x, 0);
+      const topPlane = new THREE.Plane().setFromNormalAndCoplanarPoint(nUp, new THREE.Vector3(p1.x, p1.y, 0));
+      const botPlane = new THREE.Plane().setFromNormalAndCoplanarPoint(nUp.clone().negate(), new THREE.Vector3(p1.x, p1.y, 0));
+
+      const top = makePiece(geo, topPlane, inner);
+      const bot = makePiece(geo, botPlane, inner);
+
+      const [b1, b2] = cfg.blade;
+      const B1 = new THREE.Vector2(b1[0], -b1[1]), B2 = new THREE.Vector2(b2[0], -b2[1]);
+      const L = B1.distanceTo(B2), r = cfg.bladeW / 2;
+      const st = new THREE.Shape();
+      st.moveTo(0, -r); st.lineTo(L, -r); st.absarc(L, 0, r, -Math.PI / 2, Math.PI / 2, false);
+      st.lineTo(0, r); st.absarc(0, 0, r, Math.PI / 2, Math.PI * 1.5, false);
+      const bladeDepth = cfg.depth + 12;
+      const bGeo = new THREE.ExtrudeGeometry(st, { depth: bladeDepth, curveSegments: 16, bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.3, bevelSegments: 2 });
+      bGeo.translate(0, 0, -6);
+      const bladeLocal = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
+      const bladeClip = bladeLocal.clone();
+      const bMat = new THREE.MeshPhysicalMaterial({
+        metalness: 1, roughness: 0.2, clearcoat: 0.4, envMapIntensity: 1.25,
+        transparent: true, clippingPlanes: [bladeClip], side: THREE.DoubleSide
+      });
+      materials.blade.push(bMat);
+      const blade = new THREE.Mesh(bGeo, bMat);
+      blade.position.set(B1.x, B1.y, 0);
+      blade.rotation.z = Math.atan2(B2.y - B1.y, B2.x - B1.x);
+      blade.renderOrder = 200;
+      inner.add(blade);
+
+      const tipMat = new THREE.MeshStandardMaterial({ emissiveIntensity: 2.2, roughness: 0.3, transparent: true });
+      materials.tip.push(tipMat);
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(r * 0.95, 20, 12), tipMat);
+      tip.renderOrder = 201;
+      blade.add(tip);
+      const spark = new THREE.PointLight(0xffc873, 0, 90, 1.6);
+      blade.add(spark);
+
+      const gMat = new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false });
+      materials.glow.push(gMat);
+      const glow = new THREE.Sprite(gMat);
+      glow.position.set(0, 0, -cfg.depth - 30);
+      glow.renderOrder = -1;
+      const gw = Math.max(cfg.w, cfg.h) * 1.6, gh = Math.max(cfg.h * 1.6, cfg.w < 200 ? gw : cfg.h * 2.2);
+      outer.add(glow);
+
+      function pose(t, rest) {
+        const slide = rest ? 0 : kf(t, K.slide) * cfg.travel;
+        top.group.position.set(cfg.rest[0] + slide, -cfg.rest[1], 0);
+
+        const draw = rest ? 1 : kf(t, K.draw);
+        const alpha = rest ? 1 : kf(t, K.alpha);
+        blade.visible = draw > 0.002 && alpha > 0.002;
+        bMat.opacity = alpha;
+        bMat.depthWrite = alpha > 0.98;
+        const reach = draw * L;
+        bladeLocal.constant = reach + r + 0.6;
+        tip.position.set(Math.min(reach, L), 0, cfg.depth / 2);
+        const cutting = rest ? 0 : Math.sin(Math.PI * Math.min(1, draw)) * alpha;
+        tip.visible = cutting > 0.02;
+        tipMat.opacity = cutting;
+        spark.position.copy(tip.position).setZ(cfg.depth + 10);
+        spark.intensity = cutting * 2.4;
+
+        const ga = rest ? 0.34 : kf(t, K.glowA), gs = rest ? 1 : kf(t, K.glowS);
+        gMat.opacity = ga * (palette.additive ? 1.1 : 1.4);
+        glow.scale.set(gw * gs, gh * gs, 1);
+      }
+
+      function syncPlanes() {
+        for (const p of [top, bot]) p.plane.copy(p.localPlane).applyMatrix4(p.group.matrixWorld);
+        bladeClip.copy(bladeLocal).applyMatrix4(blade.matrixWorld);
+      }
+
+      return { outer, pose, syncPlanes };
+    }
+
+    const root = new THREE.Group();
+    scene.add(root);
+
+    const iconOnly = new THREE.Group();
+    const iconMark = makeMark(ICON);
+    iconOnly.add(iconMark.outer);
+
+    const lockup = new THREE.Group();
+    const lockIcon = makeMark(ICON);
+    const lockWord = makeMark(WORD);
+    const H = WORD.h, iconScale = (1.18 * H) / ICON.h, iconW = ICON.w * iconScale, gap = 0.55 * H;
+    const totalW = iconW + gap + WORD.w;
+    lockIcon.outer.scale.setScalar(iconScale);
+    lockIcon.outer.position.x = -totalW / 2 + iconW / 2;
+    lockWord.outer.position.x = -totalW / 2 + iconW + gap + WORD.w / 2;
+    lockup.add(lockIcon.outer, lockWord.outer);
+
+    const views = {
+      icon:   { group: iconOnly, marks: [iconMark], w: ICON.w, h: ICON.h },
+      lockup: { group: lockup, marks: [lockIcon, lockWord], w: totalW, h: ICON.h * iconScale }
+    };
+    root.add(iconOnly, lockup);
+    applyPalette();
+
+    // Fixed to the full lockup (icon + wordmark), no view toggle, no sway, no play/pause,
+    // no scrub. The blade animation runs continuously on its own slow ease-in/ease-out loop;
+    // the only interaction is drag-to-rotate (OrbitControls) and scroll-to-zoom.
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const state = { view: 'lockup', t: 0, playing: !reduceMotion, rest: reduceMotion };
+
+    const viewDir = new THREE.Vector3(0.34, 0.2, 1).normalize();
+    function fitCamera() {
+      const v = views[state.view];
+      const aspect = camera.aspect;
+      const half = THREE.MathUtils.degToRad(camera.fov / 2);
+      const needH = Math.max(v.h, v.w / aspect) * (aspect < 0.8 ? 1.25 : 1.55);
+      const dist = needH / 2 / Math.tan(half);
+      camera.position.copy(viewDir).multiplyScalar(dist);
+      controls.target.set(0, aspect < 0.8 ? -v.h * 0.12 : -v.h * 0.06, 0);
+      controls.minDistance = dist * 0.35;
+      controls.maxDistance = dist * 2.5;
+      controls.update();
+    }
+
+    for (const k in views) views[k].group.visible = k === state.view;
+
+    function resize() {
+      const w = stage.clientWidth, h = stage.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      fitCamera();
+    }
+    new ResizeObserver(resize).observe(stage);
+
+    const themeObs = new MutationObserver(applyPalette);
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyPalette);
+
+    const timer = new THREE.Clock();
+
+    function frame() {
+      const dt = Math.min(timer.getDelta(), 0.1);
+      if (state.playing) state.t = (state.t + dt / PERIOD) % 1;
+
+      const v = views[state.view];
+      v.marks.forEach(m => m.pose(state.t, state.rest));
+      scene.updateMatrixWorld(true);
+      v.marks.forEach(m => m.syncPlanes());
+
+      controls.update();
+      renderer.render(scene, camera);
+      requestAnimationFrame(frame);
+    }
+    resize();
+    requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>

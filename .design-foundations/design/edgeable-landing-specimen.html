@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edgeable landing — design DNA specimen</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --edge-bg:#fcfdfd;
+    --edge-surface:#f8f9fa;
+    --edge-surface-hover:#eef1f3;
+    --edge-border:#bcc5ca;
+    --edge-border-strong:#a2adb3;
+    --edge-text:#2b2e30;
+    --edge-text-muted:#5d6468;
+    --edge-accent:#366fd6;
+    --edge-accent-hover:#2a58ac;
+    --edge-accent-ink:#ffffff;
+    --edge-accent-text:#3a6a81;
+    --edge-gold:#8a6c1f;
+    --edge-success:#337437;
+    --edge-warning:#76602f;
+    --edge-error:#974843;
+    --ebk-bg:#0a0e1c;
+    --ebk-text:#f3f6ff;
+    --ebk-muted:#9aa6cc;
+    --ebk-accent:#3ddc97;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--edge-bg);
+    color:var(--edge-text);
+    font-family:Inter,"Segoe UI",system-ui,sans-serif;
+    line-height:1.6;
+  }
+  .serif{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;}
+  .wrap{max-width:960px;margin:0 auto;padding:48px 24px 96px;}
+  h1{font:600 44px/1.1 "Source Serif 4",Georgia,serif;letter-spacing:-0.01em;margin:0 0 16px;}
+  h2{font:600 22px/1.3 Inter,sans-serif;margin:0 0 12px;}
+  p{font:400 17px/1.6 Inter,sans-serif;color:var(--edge-text);margin:0 0 16px;}
+  .muted{color:var(--edge-text-muted);font-size:14px;}
+  section{margin-bottom:56px;}
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;}
+  .swatch{border:1px solid var(--edge-border);border-radius:12px;overflow:hidden;background:var(--edge-surface);}
+  .swatch .fill{height:64px;}
+  .swatch .label{padding:10px 12px;font-size:13px;}
+  .swatch .label code{display:block;font-size:12px;color:var(--edge-text-muted);}
+
+  /* --- hero mock --- */
+  .hero{
+    background:var(--edge-surface);
+    border:1px solid var(--edge-border);
+    border-radius:20px;
+    padding:48px;
+  }
+  .ebk-tag{
+    display:inline-flex;align-items:center;gap:10px;
+    background:var(--ebk-bg);
+    border-radius:999px;
+    padding:8px 16px 8px 10px;
+    margin-bottom:24px;
+  }
+  .ebk-lockup{
+    font:800 15px/1 Inter,sans-serif;
+    color:var(--ebk-text);
+    letter-spacing:0.02em;
+  }
+  .ebk-lockup .ring{
+    display:inline-block;
+    border:2px solid var(--ebk-accent);
+    border-radius:50%;
+    width:1.4em;height:1.4em;
+    line-height:1.35em;
+    text-align:center;
+    margin:0 1px;
+  }
+  .ebk-tag .tag-text{color:var(--ebk-muted);font:400 13px Inter,sans-serif;letter-spacing:0.03em;}
+
+  .stat{display:inline-flex;align-items:baseline;gap:6px;font:600 20px/1 Inter,sans-serif;color:var(--edge-accent-text);}
+  .stat .num{font-variant-numeric:tabular-nums;font-size:28px;color:var(--edge-accent);}
+
+  .cta{
+    display:inline-block;
+    background:var(--edge-accent);
+    color:var(--edge-accent-ink);
+    font:600 16px Inter,sans-serif;
+    padding:14px 28px;
+    border-radius:10px;
+    text-decoration:none;
+    border:none;
+  }
+  .cta:hover{background:var(--edge-accent-hover);}
+  .secondary-link{
+    display:block;margin-top:14px;
+    font:400 14px Inter,sans-serif;
+    color:var(--edge-text-muted);
+    text-decoration:underline;
+  }
+  .disclosure{
+    margin-top:24px;
+    padding:14px 16px;
+    background:var(--edge-surface-hover);
+    border:1px solid var(--edge-border);
+    border-radius:10px;
+    font-size:13.5px;
+    color:var(--edge-text-muted);
+  }
+  .badge-gold{
+    display:inline-flex;align-items:center;gap:6px;
+    font:600 13px Inter,sans-serif;
+    color:var(--edge-gold);
+    margin-bottom:16px;
+  }
+  .badge-gold .dot{width:8px;height:8px;border-radius:50%;background:var(--edge-gold);}
+
+  .card-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;}
+  .card{
+    background:var(--edge-surface);
+    border:1px solid var(--edge-border);
+    border-radius:14px;
+    padding:20px;
+  }
+  .card h3{font:600 16px Inter,sans-serif;margin:0 0 8px;}
+  .card p{font-size:14.5px;margin:0;color:var(--edge-text-muted);}
+
+  table{border-collapse:collapse;width:100%;font-size:14px;}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--edge-border);}
+  th{color:var(--edge-text-muted);font-weight:600;}
+  .pass{color:var(--edge-success);font-weight:600;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section>
+    <p class="muted" style="text-transform:uppercase;letter-spacing:0.08em;">Design DNA specimen — /edgeable landing page (page-scoped, Phase 3a)</p>
+    <h1 class="serif" style="font-size:32px;">Palette + type applied to realistic content</h1>
+    <p>Not a hex-code list — this renders the tokens against a mock hero, a
+      credibility block, and the wordmark placement so the direction can be
+      judged on real pixels.</p>
+  </section>
+
+  <section>
+    <h2>Palette swatches</h2>
+    <div class="swatches">
+      <div class="swatch"><div class="fill" style="background:var(--edge-bg);border-bottom:1px solid var(--edge-border);"></div><div class="label">bg<code>#fcfdfd</code></div></div>
+      <div class="swatch"><div class="fill" style="background:var(--edge-surface);"></div><div class="label">surface<code>#f8f9fa</code></div></div>
+      <div class="swatch"><div class="fill" style="background:var(--edge-border);"></div><div class="label">border<code>#bcc5ca</code></div></div>
+      <div class="swatch"><div class="fill" style="background:var(--edge-text);"></div><div class="label">text<code>#2b2e30</code></div></div>
+      <div class="swatch"><div class="fill" style="background:var(--edge-text-muted);"></div><div class="label">text-muted<code>#5d6468</code></div></div>
+      <div class="swatch"><div class="fill" style="background:var(--edge-accent);"></div><div class="label">accent (CTA)<code>#366fd6</code></div></div>
+      <div class="swatch"><div class="fill" style="background:var(--edge-accent-hover);"></div><div class="label">accent-hover<code>#2a58ac</code></div></div>
+      <div class="swatch"><div class="fill" style="background:var(--edge-accent-text);"></div><div class="label">accent-text<code>#3a6a81</code></div></div>
+      <div class="swatch"><div class="fill" style="background:var(--edge-gold);"></div><div class="label">gold (rare)<code>#8a6c1f</code></div></div>
+      <div class="swatch"><div class="fill" style="background:var(--edge-success);"></div><div class="label">success<code>#337437</code></div></div>
+      <div class="swatch"><div class="fill" style="background:var(--edge-warning);"></div><div class="label">warning<code>#76602f</code></div></div>
+      <div class="swatch"><div class="fill" style="background:var(--edge-error);"></div><div class="label">error<code>#974843</code></div></div>
+      <div class="swatch"><div class="fill" style="background:var(--ebk-bg);"></div><div class="label">EBK native bg (wordmark chip only)<code>#0a0e1c</code></div></div>
+      <div class="swatch"><div class="fill" style="background:var(--ebk-accent);"></div><div class="label">EBK native accent (wordmark ring only)<code>#3ddc97</code></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Type scale — realistic content</h2>
+    <p style="font:600 44px/1.1 'Source Serif 4',Georgia,serif;letter-spacing:-0.01em;margin-bottom:8px;">Know your picks are right. Now back them with an edge.</p>
+    <p class="muted" style="margin-bottom:24px;">Display / hero headline — Source Serif 4, 600, 44px/1.1</p>
+
+    <h2 style="font:600 22px/1.3 Inter,sans-serif;">Your first month, on us</h2>
+    <p class="muted" style="margin-top:-8px;margin-bottom:24px;">Section head — Inter, 600, 22px/1.3</p>
+
+    <p style="font:400 17px/1.6 Inter,sans-serif;">Edgeable's subscription tracks the picks behind Elite Ball Knowledge's daily results, with the transparent staking and grading you'd expect from a product built to be trusted with a subscription, not just clicked once.</p>
+    <p class="muted" style="margin-top:-8px;">Body — Inter, 400, 17px/1.6</p>
+
+    <p class="muted" style="margin-bottom:24px;">Bonus applies once your first payment is approved — usually within one business day. — Support / fine print, Inter, 400, 14px</p>
+
+    <span class="stat"><span class="num">$0</span> due today</span>
+    <p class="muted">Numerals — Inter tabular figures, 600</p>
+  </section>
+
+  <section class="hero">
+    <div class="ebk-tag">
+      <span class="ebk-lockup"><span class="ring">B</span>EK</span>
+      <span class="tag-text">AN EBK PARTNER</span>
+    </div>
+
+    <span class="badge-gold"><span class="dot"></span>Trusted since 2026</span>
+
+    <h1 class="serif">Know your picks are right.<br>Now back them with an edge.</h1>
+    <p>You just proved you know the game. Edgeable turns that into a subscription worth having — first month free, no card charged until an admin approves your first payment.</p>
+
+    <a class="cta" href="#">Claim your first month free</a>
+    <a class="secondary-link" href="#">Already a subscriber? Sign in</a>
+
+    <div class="disclosure">
+      Your bonus applies once your first payment is approved by an admin — usually within one business day. No charge is made until then.
+    </div>
+  </section>
+
+  <section>
+    <h2>Credibility block (card row)</h2>
+    <div class="card-row">
+      <div class="card"><h3>Built on EBK's track record</h3><p>The same picks logic behind Elite Ball Knowledge's public results, now with staking detail.</p></div>
+      <div class="card"><h3>Manual, transparent approval</h3><p>No black-box checkout — a person reviews and approves your first payment before anything renews.</p></div>
+      <div class="card"><h3>Cancel anytime</h3><p>No lock-in. Cancel before your first renewal and you're never charged.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Contrast check (computed, not estimated)</h2>
+    <table>
+      <tr><th>Pair</th><th>Ratio</th><th>Target</th><th>Result</th></tr>
+      <tr><td>text on bg</td><td>13.41:1</td><td>4.5:1</td><td class="pass">PASS</td></tr>
+      <tr><td>text on surface</td><td>12.97:1</td><td>4.5:1</td><td class="pass">PASS</td></tr>
+      <tr><td>text-muted on surface</td><td>5.71:1</td><td>4.5:1</td><td class="pass">PASS</td></tr>
+      <tr><td>accent-ink on accent (CTA button)</td><td>4.77:1</td><td>4.5:1</td><td class="pass">PASS</td></tr>
+      <tr><td>accent-text on surface</td><td>5.60:1</td><td>4.5:1</td><td class="pass">PASS</td></tr>
+      <tr><td>gold on surface (revised)</td><td>4.69:1</td><td>4.5:1</td><td class="pass">PASS</td></tr>
+      <tr><td>EBK wordmark text on its native chip bg</td><td>17.79:1</td><td>4.5:1</td><td class="pass">PASS</td></tr>
+      <tr><td>EBK wordmark ring on its native chip bg</td><td>10.88:1</td><td>4.5:1</td><td class="pass">PASS</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Accent distinguishability from EBK's green</h2>
+    <p class="muted">EBK <code>--accent</code> #3ddc97 → OKLCH hue 159.7°. Edgeable <code>--edge-accent</code> #366fd6 → OKLCH hue 261.1°. <strong>Hue difference: 101.4°</strong> (threshold: 30°).</p>
+  </section>
+
+</div>
+</body>
+</html>

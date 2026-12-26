@@ -1,0 +1,24 @@
+{
+  "slug": "tired-tax",
+  "status": "draft",
+  "date": "",
+  "tags": [
+    "rest",
+    "back-to-backs",
+    "load-management",
+    "fantasy",
+    "betting"
+  ],
+  "sports": [
+    "nba",
+    "nhl",
+    "nfl",
+    "mlb"
+  ],
+  "source": {
+    "article": "C:\\Users\\panky\\Desktop\\ebk-tired-tax\\reports\\article_v1.html",
+    "report": "C:\\Users\\panky\\Desktop\\ebk-tired-tax\\reports\\report_v1.html"
+  },
+  "assets": {},
+  "imported": "2026-10-13"
+}

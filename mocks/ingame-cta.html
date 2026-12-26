@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EBK results screen in-game CTA mock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e1c; --bg-2:#121a32; --panel-1:#16203f; --panel-2:#1a1530;
+    --text:#f3f6ff; --muted:#9aa6cc; --accent:#3ddc97; --accent-ink:#06251a;
+    --accent-2:#5b7cff; --pop:#a855f7; --lower:#ff5d6c; --gold:#ffd166;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:'Inter',system-ui,sans-serif; line-height:1.5;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  }
+  main{max-width:420px; margin:0 auto; padding:2rem 1.25rem 3rem}
+
+  /* --- EXISTING results screen (pre-existing product, not this phase) --- */
+  .results{
+    background:var(--bg-2); border-radius:16px; padding:2rem 1.25rem;
+    text-align:center;
+  }
+  .results .label{
+    font-family:'Inter',sans-serif; text-transform:uppercase; letter-spacing:.12em;
+    font-size:.8rem; color:var(--muted); margin-bottom:.75rem;
+  }
+  .results .score{
+    font-family:'Archivo Black',sans-serif; font-size:3.5rem; color:var(--accent);
+    line-height:1;
+  }
+  .results .score .of{color:var(--muted); font-size:2rem}
+  .results .breakdown{
+    margin-top:1.25rem; display:flex; justify-content:center; gap:.4rem;
+  }
+  .results .breakdown span{
+    width:14px; height:14px; border-radius:50%; display:inline-block;
+  }
+  .results .breakdown span.right{background:var(--accent)}
+  .results .breakdown span.wrong{background:var(--lower)}
+
+  /* --- inserted CTA card (this phase) --- */
+  .cta-card{
+    margin-top:1.5rem; background:var(--panel-1); border-radius:14px;
+    padding:1.5rem;
+  }
+  .cta-card p{
+    color:var(--muted); font-size:.95rem; margin-bottom:1rem;
+  }
+  .cta-card .btn{
+    display:inline-block; background:var(--accent); color:var(--accent-ink);
+    font-family:'Inter',sans-serif; font-weight:700; font-size:.95rem;
+    padding:.85rem 1.5rem; border-radius:999px; text-decoration:none;
+    min-height:44px; min-width:44px; line-height:1.2;
+  }
+</style>
+</head>
+<body>
+<main>
+  <!-- EXISTING screen: score/result reveal (pre-existing product behavior) -->
+  <section class="results">
+    <div class="label">Final score</div>
+    <div class="score">7<span class="of">/10</span></div>
+    <div class="breakdown" aria-hidden="true">
+      <span class="right"></span><span class="right"></span><span class="right"></span>
+      <span class="wrong"></span><span class="right"></span><span class="right"></span>
+      <span class="wrong"></span><span class="right"></span><span class="right"></span>
+      <span class="wrong"></span>
+    </div>
+  </section>
+
+  <!-- INSERTED: restrained CTA card, the only accent-colored element here is its own button -->
+  <section class="cta-card">
+    <p>Think you know sports better than the pros? Put it to the test.</p>
+    <a class="btn" href="/edgeable">See how</a>
+  </section>
+</main>
+</body>
+</html>

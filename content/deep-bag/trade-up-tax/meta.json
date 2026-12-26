@@ -1,0 +1,25 @@
+{
+  "slug": "trade-up-tax",
+  "status": "draft",
+  "date": "",
+  "tags": [
+    "draft",
+    "trades",
+    "trade-up",
+    "team-building",
+    "quarterbacks",
+    "fantasy"
+  ],
+  "sports": [
+    "nfl"
+  ],
+  "source": {
+    "article": "C:\\Users\\panky\\Desktop\\ebk-trade-up\\reports\\article_v2.html",
+    "report": "C:\\Users\\panky\\Desktop\\ebk-trade-up\\reports\\report_v2.html"
+  },
+  "assets": {
+    "../outputs/hero/scale-tall.webp": "scale-tall.webp",
+    "../outputs/hero/scale-wide.webp": "scale-wide.webp"
+  },
+  "imported": "2026-10-13"
+}

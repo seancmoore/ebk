@@ -1,0 +1,28 @@
+{
+  "slug": "close-games",
+  "status": "draft",
+  "date": "",
+  "tags": [
+    "close-games",
+    "clutch",
+    "luck",
+    "streaks",
+    "betting"
+  ],
+  "sports": [
+    "nfl",
+    "nba",
+    "mlb",
+    "nhl",
+    "soccer"
+  ],
+  "source": {
+    "article": "C:\\Users\\panky\\Desktop\\ebk-close-games\\reports\\article_v2.html",
+    "report": "C:\\Users\\panky\\Desktop\\ebk-close-games\\reports\\report_v1.html"
+  },
+  "assets": {
+    "../outputs/hero/coin-wide.webp": "coin-wide.webp",
+    "../outputs/hero/coin-tall.webp": "coin-tall.webp"
+  },
+  "imported": "2026-10-13"
+}

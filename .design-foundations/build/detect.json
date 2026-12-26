@@ -1,0 +1,61 @@
+{
+  "detector": "detect.mjs",
+  "version": 1,
+  "attribution": "Rule subset ported from Impeccable (pbakaus/impeccable), Apache-2.0, with modifications — see file header. Catalog: references/visual/ai-tells.md.",
+  "status": "ran",
+  "sources": [
+    "mocks/edgeable-landing.html",
+    "mocks/ingame-cta.html"
+  ],
+  "rules": 16,
+  "findings": [
+    {
+      "source": "mocks/edgeable-landing.html",
+      "rule": "hero-eyebrow-chip",
+      "category": "layout",
+      "severity": "high",
+      "evidence": "eyebrow \"Prove it.\" above <h1> \"EBK players get their first month on Edgeable — fr\"",
+      "line": 91
+    },
+    {
+      "source": "mocks/edgeable-landing.html",
+      "rule": "purple-triplet",
+      "category": "signature",
+      "severity": "high",
+      "evidence": "AI-default accent #a855f7",
+      "line": 14
+    },
+    {
+      "source": "mocks/edgeable-landing.html",
+      "rule": "overused-font",
+      "category": "typography",
+      "severity": "medium",
+      "evidence": "overused font \"Inter\" as a primary face",
+      "line": 19
+    },
+    {
+      "source": "mocks/ingame-cta.html",
+      "rule": "purple-triplet",
+      "category": "signature",
+      "severity": "high",
+      "evidence": "AI-default accent #a855f7",
+      "line": 14
+    },
+    {
+      "source": "mocks/ingame-cta.html",
+      "rule": "overused-font",
+      "category": "typography",
+      "severity": "medium",
+      "evidence": "overused font \"Inter\" as a primary face",
+      "line": 19
+    }
+  ],
+  "counts": {
+    "total": 5,
+    "byRule": {
+      "hero-eyebrow-chip": 1,
+      "purple-triplet": 2,
+      "overused-font": 2
+    }
+  }
+}
