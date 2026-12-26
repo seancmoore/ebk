@@ -80,6 +80,7 @@ def pages():
         d = "Every %s player-season from %s to %s, by %s: %s rows you can filter and sort." % (n, a, b, {"clubs": "club", "schools": "school", "teams": "team"}[clubs], rows)
         P[k + "/teams"] = ("%s Stats by %s, %s to %s | EBK" % (n, {"clubs": "Club", "schools": "School", "teams": "Team"}[clubs], a, b), d, k, hub, "Teams")
         P[k + "/team"] = ("%s Team Study: Every Player, Every Season | EBK" % n, d, k, hub, "Team Study")
+    P["embed"] = ("Free Sports Trivia Widget: A Daily Grid for Your Site | EBK", "Put a daily player grid on your blog or fan site: NFL, NBA, MLB, NHL or Premier League, any team on the board. Paste one snippet. Free, no account.", "nfl-grid", P["nfl/player-grid"][3], "Grid for Your Site")
     return P
 
 

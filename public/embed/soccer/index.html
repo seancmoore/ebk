@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <script src="/js/ebk-loader.js?v=b604e209"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Premier League grid, daily | EBK</title>
+  <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
+  <link rel="stylesheet" href="/css/embed.css?v=db599c78" />
+</head>
+<body data-sport="soccer" data-name="Premier League" style="--ball:url(/img/result/ball-soccer.webp)">
+  <main class="em-box" id="em-box">
+    <section class="em-floor">
+      <div class="em-top"><h1 id="em-t">Premier League grid</h1><p id="em-day"></p></div>
+      <div class="em-grid" id="em-grid"></div>
+    </section>
+    <section class="em-side"><p id="em-say" role="status"></p><div id="em-do"></div><noscript><p>This grid needs JavaScript. <a href="/soccer/player-grid" target="_blank" rel="noopener">Open it on EBK</a></p></noscript></section>
+    <footer class="em-foot"><a href="/?utm_source=embed" target="_blank" rel="noopener">Elite Ball Knowledge</a><a href="/embed?utm_source=embed" target="_blank" rel="noopener">Get this grid<span>&nbsp;for your site</span></a></footer>
+  </main>
+  <div class="em-ask" id="em-ask" role="dialog" aria-modal="true" aria-labelledby="em-ask-h" aria-describedby="em-pair" hidden>
+    <div class="em-ask-top"><h2 id="em-ask-h">Name a player</h2><button type="button" id="em-x">Back to the grid</button></div>
+    <p id="em-pair"></p>
+    <input id="em-in" type="text" role="combobox" aria-label="Player name" aria-expanded="false" aria-controls="em-list" aria-autocomplete="list" placeholder="Start typing a name" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+    <p id="em-msg" role="alert"></p>
+    <div id="em-list" role="listbox" aria-label="Players" hidden></div>
+  </div>
+  <script src="/js/soccer-teams.js?v=83fbfc5e"></script>
+  <script src="/js/grid-engine.js?v=3c93a8b2"></script>
+  <script src="/js/embed.js?v=37d961c9"></script>
+</body>
+</html>

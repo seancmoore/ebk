@@ -37,6 +37,8 @@ for (const sp of Object.keys(NAMES)) {
         <p>${num(P.length)} of them: everyone in our ${n} records with a season from ${yr(first)} to ${yr(last)}. If someone started before that, their earlier seasons count too.</p>
         <h3>Where are the answers?</h3>
         <p>Finish a board and every right name opens up. Past daily boards are on the <a href="${home}/answers">${n} grid answers</a> page.</p>
+        <h3>Can I put a grid on my own site?</h3>
+        <p>Yes, free. <a href="/embed">Copy two lines of code</a> and your readers get a new ${n} board every day, for one ${club} if you like.</p>
       </div>
     </section>
 `;

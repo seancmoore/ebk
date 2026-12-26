@@ -1,0 +1,68 @@
+/* EBK · the daily grid inside somebody else's page (/embed/<sport>). A stand-alone sheet: base.css is not loaded here.
+   The board is painted on the sport's own ground, everything to read sits on the ink apron beside or under it. */
+@font-face { font-family: "Archivo"; src: url("/fonts/archivo-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("/fonts/archivo-var-ext.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF; }
+@font-face { font-family: "Special Gothic Expanded One"; src: url("/fonts/special-gothic-expanded.woff2") format("woff2"); font-display: swap; }
+:root { --cream: #f3ead6; --ink: #0c1613; --green: #3ddc97; --gold: #e9b949; --text: "Archivo", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; --big: "Special Gothic Expanded One", "Archivo", sans-serif; }
+*, *::before, *::after { box-sizing: border-box; } [hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; } body { background: var(--ink); color: var(--cream); font: 500 16px/1.35 var(--text); -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+h1, h2, p { margin: 0; } a { color: inherit; } button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.em-off { position: fixed; left: -99px; top: 0; width: 9px; height: 9px; opacity: 0; }
+
+/* the ground of each sport, its paint, and the lettering that can be read on it */
+body { --ground: #1f4a2c; --tile: url("/img/surface/grass.webp"); --veil: rgba(20, 58, 32, .78); --fg: var(--cream); --edge: rgba(12, 22, 19, .85); --line: rgba(243, 234, 214, .82); --cell: rgba(9, 26, 15, .3); }
+body[data-sport="nba"] { --ground: #c98f4e; --tile: url("/img/surface/wood.webp"); --veil: rgba(206, 150, 86, .62); --fg: #0c1613; --edge: rgba(238, 205, 160, .7); --line: #f3ead6; --cell: rgba(70, 36, 8, .2); }
+body[data-sport="nhl"] { --ground: #d3e4ec; --tile: url("/img/surface/ice.webp"); --veil: rgba(214, 230, 238, .72); --fg: #0c2238; --edge: rgba(240, 248, 251, .9); --line: #b3202e; --cell: rgba(12, 34, 56, .1); }
+body[data-sport="mlb"] { --ground: #8a4a2b; --tile: url("/img/surface/clay.webp"); --veil: rgba(110, 56, 30, .74); --cell: rgba(40, 16, 4, .3); }
+body[data-sport="soccer"] { --ground: #2f6b35; --veil: rgba(32, 84, 40, .74); }
+
+/* --w is what the width allows, --sq the height of a square, --cw its width. embed.js lowers --sq when the words under the board need the room */
+.em-box { --pad: 14px; --hw: clamp(76px, 21vw, 112px); --gap: 4px; --side-h: 316px; --w: calc((100vw - var(--pad) * 2 - var(--hw) - var(--gap) * 3) / 3); --sq: min(calc(var(--w) * 1.2), calc((100vh - var(--side-h)) / 3), 124px); --cw: min(var(--w), calc(var(--sq) * 1.4)); min-height: 100%; display: grid; grid-template-rows: 1fr auto auto; }
+.em-floor { position: relative; padding: 12px var(--pad) 14px; display: grid; align-content: center; justify-items: center; gap: 8px; background: linear-gradient(var(--veil), var(--veil)), var(--tile) 0 0 / 420px auto, var(--ground); color: var(--fg); overflow: hidden; }
+body[data-sport="nfl"] .em-floor, body[data-sport="soccer"] .em-floor { background: linear-gradient(var(--veil), var(--veil)), repeating-linear-gradient(90deg, rgba(0, 0, 0, .2) 0 64px, transparent 64px 128px), var(--tile) 0 0 / 420px auto, var(--ground); }
+.em-top { width: 100%; max-width: calc(var(--hw) + var(--cw) * 3 + var(--gap) * 3); display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.em-top h1 { font: 400 clamp(17px, 5.2vw, 24px)/1.1 var(--big); letter-spacing: -.015em; } .em-top p { flex: none; font-weight: 700; font-size: 15px; }
+.em-grid { display: grid; grid-template-columns: var(--hw) repeat(3, var(--cw)); grid-auto-rows: var(--sq); grid-template-rows: auto; gap: var(--gap); }
+.em-h { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; text-align: center; } .em-h.is-col { min-height: 66px; justify-content: flex-end; padding-bottom: 3px; } .em-h.is-row { padding-right: 5px; }
+.em-h img { width: 36px; height: 36px; object-fit: contain; filter: drop-shadow(1px 0 0 #f7f3e8) drop-shadow(-1px 0 0 #f7f3e8) drop-shadow(0 1px 0 #f7f3e8) drop-shadow(0 -1px 0 #f7f3e8); }
+.em-h b { max-width: 100%; width: 100%; font: 700 15px/1.08 var(--text); letter-spacing: -.02em; } .em-h i { font: 600 14px/1.05 var(--text); letter-spacing: -.01em; } .em-h :is(b, i) { text-shadow: 0 0 3px var(--edge), 0 0 3px var(--edge); }
+.em-cov { display: grid; place-items: center; width: 100%; max-width: 84px; height: 44px; border-radius: 12px; background: var(--ink); color: var(--cream); font: 400 20px/1 var(--big); }
+
+.em-c { position: relative; display: block; min-width: 0; padding: 0; border: 3px solid var(--line); border-radius: 14px; background: var(--cell); overflow: hidden; } body[data-sport="nhl"] .em-c { border-width: 2.5px; }
+button.em-c { cursor: pointer; -webkit-tap-highlight-color: transparent; } button.em-c::before, button.em-c::after { content: ""; position: absolute; left: 50%; top: 50%; width: 20px; height: 3px; margin: -1.5px 0 0 -10px; border-radius: 2px; background: var(--fg); opacity: .62; } button.em-c::after { transform: rotate(90deg); }
+button.em-c:hover { background: rgba(61, 220, 151, .34); } button.em-c:focus-visible { outline: 4px solid #fff; outline-offset: -3px; box-shadow: inset 0 0 0 5px var(--ink); }
+.em-c em { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 3px 4px; background: var(--cream); color: #0c1613; font: 700 14px/1.04 var(--text); letter-spacing: -.02em; text-align: center; } .is-low .em-ph { display: none; } .is-low .em-c em { top: 0; display: grid; place-content: center; padding: 2px; } .is-low .is-hit em { background: none; }
+.is-hit { background: var(--green); border-color: var(--green); } .em-ph { position: absolute; left: 4%; top: 5%; width: 92%; height: 72%; object-fit: cover; object-position: 50% 0; }
+.is-miss s::before, .is-miss s::after { content: ""; position: absolute; left: 8%; right: 8%; top: 50%; height: 11px; margin-top: -6px; background: #d3303c; box-shadow: 0 2px 3px rgba(0, 0, 0, .35); transform: rotate(var(--r, 38deg)); } .is-miss s::after { --r: -40deg; }
+.is-miss:has(em) s::before, .is-miss:has(em) s::after { top: 36%; left: 22%; right: 22%; height: 8px; } .is-miss em { background: var(--ink); color: var(--cream); }
+
+/* the apron: what just happened, and the one thing to do next */
+.em-side { padding: 12px var(--pad) 6px; display: grid; gap: 10px; align-content: center; min-height: 132px; } #em-say { font-size: 16px; text-wrap: pretty; } #em-say[data-how="good"] { color: var(--green); } #em-say[data-how="bad"] { color: #ffb0b6; }
+#em-do { display: grid; gap: 8px; } .em-go { display: grid; place-items: center; min-height: 50px; padding: 8px 18px; border: 0; border-radius: 16px; background: var(--green); color: #06251a; font: 700 18px/1.15 var(--text); text-align: center; text-decoration: none; cursor: pointer; } .em-go:hover { background: #63e8b0; } .em-go:disabled { background: #cfc6b1; color: #1c1206; cursor: default; }
+.em-n { font-weight: 600; } .em-n b { font: 400 22px/1 var(--big); color: var(--gold); } .em-n b + b, .em-n b:last-child { margin-left: 14px; }
+.em-score { font: 400 18px/1 var(--big); } .em-score b { font-size: 34px; font-weight: 400; color: var(--gold); }
+.em-more { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 18px; } .em-more :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.em-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; padding: 0 var(--pad) 4px; border-top: 1px solid rgba(243, 234, 214, .16); font-size: 15px; } .em-foot a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; } .em-foot a:hover { text-decoration: underline; text-underline-offset: 4px; } .em-foot a + a { color: #d9d0bd; font-weight: 500; }
+body[data-at="over"] .em-box { --side-h: 402px; }
+@media (max-width: 379px) { .em-box { --pad: 8px; --hw: 72px; --gap: 3px; } .em-side { padding-left: 14px; padding-right: 14px; } .em-foot { font-size: 14px; } .em-h b { font-size: 14px; } .em-h i { font-size: 13px; } .em-h.is-row { padding-right: 2px; } }
+@media (max-width: 335px) { .em-foot a span { display: none; } }
+
+/* naming a player: the whole frame, the box to type in at the top so a phone's keyboard never covers it */
+.em-ask { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; background: var(--ink); } .em-ask-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .em-ask h2 { font: 400 19px/1.1 var(--big); letter-spacing: -.01em; }
+#em-x { min-height: 44px; padding: 0 4px; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; } #em-pair b { color: var(--gold); font-weight: 700; }
+#em-in { width: 100%; height: 54px; flex: none; padding: 0 16px; border: 0; border-radius: 16px; background: var(--cream); color: #1c1206; font: 600 18px/1.2 var(--text); } #em-in::placeholder { color: #6b604c; } #em-in:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; } #em-msg { color: #ffb0b6; font-weight: 600; } #em-msg:empty { display: none; }
+#em-list { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; } #em-list p { padding: 10px 2px; } #em-list [role="option"] { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; padding: 6px 14px; border-radius: 14px; cursor: pointer; } #em-list [aria-selected="true"] { background: rgba(61, 220, 151, .2); } #em-list [role="option"]:hover { background: rgba(243, 234, 214, .12); } #em-list b { font-weight: 600; } #em-list span { flex: none; color: #d9d0bd; font-size: 15px; }
+
+/* the sport's own ball drops into a square you got; red tape is slapped on one you did not */
+.just u { position: absolute; left: 50%; top: 50%; width: 46%; aspect-ratio: 1; margin: -23% 0 0 -23%; background: var(--ball) 50% 50% / contain no-repeat; opacity: 0; } html.motion-on .just u { animation: em-drop .72s cubic-bezier(.4, 0, .7, .4) both; } html.motion-on .is-hit.just { animation: em-pop .3s cubic-bezier(.2, 1.5, .4, 1); }
+html.motion-on .is-miss.just s::before { animation: em-slap .12s cubic-bezier(.2, .8, .3, 1) both; } html.motion-on .is-miss.just s::after { animation: em-slap .12s .1s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes em-drop { 0% { transform: translateY(-190%) rotate(-80deg); opacity: 1; } 55% { transform: translateY(20%) rotate(10deg); opacity: 1; } 75% { transform: translateY(-14%) rotate(40deg); opacity: 1; } 90% { transform: translateY(20%) rotate(60deg); opacity: 1; } 100% { transform: translateY(20%) rotate(64deg); opacity: 0; } }
+@keyframes em-pop { from { transform: scale(.9); } } @keyframes em-slap { from { transform: rotate(var(--r, 38deg)) scale(1.7); opacity: 0; } }
+
+/* wide frames: the apron moves beside the board */
+@media (min-width: 600px) {
+  .em-box, body[data-at="over"] .em-box { --pad: 18px; --hw: 96px; --side: clamp(196px, 32vw, 280px); --sq: min(calc((100vw - var(--side) - var(--pad) * 2 - var(--hw) - var(--gap) * 3) / 3), calc((100vh - 190px) / 3), 138px); --cw: var(--sq); grid-template: 1fr auto / 1fr var(--side); } .em-floor { grid-row: 1; } .em-side { align-content: end; padding-bottom: 18px; } #em-say { font-size: 17px; } .em-foot { grid-column: 1 / -1; } .em-more { display: grid; }
+  .em-ask { left: auto; width: min(380px, 100%); box-shadow: -14px 0 40px rgba(0, 0, 0, .45); }
+  html.motion-on .em-ask:not([hidden]) { animation: em-in .2s cubic-bezier(.2, .8, .3, 1); } @keyframes em-in { from { transform: translateX(40px); } }
+}

@@ -6,7 +6,7 @@ from pathlib import Path
 
 SITE = "https://eliteballknowledge.web.app"
 PUB = Path("public")
-SKIP = ("admin/", "dashboard/", "404.html", "deep-bag/write/", "deep-bag/post/", "deep-bag/.drafts/")
+SKIP = ("admin/", "dashboard/", "404.html", "deep-bag/write/", "deep-bag/post/", "deep-bag/.drafts/") + tuple("embed/%s/" % s for s in ("nfl", "nba", "mlb", "nhl", "soccer"))
 
 
 def clean_url(p: Path) -> str:

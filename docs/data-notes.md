@@ -23,6 +23,12 @@ Grep this before touching a sport's data or its career files.
 - The pages are generated from the daily grid page and the answers page's footer. After a change to either, to the roster or to LEVELS: `node tools/build_grid_unlimited.cjs`, page_meta.py, gen_sitemap.py, stamp_assets.py.
 - grid-roster.json keeps NBA, NHL and Premier League seasons by the year they END (2026 = 2025-26).
 
+## The grid other sites can embed (/embed, /embed/<sport>)
+- The board is the endless board numbered yymmdd, level easy (`261226-e`, with `?team=DAL` also `-DAL`), so it is never the site's own daily grid. It saves only `ebk_embed_<sport>[_<club>]`: no streak, best, leaderboard or rarity counts.
+- `/embed/<sport>` sits in other people's pages: the address and the `/embed/*` header block in firebase.json (`frame-ancestors *`) must keep working, also after a domain change.
+- Clubs on offer had at least 4 names in every square for the next 60 days (`data/embed_clubs.json`, a cache; delete it after a roster change). Rebuild: `node tools/build_embed.cjs`, page_meta.py, gen_sitemap.py, stamp_assets.py.
+- Height is 620 in the copied code; embed.js shrinks the squares when a narrow frame needs the room. Plays are the anonymous `hits` with s = "embed" and r = the host site.
+
 ## NFL colleges and Guess the College (/nfl/colleges, /nfl/guess-the-college)
 - Order: `node tools/college_pool.cjs` (who to look up), `node tools/college_facts.cjs` (ESPN colleges, cached in the git-ignored data/raw/espn_college.json), `node tools/build_colleges.cjs`, then page_meta.py, gen_sitemap.py, stamp_assets.py. Needs players.csv, snap_counts_<year>.csv and roster_<year>.csv from nflverse in data/raw.
 - Counted: every man with at least one snap in the 2025 regular season, under the LAST college he played for (nflverse lists that one first). A school gets its own page from 10 players. For a new season change `YEAR` in build_colleges.cjs and fetch the two files for that year.
