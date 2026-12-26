@@ -6,7 +6,7 @@ from pathlib import Path
 
 SITE = "https://eliteballknowledge.web.app"
 PUB = Path("public")
-SKIP = ("admin/", "dashboard/", "404.html", "rate/beat/", "deep-bag/write/", "deep-bag/post/", "deep-bag/.drafts/")
+SKIP = ("admin/", "dashboard/", "404.html", "deep-bag/write/", "deep-bag/post/", "deep-bag/.drafts/")
 
 
 def clean_url(p: Path) -> str:
@@ -21,7 +21,7 @@ def clean_url(p: Path) -> str:
 urls = sorted(
     clean_url(p)
     for p in PUB.rglob("*.html")
-    if not p.relative_to(PUB).as_posix().startswith(SKIP)
+    if not p.relative_to(PUB).as_posix().startswith(SKIP) and "/beat/" not in p.as_posix()
 )
 today = date.today().isoformat()
 lines = ['<?xml version="1.0" encoding="UTF-8"?>',

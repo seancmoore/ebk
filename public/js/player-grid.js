@@ -1,6 +1,7 @@
 /* EBK · Player Grid — daily immaculate-grid. One board per sport per day
    (resets midnight ET), one attempt, scored on community rarity. The board, the rules, the clock and the
-   saved day are here; what you see is `view` below, games-v2.js (window.EBKG) and /css/games-v2.css. */
+   saved day are here; ?vs=code is a friend's finished board (EBKQuiz.readGrid): theirs beside yours, no account.
+   What you see is `view` below, games-v2.js (window.EBKG) and /css/games-v2.css. */
 (() => {
   "use strict";
   const $ = (s, r = document) => r.querySelector(s);
@@ -27,6 +28,28 @@
     pts: null,        // per-cell rarity points after scoring
     recPs: [],        // in-flight answer-count writes
   });
+
+  // ---- a friend's board: only today's can be compared, everybody gets the same one ----
+  let vs = window.EBKQuiz ? EBKQuiz.readGrid(new URLSearchParams(location.search).get("vs")) : null;
+  const filled = () => S.cells.map((c) => !!c && c !== "dead");
+  const rival = () => (vs && vs.date === S.date ? vs : null);
+  const plural = (n) => n + (n === 1 ? " square" : " squares");
+  // their link, opened again by whoever sent it: nothing to compare
+  const ownLink = () => { if (rival() && vs.cells.join() === filled().join()) vs = null; };
+  function duel() {
+    const F = rival(); if (!F) return null;
+    const me = filled(), n = S.score, up = me.filter((ok, i) => ok && !F.cells[i]).length, down = me.filter((ok, i) => !ok && F.cells[i]).length;
+    return {
+      line: n > F.score ? `You win, ${n} to ${F.score}.` : n < F.score ? `They hold on, ${F.score} to ${n}.` : `Dead level at ${n}.`,
+      note: !up && !down ? "You filled the very same squares." : (up ? `You filled ${plural(up)} they missed.` : "") + (up && down ? " " : "") + (down ? `They filled ${plural(down)} you missed.` : ""),
+    };
+  }
+  function startRule() {
+    const plain = "Each square needs one player who fits its row and its column. Nine guesses, twenty seconds each, one try.";
+    if (rival()) return `Your friend filled ${vs.score} of 9 on this board. ${vs.score === 9 ? "Match" : "Beat"} it: one player per square who fits its row and its column. Nine guesses, twenty seconds each, one try.`;
+    if (vs && vs.date < S.date) return `Your friend’s board has closed, <a href="/${SPORT}/player-grid/answers?date=${vs.date}">here are its answers</a>. This is today’s. ${plain}`;
+    return plain;
+  }
 
   const ENTRIES = 9;        // every guess — right, wrong or timed out — costs one
   const SHOT_MS = 20000;    // shot clock per entry
@@ -160,7 +183,7 @@
       done() { left = 0; stage.classList.remove("is-low", "is-last", "is-asking"); app.classList.add("pg-ended"); paint(); },
       // the result page comes up over the board; the finished board stays right under it
       over(total, restored) {
-        clearTimeout(overT); const host = $("#over"); const note = () => (total != null ? `Rarity score ${total} of 900, and rarer picks score more.` : "") + ` New grid in ${hoursToReset()}.`;
+        clearTimeout(overT); const host = $("#over"); if (restored) ownLink(); const F = duel(); const note = () => (F ? F.note + " " : "") + (total != null ? `Rarity score ${total} of 900, and rarer picks score more.` : "") + ` New grid in ${hoursToReset()}.`;
         if (!host.hidden && host._rz) {          // opened before the rarity was in
           const n = host.querySelector(".rz-note"); if (total != null && said && n) { n.lastChild.textContent = " " + note().trim(); said.shareText = shareText(total); said = null; }
           return;
@@ -168,7 +191,7 @@
         app.classList.add("pg-done"); host.hidden = false;
         const r = K.result(host, said = {
           game: "player-grid", sport: SPORT, score: S.score, max: 9, best: Math.max(S.best, S.score), isBest: !restored && S.score > best0, prev: best0 || undefined, restored: !!restored,
-          note: note(), shareText: shareText(total),
+          note: note(), shareText: shareText(total), shareLabel: F ? "Send yours back" : "Challenge a friend", line: F ? F.line : undefined,
         });
         const d = document.createElement("div"); d.className = "hl-last"; const b = document.createElement("button"); b.type = "button"; b.className = "link-quiet"; b.textContent = "Look over your board"; b.onclick = () => stage.scrollIntoView({ behavior: K.moves() ? "smooth" : "auto" }); const l = document.createElement("a"); l.className = "link-quiet pg-ans"; l.href = "/" + SPORT + "/player-grid/answers"; l.textContent = "Yesterday’s answers"; const n = document.createElement("p"); n.textContent = "Every right name for today’s board opens at midnight ET."; d.append(b, l, n); r.el.querySelector(".rz-say").appendChild(d);
         if (!restored) scrollTo(0, 0); requestAnimationFrame(place);
@@ -294,7 +317,7 @@
     line.textContent = "";
     starter = EBKG.start($(".pg-info"), again
       ? { rule: `Your board is as you left it: ${S.entries} ${S.entries === 1 ? "guess" : "guesses"} left, and ${secs} ${secs === 1 ? "second" : "seconds"} on this one.`, go: "Carry on", stub: "Go on" }
-      : { rule: "Each square needs one player who fits its row and its column. Nine guesses, twenty seconds each, one try.", go: "Uncover the board", stub: "Today" }, () => {
+      : { rule: startRule(), go: "Uncover the board", stub: "Today" }, () => {
       if (etDate() !== S.date) { location.reload(); return; }          // it lay here past midnight
       reveal(); try { window.EBKA && EBKA.send("start"); } catch (e) {}
       line.textContent = again ? "Where you left off. Everybody gets this board today, and one try at it." : "Everybody gets this board today. Nine guesses, twenty seconds each, one try.";
@@ -514,7 +537,8 @@
     closeModal();          // after the squares are drawn again, so the next one can take the focus
     sfx(ok ? "fill" : "wrong");
     const more = view.told(idx, ok);
-    flash(ok ? `${p.name} fits.${more}` : `${p.name} doesn’t fit that square.`, ok);
+    const F = rival(), them = !F ? "" : F.cells[idx] ? " They got this one." : " They missed this one.";
+    flash((ok ? `${p.name} fits.${more}` : `${p.name} doesn’t fit that square.`) + them, ok);
     consumeEntry();
   }
 
@@ -615,8 +639,8 @@
     } catch (e) {}
     return "EBK Player Grid · " + name + " · " + S.date + "\n" +
            S.score + "/9" + (total != null ? " · " + total + "/900" : "") + streakLine + "\n\n" +
-           board + "\nhttps://eliteballknowledge.web.app/" + SPORT +
-           "/player-grid?utm_source=share";
+           board + "\nSame board for you today. " + (S.score === 9 ? "Match" : "Beat") + " it:\nhttps://eliteballknowledge.web.app/" + SPORT + "/player-grid" +
+           (window.EBKQuiz ? "/beat/" + S.score + "?vs=" + EBKQuiz.gridCode(S.date, filled()) + "&" : "?") + "utm_source=share";
   }
 
   function addBtn(row, label, kind, fn) {

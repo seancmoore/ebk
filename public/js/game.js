@@ -1,6 +1,8 @@
 /* EBK · Higher or Lower. The rules, the clock, the pools and the bests are here; everything you see
    goes through `view` below, games-v2.js (window.EBKG) and /css/games-v2.css: two player-seasons stand
-   on the ground, their numbers are painted in front of them, and the ball is the answer. */
+   on the ground, their numbers are painted in front of them, and the ball is the answer.
+   Every run is dealt from a seed (EBKQuiz.hlRun), so a finished one can be sent as ?vs=code: the friend meets the same
+   players in the same order. A run you have already had is never dealt to you twice. */
 (() => {
   "use strict";
 
@@ -24,8 +26,47 @@
     streak: 0,
     best: 0,
     locked: false,
+    vs: null,         // a friend's run to beat: {seed, key, streak, fell} (EBKQuiz.readHl)
     run: 0,           // bumped on every start / quit; stale timers check it
   };
+
+  // ---- a friend's run ---------------------------------------------------------
+
+  const Q = window.EBKQuiz, vsAsked = new URLSearchParams(location.search).get("vs");
+  let dare = null, dareSaid = "";        // the run a link asks for, until it is taken or turned down
+  // runs this device has had: {"seed-stat": calls right}
+  const SEEN_KEY = "ebk_hl_seen_" + SPORT;
+  const seenRuns = () => { try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || {}; } catch { return {}; } };
+  function markSeen() {
+    const all = seenRuns(), k = state.seed + "-" + state.category.key; delete all[k]; all[k] = state.streak;
+    const keys = Object.keys(all); keys.slice(0, Math.max(0, keys.length - 60)).forEach((x) => delete all[x]);
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(all)); } catch { /* ignore */ }
+  }
+  const catOf = (key) => state.data.categories.find((c) => c.key === key);
+  const poolOf = (cat) => state.data.players.filter((p) => EBKD.hlEligible(p, cat.key, cat.label, SPORT));
+  function readDare() {
+    const r = Q.readHl(vsAsked, (key) => { const c = catOf(key); return c ? poolOf(c) : null; });
+    if (!r || r.stale) { dareSaid = "The players behind that link have changed since it was sent, so pick a stat and start fresh."; return; }
+    const mine = seenRuns()[r.seed + "-" + r.key];
+    if (mine == null) dare = r;
+    else dareSaid = mine === r.streak ? `You got ${mine} in a row on that link. Send it to a friend, or start a new run.` : `You have already met those players: they got ${r.streak}, you got ${mine}. Start a new run and send it back.`;
+  }
+  // the opening screen for somebody who came by link: their stat alone on the ground, their number to beat
+  function dressBand() {
+    const band = $("#start-band"), say = band.querySelector(".dp-say"), any = $("#any-btn"), lab = any.querySelector(".lb") || any;
+    if (!band._own) band._own = { h: say.querySelector("h1").textContent, p: say.querySelector("p").textContent, go: lab.textContent };
+    const cat = dare && catOf(dare.key), o = band._own;
+    $("#app").classList.toggle("hl-dare", !!dare);
+    say.querySelector("h1").textContent = dare ? (dare.streak ? `Your friend got ${dare.streak} in a row. Beat it.` : "Your friend went out on the first call.") : o.h;
+    say.querySelector("p").textContent = dare ? `${cat.label}: the same players in the same order. Seven seconds a call, and one miss ends it.` : o.p;
+    lab.textContent = dare ? "Take them on" : o.go;
+    let own = $("#own-btn");
+    if (dare && !own) {
+      own = Object.assign(document.createElement("button"), { type: "button", id: "own-btn", className: "link-quiet", textContent: "Pick my own stat" });
+      own.addEventListener("click", (e) => { e.stopPropagation(); dare = null; buildCategoryGrid(); $(".spot").focus({ preventScroll: true }); });
+      any.after(own);
+    } else if (!dare && own) own.remove();
+  }
 
   // ---- utilities ------------------------------------------------------------
 
@@ -174,7 +215,7 @@
       G, paint, stand,
       heat: (n) => G.floor.heat(n >= 10 ? 5 : n >= 7 ? 4 : n >= 5 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0),
       menu() { at = "menu"; G.tee(false); lights(); clearInterval(spinT); G.floor.heat(0); G.floor.light(1); G.board(""); cam("spots", 900); setTimeout(steady, K.moves() ? 950 : 0); paint(); },
-      spots(grid) { [...grid.children].forEach((el, i) => { const p = place(i, grid.children.length); el.style.setProperty("--x", p[0] + "%"); el.style.setProperty("--y", p[1] + "%"); }); dress(grid); on = null; if (at === "menu") paint(); },
+      spots(grid) { const n = grid.children.length; [...grid.children].forEach((el, i) => { const p = n === 1 ? [50, 40] : place(i, n); el.style.setProperty("--x", p[0] + "%"); el.style.setProperty("--y", p[1] + "%"); }); dress(grid); on = null; if (at === "menu") paint(); },
       // the camera drops to the ground the moment a spot is picked, while the photos load
       go() { at = "fly"; went = performance.now(); G.tee(true); G.steady = null; G.floor.text([], {}); G.floor.ball.to(HOME[0], HOME[1]); cam("hl", 800); },
       round(anchor) {
@@ -207,6 +248,7 @@
       const res = await fetch(DATA_URL);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       state.data = EBKD.inflate(await res.json());
+      if (vsAsked) readDare();
       buildCategoryGrid();
     } catch (err) {
       const band = $("#start-band");
@@ -237,6 +279,7 @@
   const plural = (n, w) => n.toLocaleString() + " " + w + (n === 1 ? "" : "s");
   function tellSpot(cat) {
     const b = getBest(cat.key), had = $("#spot-said"); if (!had) return;
+    if (dareSaid || dare) { had.textContent = dareSaid || `Their run ended on call ${dare.streak + 1}.`; return; }
     had.textContent = `${cat.label}: ${plural(eligibleCount(cat), "season")}${yearsOf(cat)}. ` + (b ? `Your best run is ${b}.` : "No run on it yet.");
   }
   function buildCategoryGrid() {
@@ -245,14 +288,15 @@
     // the stats most people come for stand in front
     const top4 = { nfl: ["passing_yards", "rushing_yards", "receiving_yards", "passing_tds"], cfb: ["pyd", "ryd", "recyd", "ptd"], nba: ["pts", "reb", "ast", "tpm"], mlb: ["hr", "hits", "rbi", "k"], nhl: ["g", "a", "pts", "w"], soccer: ["goals", "assists", "cs", "pts"] }[SPORT];
     const rank = (c) => { const i = top4.indexOf(c.key); return i < 0 ? 9 : i; }, cats = state.data.categories.slice().sort((a, b) => rank(a) - rank(b));
-    cats.forEach((cat) => {
+    dressBand();
+    (dare ? [catOf(dare.key)] : cats).forEach((cat) => {
       const el = document.createElement("button");
       el.type = "button";
       el.className = "spot" + (top4.includes(cat.key) ? " is-top" : "");
-      const b = getBest(cat.key);
-      el.innerHTML = `<i class="spot-o" aria-hidden="true"></i><span class="spot-l">${esc(cat.label).replace(/\S+-\S+/g, '<span class="nb">$&</span>')}</span>` + (b ? `<span class="spot-b"><span class="g2-sr">Best run </span>${b}</span>` : "");
-      el.addEventListener("click", () => startRun(cat));
-      const here = () => { view.stand(el); tellSpot(cat); };
+      const b = dare ? dare.streak : getBest(cat.key);
+      el.innerHTML = `<i class="spot-o" aria-hidden="true"></i><span class="spot-l">${esc(cat.label).replace(/\S+-\S+/g, '<span class="nb">$&</span>')}</span>` + (b ? `<span class="spot-b"><span class="g2-sr">${dare ? "To beat" : "Best run"} </span>${b}</span>` : "");
+      el.addEventListener("click", () => startRun(cat, dare));
+      const here = (e) => { if (e) dareSaid = ""; view.stand(el); tellSpot(cat); };
       el.addEventListener("pointerenter", here); el.addEventListener("focus", here);
       grid.appendChild(el);
     });
@@ -261,26 +305,32 @@
     grid.hidden = false;
     const top = Math.max(0, ...state.data.categories.map((c) => getBest(c.key)));
     $("#start-best").textContent = top;
-    $(".hl-top").hidden = !top;
-    tellSpot(state.category || cats[0]);
+    $(".hl-top").hidden = !top || !!dare;
+    tellSpot(dare ? catOf(dare.key) : state.category || cats[0]);
     view.spots(grid);
   }
 
   // ---- game flow ------------------------------------------------------------
 
-  function startRun(cat) {
+  function startRun(cat, vs) {
     try { window.EBKA && EBKA.send("start"); } catch (e) {}
     state.category = cat;
     const run = ++state.run;
-    state.pool = state.data.players.filter((p) => EBKD.hlEligible(p, cat.key, cat.label, SPORT));
+    state.pool = poolOf(cat);
     state.streak = 0;
+    state.vs = vs || null; dare = null; dareSaid = "";
+    if (vsAsked && /[?&]vs=/.test(location.search)) try { history.replaceState(null, "", location.pathname); } catch { /* ignore */ }
+    state.seed = vs ? vs.seed : Q.newSeed();
+    const deal = state.deal = Q.hlRun(state.pool, cat.key, state.seed);
+    markSeen();
     state.best = state.best0 = getBest(cat.key);
-    state.anchor = randItem(state.pool);
-    state.challenger = pickChallenger(state.anchor);
+    state.anchor = deal.next();
+    state.challenger = deal.next();
 
     $("#hud-cat").textContent = cat.label;
     $("#streak").textContent = 0;
-    $("#best").textContent = state.best;
+    $("#best").textContent = vs ? vs.streak : state.best;
+    $(".hl-best .hl-k").textContent = vs ? "To beat" : "Best";
     view.heat(0);
     view.go();
     // wait for both photos before the panels appear (timer starts after)
@@ -290,16 +340,6 @@
       renderRound();
       const q = $("#hl-q"); q.tabIndex = -1; q.focus({ preventScroll: true });
     });
-  }
-
-  // Different player-season whose value isn't an exact tie with the anchor —
-  // guaranteed: ties are unanswerable (only higher/lower can be picked), so
-  // pick from the tie-free candidates directly instead of retry-and-hope.
-  function pickChallenger(anchor) {
-    const key = state.category.key;
-    const cands = state.pool.filter((p) => p !== anchor && p.stats[key] !== anchor.stats[key]);
-    if (cands.length) return randItem(cands);
-    return state.pool.find((p) => p !== anchor) || anchor; // degenerate pool; unreachable in practice
   }
 
   const statValue = (p) => p.stats[state.category.key];
@@ -408,9 +448,10 @@
       bumpStreak();
       sfx("correct");
       // pick + preload the next challenger during the reveal pause
-      state.next = pickChallenger(state.challenger);
+      state.next = state.deal.next();
       state.nextReady = preloadPlayer(state.next);
-      say("Correct!", "good");
+      const ahead = state.vs ? state.streak - state.vs.streak : 9;
+      say(ahead === 0 ? "Level with them!" : ahead === 1 ? "You beat them!" : "Correct!", "good");
       later(advance, REVEAL_PAUSE);
     } else {
       sfx("wrong");
@@ -422,17 +463,18 @@
 
   function bumpStreak() {
     $("#streak").textContent = state.streak;
+    markSeen();
     view.heat(state.streak);
     if (state.streak > state.best) {
       state.best = state.streak;
       setBest(state.category.key, state.best);
-      $("#best").textContent = state.best;
+      if (!state.vs) $("#best").textContent = state.best;
     }
   }
 
   function advance() {
     state.anchor = state.challenger;          // challenger becomes the new anchor
-    state.challenger = state.next || pickChallenger(state.anchor);
+    state.challenger = state.next || state.deal.next();
     const ready = state.nextReady || Promise.resolve();
     state.next = null; state.nextReady = null;
     // the photo gets a moment, the player does not wait for a slow one
@@ -452,12 +494,19 @@
     showScreen("screen-over");
     const row = (p, cls) =>
       `<span class="od-row ${cls}"><b>${esc(p.name)}</b> <span>${esc(p.seasonLabel || p.season)}</span> <strong>${fmt(statValue(p), cat.decimals)}</strong></span>`;
-    const r = EBKG.result($("#screen-over"), {
+    const answer = `${state.timed ? "Time ran out" : statValue(c) > statValue(a) ? "Higher" : "Lower"}. ${c.name} had ${fmt(statValue(c), cat.decimals)}.`;
+    const n = state.streak, F = state.vs, code = Q.hlCode(state.pool, cat.key, state.seed, n), top = 15;      // pages above 15 share one: page_meta.py
+    const words = !F ? { answer } : {
+      line: n > F.streak ? `You win, ${n} to ${F.streak}.` : n < F.streak ? `They hold on, ${F.streak} to ${n}.` : n ? `Dead level at ${n}.` : "Dead level. Both out on the first call.",
+      note: answer + (n > F.streak ? ` They went out on ${F.fell[1].name}, ${F.fell[1].seasonLabel || F.fell[1].season}.` : n === F.streak ? " The same call stopped you both." : ""),
+    };
+    const r = EBKG.result($("#screen-over"), Object.assign({
       game: "higher-lower", sport: SPORT, score: state.streak, max: null, best: before, isBest: isNewBest,
       unit: "in a row", onReplay: () => startRun(state.category),
-      answer: `${state.timed ? "Time ran out" : statValue(c) > statValue(a) ? "Higher" : "Lower"}. ${c.name} had ${fmt(statValue(c), cat.decimals)}.`,
-      shareText: `EBK Higher or Lower, ${LEAGUE_NAME}: ${state.streak} in a row on ${cat.label}.\nhttps://eliteballknowledge.web.app/${SPORT}/higher-lower`,
-    });
+      shareLabel: F ? "Send yours back" : "Challenge a friend",
+      shareText: `EBK Higher or Lower, ${LEAGUE_NAME}: ${n ? n + " in a row" : "out on the first call"} on ${cat.label}.\nSame players for you. Beat it:\n` +
+        `https://eliteballknowledge.web.app/${SPORT}/higher-lower${n ? "/beat/" + (n > top ? "more" : n) : ""}?vs=${code}&utm_source=challenge`,
+    }, words));
     // the call that ended it, and the ids the page has always had
     const q = (sel) => r.el.querySelector(sel), d = document.createElement("div");
     d.className = "hl-last";
@@ -483,7 +532,7 @@
   $("#screen-game").addEventListener("click", (e) => { if (state.locked && !e.target.closest("#quit-btn")) hurry(); });
   const toMenu = () => { stopTimer(); state.locked = true; state.run++; showScreen("screen-start"); view.menu(); buildCategoryGrid(); };
   $("#quit-btn").addEventListener("click", toMenu);
-  $("#start-band").addEventListener("click", (e) => { if (state.data && e.target.closest("#any-btn")) startRun(randItem(state.data.categories)); });
+  $("#start-band").addEventListener("click", (e) => { if (state.data && e.target.closest("#any-btn")) dare ? startRun(catOf(dare.key), dare) : startRun(randItem(state.data.categories)); });
 
   document.addEventListener("keydown", (e) => {
     if (!$("#screen-game").classList.contains("is-active") || document.documentElement.classList.contains("menu-open") || (e.target.closest && e.target.closest("input, textarea, select, .ebk-modal-back"))) return;

@@ -1,5 +1,5 @@
 # Titles, descriptions, share previews and structured data for every page a visitor can land on,
-# plus the small /rate/beat/<score> pages that carry a friend's score into a chat preview.
+# plus the small beat/<score> pages (rating, higher or lower, daily grid) that carry a friend's score into a chat preview.
 #
 #   python tools/page_meta.py           write the tags and the beat pages
 #   python tools/page_meta.py --check   exit 1 if a page or a picture is out of date
@@ -116,26 +116,50 @@ def beat(n):
     return card(order[n % 6], n, "Think you can beat it?", "The same ten questions, no account needed", max=100, kind="zero" if n == 0 else "miss" if n < 40 else "fair" if n < 80 else "perfect" if n == 100 else "great")
 
 
-def beat_page(n):
-    t = tags(SITE + "/rate/beat/%d" % n, "%d of 100 on ball knowledge. Beat it." % n, "The same ten questions, across six sports. No account needed.", "rate-%d" % n, beat(n))
-    t[2] = '<link rel="canonical" href="%s/rate" />' % SITE
+TOP = 15          # higher or lower: longer runs share the page "more" (game.js: top)
+HL_TITLE = {"nfl": "NFL", "cfb": "college football", "nba": "NBA", "mlb": "MLB", "nhl": "NHL", "soccer": "Premier League"}
+GRID_SPORTS = ("nfl", "nba", "mlb", "nhl", "soccer")
+
+
+# every beat page: route, title, description, picture, its card (None = the picture belongs to another page), the game, the words of the plain link
+def beats(P):
+    out = [("rate/beat/%d" % n, "%d of 100 on ball knowledge. Beat it." % n, "The same ten questions, across six sports. No account needed.", "rate-%d" % n, beat(n), "rate", "Take the ball knowledge test") for n in range(101)]
+    for sp, name in HL_TITLE.items():
+        game, desc = sp + "/higher-lower", "%s higher or lower: the same players in the same order. No account needed." % (name[0].upper() + name[1:])
+        for n in range(1, TOP + 1):
+            c = card(sp, n, "Think you can beat it?", "The same players in the same order, no account needed", unit="in a row", kind="miss" if n < 4 else "fair" if n < 8 else "great")
+            out.append(("%s/beat/%d" % (game, n), "%d in a row on %s higher or lower. Beat it." % (n, name), desc, "%s-hl-%d" % (sp, n), c, game, "Play higher or lower"))
+        out.append((game + "/beat/more", "More than %d in a row on %s higher or lower. Beat it." % (TOP, name), desc, P[game][2], None, game, "Play higher or lower"))
+    for sp in GRID_SPORTS:
+        game = sp + "/player-grid"
+        for n in range(10):
+            c = card(sp, n, "Think you can match it?" if n == 9 else "Think you can beat it?", "Everybody gets the same board today, no account needed", max=9, kind="zero" if n == 0 else "miss" if n < 4 else "fair" if n < 7 else "perfect" if n == 9 else "great")
+            out.append(("%s/beat/%d" % (game, n), "%d of 9 on today’s %s grid. %s it." % (n, HL_TITLE[sp], "Match" if n == 9 else "Beat"), "The same nine squares for everybody, one try a day. No account needed.", "%s-grid-%d" % (sp, n), c, game, "Play today’s grid"))
+    return out
+
+
+def beat_page(b, P):
+    route, title, desc, img, c, game, plain = b
+    t = tags(SITE + "/" + route, title, desc, img, c or P[game][3])
+    t[2] = '<link rel="canonical" href="%s/%s" />' % (SITE, game)
     return ('<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n  <meta name="theme-color" content="#0c0a08" />\n  <meta name="robots" content="noindex" />\n'
             + "".join("  " + x + "\n" for x in t)
-            + '  <script>location.replace("/rate" + location.search);</script>\n  <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0c0a08;color:#f3ead6;font:600 20px/1.5 system-ui,sans-serif}a{color:inherit}</style>\n</head>\n<body>\n  <p><a href="/rate">Take the ball knowledge test</a></p>\n</body>\n</html>\n')
+            + '  <script>location.replace("/%s" + location.search);</script>\n  <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0c0a08;color:#f3ead6;font:600 20px/1.5 system-ui,sans-serif}a{color:inherit}</style>\n</head>\n<body>\n  <p><a href="/%s">%s</a></p>\n</body>\n</html>\n' % (game, game, plain))
 
 
 def main():
     P = pages()
     cards = {v[2]: v[3] for v in P.values()}
     cards["deep-bag"] = card("cfb", 1, "Sports questions, settled with data.", "Deep Bag: studies you can check yourself", unit="question")
-    cards.update({"rate-%d" % n: beat(n) for n in range(101)})
+    B = beats(P)
+    cards.update({b[3]: b[4] for b in B if b[4]})
     if "--cards" in sys.argv:
         sys.stdout.reconfigure(encoding="utf-8")
         return print(json.dumps(cards, ensure_ascii=False))
     todo = [page(r, P) for r in P]
-    for n in range(101):
-        f = PUB / "rate" / "beat" / str(n) / "index.html"
-        todo.append((f, f.read_bytes().decode("utf-8").replace("\r\n", "\n") if f.exists() else None, beat_page(n)))
+    for b in B:
+        f = PUB / b[0] / "index.html"
+        todo.append((f, f.read_bytes().decode("utf-8").replace("\r\n", "\n") if f.exists() else None, beat_page(b, P)))
     stale = [t for t in todo if t[1] != t[2]]
     for v in P.values():
         if len(v[0]) > 65 or len(v[1]) > 175:

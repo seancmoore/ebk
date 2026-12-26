@@ -114,15 +114,16 @@ test("scoreRating: weights, bounds, same answers same rating, a right answer nev
     assert.equal(a.rating, Q.scoreRating(run(m).reverse()).rating);
     let w = 0; for (let i = 0; i < 10; i++) if ((m >> i) & 1) w += [1, 1, 2, 2, 3, 3, 4, 4, 5, 5][i];
     const g = Q.buildRating("score").questions.reduce((s, q) => s + q.d / q.opts.length, 0);
-    assert.equal(a.rating, Math.max(0, Math.round((100 * (w - g)) / (30 - g))));
+    assert.equal(a.rating, Math.round(w < g ? (25 * w) / g : 25 + (75 * (w - g)) / (30 - g)));
+    assert.equal(a.rating === 0, m === 0);
     for (let i = 0; i < 10; i++) if (!((m >> i) & 1)) {
       const up = Q.scoreRating(run(m | (1 << i))).rating;
-      assert.ok(a.rating ? up > a.rating : up >= 0);
+      assert.ok(up > a.rating);
     }
   }
 });
 
-test("blind guessing averages 15 or less; one easy miss still makes Ball Knower", () => {
+test("blind guessing averages 30 or less, well under Starter; one easy miss still makes Ball Knower", () => {
   const rnd = Q.rng("blind");
   let sum = 0;
   for (let i = 0; i < 6000; i++) {
@@ -135,7 +136,7 @@ test("blind guessing averages 15 or less; one easy miss still makes Ball Knower"
     }
   }
   console.log("blind guess average " + (sum / 6000).toFixed(1));
-  assert.ok(sum / 6000 <= 15);
+  assert.ok(sum / 6000 <= 30);
 });
 
 test("tiers and points to the next one", () => {
@@ -299,4 +300,22 @@ test("slate: the seen mark survives later saves; best total comes from other day
   Q.seeSlate(today, store); Q.saveSlate(a, [0, 1], null, store);
   assert.equal(Q.loadSlate(today, store).seen, true); assert.equal(Q.loadSlate(today, store).picks.length, 2);
   assert.equal(Q.bestSlate(today, store), 40);
+});
+
+test("higher or lower link: the same run on both sides, changed data caught, rubbish refused", () => {
+  const rnd = Q.rng("pool"), make = () => Array.from({ length: 300 }, (_, i) => ({ name: "P" + i, season: 2000 + (i % 20), stats: { pts: Math.floor(rnd() * 40) } }));
+  const pool = make(), of = (k) => (k === "pts" ? pool : null), a = Q.hlRun(pool, "pts", "abc123"), b = Q.hlRun(pool, "pts", "abc123");
+  let last = null;
+  for (let i = 0; i < 200; i++) { const p = a.next(); assert.equal(p, b.next()); if (last) assert.notEqual(p.stats.pts, last.stats.pts); last = p; }
+  for (const n of [0, 1, 9, 40]) { const r = Q.readHl(Q.hlCode(pool, "pts", "abc123", n), of); assert.equal(r.streak, n); assert.equal(r.seed, "abc123"); assert.equal(r.fell.length, 2); }
+  const code = Q.hlCode(pool, "pts", "abc123", 9), met = Q.readHl(code, of).fell[0]; met.stats.pts += 100;
+  assert.equal(Q.readHl(code, of).stale, true);
+  for (const bad of ["", null, "abc", "abc123-nope-9-1", "abc123-pts-zzz-1", "<b>-pts-1-1", "a-constructor-1-1"]) assert.equal(Q.readHl(bad, of), null);
+});
+
+test("grid link: day and squares come back; rubbish refused", () => {
+  const cells = [1, 0, 1, 1, 0, 0, 1, 1, 0].map(Boolean), r = Q.readGrid(Q.gridCode("2026-12-26", cells));
+  assert.deepEqual(r, { date: "2026-12-26", cells, score: 5 });
+  assert.equal(Q.readGrid(Q.gridCode("2026-12-26", Array(9).fill(true))).score, 9);
+  for (const bad of ["", null, "20261226", "20261226-zz", "20261226-1-1", "x-1-1"]) assert.equal(Q.readGrid(bad), null);
 });

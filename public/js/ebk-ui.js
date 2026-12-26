@@ -194,6 +194,37 @@
     if (window.EBKF && EBKF.onChange) cb();
     else setTimeout(function () { whenReady(cb); }, 40);
   }
+  /* The end card (ebk-result.js) can fail to arrive on a bad line. It is asked for once more; until it comes, this plain
+     card takes its place, so a run never ends on an empty screen. Same calls, same class names, no pictures. */
+  if (!window.EBKResult) {
+    var plain = function (o) {
+      var el = document.createElement("section"), put = function (box, tag, cls, words) { var e = box.appendChild(document.createElement(tag)); e.className = cls; e.textContent = words; return e; };
+      el.className = "rz rz-lit"; el.style.minHeight = "0";
+      var band = put(el, "div", "rz-band", ""), say = put(band, "div", "rz-say", ""), acts = put(band, "div", "rz-do", "");
+      var h = put(say, "h2", "", o.score + (o.max ? " of " + o.max : o.unit ? " " + o.unit : "") + (o.isBest ? ". New best." : ".")); h.tabIndex = -1;
+      put(say, "p", "rz-note", [o.line, o.answer, o.note].filter(Boolean).join(" "));
+      var again = put(acts, o.onReplay ? "button" : "a", "btn-main rz-replay", o.onReplay ? "Play again" : "More games");
+      if (o.onReplay) again.onclick = function () { self.destroy(); o.onReplay(); }; else again.href = "/";
+      var more = put(acts, "div", "rz-more", ""), send = put(more, "button", "btn-second rz-share" + (o.shareLabel ? " rz-dare" : ""), o.shareLabel || "Share"), save = put(more, "button", "rz-save", ""), said = put(acts, "p", "rz-said", "");
+      save.hidden = true; send.hidden = !o.shareText; said.setAttribute("role", "status");
+      send.onclick = function () {
+        try { window.EBKA && EBKA.send("share"); } catch (e) {}
+        var copy = function () { try { navigator.clipboard.writeText(o.shareText).then(function () { said.textContent = "Result copied. Paste it anywhere."; }, no); } catch (e) { no(); } }, no = function () { said.textContent = "Copying is blocked in this browser."; };
+        if (navigator.share) navigator.share({ text: o.shareText }).catch(function (e) { if (!e || e.name !== "AbortError") copy(); }); else copy();
+      };
+      [].forEach.call(o.host.querySelectorAll(".rz"), function (e) { e.remove(); }); o.host.appendChild(el);
+      if (window.EBKLooks && EBKLooks.dress) EBKLooks.dress(el);
+      if (!o.restored) h.focus({ preventScroll: true });
+      var self = { el: el, kind: "fair", finish: function () {}, destroy: function () { el.remove(); }, picture: function () { return Promise.reject(new Error("no picture")); } };
+      return self;
+    };
+    window.EBKResult = { plain: true, show: plain, next: function () { return null; }, kind: function () { return "fair"; } };
+    document.addEventListener("DOMContentLoaded", function () {
+      var was = document.querySelector('script[src*="/js/ebk-result.js"]'); if (!was || !EBKResult.plain) return;
+      var s = document.createElement("script"); s.src = was.src; document.head.appendChild(s);
+    });
+  }
+
   injectNav();
   whenReady(function () { EBKF.onChange(renderAccount); });
 })();

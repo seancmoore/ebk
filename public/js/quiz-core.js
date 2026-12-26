@@ -163,9 +163,10 @@
   }
 
   /* answers = grade() results. A right answer is worth its level (1 to 5), so the ten are worth 30. What pure
-     guessing would win on average (level / number of options, summed) is taken off both sides, so
-     rating = (won - guess) / (asked - guess), 0 to 100, never below 0: a coin flipper averages about 10, a perfect
-     run is 100. Speed is not scored: same answers, same rating. */
+     guessing would win on average (level / number of options, summed) counts as 25; below it the rating runs
+     0 to 25, above it 25 to 100. So every right answer lifts the rating, only ten misses make 0, a perfect run is
+     100. Speed is not scored: same answers, same rating. */
+  var GUESS_MARK = 25;
   function scoreRating(answers) {
     var won = 0, asked = 0, guess = 0, right = 0, by = {};
     answers.forEach(function (a) {
@@ -173,7 +174,8 @@
       asked += a.d; guess += a.d / (a.n || 2); s.asked += a.d; s.of++;
       if (a.ok) { won += a.d; s.won += a.d; right++; s.right++; }
     });
-    var rating = asked ? Math.max(0, Math.round(100 * (won - guess) / (asked - guess))) : 0;
+    var rating = !asked ? 0 : Math.round(won < guess ? GUESS_MARK * won / guess
+      : GUESS_MARK + (100 - GUESS_MARK) * (won - guess) / (asked - guess));
     // weakest: lowest share won, then most points dropped, then the fixed sport order; null after a perfect run
     var weak = null;
     var sports = SPORTS.filter(function (k) { return by[k]; }).map(function (k) { return by[k]; });
@@ -201,6 +203,41 @@
     if (printOf(test) !== m[3]) return { stale: true };
     var list = test.questions.map(function (q, i) { return !!(bits >> i & 1); });
     return { seed: m[1], list: list, clock: !m[4], result: scoreRating(test.questions.map(function (q, i) { return grade(q, list[i] ? q.ans : null); })) };
+  }
+
+  /* Higher or Lower as a run two people can share: the seed deals the player-seasons, always the same ones in the
+     same order from the same pool, never two level numbers in a row. next() gives the first player, then each caller. */
+  function hlRun(pool, key, seed) {
+    var rnd = rng("hl|" + key + "|" + seed), at = null;
+    return { next: function () {
+      var from = at ? pool.filter(function (p) { return p !== at && p.stats[key] !== at.stats[key]; }) : pool;
+      return (at = from[Math.floor(rnd() * from.length)] || at);
+    } };
+  }
+  function hlFirst(pool, key, seed, n) { var run = hlRun(pool, key, seed), out = []; while (out.length < n) out.push(run.next()); return out; }
+  // the print covers the players the friend met, so changed data is caught and not played as if it were the same run
+  function hlPrint(list, key) { return Math.floor(rng(list.map(function (p) { return p.name + p.season + p.stats[key]; }).join())() * 1679616).toString(36); }
+  function hlCode(pool, key, seed, streak) { return [seed, key, streak.toString(36), hlPrint(hlFirst(pool, key, seed, streak + 2), key)].join("-"); }
+  // poolOf(key) = the players of that stat, or null when there is no such stat. fell = the two they went out on.
+  function readHl(code, poolOf) {
+    var m = /^([0-9a-z]{1,10})-([a-z_]{1,30})-([0-9a-z]{1,2})-([0-9a-z]{1,4})$/.exec(code || ""), pool = m && poolOf(m[2]);
+    if (!pool || !pool.length) return null;
+    var n = parseInt(m[3], 36), list = hlFirst(pool, m[2], m[1], n + 2);
+    if (hlPrint(list, m[2]) !== m[4]) return { stale: true };
+    return { seed: m[1], key: m[2], streak: n, fell: list.slice(-2) };
+  }
+
+  /* A finished daily grid for a link: the day and which squares were filled. No names, so no spoiler. The rarity
+     score stays out: it depends on how many people had played by then, so it cannot settle anything between two. */
+  function gridCode(date, cells) {
+    var bits = cells.reduce(function (n, ok, i) { return n + (ok ? 1 << i : 0); }, 0);
+    return date.replace(/-/g, "") + "-" + bits.toString(36);
+  }
+  function readGrid(code) {
+    var m = /^(\d{4})(\d\d)(\d\d)-([0-9a-z]{1,2})$/.exec(code || ""), bits = m ? parseInt(m[4], 36) : 512, cells = [];
+    if (bits > 511) return null;
+    for (var i = 0; i < 9; i++) cells.push(!!(bits >> i & 1));
+    return { date: m[1] + "-" + m[2] + "-" + m[3], cells: cells, score: cells.filter(Boolean).length };
   }
 
   /* ---- Daily Slate ------------------------------------------------------ */
@@ -482,7 +519,7 @@
     buildSlate: buildSlate, slateScore: slateScore, readLegs: readLegs, readStreak: readStreak, deepCutPoints: deepCutPoints, gridPoints: gridPoints,
     useMystery: useMystery, mysterySport: mysterySport, pickMystery: pickMystery, mysteryPlayer: mysteryPlayer,
     searchMystery: searchMystery, compareMystery: compareMystery, clueText: clueText, mysteryBoard: mysteryBoard, mysteryState: mysteryState,
-    challengeCode: challengeCode, readChallenge: readChallenge, loadRate: loadRate, saveRate: saveRate, loadSlate: loadSlate, saveSlate: saveSlate, seeSlate: seeSlate, bestSlate: bestSlate, loadMystery: loadMystery, saveMystery: saveMystery, prune: prune,
+    challengeCode: challengeCode, readChallenge: readChallenge, hlRun: hlRun, hlCode: hlCode, readHl: readHl, gridCode: gridCode, readGrid: readGrid, loadRate: loadRate, saveRate: saveRate, loadSlate: loadSlate, saveSlate: saveSlate, seeSlate: seeSlate, bestSlate: bestSlate, loadMystery: loadMystery, saveMystery: saveMystery, prune: prune,
   };
   return api;
 });
