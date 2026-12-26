@@ -1,6 +1,6 @@
 {
  "nfl": {
-  "print": "d3148bd67bea",
+  "print": "0a52ca697d9b",
   "fair": [
    "ARI",
    "ATL",
@@ -37,7 +37,7 @@
   ]
  },
  "nba": {
-  "print": "d685fcd0839f",
+  "print": "75f05b01c0e8",
   "fair": [
    "ATL",
    "BOS",
@@ -72,7 +72,7 @@
   ]
  },
  "mlb": {
-  "print": "93413450cd26",
+  "print": "ef8ec73b2b71",
   "fair": [
    "ANA",
    "ARI",
@@ -107,7 +107,7 @@
   ]
  },
  "nhl": {
-  "print": "e10e93865c57",
+  "print": "440136161f5a",
   "fair": [
    "ANA",
    "ARI",
@@ -144,7 +144,7 @@
   ]
  },
  "soccer": {
-  "print": "d28c24c8a0e4",
+  "print": "78725da77af8",
   "fair": [
    "3",
    "7",

@@ -112,3 +112,5 @@ html.motion-on .cv { transform-origin: 0 50%; transition: transform .22s cubic-b
 /* the longest one, "Play the Premier League games", stays on a small screen in every look */
 @media (max-width: 480px) { .bo-on .btn-second { max-width: 100%; box-sizing: border-box; } html:is([data-look="b"], [data-look="c"]) .bo-on .btn-second { font-size: clamp(16px, 4.6vw, 20px); } }
 .bo-on { display: flex; flex-wrap: wrap; gap: 14px 22px; }
+
+@media (max-width: 340px) { .br-top h1 { font-size: 34px; } } /* "Commanders" fits on the smallest phones */

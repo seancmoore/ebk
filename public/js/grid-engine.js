@@ -228,21 +228,32 @@ window.EBKGrid = function (SPORT, LEAGUE) {
     finishRoster();
   }
 
+  // Search keys: the shown name, then other spellings fans type: a later
+  // season's name ("Ben Chilwell"), FPL's short name ("Casemiro") and the
+  // first + last word of a long legal name ("Bruno Fernandes"). They cost more
+  // than the rest of the roster together, so a row makes its own when first
+  // asked, and warm() makes them all in idle moments, before anybody types.
+  function keysOf(a) {
+    const nameW = foldW(a.name), ws = new Set();
+    for (const n of [a.name, ...a.alts]) {
+      const w = foldW(n), parts = w.split(" ");
+      ws.add(w);
+      if (parts.length >= 3) ws.add(parts[0] + " " + parts[parts.length - 1]);
+    }
+    ws.delete(nameW);
+    const altW = [...ws];
+    return a._keys = { nameW, nameC: foldC(nameW), altW, altC: altW.map(foldC) };
+  }
+  const ROW = {};
+  ["nameW", "nameC", "altW", "altC"].forEach((k) => Object.defineProperty(ROW, k, { get() { return (this._keys || keysOf(this))[k]; } }));
+  function warm() {
+    let i = 0;
+    const R = S.R, soon = window.requestIdleCallback ? (f) => window.requestIdleCallback(f, { timeout: 2000 }) : (f) => setTimeout(f, 60);
+    (function some() { for (const end = i + 250; i < end && i < R.length; i++) if (!R[i]._keys) keysOf(R[i]); if (i < R.length) soon(some); })();
+  }
+
   function finishRoster() {
-    // Search keys: the shown name, then other spellings fans type: a later
-    // season's name ("Ben Chilwell"), FPL's short name ("Casemiro") and the
-    // first + last word of a long legal name ("Bruno Fernandes").
-    S.R.forEach((a) => {
-      a.nameW = foldW(a.name); a.nameC = foldC(a.nameW);
-      const ws = new Set();
-      for (const n of [a.name, ...a.alts]) {
-        const w = foldW(n), parts = w.split(" ");
-        ws.add(w);
-        if (parts.length >= 3) ws.add(parts[0] + " " + parts[parts.length - 1]);
-      }
-      ws.delete(a.nameW);
-      a.altW = [...ws]; a.altC = a.altW.map(foldC);
-    });
+    S.R.forEach((a) => Object.setPrototypeOf(a, ROW));
     S.R.sort((x, y) => x.name.localeCompare(y.name));
   }
 
@@ -254,7 +265,14 @@ window.EBKGrid = function (SPORT, LEAGUE) {
     CFG.positions.forEach(([k, l]) => crit.push({ type: "pos", key: k, label: l }));
     CFG.flags.forEach(([k, l]) => crit.push({ type: "flag", key: k, label: l }));
     crit.forEach((c) => (c.set = new Set()));
-    S.R.forEach((p, i) => crit.forEach((c) => { if (satisfies(p, c)) c.set.add(i); }));
+    // each player goes to the headings they carry (the same answer as asking satisfies() of every pair, many times quicker)
+    const by = { team: new Map(), ach: new Map(), pos: new Map(), flag: new Map() };
+    crit.forEach((c) => { const m = by[c.type], l = m.get(c.key); if (l) l.push(c); else m.set(c.key, [c]); });
+    S.R.forEach((p, i) => {
+      const put = (l) => { if (l) for (const c of l) c.set.add(i); };
+      p.teams.forEach((k) => put(by.team.get(k))); p.ach.forEach((k) => put(by.ach.get(k))); p.positions.forEach((k) => put(by.pos.get(k)));
+      by.flag.forEach((l, k) => { if (k === "r1" ? p.r1 : p.undrafted) put(l); });
+    });
     S.crit = crit;
     S.teams = crit.filter((c) => c.type === "team");
     S.specials = crit.filter((c) => c.type !== "team");
@@ -398,11 +416,12 @@ window.EBKGrid = function (SPORT, LEAGUE) {
     if (!ok) {
       const res = await fetch(EBKD.dataUrl(SPORT));
       if (!res.ok) throw new Error("HTTP " + res.status);
-      const full = EBKD.inflate(await res.json());
+      const full = await EBKD.unpack(res);
       EBKD.mergeCareer(full, await EBKD.loadCareer(SPORT));    // full careers, like the precomputed roster
       buildRoster(full);
     }
     buildCriteria();
+    setTimeout(warm, 1500);
   }
 
   // Past boards. One played on its own day is saved under ebk_daily_, one played later under ebk_past_, so the

@@ -275,7 +275,7 @@
     try {
       const res = await fetch(DATA_URL);
       if (!res.ok) throw new Error("HTTP " + res.status);
-      const data = EBKD.inflate(await res.json());
+      const data = await EBKD.unpack(res);
       S.players = data.players;
       // the first season on file, not a typed-in year: MLB starts in 1990 and the NHL in 1979-80
       CFG.yMin = S.players.reduce((y, p) => Math.min(y, p.season), CFG.yMin);
@@ -288,10 +288,12 @@
         if (!S.posIndex.has(grp)) S.posIndex.set(grp, new Set());
         S.posIndex.get(grp).add(p.id);
       }
+      await EBKD.rest();
       for (const [grp, set] of S.posIndex) S.posIndex.set(grp, [...set]);
       S.sideIndex = {};
       for (const b of S.byId.values()) (S.sideIndex[sideOf(b.grp)] = S.sideIndex[sideOf(b.grp)] || []).push(b);
       S.notable = S.players.filter((p) => p.id && isNotable(p));
+      await EBKD.rest();
       S.place = EBKQuiz.fameOf(S.players, CFG.notable);
       S.best = getBest();
       $("#best").textContent = S.best;

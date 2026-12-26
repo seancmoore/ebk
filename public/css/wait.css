@@ -48,3 +48,10 @@ html.motion-on .wt-glass { transition: border-color .2s; } button.wt-case:not(:d
 @media (max-width: 360px) { #gb-h { font-size: 30px; } .wt-plate b { font-size: 20px; } .wt-got em { font-size: 17px; } .wt-ask { font-size: 23px; } }
 @media (max-height: 700px) { .wt-glass { height: clamp(132px, 27vh, 210px); } .wt-ask { margin: 8px auto; } }
 @media (max-height: 460px) and (min-width: 600px) { .wt-pair .wt-got { min-height: 62px; } .wt-glass { height: 118px; } }
+
+/* room for the two cases the game puts in before the start, so nothing is pushed down when they come */
+.wt-show { --g: clamp(210px, 38vh, 330px); --u: 149px; } .wt-show:empty { min-height: calc(var(--g) + var(--u)); }
+@media (max-width: 940px) { .wt-show { --u: 138px; } }
+@media (max-width: 760px) { .wt-show { --g: clamp(150px, 29vh, 230px); } }
+@media (max-height: 700px) { .wt-show { --g: clamp(132px, 27vh, 210px); } }
+@media (max-height: 460px) and (min-width: 600px) { .wt-show { --g: 118px; } }

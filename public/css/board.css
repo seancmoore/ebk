@@ -84,4 +84,4 @@ html.motion-on #board .me.found { animation: found .9s; } @keyframes found { 0%,
 @media (max-width: 380px) { .dg { gap: 1px; } .dg i { width: 21px; font-size: 19px; } .games { gap: 0; } .games button { padding: 8px 7px; font-size: 16.5px; } }
 @media (max-width: 420px) { html[data-look="c"] .balls button { font-size: 13px; } }
 
-@media (max-width: 340px) { .games { margin-left: -8px; } .games button { padding: 8px 5px; font-size: 15.5px; letter-spacing: -.01em; } }
+@media (max-width: 340px) { .games { margin-left: -8px; } .games button { padding: 8px 5px; font-size: 15.5px; letter-spacing: -.01em; } .balls button { letter-spacing: -.035em; } .balls button:nth-child(6) { flex-grow: 1.15; } }

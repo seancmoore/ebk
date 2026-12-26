@@ -288,11 +288,11 @@
     const collP = CFG.facts.includes("college")
       ? fetch("/data/colleges.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})) : null;
     try {
-      const res = await fetch(DATA_URL);
+      const early = EBKD.loadCareer(SPORT), res = await fetch(DATA_URL);
       if (!res.ok) throw new Error("HTTP " + res.status);
-      const data = EBKD.inflate(await res.json());
+      const data = await EBKD.unpack(res);
       // pre-window seasons of the same players, so a career starts at his real debut
-      EBKD.mergeCareer(data, await EBKD.loadCareer(SPORT));
+      EBKD.mergeCareer(data, await early);
       const people = data.people || {};
       if (collP) S.colleges = (await collP) || {};
 
@@ -311,6 +311,7 @@
         if (isNotable(p.stats)) c.nSeasons = (c.nSeasons || 0) + 1;
         if (isStar(p.stats)) c.star = true;
       }
+      await EBKD.rest();
       for (const c of S.careers.values()) {
         // household-name filter: at least one star season, or a multi-year
         // run of notable ones — no one-week wonders as the mystery player
@@ -320,6 +321,7 @@
         c.path = teamPath(yrs, c.years, (t) => LEAGUE.keyOf(t));
         S.pool.push(c);
       }
+      await EBKD.rest();
       S.place = EBKQuiz.fameOf(data.players, CFG.notable);
 
       S.best = getBest();

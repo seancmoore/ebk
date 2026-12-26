@@ -247,7 +247,7 @@
     try {
       const res = await fetch(DATA_URL);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      state.data = EBKD.inflate(await res.json());
+      state.data = await EBKD.unpack(res);
       if (vsAsked) readDare();
       buildCategoryGrid();
     } catch (err) {

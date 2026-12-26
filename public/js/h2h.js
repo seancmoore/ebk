@@ -65,7 +65,7 @@
     const url = EBKD.dataUrl(sport);
     const res = await fetch(url, { cache: "force-cache" });
     if (!res.ok) throw new Error("data " + res.status);
-    dataCache[sport] = EBKD.inflate(await res.json());
+    dataCache[sport] = await EBKD.unpack(res);
     return dataCache[sport];
   }
   // read the players while nobody is moving yet, so the walk out does not stutter

@@ -21,8 +21,8 @@ window.EBKD = {
   },
   loadCareer: function (sport) {
     if (!/^(nfl|nba|mlb|nhl|soccer|cfb)$/.test(sport)) return Promise.resolve(null);
-    return fetch(EBKD.careerUrl(sport)).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { return j ? EBKD.inflate(j) : null; }).catch(function () { return null; });
+    return fetch(EBKD.careerUrl(sport)).then(function (r) { return r.ok ? EBKD.unpack(r) : null; })
+      .catch(function () { return null; });
   },
   // appends the career rows (flagged pre:true) AFTER the main rows, so first-appearance order is unchanged
   mergeCareer: function (data, car) {
@@ -32,27 +32,36 @@ window.EBKD = {
     data.__merged = true;
     return data;
   },
-  inflate: function (d) {
+  // a gap in which the page can draw and answer a tap; a tab in the background gets none (its timers run once a second)
+  rest: function () { return document.hidden ? Promise.resolve() : new Promise(function (r) { setTimeout(r, 0); }); },
+  // a response to its data, unpacked in short turns instead of one freeze
+  unpack: function (res) {
+    return res.json().then(function (j) { return EBKD.rest().then(function () { return EBKD.inflate(j, true); }); });
+  },
+  // turns = true: gives back a promise and rests every 20 ms
+  inflate: function (d, turns) {
     if (!d || d.__inflated) return d;
     if (d.v === 4 && d.p) {
       var n = d.n, PT = d.ptab, HP = d.hsPrefix || "", SC = d.statCols, F = d.f, FK = Object.keys(F), out = new Array(n);
+      var FC = FK.map(function (k) { return F[k]; }), nf = FK.length, ST = d.st, ns = SC.length, HS = d.hs, IX = d.p;
       var next = 0, SM = d.same || [], last = SM.map(function () { return {}; });
-      for (var i = 0; i < n; i++) {
-        var pt = PT[d.p[i] < 0 ? next++ : d.p[i]], r = { id: pt[0], name: pt[1] };
-        for (var j = 0; j < FK.length; j++) { var v = F[FK[j]][i]; if (v != null) r[FK[j]] = v; }
+      var i = 0, rows = function (to) { for (; i < to; i++) {
+        var pt = PT[IX[i] < 0 ? next++ : IX[i]], r = { id: pt[0], name: pt[1] };
+        for (var j = 0; j < nf; j++) { var v = FC[j][i]; if (v != null) r[FK[j]] = v; }
         for (var m = 0; m < SM.length; m++) {   // 0 = as in the last record with the same key
           var mf = SM[m][0], mk = r[SM[m][1]];
           if (r[mf] === 0) r[mf] = last[m][mk];
           last[m][mk] = r[mf];
         }
-        var h = d.hs[i];
+        var h = HS[i];
         if (h == null) h = pt[2] === 1 ? pt[0] + ".png" : pt[2];
         if (h) r.headshot = HP + h;
         var s = {};
-        for (var c = 0; c < SC.length; c++) { var x = d.st[c][i]; if (x != null) s[SC[c]] = x; }
+        for (var c = 0; c < ns; c++) { var x = ST[c][i]; if (x != null) s[SC[c]] = x; }
         r.stats = s;
         out[i] = r;
-      }
+      } };
+      var close = function () {
       d.players = out; d.people = {};
       if (d.pe) {   // college and draft facts, one column each in ptab order
         var none = {}, PK = Object.keys(d.pe);
@@ -67,6 +76,13 @@ window.EBKD = {
       delete d.p; delete d.f; delete d.hs; delete d.st; delete d.ptab;
       d.__inflated = true;
       return d;
+      };
+      if (!turns) { rows(n); return close(); }
+      return (function more() {
+        var t = performance.now();
+        do rows(Math.min(n, i + 1000)); while (i < n && performance.now() - t < 20);
+        return EBKD.rest().then(i < n ? more : close);
+      })();
     }
     var pre = d.hsPrefix || "";
     var cols = d.statCols || [];
