@@ -132,3 +132,6 @@ html.motion-on .hc a::before { transition: transform .26s cubic-bezier(.3, .8, .
 @media (max-width: 760px) { html[data-look="a"] .hw-edge .btn-main { font-size: clamp(17px, 5.2vw, 25px); } html[data-look="b"] .hw-edge .btn-main { font-size: clamp(21px, 6.7vw, 30px); } html[data-look="c"] .hw-edge .btn-main { font-size: clamp(19px, 5.6vw, 28px); } }
 /* long names never run into the next one: the chairs two and four hang theirs a line lower, the rest get room to break */
 @media (max-width: 480px) { .hub2[data-sport="nba"] .grp li:nth-child(even) a span { display: block; padding-top: 1.25em; } .hub2 .scarf a { padding: 0 2px; } .hub2 .scarf a::before { margin-left: 5px; margin-right: 5px; } html[data-look="c"] .hub2[data-sport="nhl"] .grp a, html[data-look="c"] .hub2 :is(.pen a span, .scarf a) { font-size: 14px; } html[data-look="c"] .hub2 .pen a span { letter-spacing: -.02em; padding: 0; } }
+
+.hw-links { display: flex; flex-wrap: wrap; gap: 4px 26px; margin-left: auto; } .hw-links a { margin-left: 0; }
+@media (max-width: 760px) { .hw-links { margin-left: 0; } }

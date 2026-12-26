@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /* EBK · precomputed Player Grid rosters.
  *
- * player-grid.js needs one row per player (teams, positions per team,
+ * grid-engine.js needs one row per player (teams, positions per team,
  * achievements, draft flags), not every player-season. Building that in the
  * browser meant downloading and walking the whole players.json on every grid
  * visit. This writes the finished roster to grid-roster.json next to each
  * sport's players.json; the page loads it first and falls back to
  * players.json if it is missing.
  *
- * It uses tools/solvable.cjs's engine, which slices the page's own
- * buildRoster / hydrateRoster out of public/js/player-grid.js, and refuses
+ * It uses tools/solvable.cjs's engine, which runs the page's own
+ * buildRoster / hydrateRoster (public/js/grid-engine.js), and refuses
  * to write a roster whose boards differ from the dataset's for 30 dates.
  *
  * Run after every data/build_*.py (solvable.cjs fails while a roster is stale):

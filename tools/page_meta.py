@@ -50,6 +50,7 @@ def pages():
         P[k] = ("%s Trivia Games: %s | EBK" % (n, "Daily Grid, Higher or Lower" if grid else "Higher or Lower, Career Path"), "Free %s trivia from real stats, %s to %s: Higher or Lower, Guess the Stat Line, Career Path%s and every player-season for %s %s." % (n, a, b, ", a daily grid" if grid else "", teams, clubs), k, hub, n)
         if grid:
             P[k + "/player-grid"] = ("%s Grid: Free Daily Player Puzzle | EBK" % n, "A new %s grid every day. Name a player who fits both the row and the column in all nine squares. Free, no account." % n, k + "-grid", card(k, 9, "Today’s %s grid is open." % n, "Name a player for all nine squares", max=9, kind="perfect"), "Player Grid")
+            P[k + "/player-grid/answers"] = ("%s Grid Answers: Every Right Name, Every Square | EBK" % n, "Yesterday’s %s grid with every right answer in all nine squares. Check whether your guy would have counted, then play today’s." % n, k + "-grid", card(k, 9, "Today’s %s grid is open." % n, "Name a player for all nine squares", max=9, kind="perfect"), "Grid answers")
         P[k + "/higher-lower"] = ("%s Higher or Lower: Player Stats Game | EBK" % n, "Two real %s seasons, one stat. Call it higher or lower and keep the run alive. Free, no account." % n, k + "-higher-lower", card(k, 12, "Higher or lower?", "Two real %s seasons, one stat. How long can you last?" % n, unit="in a row"), "Higher or Lower")
         P[k + "/stat-line"] = ("Guess the %s Player From the Stat Line | EBK" % n, "Real numbers from a real %s season, and the name is covered. Name the player and keep your run going." % n, k + "-stat-line", card(k, 7, "Whose season is this?", "%s stat lines with the name covered" % n, unit="in a row"), "Guess the Stat Line")
         P[k + "/career-path"] = ("%s Career Path: Guess the Player by Teams | EBK" % n, "Every %s of one %s career, in order. Work out whose it is and keep your run going." % ({"clubs": "club", "schools": "stop", "teams": "team"}[clubs], n), k + "-career-path", card(k, 6, "Whose career is this?", "Guess the %s player from the teams" % n, unit="in a row"), "Career Path")
@@ -83,6 +84,8 @@ def data(route, url, desc, name, P):
     steps, parts = [("Elite Ball Knowledge", SITE + "/")], route.split("/")
     if len(parts) > 1:
         steps.append((P[parts[0]][4], SITE + "/" + parts[0]))
+    if len(parts) > 2:
+        steps.append((P["/".join(parts[:2])][4], SITE + "/" + "/".join(parts[:2])))
     steps.append((name, url))
     out = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(steps)]}]
     if parts[-1] in ("player-grid", "higher-lower", "stat-line", "career-path", "rate", "slate", "mystery", "h2h", "deep-cut"):
