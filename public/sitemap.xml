@@ -49,6 +49,7 @@
   <url><loc>https://eliteballknowledge.web.app/mlb/leaders/stolen-bases</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/leaders/strikeouts</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/leaders/wins</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/longer-wait</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/player-grid</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/player-grid/answers</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/player-grid/unlimited</loc><lastmod>2026-12-26</lastmod></url>
@@ -56,6 +57,37 @@
   <url><loc>https://eliteballknowledge.web.app/mlb/team</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/teams</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/trivia</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/angels</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/astros</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/athletics</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/blue-jays</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/braves</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/brewers</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/cardinals</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/cubs</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/diamondbacks</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/dodgers</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/giants</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/guardians</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/mariners</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/marlins</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/mets</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/nationals</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/orioles</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/padres</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/phillies</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/pirates</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/rangers</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/rays</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/red-sox</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/reds</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/rockies</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/royals</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/tigers</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/twins</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/white-sox</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/world-series/yankees</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mystery</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nba</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nba/15-dollar-team</loc><lastmod>2026-12-26</lastmod></url>
@@ -785,9 +817,43 @@
   <url><loc>https://eliteballknowledge.web.app/nhl/leaders/saves</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/leaders/shots</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/leaders/shutouts</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/longer-wait</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/player-grid</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/player-grid/answers</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/player-grid/unlimited</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/avalanche</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/blackhawks</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/blue-jackets</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/blues</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/bruins</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/canadiens</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/canucks</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/capitals</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/devils</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/ducks</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/flames</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/flyers</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/golden-knights</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/hurricanes</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/islanders</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/jets</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/kings</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/kraken</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/lightning</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/mammoth</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/maple-leafs</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/oilers</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/panthers</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/penguins</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/predators</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/rangers</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/red-wings</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/sabres</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/senators</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/sharks</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/stars</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/stanley-cup/wild</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/stat-line</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/team</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/teams</loc><lastmod>2026-12-26</lastmod></url>

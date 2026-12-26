@@ -48,3 +48,12 @@ Grep this before touching a sport's data or its career files.
 - After each playoff round: `node tools/playoffs_data.cjs --new` (ESPN), then `node tools/build_playoffs.cjs`, page_meta, gen_sitemap, stamp_assets. After the first 2026 game every wait counts one season more, so fill `in` with the 14 clubs of the field first (`"in": {"2026": ["BUF", ...]}`), or a club with a bye reads as out.
 - The Super Bowl of a season must be in `data/super_bowls.json` before the build runs; the tool stops when the two files differ.
 - ESPN leaves the 1999 season out of its weeks (asked by day), and the Super Bowl is week 4 through the 2008 season, week 5 after.
+
+
+## MLB and NHL title waits (/mlb/world-series, /nhl/stanley-cup, /<league>/longer-wait)
+- Data: `data/mlb_titles.json` (414 playoff series since 1903) and `data/nhl_titles.json` (976 since 1918), made by `node tools/titles_data.cjs mlb|nhl [--fresh]` from the MLB and NHL stats APIs. Each series is held against a second source: Lahman to 2021 and ESPN game by game after that; for the NHL, Wikipedia's lists of playoff series and champions. If anything differs, nothing is written.
+- When: MLB after the World Series (November), NHL after the Final (late June). `--fresh`, then `node tools/build_titles.cjs`, page_meta, gen_sitemap, stamp_assets, and the number in the two share cards (page_meta.py, then share_cards.cjs). Waits are counted in years up to the newest title in the file, so nothing goes stale in between.
+- Known cases, with their reasons in titles_data.cjs: Lahman has the 2013 World Series as 4-3 (it was 4-2); the last game of 2008 was finished on October 29; the 1919 Cup final has no winner; no playoffs in 2005 (NHL) and no World Series in 1904 and 1994.
+- A moved club keeps its years under today's name, except the first Winnipeg Jets (folded into the Coyotes, who have no page). Cups won before the NHL began are not counted.
+- The NFL counts in seasons, these two in years: `D.s` in the page tells wait.js which words to use.
+

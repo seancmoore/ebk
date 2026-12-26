@@ -157,7 +157,8 @@
     $("#loading").textContent = `Getting ${fmt(t[4])} player-seasons`;
     document.title = nm + " | Team Study | EBK";
     if (window.EBK && EBK.isLive && EBK.isLive(SPORT, "player-grid") && !$("#own-grid")) $(".bo-on").insertAdjacentHTML("afterbegin", `<a class="btn-second" id="own-grid" href="/${SPORT}/player-grid/unlimited?team=${encodeURIComponent(S.teamKey)}">Play a grid with ${SPORT === "soccer" ? "" : "the "}${esc(LEAGUE.name(S.teamKey))}</a> `);
-    if (SPORT === "nfl" && !$("#own-playoffs")) $(".bo-on").insertAdjacentHTML("beforeend", ` <a class="btn-second" id="own-playoffs" href="/nfl/playoffs/${LEAGUE.name(S.teamKey).toLowerCase()}">Last playoff win</a>`);
+    const waits = { nfl: ["playoffs", "Last playoff win"], mlb: ["world-series", "Last World Series win"], nhl: ["stanley-cup", "Last Stanley Cup"] }[SPORT]; // the Coyotes are gone and have no page
+    if (waits && !(SPORT === "nhl" && S.teamKey === "ARI") && !$("#own-playoffs")) $(".bo-on").insertAdjacentHTML("beforeend", ` <a class="btn-second" id="own-playoffs" href="/${SPORT}/${waits[0]}/${LEAGUE.name(S.teamKey).toLowerCase().replace(/ /g, "-")}">${waits[1]}</a>`);
     neighbours();
   }
 

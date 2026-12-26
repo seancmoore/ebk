@@ -45,5 +45,6 @@ html.motion-on .wt-glass { transition: border-color .2s; } button.wt-case:not(:d
   .wt-plate { margin-top: 8px; padding: 10px 6px 11px; } .wt-plate b { font-size: 23px; } .wt-got { min-height: 86px; } .wt-got em { font-size: 18px; } .wt-got i { font-size: 15px; } .wt .cg-foot { margin-top: 8px; } .wt-show { order: -1; } .wt .cg-pins i { width: 27px; height: 15px; } .wt-spider { width: 30px; height: 105px; right: 5%; } .wt-case:nth-child(2) .wt-spider { left: 5%; }
   .po-facts div { grid-template-columns: minmax(0, 1fr); } .po-first { display: block; } .po-first .po-l { width: 112px; padding: 12px; margin-bottom: 16px; border-radius: 22px; }
 }
-@media (max-width: 360px) { .wt-plate b { font-size: 20px; } .wt-got em { font-size: 17px; } .wt-ask { font-size: 23px; } }
+@media (max-width: 360px) { #gb-h { font-size: 30px; } .wt-plate b { font-size: 20px; } .wt-got em { font-size: 17px; } .wt-ask { font-size: 23px; } }
 @media (max-height: 700px) { .wt-glass { height: clamp(132px, 27vh, 210px); } .wt-ask { margin: 8px auto; } }
+@media (max-height: 460px) and (min-width: 600px) { .wt-pair .wt-got { min-height: 62px; } .wt-glass { height: 118px; } }
