@@ -185,8 +185,15 @@
       for (i = 0, m = (8 * 20 + 10) * 4; i < 5; i++) { p = [[10, 8], [10, 12], [8, 10], [12, 10], [10, 19]][i]; p = (p[1] * 20 + p[0]) * 4; if (d[p + 3] < 150 || Math.abs(d[p] - d[p + 1]) > 4 || Math.abs(d[p] - d[p + 2]) > 4 || Math.abs(d[p] - d[m]) > 5) return ""; } return "figure";
     } catch (e) { return ""; }
   }
+  var _faces; function faces() { return _faces || (_faces = fetch("/data/mlb/faces.json").then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })); }
   function face(img, url, done) {   // done(true) once a real photo is in, done(false) when there is none
-    function none() { img.onerror = img.onload = null; img.removeAttribute("crossorigin"); img.classList.add("is-sil"); img.src = WHO; if (done) done(false); }
+    var man = /mlbstatic.*people\/(\d+)\//.exec(url || ""), asked = false; img._face = url;
+    // baseball: MLB takes the photos of today's players down in the winter, ESPN keeps them (tools/mlb_faces.cjs)
+    function none() {
+      if (!man || asked) return dark(); asked = true;
+      faces().then(function (m) { if (img._face !== url) return; var id = m[man[1]]; if (!id) return dark(); img.removeAttribute("crossorigin"); img.onerror = dark; img.onload = function () { if (done) done(true); }; img.src = photo("https://a.espncdn.com/i/headshots/mlb/players/full/" + id + ".png", 320); });
+    }
+    function dark() { img.onerror = img.onload = null; img.removeAttribute("crossorigin"); img.classList.add("is-sil"); img.src = WHO; if (done) done(false); }
     function next() { if (img.src.indexOf(CUT[1]) > 0) img.src = url.replace(CUT[0], OLD[0]).replace(CUT[1], OLD[1]); else none(); }
     img.classList.remove("is-sil"); if (!url) return none();
     img.onerror = next; img.onload = function () { var k = /mlbstatic/.test(url) && stand(img); if (k === "plate") none(); else if (k) next(); else if (done) done(true); };

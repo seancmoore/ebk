@@ -61,6 +61,8 @@ for (const sport of args.length ? args : Object.keys(SPORTS)) {
   if (sport === "cfb") data = data.filter((p) => { const [from, to] = FBS[p.team] || []; return !(p.season < from || p.season > to); });
   // FPL spells some names longer in some years: one player, one name, the shortest he has had
   if (sport === "soccer") { const nm = new Map(); data.forEach((p) => { const n = nm.get(p.id); if (!n || p.name.length < n.length) nm.set(p.id, p.name); }); data.forEach((p) => { p.name = nm.get(p.id); }); }
+  // MLB has no photo of some players in the winter: ESPN's instead (tools/mlb_faces.cjs)
+  if (sport === "mlb") { const faces = JSON.parse(fs.readFileSync(path.join(PUB, "data/mlb/faces.json"), "utf8")); data.forEach((p) => { const id = faces[(/people\/(\d+)\//.exec(p.headshot || "") || [])[1]]; if (id) p.headshot = `https://a.espncdn.com/combiner/i?img=/i/headshots/mlb/players/full/${id}.png&w=360`; }); }
   const known = new Set(L.franchises.map((f) => f.key)), latest = Math.max(...data.map((p) => p.season)), root = `${sport}/leaders`, cards = [];
   if (yr(data.reduce((a, p) => p.season < a.season ? p : a)) !== C.since) throw new Error(sport + ": the data no longer starts in " + C.since);
   let wrote = 0;
