@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <script src="/js/ebk-loader.js?v=bfe98975"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0a08" />
+  <title>NFL Career Curve: Guess the Player Daily | EBK</title>
+  <meta name="description" content="Guess the NFL player from one line: yards or sacks, season by season. Six guesses, a clue after each miss, a new career every day. Free, no account." />
+  <link rel="canonical" href="https://eliteballknowledge.web.app/nfl/career-curve" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Elite Ball Knowledge" />
+  <meta property="og:title" content="NFL Career Curve: Guess the Player Daily" />
+  <meta property="og:description" content="Guess the NFL player from one line: yards or sacks, season by season. Six guesses, a clue after each miss, a new career every day. Free, no account." />
+  <meta property="og:url" content="https://eliteballknowledge.web.app/nfl/career-curve" />
+  <meta property="og:image" content="https://eliteballknowledge.web.app/img/share/nfl-career-curve.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="6 guesses painted on the floor. Whose career is this?" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json" data-meta>{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Elite Ball Knowledge", "item": "https://eliteballknowledge.web.app/"}, {"@type": "ListItem", "position": 2, "name": "NFL", "item": "https://eliteballknowledge.web.app/nfl"}, {"@type": "ListItem", "position": 3, "name": "Career Curve", "item": "https://eliteballknowledge.web.app/nfl/career-curve"}]}</script>
+  <script type="application/ld+json" data-meta>{"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": "NFL Career Curve", "url": "https://eliteballknowledge.web.app/nfl/career-curve", "description": "Guess the NFL player from one line: yards or sacks, season by season. Six guesses, a clue after each miss, a new career every day. Free, no account.", "applicationCategory": "GameApplication", "genre": "Sports trivia", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/css/base.css?v=9b8c5120" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=3cd1df5e" />
+  <link rel="stylesheet" href="/css/looks.css?v=341f45ef" />
+  <link rel="stylesheet" href="/css/surface.css?v=c8f23bf8" />
+  <link rel="stylesheet" href="/css/foot.css?v=19ce7ec4" />
+  <link rel="stylesheet" href="/css/study.css?v=0a0eecc9" />
+  <link rel="stylesheet" href="/css/answers.css?v=f7c4f175" />
+  <link rel="stylesheet" href="/css/leaders.css?v=e65398b6" />
+  <link rel="stylesheet" href="/css/curve.css?v=653b4442" />
+  <link rel="stylesheet" href="/css/signin.css?v=23531884" />
+  <script src="/js/looks.js?v=69d42cef"></script>
+  <script src="/js/ebk-analytics.js?v=9143e773" defer></script>
+</head>
+<body class="home bkroom" data-sport="nfl">
+
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="EBK, Elite Ball Knowledge">
+      <span class="wordmark" aria-hidden="true">E<span>B</span>K</span>
+      <span class="brand-sub">Elite Ball Knowledge</span>
+    </a>
+    <nav class="home-nav" aria-label="Ways to play">
+      <a class="nav-w" href="/slate/">Daily Slate</a>
+      <a class="nav-xw" href="/mystery/">Mystery Player</a>
+      <a class="nav-xw" href="/rate/">Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+    </nav>
+    <a class="nav-act header-cta" href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
+  </header>
+
+  <div class="menu" id="menu" hidden>
+    <nav class="lane" aria-label="Menu">
+      <span class="lane-ball" aria-hidden="true"></span>
+      <a href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+      <a href="/slate/">Daily Slate</a>
+      <a href="/mystery/">Mystery Player</a>
+      <a href="/rate/">Your Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+      <a href="/group">Group Table</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="lane-arc"><button type="button" class="lane-sign" data-menu-sign>Sign in</button></div>
+  </div>
+
+  <main class="cc-main">
+    <section class="br-top" aria-labelledby="gb-h">
+      <a class="br-back" href="/nfl">NFL</a>
+      <h1 id="gb-h">NFL Career Curve</h1>
+      <p class="br-now">One career, drawn as a line: passing, rushing or receiving yards, or sacks, season by season. Whose is it?</p>
+    </section>
+    <div class="gb-room ga-room-in">
+      <section class="cc is-nfl" id="cc" aria-label="NFL Career Curve">
+        <div class="cc-side"><div class="cc-ground"><svg class="cc-svg" aria-hidden="true"></svg><div class="cc-ball" aria-hidden="true"><svg viewBox="0 0 60 38" aria-hidden="true"><path d="M2 19C10 6 20 2 30 2s20 4 28 17C50 32 40 36 30 36S10 32 2 19z" fill="#8a4a22"/><path d="M4 16.500C12 6.500 21 4 30 4s18 2.500 26 12.500C46 11 38 10 30 10S14 11 4 16.500z" fill="#a9622f"/><path d="M21 19h18M24 15.500v7M28 15.500v7M32 15.500v7M36 15.500v7" stroke="#f3ead6" stroke-width="2" stroke-linecap="round"/></svg></div><span class="cc-tip" hidden></span></div></div>
+        <div class="cc-play"><h2>A new career every day</h2><p>Six guesses. A wrong one draws that player’s line beside it and opens a clue.</p><p class="cc-acts"><button type="button" class="ga-go" id="start-btn">Draw today’s line</button></p></div>
+      </section>
+      <section class="ga-sheet"><h2>How it works</h2>
+        <p class="ga-n">Every dot is a season, from the first to the last. The number on the gold label is the best one. Touch a dot to read it. A dotted line is a year without a game.</p>
+        <p class="ga-n">Guess a player and his own line appears next to the mystery, season one on season one. You also see if his best was too high or too low, and if he started too early or too late.</p>
+        <p class="ga-n">Each miss opens a clue: the years, the position, the first club, all the clubs, the initials. You can also spend a guess to get the next one.</p>
+        <p class="ga-n">Mondays are easiest and Sundays are hardest. The career changes at midnight Eastern, and everyone gets the same one. Every NFL season is real, up to and including 2025. The sack careers all start in 1999 or later.</p></section>
+      <section class="ga-sheet"><h2>When does the best season come?</h2><p class="ga-n">A hint for the guessing. These are finished careers of eight seasons or more, counted by the season number of the best year.</p>
+        <div class="cc-peaks"><figure class="cc-peak"><h3>Quarterbacks</h3><div class="cc-cols" aria-hidden="true"><i style="height:30.8%"></i><i style="height:92.3%"></i><i style="height:100.0%" class="is-top"></i><i style="height:92.3%"></i><i style="height:53.8%"></i><i style="height:69.2%"></i><i style="height:46.2%"></i><i style="height:53.8%"></i><i style="height:30.8%"></i><i style="height:30.8%"></i><i style="height:23.1%"></i><i style="height:30.8%"></i><i style="height:0.0%"></i><i style="height:23.1%"></i><i style="height:15.4%"></i><i style="height:7.7%"></i></div><div class="cc-axis" aria-hidden="true"><span>1</span><span></span><span></span><span>4</span><span></span><span></span><span>7</span><span></span><span></span><span>10</span><span></span><span></span><span>13</span><span></span><span></span><span>16+</span></div><figcaption>Best season for passing yards, 91 careers. It came most often in season 3, and half had it by the 5th. 60% peaked in the first half of their career.</figcaption></figure>
+          <figure class="cc-peak"><h3>Running backs</h3><div class="cc-cols" aria-hidden="true"><i style="height:10.0%"></i><i style="height:65.0%"></i><i style="height:55.0%"></i><i style="height:60.0%"></i><i style="height:100.0%" class="is-top"></i><i style="height:90.0%"></i><i style="height:35.0%"></i><i style="height:20.0%"></i><i style="height:10.0%"></i><i style="height:10.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i></div><div class="cc-axis" aria-hidden="true"><span>1</span><span></span><span></span><span>4</span><span></span><span></span><span>7</span><span></span><span></span><span>10</span><span></span><span></span><span>13</span><span></span><span></span><span>16+</span></div><figcaption>Best season for rushing yards, 91 careers. It came most often in season 5, and half had it by the 5th. 57% peaked in the first half of their career.</figcaption></figure>
+          <figure class="cc-peak"><h3>Receivers and tight ends</h3><div class="cc-cols" aria-hidden="true"><i style="height:10.5%"></i><i style="height:44.7%"></i><i style="height:78.9%"></i><i style="height:78.9%"></i><i style="height:100.0%" class="is-top"></i><i style="height:68.4%"></i><i style="height:60.5%"></i><i style="height:34.2%"></i><i style="height:23.7%"></i><i style="height:23.7%"></i><i style="height:5.3%"></i><i style="height:5.3%"></i><i style="height:0.0%"></i><i style="height:2.6%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i></div><div class="cc-axis" aria-hidden="true"><span>1</span><span></span><span></span><span>4</span><span></span><span></span><span>7</span><span></span><span></span><span>10</span><span></span><span></span><span>13</span><span></span><span></span><span>16+</span></div><figcaption>Best season for receiving yards, 204 careers. It came most often in season 5, and half had it by the 5th. 59% peaked in the first half of their career.</figcaption></figure>
+          <figure class="cc-peak"><h3>Pass rushers</h3><div class="cc-cols" aria-hidden="true"><i style="height:31.3%"></i><i style="height:50.0%"></i><i style="height:81.3%"></i><i style="height:100.0%" class="is-top"></i><i style="height:68.8%"></i><i style="height:43.8%"></i><i style="height:43.8%"></i><i style="height:37.5%"></i><i style="height:37.5%"></i><i style="height:12.5%"></i><i style="height:12.5%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i></div><div class="cc-axis" aria-hidden="true"><span>1</span><span></span><span></span><span>4</span><span></span><span></span><span>7</span><span></span><span></span><span>10</span><span></span><span></span><span>13</span><span></span><span></span><span>16+</span></div><figcaption>Best season for sacks, 83 careers. It came most often in season 4, and half had it by the 4th. 58% peaked in the first half of their career.</figcaption></figure></div></section>
+      <section class="ga-sheet"><h2>Want more?</h2><p class="ga-n">There is a daily career for the NBA, the MLB, the NHL and the Premier League too.</p>
+        <p class="gb-end"><a class="ga-go" href="/nfl/15-dollar-team">$15 NFL team</a><a href="/nfl/career-path">NFL career path</a><a href="/nfl/player-grid">Today’s NFL grid</a><a href="/nfl/leaders">NFL season leaders</a><a href="/nba/career-curve">NBA Career Curve</a><a href="/mlb/career-curve">MLB Career Curve</a><a href="/nhl/career-curve">NHL Career Curve</a><a href="/soccer/career-curve">Premier League Career Curve</a></p></section>
+    </div>
+    <script type="application/json" id="cc-conf">{"sport":"nfl","name":"NFL","base":"2026-12-26","spare":71,"v":"a73a9ff1","split":0,"main":"py","lines":{"py":{"unit":"passing yards","dec":0},"ry":{"unit":"rushing yards","dec":0},"cy":{"unit":"receiving yards","dec":0},"sk":{"unit":"sacks","dec":0}},"other":[["nba","NBA"],["mlb","MLB"],["nhl","NHL"],["soccer","Premier League"]]}</script>
+  </main>
+
+  <footer class="foot">
+    <span class="foot-ball" aria-hidden="true"></span>
+    <div class="foot-in">
+      <p class="foot-mark"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span><span>Elite Ball Knowledge</span></p>
+      <nav aria-label="Everything else"><a href="/slate/">Daily Slate</a><a href="/mystery/">Mystery Player</a><a href="/rate/">Ball Knowledge Rating</a><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/group">Group Table</a><a href="/trivia">Sports Trivia</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <p>Stats come from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD and FPL. EBK is not affiliated with any league, and logos and trademarks belong to their owners.</p>
+      <!-- the visitor's own motion choice (EBKMotion.set in ebk-loader.js); wired in home.js -->
+      <p class="motion-pick" data-motion-pick hidden><span id="motion-pick-l">Animations</span>
+        <span class="mp-opts" role="group" aria-labelledby="motion-pick-l"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button><button type="button" data-v="auto" title="Follow this device's reduce-motion setting">Auto</button></span></p>
+    </div>
+  </footer>
+
+  <script src="/js/catalog.js?v=883ef039"></script>
+  <script src="/js/ebk-ui.js?v=f780b165"></script>
+  <script src="/js/ebk-daily.js?v=0aaf6d02"></script>
+  <script src="/js/home.js?v=37894094"></script>
+  <script src="/js/fx.js?v=25916ad7"></script>
+  <script src="/js/ebk-sound.js?v=1d14bac4"></script>
+  <script src="/js/curve.js?v=a0683430"></script>
+</body>
+</html>

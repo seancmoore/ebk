@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <script src="/js/ebk-loader.js?v=bfe98975"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0a08" />
+  <title>MLB Career Curve: Guess the Player Daily | EBK</title>
+  <meta name="description" content="Guess the MLB player from one line: hits, homers, Ks or saves, season by season. Six guesses, a clue after each miss, a new career every day. Free, no account." />
+  <link rel="canonical" href="https://eliteballknowledge.web.app/mlb/career-curve" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Elite Ball Knowledge" />
+  <meta property="og:title" content="MLB Career Curve: Guess the Player Daily" />
+  <meta property="og:description" content="Guess the MLB player from one line: hits, homers, Ks or saves, season by season. Six guesses, a clue after each miss, a new career every day. Free, no account." />
+  <meta property="og:url" content="https://eliteballknowledge.web.app/mlb/career-curve" />
+  <meta property="og:image" content="https://eliteballknowledge.web.app/img/share/mlb-career-curve.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="6 guesses painted on the floor. Whose career is this?" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json" data-meta>{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Elite Ball Knowledge", "item": "https://eliteballknowledge.web.app/"}, {"@type": "ListItem", "position": 2, "name": "MLB", "item": "https://eliteballknowledge.web.app/mlb"}, {"@type": "ListItem", "position": 3, "name": "Career Curve", "item": "https://eliteballknowledge.web.app/mlb/career-curve"}]}</script>
+  <script type="application/ld+json" data-meta>{"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": "MLB Career Curve", "url": "https://eliteballknowledge.web.app/mlb/career-curve", "description": "Guess the MLB player from one line: hits, homers, Ks or saves, season by season. Six guesses, a clue after each miss, a new career every day. Free, no account.", "applicationCategory": "GameApplication", "genre": "Sports trivia", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="preload" href="/fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/css/base.css?v=9b8c5120" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=3cd1df5e" />
+  <link rel="stylesheet" href="/css/looks.css?v=341f45ef" />
+  <link rel="stylesheet" href="/css/surface.css?v=c8f23bf8" />
+  <link rel="stylesheet" href="/css/foot.css?v=19ce7ec4" />
+  <link rel="stylesheet" href="/css/study.css?v=0a0eecc9" />
+  <link rel="stylesheet" href="/css/answers.css?v=f7c4f175" />
+  <link rel="stylesheet" href="/css/leaders.css?v=e65398b6" />
+  <link rel="stylesheet" href="/css/curve.css?v=653b4442" />
+  <link rel="stylesheet" href="/css/signin.css?v=23531884" />
+  <script src="/js/looks.js?v=69d42cef"></script>
+  <script src="/js/ebk-analytics.js?v=9143e773" defer></script>
+</head>
+<body class="home bkroom" data-sport="mlb">
+
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="EBK, Elite Ball Knowledge">
+      <span class="wordmark" aria-hidden="true">E<span>B</span>K</span>
+      <span class="brand-sub">Elite Ball Knowledge</span>
+    </a>
+    <nav class="home-nav" aria-label="Ways to play">
+      <a class="nav-w" href="/slate/">Daily Slate</a>
+      <a class="nav-xw" href="/mystery/">Mystery Player</a>
+      <a class="nav-xw" href="/rate/">Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+    </nav>
+    <a class="nav-act header-cta" href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><i></i><span class="sr">Menu</span></button>
+  </header>
+
+  <div class="menu" id="menu" hidden>
+    <nav class="lane" aria-label="Menu">
+      <span class="lane-ball" aria-hidden="true"></span>
+      <a href="/nba/player-grid" data-play-today>Today&rsquo;s grid</a>
+      <a href="/slate/">Daily Slate</a>
+      <a href="/mystery/">Mystery Player</a>
+      <a href="/rate/">Your Rating</a>
+      <a href="/h2h">Head-to-Head</a>
+      <a href="/deep-cut">Deep Cut</a>
+      <a href="/deep-bag">Deep Bag</a>
+      <a href="/group">Group Table</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="lane-arc"><button type="button" class="lane-sign" data-menu-sign>Sign in</button></div>
+  </div>
+
+  <main class="cc-main">
+    <section class="br-top" aria-labelledby="gb-h">
+      <a class="br-back" href="/mlb">MLB</a>
+      <h1 id="gb-h">MLB Career Curve</h1>
+      <p class="br-now">One career, drawn as a line: home runs, hits, strikeouts or saves, season by season. Whose is it?</p>
+    </section>
+    <div class="gb-room ga-room-in">
+      <section class="cc is-mlb" id="cc" aria-label="MLB Career Curve">
+        <div class="cc-side"><div class="cc-ground"><svg class="cc-svg" aria-hidden="true"></svg><div class="cc-ball" aria-hidden="true"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#f8f3e6"/><path d="M12 9Q24 30 12 51M48 9Q36 30 48 51" fill="none" stroke="#c0392b" stroke-width="2.200"/><path d="M12.5 15l6-2M16 21.5l6-1M17 30h6M16 38.5l6 1M12.5 45l6 2M47.5 15l-6-2M44 21.5l-6-1M43 30h-6M44 38.5l-6 1M47.5 45l-6 2" stroke="#c0392b" stroke-width="2"/><circle cx="30" cy="30" r="28" fill="none" stroke="#8d8068" stroke-width="1.5"/></svg></div><span class="cc-tip" hidden></span></div></div>
+        <div class="cc-play"><h2>A new career every day</h2><p>Six guesses. A wrong one draws that player’s line beside it and opens a clue.</p><p class="cc-acts"><button type="button" class="ga-go" id="start-btn">Draw today’s line</button></p></div>
+      </section>
+      <section class="ga-sheet"><h2>How it works</h2>
+        <p class="ga-n">Every dot is a season, from the first to the last. The number on the gold label is the best one. Touch a dot to read it. A dotted line is a year without a game.</p>
+        <p class="ga-n">Guess a player and his own line appears next to the mystery, season one on season one. You also see if his best was too high or too low, and if he started too early or too late.</p>
+        <p class="ga-n">Each miss opens a clue: the years, the position, the first club, all the clubs, the initials. You can also spend a guess to get the next one.</p>
+        <p class="ga-n">Mondays are easiest and Sundays are hardest. The career changes at midnight Eastern, and everyone gets the same one. Every season is real, up to and including the latest complete one.</p></section>
+      <section class="ga-sheet"><h2>When does the best season come?</h2><p class="ga-n">A hint for the guessing. These are finished careers of eight seasons or more, counted by the season number of the best year.</p>
+        <div class="cc-peaks"><figure class="cc-peak"><h3>Home run hitters</h3><div class="cc-cols" aria-hidden="true"><i style="height:7.1%"></i><i style="height:17.9%"></i><i style="height:60.7%"></i><i style="height:96.4%"></i><i style="height:89.3%"></i><i style="height:96.4%"></i><i style="height:100.0%" class="is-top"></i><i style="height:85.7%"></i><i style="height:57.1%"></i><i style="height:42.9%"></i><i style="height:32.1%"></i><i style="height:32.1%"></i><i style="height:28.6%"></i><i style="height:7.1%"></i><i style="height:3.6%"></i><i style="height:10.7%"></i></div><div class="cc-axis" aria-hidden="true"><span>1</span><span></span><span></span><span>4</span><span></span><span></span><span>7</span><span></span><span></span><span>10</span><span></span><span></span><span>13</span><span></span><span></span><span>16+</span></div><figcaption>Best season for home runs, 215 careers. It came most often in season 7, and half had it by the 7th. 55% peaked in the first half of their career.</figcaption></figure>
+          <figure class="cc-peak"><h3>Hitters for contact</h3><div class="cc-cols" aria-hidden="true"><i style="height:5.6%"></i><i style="height:40.8%"></i><i style="height:43.7%"></i><i style="height:97.2%"></i><i style="height:100.0%" class="is-top"></i><i style="height:87.3%"></i><i style="height:62.0%"></i><i style="height:52.1%"></i><i style="height:43.7%"></i><i style="height:39.4%"></i><i style="height:25.4%"></i><i style="height:8.5%"></i><i style="height:7.0%"></i><i style="height:5.6%"></i><i style="height:0.0%"></i><i style="height:4.2%"></i></div><div class="cc-axis" aria-hidden="true"><span>1</span><span></span><span></span><span>4</span><span></span><span></span><span>7</span><span></span><span></span><span>10</span><span></span><span></span><span>13</span><span></span><span></span><span>16+</span></div><figcaption>Best season for hits, 442 careers. It came most often in season 5, and half had it by the 6th. 62% peaked in the first half of their career.</figcaption></figure>
+          <figure class="cc-peak"><h3>Starting pitchers</h3><div class="cc-cols" aria-hidden="true"><i style="height:10.6%"></i><i style="height:34.0%"></i><i style="height:80.9%"></i><i style="height:80.9%"></i><i style="height:100.0%" class="is-top"></i><i style="height:95.7%"></i><i style="height:63.8%"></i><i style="height:72.3%"></i><i style="height:25.5%"></i><i style="height:40.4%"></i><i style="height:12.8%"></i><i style="height:6.4%"></i><i style="height:6.4%"></i><i style="height:6.4%"></i><i style="height:2.1%"></i><i style="height:2.1%"></i></div><div class="cc-axis" aria-hidden="true"><span>1</span><span></span><span></span><span>4</span><span></span><span></span><span>7</span><span></span><span></span><span>10</span><span></span><span></span><span>13</span><span></span><span></span><span>16+</span></div><figcaption>Best season for strikeouts, 301 careers. It came most often in season 5, and half had it by the 6th. 64% peaked in the first half of their career.</figcaption></figure>
+          <figure class="cc-peak"><h3>Closers</h3><div class="cc-cols" aria-hidden="true"><i style="height:0.0%"></i><i style="height:6.3%"></i><i style="height:25.0%"></i><i style="height:62.5%"></i><i style="height:93.8%"></i><i style="height:56.3%"></i><i style="height:81.3%"></i><i style="height:62.5%"></i><i style="height:100.0%" class="is-top"></i><i style="height:56.3%"></i><i style="height:25.0%"></i><i style="height:18.8%"></i><i style="height:12.5%"></i><i style="height:6.3%"></i><i style="height:0.0%"></i><i style="height:6.3%"></i></div><div class="cc-axis" aria-hidden="true"><span>1</span><span></span><span></span><span>4</span><span></span><span></span><span>7</span><span></span><span></span><span>10</span><span></span><span></span><span>13</span><span></span><span></span><span>16+</span></div><figcaption>Best season for saves, 98 careers. It came most often in season 9, and half had it by the 7th. 46% peaked in the first half of their career.</figcaption></figure></div></section>
+      <section class="ga-sheet"><h2>Want more?</h2><p class="ga-n">There is a daily career for the NBA, the NFL, the NHL and the Premier League too.</p>
+        <p class="gb-end"><a class="ga-go" href="/mlb/career-path">MLB career path</a><a href="/mlb/player-grid">Today’s MLB grid</a><a href="/mlb/leaders">MLB season leaders</a><a href="/mlb/trivia">MLB trivia</a><a href="/nba/career-curve">NBA Career Curve</a><a href="/nfl/career-curve">NFL Career Curve</a><a href="/nhl/career-curve">NHL Career Curve</a><a href="/soccer/career-curve">Premier League Career Curve</a></p></section>
+    </div>
+    <script type="application/json" id="cc-conf">{"sport":"mlb","name":"MLB","base":"2026-12-26","spare":71,"v":"81727bb5","split":0,"main":"hr","lines":{"hr":{"unit":"home runs","dec":0},"hits":{"unit":"hits","dec":0},"so":{"unit":"strikeouts","dec":0},"sv":{"unit":"saves","dec":0}},"other":[["nba","NBA"],["nfl","NFL"],["nhl","NHL"],["soccer","Premier League"]]}</script>
+  </main>
+
+  <footer class="foot">
+    <span class="foot-ball" aria-hidden="true"></span>
+    <div class="foot-in">
+      <p class="foot-mark"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span><span>Elite Ball Knowledge</span></p>
+      <nav aria-label="Everything else"><a href="/slate/">Daily Slate</a><a href="/mystery/">Mystery Player</a><a href="/rate/">Ball Knowledge Rating</a><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/group">Group Table</a><a href="/trivia">Sports Trivia</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <p>Stats come from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD and FPL. EBK is not affiliated with any league, and logos and trademarks belong to their owners.</p>
+      <!-- the visitor's own motion choice (EBKMotion.set in ebk-loader.js); wired in home.js -->
+      <p class="motion-pick" data-motion-pick hidden><span id="motion-pick-l">Animations</span>
+        <span class="mp-opts" role="group" aria-labelledby="motion-pick-l"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button><button type="button" data-v="auto" title="Follow this device's reduce-motion setting">Auto</button></span></p>
+    </div>
+  </footer>
+
+  <script src="/js/catalog.js?v=883ef039"></script>
+  <script src="/js/ebk-ui.js?v=f780b165"></script>
+  <script src="/js/ebk-daily.js?v=0aaf6d02"></script>
+  <script src="/js/home.js?v=37894094"></script>
+  <script src="/js/fx.js?v=25916ad7"></script>
+  <script src="/js/ebk-sound.js?v=1d14bac4"></script>
+  <script src="/js/curve.js?v=a0683430"></script>
+</body>
+</html>
