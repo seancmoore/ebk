@@ -1,8 +1,8 @@
-/* EBK · The Longer Wait (/nfl, /mlb and /nhl/longer-wait): two clubs, two trophy cases. Pick the one that has gone longer without a playoff win, a
+/* EBK · The Longer Wait (/nfl, /mlb, /nhl and /nba/longer-wait): two clubs, two trophy cases. Pick the one that has gone longer without a playoff win, a
    playoff game or a Super Bowl win; then a cobweb grows in each case, one ring for every season that went by. Three misses end the run.
    Data: #wt-data in the page (tools/build_playoffs.cjs): now = the newest season, v = the day it was counted to,
    t = [club, name, wait for a win, its line, wait for a playoff game, its line, wait for a Super Bowl (-1 = never won one), its line, page].
-   MLB and the NHL (tools/build_titles.cjs) add s: the club table, the unit, the questions and the pages; without it, it is the NFL.
+   MLB, the NHL and the NBA (tools/build_titles.cjs) add s: the club table, the unit, the questions and the pages; without it, it is the NFL.
    ?vs=<run>.<score>.<v> brings a friend the same questions in the same order. Saved: ebk_wait_best. */
 (function () {
   "use strict";

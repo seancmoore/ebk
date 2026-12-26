@@ -84,7 +84,7 @@ wrote += page("nfl/playoffs", `Last Playoff Win for Every NFL Team | EBK`, `The 
       <section class="ga-sheet"><h2>Most playoff wins since ${FIRST}</h2><p class="ga-n">Not all time: this list starts with the ${FIRST} season.</p>
         ${table(["Team", "Trips", "Won-lost"], wins.map((t) => [link(t), t.trips, `${t.W}-${t.L}`]))}
         ${src}
-        <p class="gb-end"><a class="ga-go" href="/nfl/player-grid">Play today’s NFL grid</a><a href="/nfl/super-bowl-trivia">Super Bowl trivia</a><a href="/nfl/trivia">NFL trivia</a><a href="/nfl/leaders">Season leaders</a></p></section>
+        <p class="gb-end"><a class="ga-go" href="/nfl/player-grid">Play today’s NFL grid</a><a href="/nfl/super-bowl-winners">Super Bowl winners by year</a><a href="/nfl/super-bowl-trivia">Super Bowl trivia</a><a href="/nfl/trivia">NFL trivia</a><a href="/nfl/leaders">Season leaders</a></p></section>
     </div>
   </main>
 `);

@@ -10,11 +10,11 @@ const LEVELS = ["Easy", "Medium", "Hard", "Impossible"];
 // in the order the mixed page crosses them: no two green fields side by side
 const PAGES = {
   nfl: { name: "NFL", scene: "field", seed: 32, links: [["/nfl/super-bowl-trivia", "Forty more on the Super Bowl"], ["/nfl/longer-wait", "The Longer Wait"], ["/nba/trivia", "NBA trivia"], ["/nfl/leaders", "NFL season leaders"]] },
-  nba: { name: "NBA", scene: "court", seed: 30, links: [["/nfl/trivia", "NFL trivia"], ["/nba/leaders", "NBA season leaders"], ["/nba/higher-lower", "NBA higher or lower"]] },
+  nba: { name: "NBA", scene: "court", seed: 30, links: [["/nba/longer-wait", "The Longer Wait"], ["/nba/champions", "NBA champions by year"], ["/nfl/trivia", "NFL trivia"], ["/nba/leaders", "NBA season leaders"], ["/nba/higher-lower", "NBA higher or lower"]] },
   soccer: { name: "Premier League", scene: "pitch", seed: 38, links: [["/mlb/trivia", "MLB trivia"], ["/soccer/leaders", "Premier League season leaders"], ["/soccer/higher-lower", "Premier League higher or lower"]] },
-  mlb: { name: "MLB", scene: "diamond", seed: 40, links: [["/mlb/longer-wait", "The Longer Wait"], ["/nhl/trivia", "NHL trivia"], ["/mlb/leaders", "MLB season leaders"], ["/mlb/higher-lower", "MLB higher or lower"]] },
+  mlb: { name: "MLB", scene: "diamond", seed: 40, links: [["/mlb/longer-wait", "The Longer Wait"], ["/mlb/world-series-winners", "World Series winners by year"], ["/nhl/trivia", "NHL trivia"], ["/mlb/leaders", "MLB season leaders"], ["/mlb/higher-lower", "MLB higher or lower"]] },
   cfb: { name: "College football", scene: "campus", seed: 36, links: [["/nfl/trivia", "NFL trivia"], ["/cfb/leaders", "College season leaders"], ["/cfb/career-path", "College career path"]] },
-  nhl: { name: "NHL", scene: "rink", seed: 34, links: [["/nhl/longer-wait", "The Longer Wait"], ["/nba/trivia", "NBA trivia"], ["/nhl/leaders", "NHL season leaders"], ["/nhl/higher-lower", "NHL higher or lower"]] },
+  nhl: { name: "NHL", scene: "rink", seed: 34, links: [["/nhl/longer-wait", "The Longer Wait"], ["/nhl/stanley-cup-winners", "Stanley Cup winners by year"], ["/nba/trivia", "NBA trivia"], ["/nhl/leaders", "NHL season leaders"], ["/nhl/higher-lower", "NHL higher or lower"]] },
 };
 const SHORT = { nfl: "NFL", nba: "NBA", soccer: "Soccer", mlb: "MLB", cfb: "College", nhl: "NHL" }, ALL = Object.keys(PAGES), read = (k) => JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "trivia", k + ".json"), "utf8"));
 // which of the ten of a level the mixed page takes from a file, when the first choice does not stand well alone: "<sport><level 0-3>": [places]
@@ -66,7 +66,7 @@ if (!process.argv[2] || process.argv[2] === "mix") {
         <ul>${rows.map(([u, n, s, q]) => `<li><a href="${u}">${kit.strip(s)}<span class="tl-say"><b>${esc(n)}</b><span>${esc(q)}</span></span></a></li>`).join("\n        ")}</ul></section>
       ${kit.answers(Q, "mix")}
       <section class="ga-sheet"><h2>Want a new one every day?</h2><p class="ga-n">These stay put. The daily games change at midnight Eastern, and everyone gets the same ones.</p>
-        <p class="gb-end"><a class="ga-go" href="/slate">Play today’s Daily Slate</a><a href="/deep-cut">One hard question a day</a><a href="/rate">Rate your ball knowledge</a><a href="/group">Keep a table with friends</a></p></section>
+        <p class="gb-end"><a class="ga-go" href="/slate">Play today’s Daily Slate</a><a href="/deep-cut">One hard question a day</a><a href="/rate">Rate your ball knowledge</a><a href="/birth-year">Who won the year you were born?</a><a href="/group">Keep a table with friends</a></p></section>
     </div>
     ${kit.data({ key: "mix", path: "/trivia", name: "Sports trivia", scene: "mix", zones: ALL.map((k) => PAGES[k].scene) }, kit.deal(Q.flatMap((l) => l[1]), 41))}
   </main>

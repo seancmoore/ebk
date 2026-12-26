@@ -1,0 +1,22 @@
+/* EBK · champions by year (tools/build_champions.cjs) and /birth-year. The cases are wait.css's, the room is college.css's. */
+.ch-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; } .ga-sheet .ch-jump a { min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; border-radius: 22px; background: rgba(80, 58, 24, .13); color: #1d150b; font-size: 17px; font-weight: 600; text-decoration: none; font-variant-numeric: tabular-nums; } .ga-sheet .ch-jump a:hover { background: rgba(80, 58, 24, .24); }
+.ga-sheet.ch-ten { min-height: 0; } .ch-ten tbody th { width: 84px; font-variant-numeric: tabular-nums; } .ch-ten td b { font-size: 19px; } .ch-ten tbody th span { font-size: 15px; font-weight: 400; color: #55452b; } .ch-no { color: #55452b; }
+
+.bn .cg-top { justify-content: center; text-align: center; } .bn .cg-top h1 { text-wrap: balance; }
+.bn-pick { display: grid; grid-template-columns: 56px minmax(0, auto) 56px; justify-content: center; align-items: center; gap: 8px clamp(12px, 2vw, 26px); margin: clamp(10px, 2.4vh, 26px) auto 0; }
+.bn-step { width: 56px; height: 56px; padding: 0; border: 0; border-radius: 28px; background: #3b2a1a; color: #f3ead6; font: 400 32px/1 var(--font-text); cursor: pointer; } .bn-step:hover { background: #503a25; }
+.bn-year input { box-sizing: border-box; width: 4.2ch; padding: 0; border: 0; border-radius: 18px; background: none; color: #ffd257; text-align: center; font: 400 clamp(72px, 9vw, 132px)/1 var(--font-display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; appearance: textfield; -moz-appearance: textfield; } .bn-year input::-webkit-inner-spin-button, .bn-year input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.bn-range { grid-column: 1 / -1; width: min(560px, 100%); height: 44px; margin: 0 auto; accent-color: #e9b949; cursor: pointer; }
+.bn :is(.bn-step, .bn-year input, .bn-range, .wt-plate):focus-visible { outline: 3px solid #7ff0c0; outline-offset: 4px; }
+.bn-say { min-height: 1.4em; margin: 6px auto clamp(12px, 2vh, 22px); text-align: center; font-size: 19px; line-height: 1.4; text-wrap: balance; }
+.bn-four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.8vw, 26px); max-width: 1240px; margin: 0 auto; }
+.bn .wt-glass { height: clamp(160px, 24vh, 240px); } .bn .wt-disc { width: min(66%, 118px); } .bn .wt-disc b { font: 400 40px/1 var(--font-display); color: #4a3414; }
+.cg.bn a.wt-plate { flex: 1; color: #1d150b; text-decoration: none; } .cg.bn a.wt-plate:hover { background: linear-gradient(#f8dd8c, #e2b346); } .bn .wt-plate b { font-size: clamp(22px, 2vw, 30px); } .bn-cup { display: block; margin-bottom: 5px; font-style: normal; font-size: 16px; font-weight: 600; } .bn .wt-got { min-height: 54px; }
+.bn .is-none .wt-glass { filter: brightness(.55); } .cg.bn .is-none a.wt-plate { background: linear-gradient(#e9dfc6, #cfc2a0); }
+.bn-acts { justify-content: center; align-items: center; margin-top: 26px; } .bn-acts .cg-said { margin: 0; } .bn-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 24px; margin-top: 22px; } .bn-more a { padding: 6px 0; } .bn-src { margin: 14px auto 0; max-width: 60ch; text-align: center; font-size: 16px; line-height: 1.4; color: #d8ccb2; }
+/* the club's plate is set on the shelf, one case after the other */
+html.motion-on .bn .wt-disc { animation: bn-set .5s calc(var(--i) * 90ms) cubic-bezier(.3, 1.3, .5, 1) backwards; } @keyframes bn-set { from { transform: translate(-50%, -130%) rotate(-14deg); opacity: 0; } }
+@media (max-width: 760px) { .bn-four { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bn .wt-glass { height: 126px; border-width: 8px; } .bn .wt-disc { bottom: 22px; width: 80px; } .bn .wt-got { min-height: 74px; } .bn .wt-got i { font-size: 15px; } }
+@media (max-width: 480px) { .bn-pick { grid-template-columns: 48px minmax(0, auto) 48px; column-gap: 6px; } .bn-step { width: 48px; height: 48px; } .bn-year input { font-size: 15vw; } .bn-say { margin: 0 auto 12px; font-size: 18px; } }
+@media (max-width: 360px) { .ga-sheet .ld-first .ld-big { font-size: 34px; } }
+@media (max-height: 460px) and (min-width: 600px) { .bn-four { grid-template-columns: repeat(4, minmax(0, 1fr)); } .bn .wt-glass { height: 112px; } .bn .wt-disc { width: 68px; } .bn-year input { font-size: 60px; } }

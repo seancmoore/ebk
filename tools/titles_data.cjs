@@ -1,15 +1,17 @@
 #!/usr/bin/env node
-/* EBK · every postseason series: data/mlb_titles.json (since the 1903 World Series) and data/nhl_titles.json (since 1918, the NHL's first
- * season), read by tools/build_titles.cjs.
- *   node tools/titles_data.cjs mlb|nhl [--fresh]   # --fresh asks again for the newest year and the second source
+/* EBK · every postseason series: data/mlb_titles.json (since the 1903 World Series), data/nhl_titles.json (since 1918, the NHL's first
+ * season) and data/nba_titles.json (since 1947, the first season of the BAA, which became the NBA), read by tools/build_titles.cjs.
+ *   node tools/titles_data.cjs mlb|nhl|nba [--fresh]   # --fresh asks again for the newest year and the second source
  * First source: the league itself (MLB Stats API; api-web.nhle.com). Every series is held against a second one, and nothing is written when
  * one differs: MLB against Lahman's SeriesPost through 2021 and ESPN, game by game, after that; NHL against Wikipedia's "List of NHL playoff
- * series". Replies are kept in data/raw/titles/. Run it when a postseason is over (MLB: November, NHL: late June).
+ * series". Replies are kept in data/raw/titles/. Run it when a postseason is over (MLB: November, NHL and NBA: late June).
+ * NBA: Basketball Reference's index of playoff series, against Wikipedia's "List of NBA playoff series" (winner, year, games and record of every
+ * pair of clubs), its list of champions, and the games themselves: FiveThirtyEight's game log through 2015, ESPN after that.
  * A row: [year, round, date of the last game, winner, loser, games won, games lost, winner's name then, loser's name then]. A club is its
  * code in js/<sport>-teams.js, or "" when it is gone; the two names are "" when they are today's. */
 "use strict";
 const fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, ".."), RAW = path.join(ROOT, "data/raw/titles"), sport = process.argv[2], fresh = process.argv.includes("--fresh");
-if (!["mlb", "nhl"].includes(sport)) { console.log("mlb or nhl?"); process.exit(1); }
+if (!["mlb", "nhl", "nba"].includes(sport)) { console.log("mlb, nhl or nba?"); process.exit(1); }
 const today = new Date().toISOString(), LAST = +today.slice(0, 4) - (today.slice(5, 7) < (sport === "mlb" ? "11" : "07") ? 1 : 0), bad = [];
 async function get(file, url, again) {
   const f = path.join(RAW, file); if (!again && fs.existsSync(f) && fs.statSync(f).size > 1) return fs.readFileSync(f, "utf8");
@@ -82,9 +84,52 @@ async function nhl() {
   console.log(`${ours.size} club lines against ${theirs.size} at Wikipedia; no winner: ${none.join(", ")}`);
   return { sources: ["api-web.nhle.com", "Wikipedia: List of NHL playoff series"], rows };
 }
+
+// one-game tiebreakers for a place and the round robin of 1954 are not series: left out here, as they are at Wikipedia
+const NBA = { ATL: "ATL", TRI: "ATL", MLH: "ATL", STL: "ATL", BOS: "BOS", NYN: "BKN", NJN: "BKN", BRK: "BKN", CHH: "CHA", CHA: "CHA", CHO: "CHA", CHI: "CHI", CLE: "CLE", DAL: "DAL", DEN: "DEN", FTW: "DET", DET: "DET", PHW: "GS", SFW: "GS", GSW: "GS", SDR: "HOU", HOU: "HOU", IND: "IND", BUF: "LAC", SDC: "LAC", LAC: "LAC", MNL: "LAL", LAL: "LAL", VAN: "MEM", MEM: "MEM", MIA: "MIA", MIL: "MIL", MIN: "MIN", NOH: "NO", NOK: "NO", NOP: "NO", NYK: "NY", SEA: "OKC", OKC: "OKC", ORL: "ORL", SYR: "PHI", PHI: "PHI", PHO: "PHX", POR: "POR", SAS: "SA", ROC: "SAC", CIN: "SAC", KCO: "SAC", KCK: "SAC", SAC: "SAC", TOR: "TOR", NOJ: "UTAH", UTA: "UTAH", BAL: "WSH", CAP: "WSH", WSB: "WSH", WAS: "WSH", BLB: "", CHS: "", WSC: "", INO: "", AND: "", STB: "", SHE: "", CLR: "" };
+async function nba(L) {
+  const rows = [], text = (h) => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim(), MON = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+  const h = await get("nba/bbr-series.html", "https://www.basketball-reference.com/playoffs/series.html", fresh);
+  for (const tr of h.match(/<tr[^>]*>(?:(?!<\/tr>)[\s\S])*data-stat="winner"(?:(?!<\/tr>)[\s\S])*<\/tr>/g)) {
+    const c = Object.fromEntries([...tr.matchAll(/data-stat="(\w+)"[^>]*>([\s\S]*?)<\/t[dh]>/g)].map((m) => [m[1], m[2]])), y = +text(c.season), rd = text(c.series); if (!/^(NBA|BAA)$/.test(text(c.lg)) || /Tiebreak/.test(rd) || y > LAST) continue;
+    const id = (x) => x.match(/\/teams\/(\w+)\//)[1], nm = (x) => text(x).replace(/ \(\d+\)$/, ""), W = id(c.winner), X = id(c.loser), d = text(c.date_range).match(/^(\w{3}) (\d+)(?:, \d{4})? - (\w{3}) (\d+), (\d{4})$/); if (NBA[W] == null || NBA[X] == null || !d) throw new Error("cannot read " + text(tr)); const iso = (m, n) => `${d[5]}-${String(MON.indexOf(m) + 1).padStart(2, "0")}-${n.padStart(2, "0")}`;
+    rows.push([y, rd.replace("Conf ", "Conference ").replace("Div ", "Division "), iso(d[3], d[4]), NBA[W], NBA[X], +c.wins_winner.replace(/\D/g, ""), +c.wins_loser.replace(/\D/g, ""), nm(c.winner), nm(c.loser), W, X, iso(d[1], d[2])]);
+  }
+  for (const y of years(1947)) { const n = rows.filter((r) => r[0] === y); if (n.filter((r) => r[1] === "Finals").length !== 1 || (y > 1983 && n.length !== 15)) bad.push(`${y}: ${n.length} series`); }
+  // the games: FiveThirtyEight's log to 2015, ESPN after that
+  const games = [], seen = new Set(), FTE = { ...NBA, TRI: "ATL" };
+  for (const l of (await get("nba/nbaallelo.csv", "https://raw.githubusercontent.com/fivethirtyeight/data/master/nba-elo/nbaallelo.csv")).split(/\r?\n/)) { const c = l.split(","); if (c[2] !== "NBA" || c[3] !== "0" || c[7] !== "1") continue; if (FTE[c[8]] == null || FTE[c[14]] == null) throw new Error("log club " + c[8] + " " + c[14]); const [m, d, y] = c[5].split("/"); games.push([+c[4], `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`, FTE[c[8]] || c[8], +c[10], FTE[c[14]] || c[14], +c[16]]); }
+  const EID = { ATL: 1, BOS: 2, NO: 3, CHI: 4, CLE: 5, DAL: 6, DEN: 7, DET: 8, GS: 9, HOU: 10, IND: 11, LAC: 12, LAL: 13, MIA: 14, MIL: 15, MIN: 16, BKN: 17, NY: 18, ORL: 19, PHI: 20, PHX: 21, POR: 22, SAC: 23, SA: 24, OKC: 25, UTAH: 26, WSH: 27, TOR: 28, MEM: 29, CHA: 30 }, KEY = Object.fromEntries(Object.entries(EID).map(([k, v]) => [v, k])), et = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" });
+  await pool([...new Set(rows.filter((r) => r[0] > 2015).map((r) => r[0] + " " + r[3]))], 8, async (x) => { const [y, k] = x.split(" "); // each series is in its winner's list of games
+    for (const e of JSON.parse(await get(`nba/espn/${y}_${k}.json`, `https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/${EID[k]}/schedule?season=${y}&seasontype=3`, fresh && +y === LAST)).events) { const g = e.competitions[0], [a, b] = g.competitors; if (seen.has(e.id) || !g.status.type.completed || !a.score) continue; seen.add(e.id); games.push([+y, et.format(new Date(e.date)), KEY[a.team.id], a.score.value, KEY[b.team.id], b.score.value]); } });
+  let held = 0, off = []; const used = new Set();
+  for (const r of rows) { const a = r[3] || r[9], b = r[4] || r[10], g = games.filter((g) => g[0] === r[0] && ((g[2] === a && g[4] === b) || (g[2] === b && g[4] === a)) && g[1] >= r[11] && g[1] <= r[2]), w = g.filter((g) => (g[2] === a) === (g[3] > g[5])).length, last = g.map((x) => x[1]).sort().pop(); g.forEach((x) => used.add(x));
+    if (w !== r[5] || g.length - w !== r[6]) bad.push(`games ${r.slice(0, 7).join(" ")}: ${w}-${g.length - w}`); else held++; if (last !== r[2]) off.push(`date ${r.slice(0, 7).join(" ")}: ${last}`); }
+  const rest = games.filter((g) => !used.has(g)), also = {}; // also: in the playoffs that year without a series
+  for (const g of rest) if (g[0] === 1954) for (const k of [g[2], g[4]]) if (!rows.some((r) => r[0] === g[0] && (r[3] || r[9]) === k || r[0] === g[0] && (r[4] || r[10]) === k)) (also[k] = also[k] || new Set()).add(g[0]);
+  // Wikipedia: every pair of clubs, the years, who won, games and record
+  const FULL = Object.fromEntries(L.franchises.map((f) => [f.name, f.key])), GONE = { "Anderson Packers": "AND", "Baltimore Bullets (original)": "BLB", "Chicago Stags": "CHS", "Cleveland Rebels": "CLR", "Indianapolis Olympians": "INO", "Sheboygan Red Skins": "SHE", "St. Louis Bombers": "STB", "Washington Capitols": "WSC" };
+  const club = (n) => { if (GONE[n]) return GONE[n]; const k = Object.keys(FULL).find((x) => n.endsWith(" " + x)); if (!k) throw new Error("Wikipedia club " + n); return FULL[k]; }, theirs = new Map(), wiki = await get("nba-series.wiki", "https://en.wikipedia.org/w/index.php?title=List_of_NBA_playoff_series&action=raw", fresh);
+  for (const part of wiki.split(/^(?===)/m)) { const hd = part.match(/^==+\s*(.+?)\s*==+/); if (!hd || !/wikitable/.test(part) || /^Most /.test(hd[1])) continue; const me = club(hd[1]);
+    for (const r of part.split(/^\|-/m).slice(1)) { const c = r.trim().replace(/^\|\s*/, "").split(/\s*(?:\|\||\n\|)\s*/), foe = (c[0] || "").match(/\[\[(?:[^\]|]*\|)?([^\]]+)\]\]/), cell = c.find((x) => /playoffs\|/i.test(x)); if (!foe || !cell) continue;
+      const won = [], lost = []; for (const m of cell.matchAll(/('{2,5})?\[\[\d{4} (?:NBA|BAA) playoffs\|('*)(\d{4})'*\]\]/gi)) ((m[1] || m[2]).length > 2 ? won : lost).push(+m[3]); const at = c.indexOf(cell);
+      theirs.set(me + "|" + club(foe[1]), `won ${won.sort().join(" ")} lost ${lost.sort().join(" ")} games ${parseInt(c[at + 1], 10)}`); } }
+  const ours = {}; for (const r of rows) { const a = r[3] || r[9], b = r[4] || r[10]; for (const [me, foe, w] of [[a, b, 1], [b, a, 0]]) { const o = ours[me + "|" + foe] = ours[me + "|" + foe] || [[], [], 0]; o[w ? 0 : 1].push(r[0]); o[2] += r[5] + r[6]; } }
+  // Wikipedia counts the games of a tiebreaker or of 1954's round robin with the pair, and two tiebreakers (1948, 1956) as if they were series
+  for (const g of rest) for (const k of [g[2] + "|" + g[4], g[4] + "|" + g[2]]) { if (ours[k]) ours[k][2]++; if (theirs.has(k) && !rows.some((r) => r[0] === g[0] && [k, k.split("|").reverse().join("|")].includes((r[3] || r[9]) + "|" + (r[4] || r[10])))) theirs.set(k, theirs.get(k).replace(" " + g[0], "")); }
+  let pairs = 0; for (const [k, o] of Object.entries(ours)) { const s = `won ${o[0].sort().join(" ")} lost ${o[1].sort().join(" ")} games ${o[2]}`; if (theirs.get(k) !== s) bad.push(`pair ${k}: ${s} / Wikipedia ${theirs.get(k)}`); else pairs++; } for (const k of theirs.keys()) if (!ours[k]) bad.push("only at Wikipedia: " + k + " " + theirs.get(k));
+  // Wikipedia's champions: the winner's cell is the yellow one
+  const champ = await get("nba/finals.wiki", "https://en.wikipedia.org/w/index.php?title=List_of_NBA_champions&action=raw", fresh); let tops = 0;
+  for (const m of champ.matchAll(/^\|\s*align="?center"?\s*\|\s*(?:\[\[(\d{4}) BAA Finals\|\d{4}\]\]|\{\{nbafy\|(\d{4})\}\})(.*)$/gm)) { const y = +(m[1] || m[2]), r = rows.find((x) => x[0] === y && x[1] === "Finals"), t = m[3].match(/#FFFF99"?\s*\|[^[]*\[\[[^\]|]*\|([^\]]+)\]\]/); if (!r) continue; if (!t || t[1] !== r[7]) bad.push(`champion ${y}: ${r[7]} / ${t && t[1]}`); else tops++; }
+  if (tops !== LAST - 1946) bad.push(tops + " champions read");
+  console.log(`${rows.length} series; ${pairs} pairs of clubs and ${tops} champions against Wikipedia; ${held} series against ${games.length} games; games outside a series: ${rest.map((g) => g.join(" ")).join("; ")}; last dates that differ ${off.length}\n${off.slice(0, 40).join("\n")}`);
+  const wins = Object.fromEntries(L.franchises.map(({ key: k }) => { const g = games.filter((g) => (g[2] === k && g[3] > g[5]) || (g[4] === k && g[5] > g[3])).sort((a, b) => a[1] < b[1] ? -1 : 1).pop(); return [k, g ? [g[1], g[2] === k ? g[4] : g[2], Math.max(g[3], g[5]), Math.min(g[3], g[5])] : null]; }));
+  return { sources: ["Basketball Reference: playoff series index", "Wikipedia: List of NBA playoff series, List of NBA champions", "FiveThirtyEight game log to 2015, ESPN after"], also: Object.fromEntries(Object.entries(also).map(([k, v]) => [k, [...v]])), rows: rows.map((r) => r.slice(0, 9)), wins };
+}
 (async () => {
-  const { rows, ...D } = await (sport === "mlb" ? mlb() : nhl()), win = {}; new Function("window", fs.readFileSync(path.join(ROOT, `public/js/${sport}-teams.js`), "utf8"))(win); const L = win[sport.toUpperCase()];
-  for (const r of rows) for (const [k, n] of [[3, 7], [4, 8]]) if (r[k] && r[n].endsWith(" " + L.name(r[k])) && !/^(Brooklyn|Philadelphia A|Oakland|New York Giants|Milwaukee Braves|Boston Braves|Atlanta T|Phoenix)/.test(r[n])) r[n] = "";
+  const win = {}; new Function("window", fs.readFileSync(path.join(ROOT, `public/js/${sport}-teams.js`), "utf8"))(win); const L = win[sport.toUpperCase()], { rows, ...D } = await { mlb, nhl, nba }[sport](L);
+  const CITY = require("./build_titles.cjs").LEAGUES[sport].city; // a name stays in the row unless it is, word for word, the club's name today
+  for (const r of rows) for (const [k, n] of [[3, 7], [4, 8]]) if (r[k] && r[n] === `${CITY[r[k]] || ""} ${L.name(r[k])}`.trim()) r[n] = "";
   if (bad.length) { console.log(bad.length + " differ, nothing written\n" + bad.slice(0, 60).join("\n")); process.exitCode = 1; return; }
   rows.sort((a, b) => a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0);
   const head = { ...D, checked: today.slice(0, 10), asOf: rows[rows.length - 1][2] }; fs.writeFileSync(path.join(ROOT, `data/${sport}_titles.json`), JSON.stringify(head, null, 1).slice(0, -2) + ',\n "series": [\n' + rows.map((r) => "  " + JSON.stringify(r)).join(",\n") + "\n ]\n}\n");
