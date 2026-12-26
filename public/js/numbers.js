@@ -15,7 +15,7 @@
     var s = m[1], c = CUT[l];
     return '<svg viewBox="0 0 240 270" aria-hidden="true"><path class="jn-hook" d="M120 34V20q0-6 6-8q7-3 5-9q-3-6-10-4q-5 2-5 7"/><path class="jn-wood" d="M62 52Q92 32 120 32Q148 32 178 52"/>' +
       '<path d="' + c[0] + '" fill="' + m[4] + '"/><g fill="none" stroke="' + m[5] + '">' + c[1] + '</g><path d="' + c[0] + '" fill="url(#jn-fold)"/>' +
-      '<text class="jn-name" x="120" y="' + (l === "nba" ? 104 : 96) + '" fill="' + m[5] + '"' + (s.length > 8 ? ' textLength="122" lengthAdjust="spacingAndGlyphs"' : "") + ">" + esc(s.toUpperCase()) + '</text><text class="jn-num" x="120" y="' + (l === "nhl" ? 212 : 218) + '" fill="' + m[5] + '">' + n + "</text></svg>";
+      '<text class="jn-name" x="120" y="' + (l === "nba" ? 104 : 96) + '" fill="' + m[5] + '"' + (s.length > 7 ? ' textLength="122" lengthAdjust="spacingAndGlyphs"' : "") + ">" + esc(s.toUpperCase()) + '</text><text class="jn-num' + (n.length > 1 ? " is-two" : "") + '" x="120" y="' + ((l === "nhl" ? 206 : 214) - (n.length > 1 ? 6 : 0)) + '" fill="' + m[5] + '">' + n + "</text></svg>";
   }
   // m = [name, name on the back, clubs, seasons in the number (below 0: at least that many; 0: not known), cloth, letters], or 0 when a league has nobody
   function hang(m, i, n) {
