@@ -187,7 +187,7 @@
       done() { left = 0; stage.classList.remove("is-low", "is-last", "is-asking"); app.classList.add("pg-ended"); paint(); },
       // the result page comes up over the board; the finished board stays right under it
       over(total, restored) {
-        clearTimeout(overT); const host = $("#over"); if (restored) ownLink(); const F = duel(); const note = () => (F ? F.note + " " : "") + (total != null ? `Rarity score ${total} of 900, and rarer picks score more.` : "") + (DAY ? ` This was the board of ${E.longDay(DAY)}, so your streak and your best stay as they were.` : ` New grid in ${hoursToReset()}.`);
+        clearTimeout(overT); const host = $("#over"); if (restored) ownLink(); const F = duel(); const note = () => (F ? F.note + " " : "") + (total != null ? `Rarity score ${total} of 900, and rarer picks score more.${S.est ? " Few have played yet, so it goes by how well known each player is." : ""}` : "") + (DAY ? ` This was the board of ${E.longDay(DAY)}, so your streak and your best stay as they were.` : ` New grid in ${hoursToReset()}.`);
         if (!host.hidden && host._rz) {          // opened before the rarity was in
           const n = host.querySelector(".rz-note"); if (total != null && said && n) { n.lastChild.textContent = " " + note().trim(); said.shareText = shareText(total); said = null; }
           return;
@@ -364,7 +364,7 @@
     S.rows = g.rows; S.cols = g.cols;
     S.cells = Array(9).fill(null);
     S.used = new Set();
-    S.score = 0; S.over = false; S.lastIdx = null; S.pts = null; S.recPs = [];
+    S.score = 0; S.over = false; S.lastIdx = null; S.pts = null; S.est = false; S.recPs = [];
     $("#score").textContent = 0;
     $("#banner").textContent = ""; $("#banner").className = "banner";
     $("#end-row").hidden = true; $("#end-row").innerHTML = "";
@@ -390,7 +390,7 @@
     buildBoard();
     restoreBoard(saved.board);
     S.over = true;
-    S.pts = saved.pts || null;
+    S.pts = saved.pts || null; S.est = !!saved.est;
     const cells = saved.cells || [];
     for (let i = 0; i < 9; i++) {
       const c = cells[i];
@@ -579,10 +579,14 @@
     finishDaily();
   }
 
-  // Rarity scoring: a pick's "share" = its count / all answers for that cell.
+  // Rarity scoring: a pick's "share" = its count / all answers for that cell,
+  // leaning on E.guess (how well known the player is) as if LEAN people had
+  // already played that way. With nobody else in yet it is all estimate, with
+  // a few hundred in it is all count, and the result says which.
   // Common picks (high share) score low; rare picks (low share) score high.
   //   points = max(5, 100 - share)   (correct squares only; misses score 0)
   // Total out of 900 — higher is better. Shares reflect today's picks so far.
+  const LEAN = 20;
   async function finishDaily() {
     const pts = Array(9).fill(0);
     // lock in "played today" before any network wait: closing the tab while the
@@ -600,9 +604,10 @@
       for (let i = 0; i < 9; i++) {
         const c = S.cells[i];
         if (!c || c === "dead") continue;          // misses = 0 points
-        let n = counts[i + "_" + c.pid] || 0, t = cellTotals[i] || 0;
-        if (!n) { n = 1; t += 1; }                 // include our own (signed-out) pick
-        const share = Math.max(1, Math.round((n / Math.max(t, 1)) * 100));
+        const n = counts[i + "_" + c.pid] || 0, t = cellTotals[i] || 0, p = E.S.R.find((x) => String(x.id) === String(c.pid));
+        if (t < LEAN) S.est = true;
+        const known = p ? E.guess(p, S.rows[(i / 3) | 0], S.cols[i % 3]) : 0;
+        const share = Math.max(1, Math.round(((n + LEAN * known) / (t + LEAN)) * 100));
         pts[i] = Math.max(5, 100 - share);
       }
     } catch (e) {}
@@ -614,7 +619,7 @@
     // save the finished play first: the daily card counts today's done grids
     // from these local records, so it would still read this one as unfinished
     const cells = serializeCells();
-    saveLocalPlay({ cells, board: boardKeys(), score: S.score, rarity: total, pts, done: true, ts: Date.now() });
+    saveLocalPlay({ cells, board: boardKeys(), score: S.score, rarity: total, pts, est: S.est, done: true, ts: Date.now() });
     if (!DAY) try { window.EBKDaily && EBKDaily.markPlayed(S.date); } catch (e) {}
     $("#status-line").textContent = doneLine(total);
     try {

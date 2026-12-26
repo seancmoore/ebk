@@ -2,7 +2,7 @@
    No page and no player state in here. player-grid.js plays it, grid-answers.js opens it the day after,
    and tools/solvable.cjs, build_grid_roster.cjs run this same file in node.
      const E = EBKGrid("nfl", window.NFL); await E.load(); E.board("2026-12-26") -> { rows, cols, floor }
-     E.answers(row, col) -> every player who fits that square */
+     E.answers(row, col) -> every player who fits that square; E.guess(player, row, col) -> how many would name him, estimated */
 window.EBKGrid = function (SPORT, LEAGUE) {
   "use strict";
   const ROSTER_URL = (SPORT === "nfl" ? "/data/grid-roster.json" : "/data/" + SPORT + "/grid-roster.json") + "?v=19";
@@ -354,6 +354,17 @@ window.EBKGrid = function (SPORT, LEAGUE) {
   }
   const answers = (r, c) => [...r.set].filter((i) => c.set.has(i) && fits(S.R[i], r, c)).map((i) => S.R[i]);
 
+  // How often a player would be named for a square if everybody played: an estimate from the roster alone (years played,
+  // marks reached, how long ago), as a part of 1. player-grid.js leans on it until enough real picks are in, because on
+  // a quiet day every pick would otherwise be "everyone's pick" and score 5 of 100. Not a count of anything.
+  const FADE = 8;                                     // years after which a retired player counts half
+  function guess(p, r, c) {
+    const last = S.last || (S.last = S.R.reduce((m, x) => Math.max(m, x.max), 0));
+    const w = (x) => Math.pow((x.max - x.min + 1) / 4 + x.ach.size, 2.5) * Math.pow(.5, (last - x.max) / FADE);
+    const all = answers(r, c).reduce((t, x) => t + w(x), 0);
+    return all ? w(p) / all : 1;
+  }
+
   async function load() {
     // precomputed roster first; the full dataset is the fallback
     let ok = false;
@@ -383,5 +394,5 @@ window.EBKGrid = function (SPORT, LEAGUE) {
     return null;
   }
 
-  return { S, CFG, GEN_ATTEMPTS, FLOORS, BOARDS_FROM, load, buildRoster, hydrateRoster, buildCriteria, fits, board, fromKeys, answers, foldW, foldC, etDate, stepDay, pastDay, longDay, finished, missed };
+  return { S, CFG, GEN_ATTEMPTS, FLOORS, BOARDS_FROM, load, buildRoster, hydrateRoster, buildCriteria, fits, board, fromKeys, answers, guess, foldW, foldC, etDate, stepDay, pastDay, longDay, finished, missed };
 };
