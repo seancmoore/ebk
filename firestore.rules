@@ -284,7 +284,8 @@ service cloud.firestore {
 
     // group tables (/group, js/ebk-group.js): one link, everyone's Daily Slate score, no account. The random table
     // id in the link is the key: a table can be opened by id but never listed, so it is as private as its link.
-    // days/{date}_{member} = { d, m, n: name, hl, dc, gr: points of the three stops (-1 = not played yet), x: expiry }.
+    // days/{date}_{member} = { d, m, n: name, hl, dc, gr: points of the three stops (-1 = not played yet),
+    // ot: overtime points (0 to 20, -1 = none; may only go up), x: expiry }.
     // A day can only be written while it is (almost) today, and a stop that has a score keeps it. Anyone holding the
     // link could still post a made-up score, as they could tell their friends one: nothing here feeds a leaderboard.
     match /groups/{gid} {
@@ -310,13 +311,15 @@ service cloud.firestore {
       match /days/{id} {
         allow read: if true;
         allow create, update: if id == request.resource.data.d + '_' + request.resource.data.m
-          && request.resource.data.keys().hasOnly(['d', 'm', 'n', 'hl', 'dc', 'gr', 'x'])
+          && request.resource.data.keys().hasOnly(['d', 'm', 'n', 'hl', 'dc', 'gr', 'ot', 'x'])
           && request.resource.data.d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
           && request.resource.data.m.matches('^[a-z0-9]{12}$')
           && request.resource.data.n is string
           && request.resource.data.n.size() >= 2 && request.resource.data.n.size() <= 20
           && (resource == null || resource.data.n == request.resource.data.n)
           && stopOk('hl', 40) && stopOk('dc', 30) && stopOk('gr', 30)
+          && request.resource.data.ot is int && request.resource.data.ot >= -1 && request.resource.data.ot <= 20
+          && (resource == null || request.resource.data.ot >= resource.data.ot)
           && request.resource.data.x is timestamp
           && request.resource.data.x <= request.time + duration.value(32, 'd')
           && dayOpen(request.resource.data.d)

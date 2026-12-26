@@ -1,5 +1,5 @@
 /* EBK · the group table (/group, group.js). The room and the paper are study.css and answers.css; here are the standings:
-   a row has three lanes as wide as the three stops are worth (40, 30, 30), filled by the points. Over a week: seven bars. */
+   a row has four lanes as wide as the stops are worth (40, 30, 30, and 20 for overtime), filled by the points. Over a week: seven bars. */
 .gt-top { grid-template-columns: minmax(0, 1fr); } .gt-top h1 { overflow-wrap: anywhere; } .gt-top h1:focus { outline: none; } .gt-top .br-now { max-width: 62ch; text-wrap: balance; }
 .gt-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; } .gt-tabs[hidden] { display: none; }
 .gt-tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 22px; background: #3b2a1a; color: #f3ead6; font: 600 16px/1.1 var(--font-text); text-decoration: none; } .gt-tabs a:hover { background: #503a25; } .gt-tabs a[aria-current] { background: #f3ead6; color: #1c1206; }
@@ -11,7 +11,7 @@
 .gt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-bottom: 22px; } .gt-bar p { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.3; }
 .gt-pick { display: inline-flex; padding: 4px; border-radius: 26px; background: #dccba2; } .gt-pick button { border: 0; min-height: 44px; padding: 0 20px; border-radius: 22px; background: transparent; color: #1d150b; font: 600 17px/1 var(--font-text); cursor: pointer; } .gt-pick button[aria-pressed="true"] { background: #1d150b; color: #f3ead6; }
 
-.gt-lanes { display: grid; grid-template-columns: minmax(0, 40fr) minmax(0, 30fr) minmax(0, 30fr); gap: 6px; } .gt-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.gt-lanes { display: grid; grid-template-columns: minmax(0, 40fr) minmax(0, 30fr) minmax(0, 30fr) minmax(0, 20fr); gap: 6px; } .gt-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .gt-key { padding-left: 46px; font-size: 15px; font-weight: 600; color: #55452b; } .gt-key b { font-weight: 700; color: #1d150b; } .gt-key.gt-days { text-align: center; } .gt-ex .gt-key { margin-top: 20px; }
 .gt-list { position: relative; list-style: none; margin: 0; padding: 0; }
 .gt-list li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 0 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid rgba(80, 58, 24, .26); }

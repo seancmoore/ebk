@@ -293,3 +293,44 @@
     document.addEventListener("DOMContentLoaded", mount);
   else mount();
 })();
+
+/* The whole day: the three stops of the Daily Slate (100 points) and overtime, four more daily games worth up to 5 each.
+   Top Ten, Career Curve and the $15 team write their points here when today's board ends (localStorage ebk_ot = { d: day,
+   tt, cc, ft: points }); the Mystery Player is read from its own save. One sport a day counts, mixed with the grid's. */
+(function () {
+  "use strict";
+  var D = window.EBKDaily, KEY = "ebk_ot", born = D.etDate(), SPORT = { nfl: "NFL", nba: "NBA", mlb: "MLB", nhl: "NHL", soccer: "Premier League", cfb: "College Football" };
+  var CURVE = ["nba", "mlb", "nfl", "nba", "soccer", "nfl", "nhl"], TEAM = ["mlb", "nhl", "mlb", "nfl", "nba", "nba", "nfl"];   // Sunday to Saturday
+  var WHO = ["nfl", "nba", "soccer", "mlb", "cfb", "nhl"];                                                               // MYSTERY_ORDER in quiz-core.js
+  function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null") || {}; } catch (e) { return {}; } }
+  function kept(d) { var s = read(KEY); return s.d === d ? s : { d: d }; }
+  function list() {
+    var d = D.etDate(), n = Math.round((Date.parse(d + "T00:00:00Z") - Date.UTC(2026, 0, 1)) / 864e5), w = new Date(d + "T12:00:00Z").getUTCDay(), s = kept(d), my = ((read("ebk_mystery_" + d).games || {})[WHO[n % 6]]) || {}, k = (my.g || []).length;
+    function one(key, sport, name, href, pts) { return { key: key, sport: sport, name: name, href: href, done: pts >= 0, pts: Math.max(0, pts) }; }
+    function got(key) { return s[key] >= 0 && s[key] <= 5 ? s[key] : -1; }
+    return [
+      one("my", WHO[n % 6], "Mystery Player", "/mystery", !my.done ? -1 : !my.win ? 0 : k < 4 ? 5 : k > 6 ? 1 : 8 - k),
+      one("tt", "", "Top Ten", "/top-ten", got("tt")),
+      one("cc", CURVE[w], SPORT[CURVE[w]] + " Career Curve", "/" + CURVE[w] + "/career-curve", got("cc")),
+      one("ft", TEAM[w], "$15 " + SPORT[TEAM[w]] + " team", "/" + TEAM[w] + "/15-dollar-team", got("ft")),
+    ];
+  }
+  function stops() {
+    var d = D.etDate(), t = D.today(), g = D.sportOn(d); function done(k) { return !!t[k] && t[k].state === "done"; }
+    return [{ name: "Daily Slate", href: "/slate", done: (read("ebk_slate_" + d).picks || []).length > 4 }, { name: "Deep Cut", href: "/deep-cut", done: done("deep-cut") }, { name: SPORT[g] + " Grid", href: "/" + g + "/player-grid", done: done(g) }];
+  }
+  // a finished board of today; another sport than the one that counts, or a page left open past midnight, adds nothing
+  function mark(key, sport, pts) {
+    var d = D.etDate(), it = list().filter(function (x) { return x.key === key; })[0]; if (d !== born || !it || it.sport && it.sport !== sport || it.done) return;
+    var s = kept(d); s[key] = Math.max(0, Math.min(5, pts)); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  // overtime points today, -1 when none of the four is finished
+  function points() { var l = list().filter(function (x) { return x.done; }); return l.length ? l.reduce(function (n, x) { return n + x.pts; }, 0) : -1; }
+  // the line on an end card: the day as seven balls, the one just played dropping into its place, and the next game
+  function after(key, sport, fresh) {
+    var A = stops(), O = list(), all = A.concat(O), n = all.filter(function (x) { return x.done; }).length, me = O.filter(function (x) { return x.key === key && (!x.sport || x.sport === sport); })[0], due = O.filter(function (x) { return x.key === key && !x.done; })[0], next = due || all.filter(function (x) { return !x.done; })[0], p = Math.max(0, points());
+    return '<div class="day7"><p><b>' + (me && me.done ? "Overtime +" + me.pts + "." : due ? "Overtime counts the " + due.name + " today." : "Today’s round.") + "</b> " + (next ? n + " of the day’s 7 games done" + (p && !(me && me.pts === p) ? ", +" + p + " in all" : "") + "." : "All 7 of the day’s games done, +" + p + " in overtime. New ones at midnight Eastern.") + '</p><p class="day7-b" aria-hidden="true">' +
+      all.map(function (x) { return "<i" + (x.done ? ' class="is-on' + (fresh && x === me ? " is-new" : "") + '"' : "") + "></i>"; }).join("") + "</p>" + (next ? '<a href="' + next.href + '">Next: ' + next.name + "</a>" : '<a href="/slate">See your slate</a>') + "</div>";
+  }
+  window.EBKDay = { list: list, stops: stops, mark: mark, points: points, after: after };
+})();

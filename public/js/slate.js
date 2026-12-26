@@ -29,6 +29,14 @@
 
   function table() { try { return !!localStorage.getItem("ebk_groups"); } catch (e) { return false; } }
 
+  /* overtime: four more daily games, up to 5 points each on top of the hundred */
+  function extra() { var p = window.EBKDay ? EBKDay.points() : -1; return p; }
+  function overtime() {
+    if (!window.EBKDay) return ""; var p = extra();
+    return '<section class="sl-ot" aria-labelledby="sl-ot-h"><h2 id="sl-ot-h">Overtime' + (p < 0 ? "" : " <b>+" + p + "</b>") + "</h2><p>Four more games, up to 5 points each</p><ul>" + EBKDay.list().map(function (x) {
+      return "<li" + (x.done ? ' class="done"' : "") + '><a class="link-quiet" href="' + x.href + '">' + (x.done ? D.TICK : "") + D.esc(x.name) + (x.done ? '<b>+' + x.pts + '<span class="sr">, done</span></b>' : "") + "</a></li>"; }).join("") + "</ul></section>";
+  }
+
   function hub() {
     var s = refresh(), P = stops(s), at = P.findIndex(function (p) { return !p.done; });
     stage.classList.remove("dp-play"); band.className = "dp-band dp-hub";
@@ -36,7 +44,7 @@
       '<ol class="sl-stops">' + P.map(function (p, i) {
         var now = i === at, act = now ? (p.href ? '<a class="btn-main" data-stub="Stop ' + (i + 1) + '" href="' + p.href + '">' + p.go + "</a>" : '<button type="button" class="btn-main" data-calls data-stub="Stop 1">' + p.go + "</button>") : p.done ? "" : p.href ? '<a class="link-quiet" href="' + p.href + '">Go here first</a>' : '<button type="button" class="link-quiet" data-calls>' + p.go + "</button>";
         return '<li class="' + (p.done ? "done" : now ? "now" : "") + '"><h2>' + (p.done ? D.TICK : "") + D.esc(p.name) + (p.done ? '<span class="sr">, done</span>' : "") + "</h2><p>" + D.esc(p.text) + " <b>" + (p.done ? p.pts + " of " + p.of : "worth " + p.of) + "</b></p>" + act + "</li>";
-      }).join("") + "</ol>";
+      }).join("") + "</ol>" + overtime();
     D.dress(band); [].forEach.call(band.querySelectorAll("[data-calls]"), function (b) { b.onclick = calls; });
     clearInterval(clock); clock = setInterval(function () { var e = band.querySelector("[data-left]"); if (e) e.textContent = left(); else clearInterval(clock); }, 10000);
     board(P, at);
@@ -95,8 +103,8 @@
     if (!was) count("finish");
     var P = stops(s), best = Q.bestSlate(date), L = legs || saved.legs; Q.seeSlate(date); if (!box.firstChild) G.set(slate.grid.sport, { tee: false, heat: 0 });
     D.over(stage, { game: "slate", sport: slate.grid.sport, score: s.total, max: 100, best: Math.max(best, s.total), isBest: best > 0 && s.total > best, prev: best, restored: was, gameName: "Daily Slate",
-      note: "Five calls " + s.hl + ", Deep Cut " + s.deepCut + ", " + P[2].name + " " + s.grid + ". A new slate goes up in " + left() + ".",
-      shareText: "EBK Daily Slate · " + D.shortDay(date) + "\n" + s.total + " of 100\nFive calls " + s.hlRight + "/5 · Deep Cut " + (L.deepCut.win ? "in " + L.deepCut.guesses : "missed") + " · " + P[2].name + " " + L.grid.squares + "/9\n\nhttps://eliteballknowledge.web.app/slate?utm_source=share" });
+      note: "Five calls " + s.hl + ", Deep Cut " + s.deepCut + ", " + P[2].name + " " + s.grid + (extra() < 0 ? "" : ", overtime +" + extra()) + ". A new slate goes up in " + left() + ".",
+      shareText: "EBK Daily Slate · " + D.shortDay(date) + "\n" + s.total + " of 100\nFive calls " + s.hlRight + "/5 · Deep Cut " + (L.deepCut.win ? "in " + L.deepCut.guesses : "missed") + " · " + P[2].name + " " + L.grid.squares + "/9" + (extra() > 0 ? "\nOvertime +" + extra() : "") + "\n\nhttps://eliteballknowledge.web.app/slate?utm_source=share" });
     band.innerHTML = "";
     var more = stage.querySelector(".rz-more"); if (more && !table()) { var a = document.createElement("a"); a.className = "link-quiet rz-table"; a.href = "/group"; a.textContent = "Play with your group"; more.appendChild(a); }
   }

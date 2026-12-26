@@ -83,6 +83,8 @@
         var g0 = {}; try { g0 = Q.loadMystery(date).games || {}; } catch (e) {}
         if (!Object.keys(g0).some(function (k) { return g0[k].win || (g0[k].g || []).length >= Q.MYSTERY_GUESSES; })) return { href: "/mystery", title: "Mystery Player", why: "One player a day, eight guesses" };
       }
+      var ot = API.NEW_PAGES && window.EBKDay ? EBKDay.list().filter(function (x) { return !x.done && x.key !== "my"; })[0] : null;
+      if (ot) return { href: ot.href, title: ot.name, why: "Overtime: up to 5 more points today" };
       if (API.NEW_PAGES && here !== "rate") { var rt = 1; try { rt = Q.loadRate().n; } catch (e) {} if (!rt) return { href: "/rate", title: "Rate my ball knowledge", cta: "Get my rating", why: "Ten questions, one rating" }; }
     }
     var sp = o.sport && SPORTS[o.sport] ? o.sport : "nba", list = ["higher-lower", "stat-line", "career-path", "player-grid"].filter(function (g) { return !E || E.isLive(sp, g); });

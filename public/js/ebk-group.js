@@ -3,8 +3,9 @@
    id in the link is the key (rules: firestore.rules, /groups).
 
    localStorage ebk_groups = { me: last name used, t: [{ g: table id, n: table name, m: my id at it, me: my name, s: last row
-   sent }] }. ebk-ui.js loads this file only when that exists. A row is one day of one person: { d, m, n, hl, dc, gr, x },
-   points of the three stops, -1 = not played. Only finished stops are sent, and a sent score never changes. */
+   sent }] }. ebk-ui.js loads this file only when that exists. A row is one day of one person: { d, m, n, hl, dc, gr, ot, x },
+   points of the three stops, -1 = not played. Only finished stops are sent, and a sent score never changes. ot = overtime
+   (EBKDay in ebk-daily.js, 0 to 20): it only goes up. */
 (function () {
   "use strict";
   if (window.EBKGroup) return;
@@ -43,12 +44,12 @@
     return call(g + ":runQuery", { structuredQuery: { from: [{ collectionId: "days" }], limit: 600, where: { fieldFilter: { field: { fieldPath: "d" }, op: "GREATER_THAN_OR_EQUAL", value: str(since) } } } }, "POST").then(good).then(function (j) {
       return j.filter(function (x) { return x.document; }).map(function (x) {
         var f = x.document.fields, n = function (k) { return parseInt(f[k] && f[k].integerValue, 10); };
-        return { d: f.d.stringValue, m: f.m.stringValue, n: f.n.stringValue, hl: n("hl"), dc: n("dc"), gr: n("gr") };
+        return { d: f.d.stringValue, m: f.m.stringValue, n: f.n.stringValue, hl: n("hl"), dc: n("dc"), gr: n("gr"), ot: f.ot ? n("ot") : -1 };
       });
     });
   }
   function send(t, p, last) {
-    return call(t.g + "/days/" + p.d + "_" + t.m, { fields: { d: str(p.d), m: str(t.m), n: str(t.me), hl: int(p.hl), dc: int(p.dc), gr: int(p.gr), x: { timestampValue: new Date(Date.now() + 30 * DAY).toISOString() } } }, "PATCH", last).then(good);
+    return call(t.g + "/days/" + p.d + "_" + t.m, { fields: { d: str(p.d), m: str(t.m), n: str(t.me), hl: int(p.hl), dc: int(p.dc), gr: int(p.gr), ot: int(p.ot), x: { timestampValue: new Date(Date.now() + 30 * DAY).toISOString() } } }, "PATCH", last).then(good);
   }
 
   function join(g, name, me) {
@@ -63,14 +64,14 @@
   function script(src) { return new Promise(function (yes, no) { var s = document.createElement("script"); s.src = src; s.onload = yes; s.onerror = no; document.head.appendChild(s); }); }
   var readyP = null;
   function ready() {
-    if (!readyP) { readyP = Promise.all([window.EBKDaily || script("/js/ebk-daily.js?v=0aaf6d02"), window.EBKQuiz || script("/js/quiz-core.js?v=4246f5ab")]); readyP.catch(function () { readyP = null; }); }
+    if (!readyP) { readyP = Promise.all([window.EBKDaily || script("/js/ebk-daily.js?v=3b6af1bb"), window.EBKQuiz || script("/js/quiz-core.js?v=4246f5ab")]); readyP.catch(function () { readyP = null; }); }
     return readyP;
   }
   function points() {
     var d = EBKQuiz.etDate(), L = EBKQuiz.readLegs(d), r = EBKQuiz.loadSlate(d);
-    return { d: d, hl: r.picks.length >= 5 && r.hl >= 0 ? r.hl : -1, dc: L && L.deepCut.state === "done" ? L.deepCut.points : -1, gr: L && L.grid.state === "done" ? L.grid.points : -1, sport: EBKQuiz.rotationSport ? EBKQuiz.rotationSport(d) : L && L.grid.sport };
+    return { d: d, hl: r.picks.length >= 5 && r.hl >= 0 ? r.hl : -1, dc: L && L.deepCut.state === "done" ? L.deepCut.points : -1, gr: L && L.grid.state === "done" ? L.grid.points : -1, ot: window.EBKDay ? EBKDay.points() : -1, sport: EBKQuiz.rotationSport ? EBKQuiz.rotationSport(d) : L && L.grid.sport };
   }
-  function sig(p) { return [p.d, p.hl, p.dc, p.gr].join("|"); }
+  function sig(p) { return [p.d, p.hl, p.dc, p.gr, p.ot].join("|"); }
 
   var busy = false, wait = 0, said = [];
   // sends what is new to every table; tells the page when something went in
@@ -78,7 +79,7 @@
     if (busy || Date.now() < wait || !load().t.length) return Promise.resolve(false);
     busy = true;
     return ready().then(function () {
-      var p = points(), s = sig(p); if (p.hl < 0 && p.dc < 0 && p.gr < 0) return false;
+      var p = points(), s = sig(p); if (p.hl < 0 && p.dc < 0 && p.gr < 0 && p.ot < 0) return false;
       return Promise.all(load().t.filter(function (t) { return t.s !== s; }).map(function (t) {
         return send(t, p, last).then(function () { change(t.g, function (x) { x.s = s; }); return true; }, function (e) {
           if (e.status === 400 || e.status === 403) change(t.g, function (x) { x.s = s; }); else wait = Date.now() + 6e4;   // refused: not again; no connection: in a minute
@@ -89,7 +90,7 @@
 
   // the way back to the table from an end card that counts for it
   function link() {
-    var box = document.querySelector(".rz .rz-more"), t = load().t[0]; if (!t || !box || box.querySelector(".rz-table") || !/^\/(deep-cut|slate|[a-z]+\/player-grid)\/?$/.test(location.pathname) || /[?&]day=/.test(location.search)) return;
+    var box = document.querySelector(".rz .rz-more, .day7"), t = load().t[0]; if (!t || !box || box.querySelector(".rz-table") || !/^\/(deep-cut|slate|mystery|top-ten|[a-z]+\/(player-grid|career-curve|15-dollar-team))\/?$/.test(location.pathname) || /[?&]day=/.test(location.search)) return;
     var a = document.createElement("a"); a.className = "link-quiet rz-table"; a.href = "/group?g=" + t.g; a.textContent = "See your table"; box.appendChild(a);
   }
 

@@ -1,5 +1,5 @@
-/* EBK · a daily reminder without an account. ebk-ui.js loads this on the daily games only (slate, grid, Deep Cut, Mystery
-   Player). A finished day gets one quiet link on its end card, "Remind me tomorrow": pick an hour, and the player's own
+/* EBK · a daily reminder without an account. ebk-ui.js loads this on the daily games only (the slate's three and the four
+   of overtime). A finished day gets one quiet link on its end card, "Remind me tomorrow": pick an hour, and the player's own
    calendar does the rest. Nothing is sent to us; visits that come back this way carry utm_source=calendar.
    iPhones get the file from the site (public/remind/, tools/build_remind.py): Safari hands a file made in the page to
    Downloads, a real one to Calendar. On Android and PCs that can install the site, the home screen is offered too. */
@@ -9,7 +9,7 @@
   var HOURS = [[8, "8 AM"], [12, "Noon"], [17, "5 PM"], [21, "9 PM"]], KEY = "ebk_remind";
   var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var TITLE = "Today’s EBK games are up", URL_ = "https://eliteballknowledge.web.app/slate?utm_source=calendar";
-  var NOTE = "The Daily Slate, today’s grid, Deep Cut and the Mystery Player. Play: " + URL_ + "\nHad enough? Delete this event and all that follow.";
+  var NOTE = "The Daily Slate, today’s grid, Deep Cut and four overtime games. Play: " + URL_ + "\nHad enough? Delete this event and all that follow.";
   function get() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
   function set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
   function two(n) { return (n < 10 ? "0" : "") + n; }
@@ -46,7 +46,7 @@
     if (/Android/.test(navigator.userAgent)) f.parentNode.insertBefore(g, f);          // the one most people there have comes first
     box.querySelector(".rm-x").onclick = function () { box.close(); };
     box.addEventListener("click", function (e) { if (e.target === box) box.close(); });
-    box.addEventListener("close", function () { if (from && from.isConnected) from.focus({ preventScroll: true }); else { var h = document.querySelector(".rz h2"); if (h) h.focus({ preventScroll: true }); } });
+    box.addEventListener("close", function () { if (from && from.isConnected) from.focus({ preventScroll: true }); else { var h = document.querySelector(".rz h2, .cc-end h2, .ft-end h2"); if (h) h.focus({ preventScroll: true }); } });
     box.addEventListener("change", function (e) { if (e.target.name === "rm-t") aim(+e.target.value); });
     function aim(h) {
       box.style.setProperty("--h", h * 30 + "deg"); box.style.setProperty("--m", (HOURS.findIndex(function (x) { return x[0] === h; }) + 1) * 360 + "deg");
@@ -80,7 +80,7 @@
   /* the link on the end card: not on a past board, and not again once a reminder is set */
   function link() {
     if (get() || /[?&](day|vs)=/.test(location.search)) return;
-    var more = document.querySelector(".rz .rz-more"); if (!more || more.querySelector(".rm-ask")) return;
+    var more = document.querySelector(".rz .rz-more, .day7"); if (!more || more.querySelector(".rm-ask")) return;
     var b = document.createElement("button"); b.type = "button"; b.className = "link-quiet rm-ask"; b.textContent = "Remind me tomorrow"; b.onclick = open; more.appendChild(b); dress();
   }
   if (!window.HTMLDialogElement) return;
