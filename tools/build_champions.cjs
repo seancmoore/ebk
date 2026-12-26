@@ -81,7 +81,7 @@ wrote += born("birth-year", "Who Won the Year You Were Born? | EBK", "Who won th
       <p class="bn-say" id="bn-say" role="status"></p>
       <div class="bn-four" id="bn-four"></div>
       <div class="cg-acts bn-acts"><button type="button" class="ga-go" id="bn-send">Send yours to a friend</button><p class="cg-said" role="status"></p></div>
-      <p class="cg-more bn-more">${ORDER.map((k) => `<a href="/${P[k].route}">${P[k].h}</a>`).join("")}<a href="/trivia">Sports trivia</a></p>
+      <p class="cg-more bn-more">${ORDER.map((k) => `<a href="/${P[k].route}">${P[k].h}</a>`).join("")}<a href="/birthday">Athletes born on your birthday</a><a href="/trivia">Sports trivia</a></p>
       <p class="bn-src">Champions by the year the last game was played in, as of ${day(ORDER.map((k) => ALL[k].G[ALL[k].G.length - 1].date).sort().pop())}. The sources are named on each list.</p>
     </section>
     <script type="application/json" id="bn-data">${JSON.stringify(D).replace(/</g, "\\u003c")}</script>

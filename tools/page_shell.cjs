@@ -1,6 +1,6 @@
 /* EBK · the page around a generated page (head, header, footer, scripts): tools/build_both.cjs and tools/build_leaders.cjs.
  * shell(sport, C, sheets) gives page(route, title, desc, crumbs, main, script): writes public/<route>/index.html, returns 1
- * when it changed. C: { name, art, artAlt } (the league's name, its share picture). Header and footer are copied from the
+ * when it changed. C: { name, art, artAlt, loose } (the league's name, its share picture; loose = a page of no league). Header and footer are copied from the
  * sport's teams page; the ?v= tags are stamp_assets.py's. */
 "use strict";
 const fs = require("fs"), path = require("path");
@@ -12,7 +12,7 @@ function shell(sport, C, sheets) {
   const css = ["base", "home-floor", "looks", "surface", "foot", ...sheets, "signin"], js = ["catalog", "ebk-ui", "ebk-daily", "home", "fx", "ebk-sound"];
   return (route, title, desc, crumbs, main, script) => {
     const url = SITE + "/" + route, t = title.replace(" | EBK", "");
-    const ld = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Elite Ball Knowledge", ""], [C.name, sport], ...crumbs].map(([name, r], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE + "/" + r })) };
+    const ld = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Elite Ball Knowledge", ""], ...(C.loose ? [] : [[C.name, sport]]), ...crumbs].map(([name, r], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE + "/" + r })) };
     const html = `<!DOCTYPE html>
 <html lang="en">
 <head>

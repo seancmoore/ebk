@@ -1,0 +1,44 @@
+/* EBK · /birthday and its 366 day pages (tools/build_birthdays.cjs). One long cake, a candle for each league, and the players come up out of it.
+   The room is college.css's, the round step buttons are born.css's. */
+.bd .cg-top { justify-content: center; text-align: center; } .bd .cg-top h1 { text-wrap: balance; }
+.bd-pick { display: flex; justify-content: center; align-items: center; gap: clamp(8px, 1.6vw, 20px); margin: clamp(10px, 2vh, 20px) auto 0; }
+.bd-pick select { min-height: 56px; padding: 0 14px; border: 0; border-radius: 18px; background: #3b2a1a; color: #ffd257; font: 400 clamp(26px, 3vw, 40px)/1 var(--font-display); cursor: pointer; } .bd-pick select:hover { background: #503a25; } .bd-pick option { font: 400 18px var(--font-text); color: #f3ead6; background: #241a10; }
+.bd :is(select, .bn-step):focus-visible { outline: 3px solid #7ff0c0; outline-offset: 3px; }
+.bd-say { min-height: 1.4em; margin: 10px auto 0; text-align: center; font-size: 19px; line-height: 1.4; text-wrap: balance; } .bd-say b { color: #ffd257; font-variant-numeric: tabular-nums; }
+.bd-cake { --h: clamp(150px, 27vh, 230px); position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1120px; margin: clamp(8px, 2vh, 20px) auto 0; padding-bottom: 20px; }
+/* the board under the cake */
+.bd-cake::after { content: ""; position: absolute; z-index: 0; left: -14px; right: -14px; bottom: 0; height: 34px; border-radius: 17px; background: linear-gradient(#fbe7a4, #c28f2a); box-shadow: 0 18px 26px rgba(0, 0, 0, .5); }
+.bd-cake.is-wait { min-height: calc(var(--h) + 190px); }
+.bd-one { position: relative; z-index: 1; display: flex; flex-direction: column; min-width: 0; }
+.bd-man { position: relative; height: var(--h); margin: 0 6%; overflow: hidden; } .bd-man > * { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); }
+.bd-man img { border-radius: 10px 10px 0 0; width: auto; max-width: none; height: 94%; opacity: 0; } .bd-man.is-in img { opacity: 1; } .bd-man.is-in b { display: none; }
+/* no photo: his initials on a round card */
+.bd-man b { display: grid; place-items: center; width: 116px; height: 116px; margin-bottom: 14px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fbf3dd, #d6c08c); color: #4a3414; font: 400 46px/1 var(--font-display); }
+.bd-slice { box-sizing: border-box; flex: 1; min-height: 178px; padding: 44px 12px 30px; text-align: center; color: #1d150b;
+  background: radial-gradient(circle at 50% 0, #fff8e6 15px, transparent 16px) 50% 22px / 38px 20px repeat-x, linear-gradient(#fff8e6 24px, transparent 24px), linear-gradient(#fff0c9, #fff0c9) 0 calc(100% - 14px) / 100% 6px no-repeat, linear-gradient(#f0c35a, #dba53a); }
+.bd-one:first-child .bd-slice { border-radius: 18px 0 0 10px; } .bd-one:last-child .bd-slice { border-radius: 0 18px 10px 0; }
+.bd-slice > i { display: block; font-style: normal; font-size: 16px; font-weight: 700; } .bd-slice > b { display: block; margin: 4px 0 6px; font: 400 clamp(23px, 2.2vw, 32px)/1 var(--font-display); letter-spacing: -.01em; text-wrap: balance; overflow-wrap: break-word; } .bd-slice > span { font-size: 16px; line-height: 1.35; }
+/* a last name of eleven letters or more stays on one line */
+.is-long .bd-slice > b { font-size: clamp(17px, 1.75vw, 25px); }
+.bd-man img[src*="/67/"] { height: 86%; }
+.bd-side.ga-sheet { min-height: 0; } .bd-side ul { list-style: none; margin: 14px 0 0; padding: 0; } .bd-side li { padding: 12px 0; border-top: 1px solid rgba(80, 58, 24, .25); font-size: 19px; line-height: 1.4; }
+/* a candle stands on the icing, beside the man */
+.bd-wax { position: absolute; z-index: 2; left: 5%; top: calc(var(--h) - 58px); width: 11px; height: 66px; border-radius: 4px; background: repeating-linear-gradient(160deg, #fff8e6 0 8px, #3ddc97 8px 14px); }
+.bd-wax::before { content: ""; position: absolute; left: 5px; top: -8px; width: 2px; height: 9px; background: #3a2a18; }
+.bd-wax i { position: absolute; left: 50%; bottom: calc(100% + 4px); width: 14px; height: 24px; margin-left: -7px; border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%; background: radial-gradient(circle at 50% 76%, #fffbe6 22%, #ffd257 46%, #ff9c2a 80%); box-shadow: 0 0 26px 9px rgba(255, 196, 84, .45); transform-origin: 50% 100%; }
+.is-none .bd-wax i { display: none; } .is-none .bd-slice > b { opacity: .75; }
+.bd-acts { justify-content: center; align-items: center; margin-top: 24px; } .bd-acts .cg-said { margin: 0; } .bd-acts .cg-said:empty { display: none; }
+.bd a.ga-go { display: inline-flex; align-items: center; text-decoration: none; color: #1c1206; } .bd a.bd-second { background: #3b2a1a; color: #f3ead6; } .bd a.bd-second:hover { background: #503a25; }
+.bd-src { margin: 18px auto 0; max-width: 64ch; text-align: center; font-size: 16px; line-height: 1.4; color: #d8ccb2; }
+.bd-t tbody th small { display: block; margin-top: 2px; font: 400 16px/1.35 var(--font-text); color: #55452b; } .bd-t :is(td, thead th):nth-child(2) { white-space: nowrap; }
+.bd-year { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 34px; margin-top: 18px; } .bd-year h3 { margin: 0 0 6px; font: 600 20px/1.2 var(--font-text); }
+.bd-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); } .ga-sheet .bd-days a { display: grid; place-items: center; min-height: 44px; border-radius: 22px; color: #1d150b; text-decoration: none; font-variant-numeric: tabular-nums; } .ga-sheet .bd-days a:hover { background: rgba(80, 58, 24, .18); }
+html.motion-on .bd-man > * { animation: bd-up .62s calc(var(--i) * 130ms + 120ms) cubic-bezier(.2, 1.25, .4, 1) backwards; } @keyframes bd-up { from { transform: translate(-50%, 104%); } }
+html.motion-on .bd-wax i { animation: bd-lit .3s calc(var(--i) * 130ms + 420ms) backwards, bd-flick 1.7s calc(var(--i) * 210ms + 800ms) ease-in-out infinite; } @keyframes bd-lit { from { transform: scale(0); } } @keyframes bd-flick { 0%, 100% { transform: rotate(-3deg) scaleY(1); } 40% { transform: rotate(4deg) scaleY(1.1); } 70% { transform: rotate(-1deg) scaleY(.94); } }
+@media (max-width: 1000px) { .bd-year { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { /* a cake of two tiers */
+  .bd-cake { --h: 124px; grid-template-columns: repeat(2, minmax(0, 1fr)); } .bd-cake.is-wait { min-height: 580px; } .bd-one:nth-child(-n+2) .bd-slice { border-radius: 18px 0 0 0; } .bd-one:nth-child(2) .bd-slice { border-radius: 0 18px 0 0; } .bd-one:nth-child(3) .bd-slice { border-radius: 0 0 0 10px; } .bd-one:nth-child(4) .bd-slice { border-radius: 0 0 10px; }
+  .bd-slice { min-height: 168px; padding: 42px 8px 28px; } .bd-man b { width: 88px; height: 88px; font-size: 36px; } .bd-one:nth-child(n+3) .bd-man { margin: 0; padding: 0 6%; } .bd-one:nth-child(n+3) { background: linear-gradient(rgba(0, 0, 0, .3), transparent 40%), #34220f; } .bd-cake::after { left: -6px; right: -6px; } }
+@media (max-width: 480px) { .is-long .bd-slice > b { font-size: clamp(15px, 4.7vw, 19px); } .bd-pick { gap: 6px; } .bd-pick .bn-step { width: 44px; height: 44px; flex: none; } .bd-pick select { min-width: 0; padding: 0 4px; border-radius: 14px; font-size: clamp(17px, 5.5vw, 24px); text-align: center; appearance: none; -webkit-appearance: none; } .bd-acts > * { width: 100%; } .bd-acts .ga-go { justify-content: center; } }
+@media (max-width: 560px) { .bd-year { grid-template-columns: minmax(0, 1fr); } }
+@media (max-height: 460px) and (min-width: 600px) { .bd-cake { --h: 108px; grid-template-columns: repeat(4, minmax(0, 1fr)); } .bd-cake.is-wait { min-height: 290px; } .bd-one:nth-child(n+3) { background: none; } .bd-cake .bd-one .bd-slice { border-radius: 0; } .bd-man b { width: 80px; height: 80px; font-size: 32px; } }
