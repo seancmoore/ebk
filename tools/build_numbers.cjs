@@ -38,7 +38,7 @@ let wrote = page("jersey-number", "Jersey Numbers | EBK", "Who wore your number 
     <div class="ga-main">
       <section class="ga-sheet" id="all"><h2>Every number</h2><p class="ga-n">The best known player who wore each number, of all four leagues.</p>
         <ul class="jn-all">${all.map((a) => `<li><a href="${a.r}"><b>${a.n}</b><span>${esc(a.best[0][1].name)}</span></a></li>`).join("")}</ul>
-        <p class="gb-end"><a class="ga-go" href="/birthday">Who shares your birthday?</a><a href="/birth-year">Who won the year you were born?</a><a href="/trivia">Sports trivia</a></p></section>
+        <p class="gb-end"><a class="ga-go" href="/birthday">Who shares your birthday?</a><a href="/last-time">When did your team last have one?</a><a href="/birth-year">Who won the year you were born?</a><a href="/trivia">Sports trivia</a></p></section>
     </div>
   </main>
 `, script);

@@ -48,6 +48,8 @@ const FBS = { Delaware: [2025], Idaho: [2014, 2017], "Jacksonville State": [2023
 const num = (n, dec) => n.toLocaleString("en-US", dec ? { minimumFractionDigits: 1, maximumFractionDigits: 1 } : {}), list = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 const words = (n) => ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] || String(n);
 const cap = (s) => s[0].toUpperCase() + s.slice(1), titled = (s) => s.replace(/(^|[ -])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace("Per Game", "per Game").replace(" On ", " on ");
+// the page of tools/build_last.cjs on the same stat: "the last 1,000-yard rusher for every team"
+const LT = JSON.parse(fs.readFileSync(path.join(PUB, "data/last-time.json"), "utf8")), LAST = (l, slug) => ((LT[l] || { m: [] }).m.filter((m) => m[2] === slug)).map((m) => `<a href="/${l}/last/${m[1]}">Last ${m[0]} for every team</a>`).join("");
 const args = process.argv.slice(2), at = args.indexOf("--json"), out = at < 0 ? "" : args.splice(at, 2)[1], check = {};
 let total = 0;
 
@@ -117,7 +119,7 @@ for (const sport of args.length ? args : Object.keys(SPORTS)) {
 ${rest.length ? `      <section class="ga-sheet" data-spoil><h2>The next ${rest.length}</h2><ol class="ld-list">${rest.map((p) => li(s, p)).join("")}</ol></section>\n` : ""}      <section class="ga-sheet" data-spoil><h2>The leader every year</h2>${table("Season", "Leader", cap(noun), seasons.map((x) => `<tr><th scope="row">${x.label}</th><td>${x.hi.length > 4 ? x.hi.length + " players" : x.hi.map((p) => `${esc(p.name)} <span>${tm(p)}</span>`).join("<br>")}</td><td>${show(v(x.hi[0]))}</td></tr>`).join(""))}</section>
 ${teams.length ? `      <section class="ga-sheet" data-spoil><h2>The best at every ${sport === "cfb" ? "school" : "team"} since ${s.since}</h2><p class="ga-n">${sport === "cfb" ? "Today’s FBS schools." : `Seasons split between two teams are left out here.${sport === "mlb" || sport === "nhl" || sport === "nba" || sport === "nfl" ? " A team’s years under an old name or in an old city count for the team." : ""}`}</p>${table(sport === "cfb" ? "School" : "Team", "Player", cap(noun), teams.map(row).join(""))}</section>\n` : ""}      <section class="ga-sheet"><h2>More season leaders</h2><ul class="gb-pairs">${others(s)}</ul>
         <p class="ga-n">${esc([C.note, o.note, `Our data starts in ${s.since}, so older seasons are not here.`].filter(Boolean).join(" "))}</p>
-        <p class="gb-end"><a class="ga-go" href="/${sport}/higher-lower">Play ${C.name} Higher or Lower</a><a href="/${sport}">All ${C.name} games</a></p></section>
+        <p class="gb-end"><a class="ga-go" href="/${sport}/higher-lower">Play ${C.name} Higher or Lower</a>${LAST(sport, s.slug)}<a href="/${sport}">All ${C.name} games</a></p></section>
     </div>
   </main>
 `, `  <script src="/js/leaders.js"></script>\n`);
