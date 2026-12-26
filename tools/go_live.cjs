@@ -5,7 +5,7 @@
  *   node tools/go_live.cjs 2027-01-03       # going live on that day
  *   node tools/go_live.cjs --dry            # only say what would happen
  *
- * Day 1 of the $15 team, Career Curve and Top Ten (BASE), the first day of the answer pages (BOARDS_FROM) and the first reminder
+ * Day 1 of the $15 team, Career Curve, Top Ten and Four in Common (BASE), the first day of the answer pages (BOARDS_FROM) and the first reminder
  * move to that day; the boards are dealt again only when BASE moves; then pages, titles, sitemap, stamps and the checks.
  * Dealing again changes past days and friend links, so it stops when the live site already has these games.
  * Run it on the day itself, with everything committed. */
@@ -20,8 +20,8 @@ for (const k in F) { const m = RE[k].exec(fs.readFileSync(F[k], "utf8")); if (!m
 const next = new Date(Date.parse(day) + 864e5).toISOString().slice(0, 10), deal = now.boards !== day, SPORTS = ["nba", "nfl", "mlb", "nhl"], n = (...a) => ["node", a], py = (...a) => ["python", a];
 // every step is a list of commands that may run side by side (two at most: this runs on a small laptop)
 const STEPS = [["the reminder starts on " + next, [py("tools/build_remind.py", next)]]];
-if (deal) STEPS.push(["photos of today's MLB players", [n("tools/mlb_photos.cjs")]], ["$15 team boards", SPORTS.map((s) => n("tools/build_15_boards.cjs", s, "--again"))], ["Career Curve and Top Ten days", [n("tools/build_curve_boards.cjs", "--again"), n("tools/build_ten_boards.cjs", "--again")]]);
-STEPS.push(["game pages", [n("tools/build_15.cjs"), n("tools/build_curve.cjs"), n("tools/build_ten.cjs")]], ["titles and previews", [py("tools/page_meta.py")]], ["sitemap", [py("tools/gen_sitemap.py")]], ["version stamps", [py("tools/stamp_assets.py")]],
+if (deal) STEPS.push(["photos of today's MLB players", [n("tools/mlb_photos.cjs")]], ["$15 team boards", SPORTS.map((s) => n("tools/build_15_boards.cjs", s, "--again"))], ["Career Curve, Top Ten and Four in Common days", [n("tools/build_curve_boards.cjs", "--again"), n("tools/build_ten_boards.cjs", "--again"), n("tools/build_four_boards.cjs", "--again")]]);
+STEPS.push(["game pages", [n("tools/build_15.cjs"), n("tools/build_curve.cjs"), n("tools/build_ten.cjs"), n("tools/build_four.cjs")]], ["titles and previews", [py("tools/page_meta.py")]], ["sitemap", [py("tools/gen_sitemap.py")]], ["version stamps", [py("tools/stamp_assets.py")]],
   ["checks", [py("tools/page_meta.py", "--check"), py("tools/stamp_assets.py", "--check"), n("tools/solvable.cjs", "--date", day), n("tools/solvable.cjs", "--date", next)]]);
 const run = ([cmd, a]) => new Promise((done) => {
   const t = Date.now(), p = spawn(cmd, a, { cwd: ROOT, env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf-8" }) }); let out = "";

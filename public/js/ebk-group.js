@@ -64,7 +64,7 @@
   function script(src) { return new Promise(function (yes, no) { var s = document.createElement("script"); s.src = src; s.onload = yes; s.onerror = no; document.head.appendChild(s); }); }
   var readyP = null;
   function ready() {
-    if (!readyP) { readyP = Promise.all([window.EBKDaily || script("/js/ebk-daily.js?v=3b6af1bb"), window.EBKQuiz || script("/js/quiz-core.js?v=4246f5ab")]); readyP.catch(function () { readyP = null; }); }
+    if (!readyP) { readyP = Promise.all([window.EBKDaily || script("/js/ebk-daily.js?v=01db8f8b"), window.EBKQuiz || script("/js/quiz-core.js?v=4246f5ab")]); readyP.catch(function () { readyP = null; }); }
     return readyP;
   }
   function points() {
@@ -90,7 +90,7 @@
 
   // the way back to the table from an end card that counts for it
   function link() {
-    var box = document.querySelector(".rz .rz-more, .day7"), t = load().t[0]; if (!t || !box || box.querySelector(".rz-table") || !/^\/(deep-cut|slate|mystery|top-ten|[a-z]+\/(player-grid|career-curve|15-dollar-team))\/?$/.test(location.pathname) || /[?&]day=/.test(location.search)) return;
+    var box = document.querySelector(".rz .rz-more, .day7"), t = load().t[0]; if (!t || !box || box.querySelector(".rz-table") || !/^\/(deep-cut|slate|mystery|top-ten|four-in-common|[a-z]+\/(player-grid|career-curve|15-dollar-team))\/?$/.test(location.pathname) || /[?&]day=/.test(location.search)) return;
     var a = document.createElement("a"); a.className = "link-quiet rz-table"; a.href = "/group?g=" + t.g; a.textContent = "See your table"; box.appendChild(a);
   }
 

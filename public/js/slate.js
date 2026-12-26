@@ -29,11 +29,11 @@
 
   function table() { try { return !!localStorage.getItem("ebk_groups"); } catch (e) { return false; } }
 
-  /* overtime: four more daily games, up to 5 points each on top of the hundred */
+  /* overtime: five more daily games, up to 5 points each on top of the hundred */
   function extra() { var p = window.EBKDay ? EBKDay.points() : -1; return p; }
   function overtime() {
     if (!window.EBKDay) return ""; var p = extra();
-    return '<section class="sl-ot" aria-labelledby="sl-ot-h"><h2 id="sl-ot-h">Overtime' + (p < 0 ? "" : " <b>+" + p + "</b>") + "</h2><p>Four more games, up to 5 points each</p><ul>" + EBKDay.list().map(function (x) {
+    return '<section class="sl-ot" aria-labelledby="sl-ot-h"><h2 id="sl-ot-h">Overtime' + (p < 0 ? "" : " <b>+" + p + "</b>") + "</h2><p>Five more games, up to 5 points each</p><ul>" + EBKDay.list().map(function (x) {
       return "<li" + (x.done ? ' class="done"' : "") + '><a class="link-quiet" href="' + x.href + '">' + (x.done ? D.TICK : "") + D.esc(x.name) + (x.done ? '<b>+' + x.pts + '<span class="sr">, done</span></b>' : "") + "</a></li>"; }).join("") + "</ul></section>";
   }
 

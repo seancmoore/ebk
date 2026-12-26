@@ -294,9 +294,9 @@
   else mount();
 })();
 
-/* The whole day: the three stops of the Daily Slate (100 points) and overtime, four more daily games worth up to 5 each.
-   Top Ten, Career Curve and the $15 team write their points here when today's board ends (localStorage ebk_ot = { d: day,
-   tt, cc, ft: points }); the Mystery Player is read from its own save. One sport a day counts, mixed with the grid's. */
+/* The whole day: the three stops of the Daily Slate (100 points) and overtime, five more daily games worth up to 5 each.
+   Top Ten, Four in Common, Career Curve and the $15 team write their points here when today's board ends (localStorage ebk_ot = { d: day,
+   tt, fc, cc, ft: points }); the Mystery Player is read from its own save. One sport a day counts, mixed with the grid's. */
 (function () {
   "use strict";
   var D = window.EBKDaily, KEY = "ebk_ot", born = D.etDate(), SPORT = { nfl: "NFL", nba: "NBA", mlb: "MLB", nhl: "NHL", soccer: "Premier League", cfb: "College Football" };
@@ -311,6 +311,7 @@
     return [
       one("my", WHO[n % 6], "Mystery Player", "/mystery", !my.done ? -1 : !my.win ? 0 : k < 4 ? 5 : k > 6 ? 1 : 8 - k),
       one("tt", "", "Top Ten", "/top-ten", got("tt")),
+      one("fc", "", "Four in Common", "/four-in-common", got("fc")),
       one("cc", CURVE[w], SPORT[CURVE[w]] + " Career Curve", "/" + CURVE[w] + "/career-curve", got("cc")),
       one("ft", TEAM[w], "$15 " + SPORT[TEAM[w]] + " team", "/" + TEAM[w] + "/15-dollar-team", got("ft")),
     ];
@@ -324,12 +325,12 @@
     var d = D.etDate(), it = list().filter(function (x) { return x.key === key; })[0]; if (d !== born || !it || it.sport && it.sport !== sport || it.done) return;
     var s = kept(d); s[key] = Math.max(0, Math.min(5, pts)); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
   }
-  // overtime points today, -1 when none of the four is finished
+  // overtime points today, -1 when none of the five is finished
   function points() { var l = list().filter(function (x) { return x.done; }); return l.length ? l.reduce(function (n, x) { return n + x.pts; }, 0) : -1; }
-  // the line on an end card: the day as seven balls, the one just played dropping into its place, and the next game
+  // the line on an end card: the day as eight balls, the one just played dropping into its place, and the next game
   function after(key, sport, fresh) {
     var A = stops(), O = list(), all = A.concat(O), n = all.filter(function (x) { return x.done; }).length, me = O.filter(function (x) { return x.key === key && (!x.sport || x.sport === sport); })[0], due = O.filter(function (x) { return x.key === key && !x.done; })[0], next = due || all.filter(function (x) { return !x.done; })[0], p = Math.max(0, points());
-    return '<div class="day7"><p><b>' + (me && me.done ? "Overtime +" + me.pts + "." : due ? "Overtime counts the " + due.name + " today." : "Today’s round.") + "</b> " + (next ? n + " of the day’s 7 games done" + (p && !(me && me.pts === p) ? ", +" + p + " in all" : "") + "." : "All 7 of the day’s games done, +" + p + " in overtime. New ones at midnight Eastern.") + '</p><p class="day7-b" aria-hidden="true">' +
+    return '<div class="day7"><p><b>' + (me && me.done ? "Overtime +" + me.pts + "." : due ? "Overtime counts the " + due.name + " today." : "Today’s round.") + "</b> " + (next ? n + " of the day’s 8 games done" + (p && !(me && me.pts === p) ? ", +" + p + " in all" : "") + "." : "All 8 of the day’s games done, +" + p + " in overtime. New ones at midnight Eastern.") + '</p><p class="day7-b" aria-hidden="true">' +
       all.map(function (x) { return "<i" + (x.done ? ' class="is-on' + (fresh && x === me ? " is-new" : "") + '"' : "") + "></i>"; }).join("") + "</p>" + (next ? '<a href="' + next.href + '">Next: ' + next.name + "</a>" : '<a href="/slate">See your slate</a>') + "</div>";
   }
   window.EBKDay = { list: list, stops: stops, mark: mark, points: points, after: after };

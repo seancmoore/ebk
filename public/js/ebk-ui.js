@@ -237,7 +237,7 @@
   // someone at a group table: today's scores go to it from whatever page they are on (/group)
   try {
     if (localStorage.getItem("ebk_groups") && !window.EBKGroup && !document.querySelector('script[src*="/js/ebk-group.js"]')) {
-      var gt = document.createElement("script"); gt.src = "/js/ebk-group.js?v=fe0c7ac5"; document.head.appendChild(gt);
+      var gt = document.createElement("script"); gt.src = "/js/ebk-group.js?v=4fa593be"; document.head.appendChild(gt);
     }
   } catch (e) {}
 
@@ -248,9 +248,9 @@
     var mf = document.createElement("link"); mf.rel = "manifest"; mf.href = "/manifest.webmanifest"; document.head.appendChild(mf);
   }
   // the daily games: "Remind me tomorrow" on the end card, which also offers the home screen
-  if (/^\/(slate|deep-cut|mystery|top-ten|[a-z]+\/(player-grid|career-curve|15-dollar-team))\/?$/.test(location.pathname)) {
+  if (/^\/(slate|deep-cut|mystery|top-ten|four-in-common|[a-z]+\/(player-grid|career-curve|15-dollar-team))\/?$/.test(location.pathname)) {
     addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.EBKInstall = e; });
-    var rm = document.createElement("script"); rm.src = "/js/ebk-remind.js?v=5b5611e5"; document.head.appendChild(rm);
+    var rm = document.createElement("script"); rm.src = "/js/ebk-remind.js?v=dd2c3c9d"; document.head.appendChild(rm);
   }
 
   injectNav();

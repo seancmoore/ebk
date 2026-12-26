@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var T = window.EBKGroup, Q = window.EBKQuiz, root = document.getElementById("gt"), head = document.getElementById("gt-h"), now = document.getElementById("gt-now"), tabs = document.getElementById("gt-tabs");
-  var STOPS = [["hl", 40, "Five calls"], ["dc", 30, "Deep Cut"], ["gr", 30, "Grid"], ["ot", 20, "OT"]], FULL = 120, DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  var STOPS = [["hl", 40, "Five calls"], ["dc", 30, "Deep Cut"], ["gr", 30, "Grid"], ["ot", 25, "OT"]], FULL = 125, DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   var SPORT = { nfl: "NFL", nba: "NBA", mlb: "MLB", nhl: "NHL", soccer: "Premier League", cfb: "college football" };
   var g = (/[?&]g=([a-z0-9]{10})(?:&|$)/.exec(location.search) || [])[1] || "", bad = /[?&]g=/.test(location.search) && !g, name = "", all = [], view = "today", today = Q.etDate(), touched = Date.now(), clock = 0;
 
@@ -116,7 +116,7 @@
     }
     var p = T.points(), next = p.hl < 0 ? ["Five calls", "Higher or lower, five times. Worth 40.", "/slate", "Make five calls"] : p.dc < 0 ? ["Deep Cut", "One hard question, three guesses. Worth 30.", "/deep-cut", "Play Deep Cut"] : p.gr < 0 ? ["Today’s " + (SPORT[p.sport] || "") + " grid", "Nine squares, one try. Worth 30.", "/" + p.sport + "/player-grid", "Play the grid"] : null, ot = next ? null : EBKDay.list().filter(function (x) { return !x.done; })[0], open = p.hl < 0 && p.dc < 0 && p.gr < 0;
     if (ot) next = [ot.name, "The slate is done. Overtime is worth up to 5 more a game.", ot.href, "Play " + ot.name];
-    box.innerHTML = (next ? "<h2>" + (open ? "You start with: " : ot ? "Overtime: " : "Next for you: ") + next[0] + '</h2><p class="ga-n">' + next[1] + '</p><a class="ga-go" href="' + next[2] + '">' + next[3] + "</a>" : "<h2>You are done for today: " + total(p) + ' of 120</h2><p class="ga-n">A new slate opens in ' + left() + ".</p>") +
+    box.innerHTML = (next ? "<h2>" + (open ? "You start with: " : ot ? "Overtime: " : "Next for you: ") + next[0] + '</h2><p class="ga-n">' + next[1] + '</p><a class="ga-go" href="' + next[2] + '">' + next[3] + "</a>" : "<h2>You are done for today: " + total(p) + ' of 125</h2><p class="ga-n">A new slate opens in ' + left() + ".</p>") +
       '<h2>Fill the table</h2><p class="ga-n">Whoever opens the link can pick a name and sit down.</p><div class="gt-acts"><button type="button" class="' + (next ? "ga-all" : "ga-go") + '" id="gt-invite">Send the link</button><button type="button" class="ga-all" id="gt-tell">Share today’s table</button></div><p class="gt-said" id="gt-said" role="status"></p>' +
       '<details class="gt-more"><summary>More about this table</summary><p class="ga-n">Anyone with the link sees the names and scores on it. Scores come from each player’s own browser, so this one runs on trust. Days are cleared after about a month.</p><p class="gt-acts"><button type="button" class="ga-all" id="gt-new">Start another table</button><button type="button" class="ga-all" id="gt-leave">Leave this table</button></p></details>';
     $("#gt-invite").onclick = invite; $("#gt-tell").onclick = tell; $("#gt-new").onclick = function () { g = ""; history.replaceState(null, "", "/group?new"); first(); head.focus(); };
@@ -130,7 +130,7 @@
   function title(t, line) { head.textContent = t; now.textContent = line; }
   function first(msg) {                                                              // no table yet: what it is, and how one starts
     chips(); title("Your group, one table", msg || "One link for the group chat. Everyone plays the Daily Slate, and every score lands on the table by itself.");
-    root.innerHTML = '<section class="ga-sheet"><h2>Start a table</h2><p class="ga-n">Free, no account, takes ten seconds.</p>' + startForm() + '</section><section class="ga-sheet gt-ex"><h2>What it looks like</h2><p class="ga-n">An example. Each day is one score: five calls, a Deep Cut and a grid make 100, and overtime (OT) adds up to 20.</p><div id="gt-key">' + KEYS + '</div><ol class="gt-list gt-today" id="gt-list"></ol></section>';
+    root.innerHTML = '<section class="ga-sheet"><h2>Start a table</h2><p class="ga-n">Free, no account, takes ten seconds.</p>' + startForm() + '</section><section class="ga-sheet gt-ex"><h2>What it looks like</h2><p class="ga-n">An example. Each day is one score: five calls, a Deep Cut and a grid make 100, and overtime (OT) adds up to 25.</p><div id="gt-key">' + KEYS + '</div><ol class="gt-list gt-today" id="gt-list"></ol></section>';
     wire($("#gt-start"), T.make);
     var ex = [["a", "Your brother", 32, 20, -1, 4], ["b", "You", 24, 10, -1, 9], ["c", "That one friend", 16, -1, -1, -1]];
     function show() { view = "today"; put($("#gt-list"), ranked(ex.map(function (e) { return { m: e[0], n: e[1], on: true, r: { hl: e[2], dc: e[3], gr: e[4], ot: e[5] } }; }), function (p) { return total(p.r); }).map(row).join("")); }
@@ -141,7 +141,7 @@
     root.innerHTML = '<section class="ga-sheet gt-main" aria-label="Standings"><div class="gt-bar"><div class="gt-pick" role="group" aria-label="Show"><button type="button" data-view="today">Today</button><button type="button" data-view="week">This week</button></div><p id="gt-yes" hidden></p></div><div id="gt-key"></div><ol class="gt-list" id="gt-list"></ol><p class="ga-n" id="gt-none"></p></section><section class="ga-sheet" id="gt-side" aria-label="Your seat"></section>';
     [].forEach.call(root.querySelectorAll("[data-view]"), function (b) { b.onclick = function () { view = b.dataset.view; $("#gt-list").innerHTML = ""; stand(); }; });
   }
-  function line() { now.textContent = DAYS[weekday(today)] + ", " + short(today) + ". " + (T.seat(g) ? "" : "You are invited. ") + "The slate is worth 100, overtime up to 20 more. New games in " + left() + "."; }
+  function line() { now.textContent = DAYS[weekday(today)] + ", " + short(today) + ". " + (T.seat(g) ? "" : "You are invited. ") + "The slate is worth 100, overtime up to 25 more. New games in " + left() + "."; }
   function fetchAll() { return T.rows(g, Q.addDays(today, -7)).then(function (r) { all = r; }); }
   function go(focus) {
     if (!root.querySelector("#gt-side")) root.innerHTML = '<p class="gt-wait" role="status">Setting the table</p>';

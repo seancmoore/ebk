@@ -9,7 +9,7 @@
   var HOURS = [[8, "8 AM"], [12, "Noon"], [17, "5 PM"], [21, "9 PM"]], KEY = "ebk_remind";
   var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var TITLE = "Today’s EBK games are up", URL_ = "https://eliteballknowledge.web.app/slate?utm_source=calendar";
-  var NOTE = "The Daily Slate, today’s grid, Deep Cut and four overtime games. Play: " + URL_ + "\nHad enough? Delete this event and all that follow.";
+  var NOTE = "The Daily Slate, today’s grid, Deep Cut and five overtime games. Play: " + URL_ + "\nHad enough? Delete this event and all that follow.";
   function get() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
   function set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
   function two(n) { return (n < 10 ? "0" : "") + n; }
