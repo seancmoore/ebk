@@ -286,6 +286,8 @@ html:not(.motion-on) .rope { display: none; }
 html.motion-on .raft-say { bottom: calc(100 * var(--lvh) - 100 * var(--svh) + 4vh); }
 .raft-say h2 { max-width: 19em; font-size: clamp(24px, 2.7vw, 42px); line-height: 1.06; }
 .raft-say .btn-main { flex: none; }
+.raft-more { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 3px 0 0; font-size: 17px; line-height: 1.2; }
+.raft-more a { padding: 6px 0; color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 @media (max-aspect-ratio: 1/1) {
   .raft-pin > picture img { width: max(100vw, calc(52.64 * var(--lvh))); height: auto; }
   .banners { top: max(63.8vw, calc(33.6 * var(--lvh))); left: 14px; right: 14px; gap: 9px; }
@@ -293,7 +295,7 @@ html.motion-on .raft-say { bottom: calc(100 * var(--lvh) - 100 * var(--svh) + 4v
   .banners li:nth-child(1) { flex-grow: 1.5; } .banners li:nth-child(1) a { height: 262px; } .banners li:nth-child(3) a { height: 286px; padding-bottom: 72px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 46px), 50% 100%, 0 calc(100% - 46px)); }
   .banners b { font-size: clamp(16px, 4.55vw, 26px); line-height: 1.02; } html[data-look="a"] .banners b { font: 750 clamp(17px, 4.7vw, 26px)/1.05 var(--font-text); } .banners span { margin-top: 9px; font-size: 14.5px; line-height: 1.28; } .banners em { font-size: 14.5px; margin-top: 10px; }
   .rope { right: 10px; } .rope i { height: calc(18 * var(--lvh)); } .rope span { margin-top: 34px; font-size: 16px; }
-  .raft-say { flex-direction: column; align-items: stretch; gap: 14px; left: 18px; right: 18px; } .raft-say h2 { font-size: clamp(22px, 6.2vw, 34px); } .raft-say .btn-main { min-width: 0; }
+  .raft-say { flex-direction: column; align-items: stretch; gap: 14px; left: 18px; right: 18px; } .raft-say h2 { font-size: clamp(22px, 6.2vw, 34px); } .raft-say .btn-main { min-width: 0; } .raft-more { gap: 0 18px; margin-top: 6px; font-size: 16px; }
 }
 
 /* ---------- lights out ---------- */
@@ -332,4 +334,4 @@ html.motion-on .raft-say { bottom: calc(100 * var(--lvh) - 100 * var(--svh) + 4v
 @media (max-aspect-ratio: 1/1) and (max-height: 620px) { .cut-do p { display: none; } }
 
 /* the smallest phones: the longest booklet title fits its cover, and the button's words stay clear of its ball */
-@media (max-width: 359px) { html[data-look="a"] .raft-say .btn-main { font-size: 19px; } .bag li b { font-size: 12.5px; letter-spacing: -.02em; } .bag li a { padding: 10px 7px 8px; } }
+@media (max-width: 359px) { .raft-more { gap: 0 13px; font-size: 15px; } html[data-look="a"] .raft-say .btn-main { font-size: 19px; } .bag li b { font-size: 12.5px; letter-spacing: -.02em; } .bag li a { padding: 10px 7px 8px; } }

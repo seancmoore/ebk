@@ -53,7 +53,7 @@ let wrote = shell("nfl", { name: "Blind resume", loose: true, ...ART }, SHEETS)(
     ${game(false, { base: SRC.base, file: "daily", v: vDaily, jobs: jobs() }, "Blind resume", "Two real seasons, no names. Take one, then see whose it was.")}
     <div class="ga-main">
       <section class="ga-sheet"><h2>How it works</h2><p class="ga-n">Two players did the same job and had close seasons. One is a much bigger name than the other. You see only the numbers. Take the season you would want, and the tape comes off both names. Five pairs a day, the same for everybody, from the NFL, the NBA, MLB and the NHL. Send your five to a friend and see where you two agree.</p><p class="ga-n">${RULE}</p><p class="ga-n">${CHECK}</p></section>
-      <section class="ga-sheet"><h2>One league, no limit</h2><p class="gb-end">${links()}</p><p class="gb-end"><a class="ga-go" href="/four-in-common">Four in Common</a><a href="/name-them-all">Name them all</a><a href="/top-ten">Top Ten</a><a href="/jersey-number">Who wore your number best?</a></p></section>
+      <section class="ga-sheet"><h2>One league, no limit</h2><p class="gb-end">${links()}</p><p class="gb-end"><a class="ga-go" href="/teammate-chain">Teammate chain</a><a href="/four-in-common">Four in Common</a><a href="/name-them-all">Name them all</a><a href="/top-ten">Top Ten</a><a href="/jersey-number">Who wore your number best?</a></p></section>
     </div>
   </main>
 `, script);

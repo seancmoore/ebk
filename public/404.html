@@ -30,8 +30,8 @@
     (function () {
       var p = location.pathname.replace(/\/+$/, "") || "/";
       var valid =
-        /^\/(nfl|nba|mlb|nhl|cfb|soccer)(\/(higher-lower|stat-line|career-path|player-grid(\/(answers|unlimited))?|15-dollar-team|career-curve|team|teams|trivia|name-them-all|blind-resume|leaders(\/[a-z0-9-]+)?))?$/.test(p) ||
-        /^\/(h2h|leaderboard|dashboard|privacy|terms|admin|deep-cut|slate|mystery|rate|group|trivia|top-ten|four-in-common|name-them-all|blind-resume|nfl\/super-bowl-trivia|nfl\/both(\/[a-z0-9-]+)?)$/.test(p) ||
+        /^\/(nfl|nba|mlb|nhl|cfb|soccer)(\/(higher-lower|stat-line|career-path|player-grid(\/(answers|unlimited))?|15-dollar-team|career-curve|team|teams|trivia|name-them-all|blind-resume|teammate-chain|leaders(\/[a-z0-9-]+)?))?$/.test(p) ||
+        /^\/(h2h|leaderboard|dashboard|privacy|terms|admin|deep-cut|slate|mystery|rate|group|trivia|top-ten|four-in-common|name-them-all|blind-resume|teammate-chain|nfl\/super-bowl-trivia|nfl\/both(\/[a-z0-9-]+)?)$/.test(p) ||
         /^\/deep-bag(\/[a-z0-9-]+(\/report)?)?$/.test(p) || p === "/";
       if (!valid) return;
       var key = "ebk_404_retry:" + p;
