@@ -13,6 +13,8 @@ body.depth { margin: 0; background: #0a0c0b; }
 
 /* the run-off */
 .dp-band { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 22px 48px; padding: 88px var(--gut) clamp(20px, 3.4vh, 34px); background: linear-gradient(rgba(8, 9, 8, 0), rgba(8, 9, 8, .84) 76px, rgba(8, 9, 8, .95)); }
+/* an empty band is not drawn: it would jump when its words come. Without scripts it stays, for its <noscript> */
+html:is(.motion-on, .motion-off) .dp-band:has(> noscript) { display: none; }
 .dp-say { min-width: 0; }
 .dp-band :is(h1, h2) { margin: 0; font: 400 clamp(28px, 2.9vw, 46px)/1.06 var(--font-display, Georgia, serif); letter-spacing: -.01em; text-transform: none; color: var(--cream); text-wrap: balance; outline: 0; }
 .dp-say p { margin: 12px 0 0; max-width: 58ch; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.42; color: #e2dbca; text-wrap: pretty; }
