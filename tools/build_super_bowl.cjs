@@ -82,12 +82,12 @@ const main = `  <main class="sb-main">
     </section>
     <div class="gb-room ga-room-in">
       ${kit.stage("field")}
-      ${kit.answers(Q)}
+      ${kit.answers(Q, "field")}
       <section class="ga-sheet"><h2>Every Super Bowl winner, score and MVP</h2><p class="ga-n">Through Super Bowl ${last.sb}, played ${day(last.date)}. Super Bowl LXI is on February 14, 2027 at SoFi Stadium in Inglewood, California.</p>
         ${table("sb-games", ["Game", "Score", "Stadium", "MVP"], games)}</section>
       <section class="ga-sheet"><h2>Super Bowl record of every team</h2><p class="ga-n">${esc(`${none.length === 12 ? "Twelve" : none.length} teams have never won one. ${list(never)} have never played in one.`)} Wins from before a team moved count for the team.</p>
         ${table("sb-teams", ["Team", "Won", "Lost"], seen.map((t) => `<tr><th scope="row">${esc(t)}</th><td>${W(t)}</td><td>${L(t)}</td></tr>`))}
-        <p class="gb-end"><a class="ga-go" href="/slate">Play today’s Daily Slate</a><a href="/nfl/player-grid">Today’s NFL grid</a><a href="/nfl/trivia">Forty more on the whole NFL</a><a href="/nfl/leaders">NFL season leaders</a></p></section>
+        <p class="gb-end"><a class="ga-go" href="/slate">Play today’s Daily Slate</a><a href="/nfl/player-grid">Today’s NFL grid</a><a href="/nfl/trivia">Forty more on the whole NFL</a><a href="/nfl/playoffs">When did each team last win one?</a><a href="/nfl/longer-wait">The Longer Wait</a><a href="/nfl/leaders">NFL season leaders</a></p></section>
     </div>
     ${kit.data({ key: "sb", path: "/nfl/super-bowl-trivia", name: "Super Bowl trivia", scene: "field" }, data)}
   </main>

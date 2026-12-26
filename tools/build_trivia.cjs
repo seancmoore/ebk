@@ -9,7 +9,7 @@ const fs = require("fs"), path = require("path"), { shell, esc } = require("./pa
 const LEVELS = ["Easy", "Medium", "Hard", "Impossible"];
 // in the order the mixed page crosses them: no two green fields side by side
 const PAGES = {
-  nfl: { name: "NFL", scene: "field", seed: 32, links: [["/nfl/super-bowl-trivia", "Forty more on the Super Bowl"], ["/nba/trivia", "NBA trivia"], ["/nfl/leaders", "NFL season leaders"]] },
+  nfl: { name: "NFL", scene: "field", seed: 32, links: [["/nfl/super-bowl-trivia", "Forty more on the Super Bowl"], ["/nfl/longer-wait", "The Longer Wait"], ["/nba/trivia", "NBA trivia"], ["/nfl/leaders", "NFL season leaders"]] },
   nba: { name: "NBA", scene: "court", seed: 30, links: [["/nfl/trivia", "NFL trivia"], ["/nba/leaders", "NBA season leaders"], ["/nba/higher-lower", "NBA higher or lower"]] },
   soccer: { name: "Premier League", scene: "pitch", seed: 38, links: [["/mlb/trivia", "MLB trivia"], ["/soccer/leaders", "Premier League season leaders"], ["/soccer/higher-lower", "Premier League higher or lower"]] },
   mlb: { name: "MLB", scene: "diamond", seed: 40, links: [["/nhl/trivia", "NHL trivia"], ["/mlb/leaders", "MLB season leaders"], ["/mlb/higher-lower", "MLB higher or lower"]] },

@@ -42,3 +42,9 @@ Grep this before touching a sport's data or its career files.
 - Basketball Reference lists every school in order, ESPN one. 2,136 of 2,169 agree. The rest are printed by every build and stay out of the game; Basketball Reference's list counts (ESPN mostly shows an earlier junior college).
 - tools/college_facts_nba_map.cjs: spellings, names the index writes differently, and men who never played at the school a list names (Mitchell Robinson, Shawn Kemp; sources there). data/colleges/cbb_teams.json: school colours and conferences from ESPN.
 - The page of the game is made from the NFL one: run build_colleges.cjs first when its markup changes.
+
+## NFL playoff waits (/nfl/playoffs, /nfl/longer-wait)
+- Data: `data/nfl_playoffs.json`, every playoff game since the 1999 season, from nflverse, each held against ESPN (`node tools/playoffs_data.cjs --check`: 309 games, 0 differ, 26 Dec 2026). Older Super Bowls come from `data/super_bowls.json`.
+- After each playoff round: `node tools/playoffs_data.cjs --new` (ESPN), then `node tools/build_playoffs.cjs`, page_meta, gen_sitemap, stamp_assets. After the first 2026 game every wait counts one season more, so fill `in` with the 14 clubs of the field first (`"in": {"2026": ["BUF", ...]}`), or a club with a bye reads as out.
+- The Super Bowl of a season must be in `data/super_bowls.json` before the build runs; the tool stops when the two files differ.
+- ESPN leaves the 1999 season out of its weeks (asked by day), and the Super Bowl is week 4 through the 2008 season, week 5 after.
