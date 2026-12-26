@@ -62,6 +62,13 @@
         ]
       },
       {
+        "source": "/remind/*.ics",
+        "headers": [
+          { "key": "Content-Type", "value": "text/calendar; charset=utf-8" },
+          { "key": "Cache-Control", "value": "public, max-age=3600" }
+        ]
+      },
+      {
         "source": "**/*.@(js|css)",
         "headers": [
           { "key": "Cache-Control", "value": "public, max-age=3600" }

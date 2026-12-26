@@ -1,0 +1,22 @@
+/* EBK · the daily reminder (ebk-remind.js): a paper sheet with an alarm clock on it */
+.rm { box-sizing: border-box; width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: clamp(24px, 4vw, 44px); border: 0; border-radius: 34px; overflow: auto; background: #e9dcbb; color: #20170c; font-family: var(--font-text); box-shadow: 0 30px 90px rgba(8, 5, 2, .55); }
+.rm[open] { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: clamp(20px, 3.4vw, 40px); align-items: center; }
+.rm::backdrop { background: rgba(12, 8, 4, .66); }
+.rm-x { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: #20170c; font: 400 28px/1 var(--font-text); cursor: pointer; } .rm-x:hover { background: #dccba2; }
+.rm h2 { margin: 0; padding-right: 34px; font: 400 clamp(25px, 3vw, 34px)/1.05 var(--font-display); letter-spacing: -.02em; text-transform: none; color: inherit; outline: none; } .rm p { margin: 10px 0 0; font-size: 17px; line-height: 1.4; color: #3d3018; }
+.rm fieldset { margin: 18px 0 0; padding: 0; border: 0; min-width: 0; } .rm legend { padding: 0; font: 600 16px/1.2 var(--font-text); }
+.rm-hours { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 8px; padding: 4px; border-radius: 28px; background: #d6c496; }
+.rm-hours label { position: relative; cursor: pointer; } .rm-hours input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.rm-hours span { display: grid; place-items: center; height: 46px; border-radius: 23px; font: 600 17px/1 var(--font-text); white-space: nowrap; } .rm-hours input:checked + span { background: #20170c; color: #f3ead6; }
+.rm-go { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; } .rm-go a { display: grid; place-items: center; min-height: 52px; padding: 4px 14px; border-radius: 26px; box-sizing: border-box; background: #f4c95d; color: #20170c; font: 600 17px/1.15 var(--font-text); text-align: center; text-decoration: none; } .rm-go a + a { background: transparent; box-shadow: inset 0 0 0 2px #6d5b3c; } .rm-go a:hover { background: #ffd975; }
+.rm .rm-said { min-height: 48px; font-size: 16px; line-height: 24px; font-weight: 600; } .rm-home { min-height: 44px; padding: 0; border: 0; background: none; color: #14573a; font: 600 17px/1.2 var(--font-text); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.rm :is(a, button, input + span):focus-visible, .rm-hours input:focus-visible + span { outline: 3px solid #14573a; outline-offset: 3px; }
+.rm-clock { display: block; width: 100%; height: auto; overflow: visible; } .rm-clock path { fill: none; stroke: #20170c; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; } .rm-clock .rm-bells path { fill: #f4c95d; } .rm-clock .rm-tick { stroke-width: 4; stroke: #6d5b3c; }
+.rm-rim { fill: #f4c95d; stroke: #20170c; stroke-width: 6; } .rm-face { fill: #fffaf0; stroke: #20170c; stroke-width: 5; } .rm-pin { fill: #1c6a48; }
+.rm-clock .rm-hour, .rm-clock .rm-min { transform-box: view-box; transform-origin: 100px 112px; } .rm-clock .rm-hour { stroke-width: 9; transform: rotate(var(--h, 0deg)); } .rm-clock .rm-min { stroke: #1c6a48; stroke-width: 5; transform: rotate(var(--m, 0deg)); }
+html.motion-on .rm-clock .rm-hour, html.motion-on .rm-clock .rm-min { transition: transform .9s cubic-bezier(.3, 1.2, .4, 1); }
+html.motion-on .rm.is-ring .rm-clock { animation: rm-shake .09s linear 14 alternate; transform-origin: 50% 90%; } html.motion-on .rm.is-ring .rm-ham { animation: rm-ham .07s linear 18 alternate; transform-box: view-box; transform-origin: 100px 40px; }
+@keyframes rm-shake { from { transform: rotate(-3deg) translateX(-2px); } to { transform: rotate(3deg) translateX(2px); } } @keyframes rm-ham { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+.rz-more .rm-ask { min-height: 44px; font: 600 17px/1.2 var(--font-text); }
+@media (max-width: 620px) { .rm { padding: 20px 18px 16px; border-radius: 28px; } .rm[open] { grid-template-columns: minmax(0, 1fr); gap: 12px; } .rm-clock { width: 118px; margin: 0 auto; } .rm-hours span { font-size: 16px; } .rm-go { grid-template-columns: 1fr; } }
+@media (max-height: 560px) and (min-width: 621px) { .rm[open] { grid-template-columns: 140px minmax(0, 1fr); } }

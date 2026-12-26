@@ -1,0 +1,47 @@
+{
+  "id": "/",
+  "name": "Elite Ball Knowledge",
+  "short_name": "EBK",
+  "description": "Free daily sports trivia on real stats: one slate, one grid, one hard question a day.",
+  "start_url": "/slate?utm_source=home_screen",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0c0a08",
+  "theme_color": "#0c0a08",
+  "categories": [
+    "games",
+    "sports"
+  ],
+  "icons": [
+    {
+      "src": "/img/app/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/img/app/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/img/app/icon-mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Daily Slate",
+      "url": "/slate?utm_source=home_screen"
+    },
+    {
+      "name": "Deep Cut",
+      "url": "/deep-cut?utm_source=home_screen"
+    },
+    {
+      "name": "Group table",
+      "url": "/group?utm_source=home_screen"
+    }
+  ]
+}

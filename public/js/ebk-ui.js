@@ -241,6 +241,18 @@
     }
   } catch (e) {}
 
+  /* The site as an app: Android and PCs get the manifest. iPhones do not: a page saved there as an app starts with an empty
+     memory (streak, bests, group table gone), a plain bookmark keeps them. */
+  var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (!IOS && !document.querySelector('link[rel="manifest"]')) {
+    var mf = document.createElement("link"); mf.rel = "manifest"; mf.href = "/manifest.webmanifest"; document.head.appendChild(mf);
+  }
+  // the daily games: "Remind me tomorrow" on the end card, which also offers the home screen
+  if (/^\/(slate|deep-cut|mystery|[a-z]+\/player-grid)\/?$/.test(location.pathname)) {
+    addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.EBKInstall = e; });
+    var rm = document.createElement("script"); rm.src = "/js/ebk-remind.js?v=9e2e5631"; document.head.appendChild(rm);
+  }
+
   injectNav();
   whenReady(function () { EBKF.onChange(renderAccount); });
 })();

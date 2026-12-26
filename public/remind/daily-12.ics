@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Elite Ball Knowledge//Daily reminder//EN
+BEGIN:VEVENT
+UID:daily@eliteballknowledge.web.app
+DTSTAMP:20261226T101514Z
+DTSTART:20261227T120000
+DTEND:20261227T121000
+RRULE:FREQ=DAILY
+SUMMARY:Today’s EBK games are up
+DESCRIPTION:The Daily Slate\, today’s grid\, Deep Cut and the Mystery P
+ layer. Play: https://eliteballknowledge.web.app/slate?utm_source=calenda
+ r\nHad enough? Delete this event and all that follow.
+URL:https://eliteballknowledge.web.app/slate?utm_source=calendar
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Today’s EBK games are up
+END:VALARM
+END:VEVENT
+END:VCALENDAR
