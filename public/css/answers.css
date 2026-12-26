@@ -23,7 +23,7 @@ html.motion-on .ga-c { transition: translate .22s cubic-bezier(.25, 1.35, .45, 1
 
 .ga-sheet { position: relative; scroll-margin-top: 78px; min-height: 420px; padding: clamp(22px, 2.6vw, 40px); border-radius: 18px; color: #1d150b; background: url("/img/hub/paper.webp") 0 0 / 420px, #efe5cd; box-shadow: 0 14px 34px rgba(0, 0, 0, .5); }
 .ga-sheet h2 { margin: 0; font: 400 clamp(26px, 2.5vw, 40px)/1.04 var(--font-display); letter-spacing: -.02em; text-wrap: balance; } .ga-sheet * + h2 { margin-top: 40px; } .ga-sheet h2 i { font: 500 .62em/1 var(--font-text); letter-spacing: 0; }
-.ga-n { margin: 10px 0 0; font-size: 18px; line-height: 1.4; }
+.ga-n { margin: 10px 0 0; font-size: 18px; line-height: 1.4; } #ga-play { margin-top: 20px; text-decoration: none; } .ga-or { margin-top: 20px; }
 .ga-find { display: grid; gap: 7px; margin-top: 18px; font: 600 16px/1.2 var(--font-text); }
 .ga-find input, .ga-pick select { box-sizing: border-box; width: 100%; height: 52px; padding: 0 16px; border: 2px solid #6d5b3c; border-radius: 14px; background: #fffaf0; color: #1d150b; font: 500 18px/1 var(--font-text); }
 .ga-say { min-height: 24px; margin: 8px 0 0; font-size: 17px; font-weight: 600; line-height: 1.4; }

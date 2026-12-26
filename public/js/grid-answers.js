@@ -6,8 +6,7 @@
   const $ = (s, r = document) => r.querySelector(s), SPORT = document.body.dataset.sport, LEAGUE = window[SPORT.toUpperCase()], E = EBKGrid(SPORT, LEAGUE);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), num = (n) => n.toLocaleString("en-US");
   const moves = () => (window.EBKMotion ? !!EBKMotion.on : !document.documentElement.classList.contains("motion-off")) && !document.hidden;
-  const step = (d, n) => { const t = new Date(d + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
-  const long = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric" });
+  const step = E.stepDay, long = E.longDay;
   const FIRST = 48;                       // names on the sheet before "Show all"
   const day = $("#ga-day"), board = $("#ga-board"), sheet = $("#ga-sheet"), older = $("#ga-older"), newer = $("#ga-newer");
   let date = "", B = null, cells = [], at = -1;
@@ -16,9 +15,6 @@
   const head = (c, k) => `<div class="ga-h ga-${k}">` + (c.type === "team" ? `<img src="${esc(LEAGUE.logo(c.key))}" alt="" width="44" height="44" onerror="this.remove()">` : "") + mark(c.label) + "</div>";
   const years = (p) => p.min === p.max ? season(p.min) : season(p.min) + " to " + season(p.max);
   const season = (y) => SPORT === "nhl" || SPORT === "soccer" ? y + "-" + String((y + 1) % 100).padStart(2, "0") : y;
-  // what this browser played that day, if it did
-  function played(d) { try { const s = JSON.parse(localStorage.getItem("ebk_daily_" + SPORT + "_" + d)); return s && s.done ? s : null; } catch (e) { return null; } }
-
   function left() {
     const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour12: false, hour: "2-digit", minute: "2-digit" }).formatToParts(new Date()), g = (t) => +p.find((x) => x.type === t).value;
     const m = 1440 - ((g("hour") % 24) * 60 + g("minute")); return (m >= 60 ? Math.floor(m / 60) + "h " : "") + (m % 60) + "m";
@@ -29,7 +25,7 @@
     const early = d && d >= today; date = d && /^\d{4}-\d\d-\d\d$/.test(d) && d >= first && d <= last ? d : last;
     if (push) history.pushState(null, "", date === last ? location.pathname : "?date=" + date);
     if (last < first) { day.textContent = "The first answers open at midnight ET, " + left() + " from now."; board.hidden = sheet.hidden = older.hidden = newer.hidden = true; return; }
-    const mine = played(date); B = (mine && E.fromKeys(mine.board)) || E.board(date);
+    const mine = E.finished(date); B = (mine && E.fromKeys(mine.board)) || E.board(date);
     cells = [];
     B.rows.forEach((r) => B.cols.forEach((c) => { const list = E.answers(r, c); list.sort((a, b) => (b.max - b.min) - (a.max - a.min) || a.name.localeCompare(b.name)); cells.push({ r, c, list, mine: mine && mine.cells ? mine.cells[cells.length] : null }); }));
     day.innerHTML = (early ? "Today’s names open at midnight ET, " + left() + " from now. Until then, " : "") + "<b>" + long(date) + (date === last ? ", yesterday’s board" : "") + "</b>. " +
@@ -40,7 +36,13 @@
       el.onclick = () => { open(i, true); };
       if (moves() && el.animate) el.animate([{ transform: "perspective(700px) rotateY(-180deg)", filter: "brightness(.35)" }, { transform: "perspective(700px) rotateY(-90deg)", filter: "brightness(.35)", offset: .5 }, { transform: "none", filter: "none" }], { duration: 520, delay: 90 * i, easing: "cubic-bezier(.3,.7,.3,1)", fill: "backwards" });
     });
-    const h = +location.hash.slice(1); open(h >= 1 && h <= 9 ? h - 1 : Math.max(0, mine ? cells.findIndex((x) => !x.mine || x.mine === "dead") : 0), false);
+    const h = +location.hash.slice(1); if (mine || (h >= 1 && h <= 9)) open(h >= 1 && h <= 9 ? h - 1 : Math.max(0, cells.findIndex((x) => !x.mine || x.mine === "dead")), false); else invite();
+  }
+
+  // not played yet: no names until a square is tapped, and the board itself to play
+  function invite() {
+    at = -1;
+    sheet.innerHTML = `<h2>Haven’t played this one?</h2><p class="ga-n">Try it before you look. Same nine squares, nine guesses, twenty seconds each. Your streak and your best stay as they are.</p><a class="ga-go" id="ga-play" href="/${SPORT}/player-grid?day=${date}">Play this board</a><p class="ga-n ga-or">Or tap a square to see its names.</p>`;
   }
 
   function card(i) {

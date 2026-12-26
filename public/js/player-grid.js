@@ -1,6 +1,8 @@
 /* EBK · Player Grid — daily immaculate-grid. One board per sport per day
    (resets midnight ET), one attempt, scored on community rarity. The board, the rules, the clock and the
    saved day are here; ?vs=code is a friend's finished board (EBKQuiz.readGrid): theirs beside yours, no account.
+   ?day=YYYY-MM-DD, or a friend's link from an earlier day, opens that past board: played for fun, saved apart
+   (ebk_past_), and nothing about it reaches the streak, the best, the leaderboard or the rarity counts.
    What you see is `view` below, games-v2.js (window.EBKG) and /css/games-v2.css. */
 (() => {
   "use strict";
@@ -31,6 +33,7 @@
 
   // ---- a friend's board: only today's can be compared, everybody gets the same one ----
   let vs = window.EBKQuiz ? EBKQuiz.readGrid(new URLSearchParams(location.search).get("vs")) : null;
+  const DAY = [new URLSearchParams(location.search).get("day"), vs && vs.date].find(E.pastDay) || null;       // a past board, or null for today's
   const filled = () => S.cells.map((c) => !!c && c !== "dead");
   const rival = () => (vs && vs.date === S.date ? vs : null);
   const plural = (n) => n + (n === 1 ? " square" : " squares");
@@ -46,7 +49,8 @@
   }
   function startRule() {
     const plain = "Each square needs one player who fits its row and its column. Nine guesses, twenty seconds each, one try.";
-    if (rival()) return `Your friend filled ${vs.score} of 9 on this board. ${vs.score === 9 ? "Match" : "Beat"} it: one player per square who fits its row and its column. Nine guesses, twenty seconds each, one try.`;
+    if (DAY && !rival()) return `This is the board of ${E.longDay(DAY)}. ${plain} Your streak and your best stay as they are.`;
+    if (rival()) return (DAY ? `This is the board of ${E.longDay(DAY)}. ` : "") + `Your friend filled ${vs.score} of 9 on this board. ${vs.score === 9 ? "Match" : "Beat"} it: one player per square who fits its row and its column. Nine guesses, twenty seconds each, one try.`;
     if (vs && vs.date < S.date) return `Your friend’s board has closed, <a href="/${SPORT}/player-grid/answers?date=${vs.date}">here are its answers</a>. This is today’s. ${plain}`;
     return plain;
   }
@@ -183,17 +187,21 @@
       done() { left = 0; stage.classList.remove("is-low", "is-last", "is-asking"); app.classList.add("pg-ended"); paint(); },
       // the result page comes up over the board; the finished board stays right under it
       over(total, restored) {
-        clearTimeout(overT); const host = $("#over"); if (restored) ownLink(); const F = duel(); const note = () => (F ? F.note + " " : "") + (total != null ? `Rarity score ${total} of 900, and rarer picks score more.` : "") + ` New grid in ${hoursToReset()}.`;
+        clearTimeout(overT); const host = $("#over"); if (restored) ownLink(); const F = duel(); const note = () => (F ? F.note + " " : "") + (total != null ? `Rarity score ${total} of 900, and rarer picks score more.` : "") + (DAY ? ` This was the board of ${E.longDay(DAY)}, so your streak and your best stay as they were.` : ` New grid in ${hoursToReset()}.`);
         if (!host.hidden && host._rz) {          // opened before the rarity was in
           const n = host.querySelector(".rz-note"); if (total != null && said && n) { n.lastChild.textContent = " " + note().trim(); said.shareText = shareText(total); said = null; }
           return;
         }
         app.classList.add("pg-done"); host.hidden = false;
         const r = K.result(host, said = {
-          game: "player-grid", sport: SPORT, score: S.score, max: 9, best: Math.max(S.best, S.score), isBest: !restored && S.score > best0, prev: best0 || undefined, restored: !!restored,
+          game: "player-grid", sport: SPORT, score: S.score, max: 9, best: Math.max(S.best, S.score), isBest: !DAY && !restored && S.score > best0, prev: best0 || undefined, restored: !!restored,
           note: note(), shareText: shareText(total), shareLabel: F ? "Send yours back" : "Challenge a friend", line: F ? F.line : undefined,
         });
-        const d = document.createElement("div"); d.className = "hl-last"; const b = document.createElement("button"); b.type = "button"; b.className = "link-quiet"; b.textContent = "Look over your board"; b.onclick = () => stage.scrollIntoView({ behavior: K.moves() ? "smooth" : "auto" }); const l = document.createElement("a"); l.className = "link-quiet pg-ans"; l.href = "/" + SPORT + "/player-grid/answers"; l.textContent = "Yesterday’s answers"; const n = document.createElement("p"); n.textContent = "Every right name for today’s board opens at midnight ET."; d.append(b, l, n); r.el.querySelector(".rz-say").appendChild(d);
+        const d = document.createElement("div"); d.className = "hl-last"; const b = document.createElement("button"); b.type = "button"; b.className = "link-quiet"; b.textContent = "Look over your board"; b.onclick = () => stage.scrollIntoView({ behavior: K.moves() ? "smooth" : "auto" }); const l = document.createElement("a"); l.className = "link-quiet pg-ans"; l.href = "/" + SPORT + "/player-grid/answers" + (DAY ? "?date=" + DAY : ""); l.textContent = DAY ? "See every answer" : "Yesterday’s answers";
+        const n = document.createElement("p"), gone = E.missed(S.date), link = (href, words) => { const a = document.createElement("a"); a.className = "link-quiet pg-past"; a.href = "/" + SPORT + "/player-grid" + href; a.textContent = words; return a; };
+        if (!DAY) n.textContent = "Every right name for today’s board opens at midnight ET.";
+        else if (!E.finished(etDate())) n.append(link("", "Play today’s board"));
+        d.append(b, l, n); if (gone) { const m = document.createElement("p"); m.append("Want another one? ", link("?day=" + gone, "Play " + E.longDay(gone))); d.append(m); } r.el.querySelector(".rz-say").appendChild(d);
         if (!restored) scrollTo(0, 0); requestAnimationFrame(place);
       },
       later(ms, total) { clearTimeout(overT); overT = setTimeout(() => view.over(total), ms); },
@@ -242,7 +250,7 @@
   const setBest = (v) => { try { localStorage.setItem(BEST_KEY, v); } catch {} };
 
   // ---- daily: same grid for everyone, resets midnight ET --------------------
-  const PLAY_KEY = () => "ebk_daily_" + SPORT + "_" + S.date;
+  const PLAY_KEY = () => (DAY ? "ebk_past_" : "ebk_daily_") + SPORT + "_" + S.date;
   function loadLocalPlay() {
     try { return JSON.parse(localStorage.getItem(PLAY_KEY())); } catch { return null; }
   }
@@ -293,8 +301,9 @@
   }
 
   function startDaily() {
-    S.date = etDate();
-    const saved = loadLocalPlay();
+    S.date = DAY || etDate();
+    const saved = (DAY && E.finished(DAY)) || loadLocalPlay();
+    if (DAY) { const a = $(".pg-rule a"); a.href = "/" + SPORT + "/player-grid"; a.textContent = "Today’s board"; }
     view.start(saved && !saved.done ? saved.prev : null);          // the best from before today, also after a refresh
     if (saved && saved.done) { showCompleted(saved); return; }   // already played today
     buildBoard();
@@ -317,10 +326,11 @@
     line.textContent = "";
     starter = EBKG.start($(".pg-info"), again
       ? { rule: `Your board is as you left it: ${S.entries} ${S.entries === 1 ? "guess" : "guesses"} left, and ${secs} ${secs === 1 ? "second" : "seconds"} on this one.`, go: "Carry on", stub: "Go on" }
-      : { rule: startRule(), go: "Uncover the board", stub: "Today" }, () => {
-      if (etDate() !== S.date) { location.reload(); return; }          // it lay here past midnight
+      : { rule: startRule(), go: "Uncover the board", stub: DAY ? "Past day" : "Today" }, () => {
+      if (!DAY && etDate() !== S.date) { location.reload(); return; }          // it lay here past midnight
       reveal(); try { window.EBKA && EBKA.send("start"); } catch (e) {}
-      line.textContent = again ? "Where you left off. Everybody gets this board today, and one try at it." : "Everybody gets this board today. Nine guesses, twenty seconds each, one try.";
+      if (DAY) line.textContent = `The board of ${E.longDay(DAY)}. Nine guesses, twenty seconds each, one try.`;
+      else line.textContent = again ? "Where you left off. Everybody gets this board today, and one try at it." : "Everybody gets this board today. Nine guesses, twenty seconds each, one try.";
       render(); view.uncover(); rtStart(used || 0); saveProgress();
       EBKG.focus($(".pg-info h1"));
     });
@@ -395,7 +405,7 @@
     view.done();
     const row = $("#end-row"); row.hidden = false; row.innerHTML = "";
     addBtn(row, "Back to the result", "primary", () => scrollTo({ top: 0, behavior: EBKG.moves() ? "smooth" : "auto" }));
-    try { window.EBKDaily && EBKDaily.markPlayed(S.date); } catch (e) {}
+    if (!DAY) try { window.EBKDaily && EBKDaily.markPlayed(S.date); } catch (e) {}
     view.over(total, true);
   }
 
@@ -524,11 +534,11 @@
       S.score++;
       // this answer joins the community counts that set rarity
       try {
-        if (window.EBKF)
+        if (window.EBKF && !DAY)
           S.recPs.push(EBKF.recordGridAnswer(SPORT, S.date, idx, p).catch(() => {}));
       } catch (e) {}
       $("#score").textContent = S.score;
-      if (S.score > S.best) { S.best = S.score; setBest(S.best); $("#best").textContent = S.best; }
+      if (!DAY && S.score > S.best) { S.best = S.score; setBest(S.best); $("#best").textContent = S.best; }
     } else {
       S.cells[idx] = "dead";
     }
@@ -548,6 +558,7 @@
 
   // the finished day in one sentence, and the streak it belongs to
   function doneLine(total) {
+    if (DAY) return `${S.score} of 9 filled on the board of ${E.longDay(DAY)}, rarity score ${total} of 900.`;
     let more = "";
     try { const c = window.EBKDaily && EBKDaily.card({ exclude: SPORT }).querySelector(".dc-lab-v"); if (c) more = " " + c.textContent; } catch (e) {}
     return `${S.score} of 9 filled, rarity score ${total} of 900. New grid in ${hoursToReset()}.${more}`;
@@ -557,7 +568,7 @@
     S.over = true;
     rtStop();
     sfx(S.score === 9 ? "best" : "over");
-    ebkRecord(S.score);
+    if (!DAY) ebkRecord(S.score);
     flash(S.score === 9 ? "All nine. Immaculate." : `That’s the board. ${S.score} of 9.`, S.score >= 5);
     $("#status-line").textContent = "Checking how rare your picks were.";
     render();
@@ -604,10 +615,10 @@
     // from these local records, so it would still read this one as unfinished
     const cells = serializeCells();
     saveLocalPlay({ cells, board: boardKeys(), score: S.score, rarity: total, pts, done: true, ts: Date.now() });
-    try { window.EBKDaily && EBKDaily.markPlayed(S.date); } catch (e) {}
+    if (!DAY) try { window.EBKDaily && EBKDaily.markPlayed(S.date); } catch (e) {}
     $("#status-line").textContent = doneLine(total);
     try {
-      if (window.EBKF)
+      if (window.EBKF && !DAY)
         EBKF.saveGridPlay(SPORT, S.date, { cells, score: S.score, rarity: total, pts }).catch(() => {
           const el = $("#status-line");
           if (el) el.textContent += " It couldn’t be synced to the leaderboard.";
@@ -635,11 +646,11 @@
     let streakLine = "";
     try {
       const st = window.EBKDaily && EBKDaily.streak();
-      if (st && st.days > 1) streakLine = " · day " + st.days + " streak \u{1F525}";
+      if (!DAY && st && st.days > 1) streakLine = " · day " + st.days + " streak \u{1F525}";
     } catch (e) {}
     return "EBK Player Grid · " + name + " · " + S.date + "\n" +
            S.score + "/9" + (total != null ? " · " + total + "/900" : "") + streakLine + "\n\n" +
-           board + "\nSame board for you today. " + (S.score === 9 ? "Match" : "Beat") + " it:\nhttps://eliteballknowledge.web.app/" + SPORT + "/player-grid" +
+           board + (DAY ? "\nSame board for you. " : "\nSame board for you today. ") + (S.score === 9 ? "Match" : "Beat") + " it:\nhttps://eliteballknowledge.web.app/" + SPORT + "/player-grid" +
            (window.EBKQuiz ? "/beat/" + S.score + "?vs=" + EBKQuiz.gridCode(S.date, filled()) + "&" : "?") + "utm_source=share";
   }
 

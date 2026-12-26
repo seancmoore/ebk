@@ -247,7 +247,7 @@ html[data-look="c"] :is(.sl-table, .cp-side) .dp-picks .pick:not(.is-right, .is-
 @media (max-aspect-ratio: 17/20) { .dp[data-sport="mlb"] .hl-lane { top: 57.2%; } }
 /* the words of a start button keep clear of its stub, at every phone width */
 @media (max-width: 420px) { html[data-look="a"] .g2 .g2-start .btn-main { font-size: 19px; } } @media (max-width: 379px) { html[data-look="a"] .g2 .g2-start .btn-main { font-size: 17.5px; } }
-.hl-last .pg-ans { margin-left: 18px; } .hl-last .pg-ans + p { margin-top: 8px; } .pg-rule a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+.hl-last .pg-ans { margin-left: 18px; } .hl-last .pg-ans + p, .hl-last .pg-ans ~ p + p { margin-top: 8px; } .hl-last p:empty { display: none; } .pg-rule a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
 
 /* ---------- higher or lower: somebody came by a friend's link ---------- */
 .hl-dare .spot { width: min(70vw, 420px); } .hl-dare #own-btn { grid-column: 2; justify-self: end; }

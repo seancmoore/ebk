@@ -368,5 +368,20 @@ window.EBKGrid = function (SPORT, LEAGUE) {
     buildCriteria();
   }
 
-  return { S, CFG, GEN_ATTEMPTS, FLOORS, BOARDS_FROM, load, buildRoster, hydrateRoster, buildCriteria, fits, board, fromKeys, answers, foldW, foldC, etDate };
+  // Past boards. One played on its own day is saved under ebk_daily_, one played later under ebk_past_, so the
+  // streak and the day's card (ebk-daily.js reads ebk_daily_ only) never count a late one.
+  const stepDay = (d, n) => { const t = new Date(d + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+  const pastDay = (d) => /^\d{4}-\d\d-\d\d$/.test(d || "") && d >= BOARDS_FROM && d < etDate() && !isNaN(Date.parse(d)) && stepDay(d, 0) === d;
+  const longDay = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric" });
+  function finished(d) {
+    for (const k of ["daily", "past"]) try { const s = JSON.parse(localStorage.getItem("ebk_" + k + "_" + SPORT + "_" + d)); if (s && s.done) return s; } catch (e) {}
+    return null;
+  }
+  // the newest past board this browser has not finished
+  function missed(not) {
+    for (let d = stepDay(etDate(), -1), n = 0; d >= BOARDS_FROM && n < 60; d = stepDay(d, -1), n++) if (d !== not && !finished(d)) return d;
+    return null;
+  }
+
+  return { S, CFG, GEN_ATTEMPTS, FLOORS, BOARDS_FROM, load, buildRoster, hydrateRoster, buildCriteria, fits, board, fromKeys, answers, foldW, foldC, etDate, stepDay, pastDay, longDay, finished, missed };
 };
