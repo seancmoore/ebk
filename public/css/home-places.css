@@ -331,5 +331,5 @@ html.motion-on .raft-say { bottom: calc(100 * var(--lvh) - 100 * var(--svh) + 4v
 /* small phones: the button says it all, the line above it would sit on the cut in the ice */
 @media (max-aspect-ratio: 1/1) and (max-height: 620px) { .cut-do p { display: none; } }
 
-/* the smallest phones: the longest booklet title fits its cover */
-@media (max-width: 359px) { .bag li b { font-size: 12.5px; letter-spacing: -.02em; } .bag li a { padding: 10px 7px 8px; } }
+/* the smallest phones: the longest booklet title fits its cover, and the button's words stay clear of its ball */
+@media (max-width: 359px) { html[data-look="a"] .raft-say .btn-main { font-size: 19px; } .bag li b { font-size: 12.5px; letter-spacing: -.02em; } .bag li a { padding: 10px 7px 8px; } }

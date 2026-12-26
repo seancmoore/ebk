@@ -28,7 +28,7 @@ const first = PLAN.days[0], main = `  <main class="cc-main">
       <section class="ga-sheet"><h2>Pick a league</h2><p class="ga-n">${extra} more boards that are not in the daily run, for when one a day is not enough.</p>
         <div class="tt-cards">${cards.map(([s, n, m]) => `<a class="tt-card" href="?b=${s}-1#fc"><span aria-hidden="true">${ART[s]}</span><b>${NAME[s]}</b><i>${n} boards, ${m} players to know</i></a>`).join("")}</div>
         <h3>More daily games</h3>
-        <p class="gb-end"><a href="/top-ten">Top Ten</a><a href="/name-them-all">Name Them All</a><a href="/slate">Daily Slate</a><a href="/mystery">Mystery Player</a>${SPORTS.map((s) => `<a href="/${s}/player-grid">${NAME[s]} player grid</a>`).join("")}<a href="/trivia">Sports trivia</a></p></section>
+        <p class="gb-end"><a href="/top-ten">Top Ten</a><a href="/name-them-all">Name Them All</a><a href="/blind-resume">Blind Resume</a><a href="/slate">Daily Slate</a><a href="/mystery">Mystery Player</a>${SPORTS.map((s) => `<a href="/${s}/player-grid">${NAME[s]} player grid</a>`).join("")}<a href="/trivia">Sports trivia</a></p></section>
     </div>
     <script type="application/json" id="fc-conf">${JSON.stringify(conf)}</script>
   </main>

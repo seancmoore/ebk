@@ -64,7 +64,7 @@ let wrote = shell("nfl", { name: "Name them all", loose: true, ...ART }, SHEETS)
       <section class="ga-sheet"><h2>How it works</h2><p class="ga-n">Every slot on the board is one player. Type a last name and his board slides in. A wrong name costs nothing but time. When two players share a last name, add the first one. There is a new list every day, and ${pages.reduce((a, p) => a + Object.keys(p.n).length, 0)} to pick from in all.</p><p class="ga-n">${RULE} NFL seasons from 1999 to ${LAST.nfl}, NBA from 2001-02 to ${LAST.nba}, MLB from 1990 to ${LAST.mlb}, NHL from 1979-80 to ${LAST.nhl}.</p></section>
       <section class="ga-sheet"><h2>Pick a milestone</h2>
         ${LGS.map((l) => `<h3 class="lt-lh">${S[l].name}</h3>${links(l)}`).join("")}
-        <p class="gb-end"><a class="ga-go" href="/top-ten">Name the top ten</a><a href="/last-time">When did your team last have one?</a><a href="/four-in-common">Four in Common</a></p></section>
+        <p class="gb-end"><a class="ga-go" href="/top-ten">Name the top ten</a><a href="/last-time">When did your team last have one?</a><a href="/four-in-common">Four in Common</a><a href="/blind-resume">Blind resume</a></p></section>
     </div>
   </main>
 `, script);
