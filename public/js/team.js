@@ -156,6 +156,7 @@
     document.querySelectorAll("img[data-logo]").forEach((i) => { i.onerror = () => i.remove(); i.src = headLogo(LEAGUE.logo(S.teamKey)); i.hidden = false; });
     $("#loading").textContent = `Getting ${fmt(t[4])} player-seasons`;
     document.title = nm + " | Team Study | EBK";
+    if (window.EBK && EBK.isLive && EBK.isLive(SPORT, "player-grid") && !$("#own-grid")) $(".bo-on").insertAdjacentHTML("afterbegin", `<a class="btn-second" id="own-grid" href="/${SPORT}/player-grid/unlimited?team=${encodeURIComponent(S.teamKey)}">Play a grid with ${SPORT === "soccer" ? "" : "the "}${esc(LEAGUE.name(S.teamKey))}</a> `);
     neighbours();
   }
 

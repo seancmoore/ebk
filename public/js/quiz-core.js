@@ -312,6 +312,10 @@
     var bits = cells.reduce(function (n, ok, i) { return n + (ok ? 1 << i : 0); }, 0);
     return date.replace(/-/g, "") + "-" + bits.toString(36);
   }
+  // the same for a board that belongs to no day: the squares and a print of what the board asked, so a roster that has
+  // changed since cannot set two different boards against each other
+  function freeCode(cells, keys) { return gridCode("", cells).slice(1) + "-" + runPrint(keys); }
+  function readFree(code, keys) { var m = /^([0-9a-z]{1,2})-([0-9a-z]{1,4})$/.exec(code || ""), g = m && readGrid("20000101-" + m[1]); return !g ? null : runPrint(keys) === m[2] ? { cells: g.cells, score: g.score } : { stale: true }; }
   function readGrid(code) {
     var m = /^(\d{4})(\d\d)(\d\d)-([0-9a-z]{1,2})$/.exec(code || ""), bits = m ? parseInt(m[4], 36) : 512, cells = [];
     if (bits > 511) return null;
@@ -598,7 +602,7 @@
     buildSlate: buildSlate, slateScore: slateScore, readLegs: readLegs, readStreak: readStreak, deepCutPoints: deepCutPoints, gridPoints: gridPoints,
     useMystery: useMystery, mysterySport: mysterySport, pickMystery: pickMystery, mysteryPlayer: mysteryPlayer,
     searchMystery: searchMystery, compareMystery: compareMystery, clueText: clueText, mysteryBoard: mysteryBoard, mysteryState: mysteryState,
-    challengeCode: challengeCode, readChallenge: readChallenge, fameOf: fameOf, climb: climb, runCode: runCode, readRun: readRun, hlRun: hlRun, hlCode: hlCode, readHl: readHl, gridCode: gridCode, readGrid: readGrid, loadRate: loadRate, saveRate: saveRate, loadSlate: loadSlate, saveSlate: saveSlate, seeSlate: seeSlate, bestSlate: bestSlate, loadMystery: loadMystery, saveMystery: saveMystery, prune: prune,
+    challengeCode: challengeCode, readChallenge: readChallenge, fameOf: fameOf, climb: climb, runCode: runCode, readRun: readRun, hlRun: hlRun, hlCode: hlCode, readHl: readHl, gridCode: gridCode, readGrid: readGrid, freeCode: freeCode, readFree: readFree, loadRate: loadRate, saveRate: saveRate, loadSlate: loadSlate, saveSlate: saveSlate, seeSlate: seeSlate, bestSlate: bestSlate, loadMystery: loadMystery, saveMystery: saveMystery, prune: prune,
   };
   return api;
 });

@@ -261,3 +261,4 @@ html[data-look="c"] :is(.sl-table, .cp-side) .dp-picks .pick:not(.is-right, .is-
 /* ---------- higher or lower: somebody came by a friend's link ---------- */
 .hl-dare .spot { width: min(70vw, 420px); } .hl-dare #own-btn { grid-column: 2; justify-self: end; }
 @media (max-aspect-ratio: 17/20) { .hl-dare .hl-any { display: flex !important; width: 100%; margin: 6px 0 0; } .hl-dare .hl-spots { grid-template-columns: 1fr; justify-items: center; bottom: 330px; } .hl-dare .spot.is-top, .hl-dare .spot { width: auto; } .hl-dare #own-btn { grid-column: 1; justify-self: center; } .hl-dare .g2-credit { display: none; } }
+@media (max-height: 500px) and (min-aspect-ratio: 1701/2000) { .gh-cov { width: 48px; height: 38px; font-size: 20px; } .gh-name { font: 700 14px/1.05 var(--font-text) !important; letter-spacing: -.02em; } .gh-sub { font-size: 13px; } }

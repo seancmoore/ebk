@@ -1,5 +1,5 @@
 /* EBK · the answer room (/<sport>/player-grid/answers): a past day's board with every right name in every square.
-   ?date=YYYY-MM-DD picks the day (yesterday without it); #1 to #9 picks the square. The rules and the boards are
+   ?date=YYYY-MM-DD picks the day (yesterday without it), ?b=4821-m a board of /unlimited; #1 to #9 picks the square. The rules and the boards are
    grid-engine.js, so a name is here exactly when the game would have taken it. Today's board stays shut. */
 (() => {
   "use strict";
@@ -9,28 +9,41 @@
   const step = E.stepDay, long = E.longDay;
   const FIRST = 48;                       // names on the sheet before "Show all"
   const day = $("#ga-day"), board = $("#ga-board"), sheet = $("#ga-sheet"), older = $("#ga-older"), newer = $("#ga-newer");
-  let date = "", B = null, cells = [], at = -1;
+  let date = "", free = "", B = null, cells = [], at = -1;
 
   const mark = (label) => { const m = /^(.*?) \((.*)\)$/.exec(label); return m ? "<b>" + esc(m[1]) + "</b><span>" + esc(m[2]) + "</span>" : "<b>" + esc(label) + "</b>"; };
   const head = (c, k) => `<div class="ga-h ga-${k}">` + (c.type === "team" ? `<img src="${esc(LEAGUE.logo(c.key))}" alt="" width="44" height="44" onerror="this.remove()">` : "") + mark(c.label) + "</div>";
   const years = (p) => p.min === p.max ? season(p.min) : season(p.min) + " to " + season(p.max);
-  const season = (y) => SPORT === "nhl" || SPORT === "soccer" ? y + "-" + String((y + 1) % 100).padStart(2, "0") : y;
+  const season = (y) => SPORT === "nfl" || SPORT === "mlb" ? y : y - 1 + "-" + String(y % 100).padStart(2, "0");   // the others are kept by the year they end
   function left() {
     const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour12: false, hour: "2-digit", minute: "2-digit" }).formatToParts(new Date()), g = (t) => +p.find((x) => x.type === t).value;
     const m = 1440 - ((g("hour") % 24) * 60 + g("minute")); return (m >= 60 ? Math.floor(m / 60) + "h " : "") + (m % 60) + "m";
   }
 
+  // a board of /unlimited: yours to look at once you finished it, else the way to play it comes first
+  function showFree(code) {
+    let cur = null; try { cur = (JSON.parse(localStorage.getItem("ebk_free_" + SPORT)) || {}).cur; } catch (e) {}
+    free = code; const mine = cur && cur.code === code && cur.done ? cur : null, o = E.readCode(code); older.hidden = newer.hidden = true;
+    paint((mine && E.fromKeys(mine.board)) || E.deal(code), mine, "<b>Board " + o.n + " of the unlimited grids</b>. ");
+  }
+
   function show(d, push) {
+    const b = new URLSearchParams(location.search).get("b"); if (!push && b && E.readCode(b)) return showFree(b);
+    free = ""; older.hidden = newer.hidden = false;
     const today = E.etDate(), last = step(today, -1), first = E.BOARDS_FROM;
     const early = d && d >= today; date = d && /^\d{4}-\d\d-\d\d$/.test(d) && d >= first && d <= last ? d : last;
     if (push) history.pushState(null, "", date === last ? location.pathname : "?date=" + date);
     if (last < first) { day.textContent = "The first answers open at midnight ET, " + left() + " from now."; board.hidden = sheet.hidden = older.hidden = newer.hidden = true; return; }
-    const mine = E.finished(date); B = (mine && E.fromKeys(mine.board)) || E.board(date);
-    cells = [];
-    B.rows.forEach((r) => B.cols.forEach((c) => { const list = E.answers(r, c); list.sort((a, b) => (b.max - b.min) - (a.max - a.min) || a.name.localeCompare(b.name)); cells.push({ r, c, list, mine: mine && mine.cells ? mine.cells[cells.length] : null }); }));
-    day.innerHTML = (early ? "Today’s names open at midnight ET, " + left() + " from now. Until then, " : "") + "<b>" + long(date) + (date === last ? ", yesterday’s board" : "") + "</b>. " +
-      (mine ? "You filled " + mine.score + " of 9. " : "") + num(cells.reduce((a, x) => a + x.list.length, 0)) + " right answers across nine squares.";
+    const mine = E.finished(date);
     older.disabled = date <= first; newer.disabled = date >= last;
+    paint((mine && E.fromKeys(mine.board)) || E.board(date), mine, (early ? "Today’s names open at midnight ET, " + left() + " from now. Until then, " : "") + "<b>" + long(date) + (date === last ? ", yesterday’s board" : "") + "</b>. ");
+  }
+
+  function paint(b, mine, say) {
+    B = b; cells = [];
+    B.rows.forEach((r) => B.cols.forEach((c) => { const list = E.answers(r, c); list.sort((a, b) => (b.max - b.min) - (a.max - a.min) || a.name.localeCompare(b.name)); cells.push({ r, c, list, mine: mine && mine.cells ? mine.cells[cells.length] : null }); }));
+    day.innerHTML = say +
+      (mine ? "You filled " + mine.score + " of 9. " : "") + num(cells.reduce((a, x) => a + x.list.length, 0)) + " right answers across nine squares.";
     board.innerHTML = '<div class="ga-h ga-corner" aria-hidden="true"></div>' + B.cols.map((c) => head(c, "col")).join("") + B.rows.map((r, i) => head(r, "row") + [0, 1, 2].map((k) => card(i * 3 + k)).join("")).join("");
     [...board.querySelectorAll(".ga-c")].forEach((el, i) => {
       el.onclick = () => { open(i, true); };
@@ -42,7 +55,7 @@
   // not played yet: no names until a square is tapped, and the board itself to play
   function invite() {
     at = -1;
-    sheet.innerHTML = `<h2>Haven’t played this one?</h2><p class="ga-n">Try it before you look. Same nine squares, nine guesses, twenty seconds each. Your streak and your best stay as they are.</p><a class="ga-go" id="ga-play" href="/${SPORT}/player-grid?day=${date}">Play this board</a><p class="ga-n ga-or">Or tap a square to see its names.</p>`;
+    sheet.innerHTML = `<h2>Haven’t played this one?</h2><p class="ga-n">Try it before you look. Same nine squares, nine guesses${free ? "" : ", twenty seconds each"}. Your streak and your best stay as they are.</p><a class="ga-go" id="ga-play" href="/${SPORT}/player-grid${free ? "/unlimited?b=" + free : "?day=" + date}">Play this board</a><p class="ga-n ga-or">Or tap a square to see its names.</p>`;
   }
 
   function card(i) {

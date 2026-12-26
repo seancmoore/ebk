@@ -237,7 +237,7 @@
   // someone at a group table: today's scores go to it from whatever page they are on (/group)
   try {
     if (localStorage.getItem("ebk_groups") && !window.EBKGroup && !document.querySelector('script[src*="/js/ebk-group.js"]')) {
-      var gt = document.createElement("script"); gt.src = "/js/ebk-group.js?v=fa8c75fe"; document.head.appendChild(gt);
+      var gt = document.createElement("script"); gt.src = "/js/ebk-group.js?v=096aca28"; document.head.appendChild(gt);
     }
   } catch (e) {}
 

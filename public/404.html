@@ -30,7 +30,7 @@
     (function () {
       var p = location.pathname.replace(/\/+$/, "") || "/";
       var valid =
-        /^\/(nfl|nba|mlb|nhl|cfb|soccer)(\/(higher-lower|stat-line|career-path|player-grid(\/answers)?|team|teams|trivia|leaders(\/[a-z0-9-]+)?))?$/.test(p) ||
+        /^\/(nfl|nba|mlb|nhl|cfb|soccer)(\/(higher-lower|stat-line|career-path|player-grid(\/(answers|unlimited))?|15-dollar-team|team|teams|trivia|leaders(\/[a-z0-9-]+)?))?$/.test(p) ||
         /^\/(h2h|leaderboard|dashboard|privacy|terms|admin|deep-cut|slate|mystery|rate|group|trivia|nfl\/super-bowl-trivia|nfl\/both(\/[a-z0-9-]+)?)$/.test(p) ||
         /^\/deep-bag(\/[a-z0-9-]+(\/report)?)?$/.test(p) || p === "/";
       if (!valid) return;
@@ -110,7 +110,7 @@
   </footer>
 
   <script src="/js/catalog.js?v=883ef039"></script>
-  <script src="/js/ebk-ui.js?v=ef44eccf"></script>
+  <script src="/js/ebk-ui.js?v=f780b165"></script>
   <script src="/js/ebk-daily.js?v=0aaf6d02"></script>
   <script src="/js/home.js?v=37894094"></script>
   <script src="/js/ebk-sound.js?v=1d14bac4"></script>

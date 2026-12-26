@@ -1,0 +1,35 @@
+/* EBK · unlimited grids (/<sport>/player-grid/unlimited): the choices on the start card, and the past boards under the game.
+   The game itself is games-v2.css. */
+.gf-pick { order: 2; display: grid; gap: 14px; width: 380px; margin-top: 20px; color: #f3ead6; font: 600 17px/1.25 var(--font-text); }
+.g2-free .is-start :is(.pg-rack, .pg-clock) { display: none; } .g2-free .pg-info .g2-start p { max-width: none; min-height: 0; } .g2-free .pg-info .g2-start .btn-main { margin-top: 22px; }
+.g2-free:not(:has(.is-start)) .pg-stage.no-clock .pg-clock, .no-clock .pg-clock { display: none; } .no-clock #status-line { max-width: none; }
+.gf-club { display: grid; gap: 7px; } .gf-club select { box-sizing: border-box; width: 100%; height: 52px; padding: 0 44px 0 16px; border: 0; border-radius: 16px; appearance: none; color: #1c1206; font: 600 18px/1.2 var(--font-text); cursor: pointer;
+  background: #f3ead6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%231c1206' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") calc(100% - 17px) 50% no-repeat; }
+.gf-seg { min-width: 0; margin: 0; padding: 0; border: 0; } .gf-seg legend { padding: 0 0 7px; } .gf-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .gf-seg legend { grid-column: 1 / -1; }
+.gf-seg label { position: relative; } .gf-seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } .gf-seg span { display: grid; place-items: center; min-height: 48px; border-radius: 16px; background: rgba(243, 234, 214, .13); }
+.gf-seg input:checked + span { background: #e9b949; color: #1c1206; } .gf-seg input:hover:not(:checked) + span { background: rgba(243, 234, 214, .22); }
+.gf-pick .gf-thin { margin: -4px 0 0; font-weight: 500; color: #ded5c1; }
+.gf-clock { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; } .gf-clock input { appearance: none; flex: none; width: 50px; height: 30px; margin: 0; border-radius: 15px; background: rgba(243, 234, 214, .25) radial-gradient(circle at 15px 50%, #f3ead6 10.5px, transparent 11px); cursor: pointer; } .gf-clock input:checked { background: #e9b949 radial-gradient(circle at 35px 50%, #1c1206 10.5px, transparent 11px); }
+.gf-club select:focus-visible, .gf-seg input:focus-visible + span, .gf-clock input:focus-visible, .gf :is(a, button):focus-visible { outline: 3px solid #7ff0c0; outline-offset: 3px; }
+
+.gf { position: relative; z-index: 1; padding: clamp(48px, 7vw, 96px) var(--gut) clamp(56px, 7vw, 104px); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px clamp(32px, 6vw, 110px); align-items: start; background: linear-gradient(#0a0c0b, #17110a 180px); color: #f3ead6; font: 400 18px/1.5 var(--font-text); }
+.g2 .gf h2 { margin: 0 0 10px; font: 400 clamp(26px, 2.4vw, 36px)/1.08 var(--font-display); letter-spacing: -.02em; text-transform: none; color: #f3ead6; } .gf p { margin: 0; text-wrap: pretty; } .gf a { color: #f3ead6; text-decoration: underline; text-underline-offset: 4px; }
+.gf-days { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 10px; }
+.gf-days li { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 14px 18px 14px 14px; border-radius: 18px; color: #1d150b; background: url("/img/hub/paper.webp") 50% 50% / 420px, #efe5cd; box-shadow: 0 6px 14px rgba(0, 0, 0, .4); }
+.gf-mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; width: 58px; height: 58px; } .gf-mini b { border-radius: 4px; background: rgba(60, 42, 22, .17); } .gf-mini b.on { background: #128a57; }
+.g2 .gf h3 { margin: 0; font: 700 18px/1.2 var(--font-text); letter-spacing: 0; text-transform: none; color: #1d150b; } .gf-days div p { font-size: 16px; line-height: 1.3; color: #4d3f2a; }
+.gf-do { display: flex; align-items: center; gap: 6px; } .gf-do a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-weight: 600; font-size: 16px; color: #1d150b; text-decoration: none; } .gf-do a:not(.gf-play):hover { text-decoration: underline; } .gf-do .gf-play { padding: 0 22px; border-radius: 22px; background: #e9b949; text-decoration: none; } .gf-do .gf-play:hover { background: #f5cb66; }
+.gf-more { min-height: 48px; margin-top: 16px; padding: 0 22px; border: 0; border-radius: 24px; background: #3b2a1a; color: #f3ead6; font: 600 17px/1 var(--font-text); cursor: pointer; } .gf-more[hidden] { display: none; }
+.gf-how h3 { color: #f3ead6 !important; margin: 24px 0 4px !important; } .gf-how p { color: #ded5c1; max-width: 56ch; }
+
+@media (max-width: 1240px) and (min-aspect-ratio: 1701/2000) { .gf-pick { width: 320px; } }
+@media (max-width: 900px) { .gf { grid-template-columns: minmax(0, 1fr); } }
+/* phones: the choices stand on a dark sheet over the covered board */
+@media (max-aspect-ratio: 17/20) {
+  .gf-pick { width: auto; margin-top: 12px; gap: 10px; font-size: 16px; } .g2-free .is-start .pg-side { left: 0; right: 0; bottom: 0; height: auto; padding: 18px 16px max(14px, env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: #0e0f0c; }
+  .gf-club { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; } .gf-club select { height: 46px; } .gf-seg legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .gf-seg span { min-height: 44px; } .gf-pick .gf-thin { margin: 0; } .g2-free .pg-info .g2-start .btn-main { margin-top: 10px; }
+}
+@media (max-width: 520px) { .gf-days li { grid-template-columns: 50px minmax(0, 1fr); gap: 8px 14px; } .gf-mini { width: 50px; height: 50px; } .gf-do { grid-column: 1 / -1; } .gf-do a { flex: 1; justify-content: center; } }
+/* short windows: two columns of choices, so the button stays in sight */
+@media (max-height: 760px) and (min-aspect-ratio: 1701/2000) { .gf-pick { margin-top: 12px; gap: 9px; } .gf-club select { height: 46px; } .gf-seg span { min-height: 44px; } .g2-free .pg-info .g2-start p { font-size: 17px; line-height: 1.3; } .g2-free .pg-info .g2-start .btn-main { margin-top: 12px; } }
+@media (max-height: 500px) and (min-aspect-ratio: 1701/2000) { .g2-free .is-start { height: auto; min-height: 100svh; } .g2-free .is-start .pg-game { position: relative; } .g2-free .is-start .pg-side { position: relative; top: 0; padding: calc(var(--hd) + 8px) 0 20px; margin-left: var(--gut); } }

@@ -2,6 +2,7 @@
    No page and no player state in here. player-grid.js plays it, grid-answers.js opens it the day after,
    and tools/solvable.cjs, build_grid_roster.cjs run this same file in node.
      const E = EBKGrid("nfl", window.NFL); await E.load(); E.board("2026-12-26") -> { rows, cols, floor }
+     E.deal("4821-m-DAL") -> a board that belongs to no day, for /<sport>/player-grid/unlimited
      E.answers(row, col) -> every player who fits that square; E.guess(player, row, col) -> how many would name him, estimated */
 window.EBKGrid = function (SPORT, LEAGUE) {
   "use strict";
@@ -347,6 +348,31 @@ window.EBKGrid = function (SPORT, LEAGUE) {
     }
     return null;
   }
+  // Boards without end (/<sport>/player-grid/unlimited): "4821-m" or "4821-h-DAL" is a number, a level and, if asked
+  // for, a club that is always on it. LEVELS: the thinnest square has at least the first number of names and fewer than
+  // the second, so easy means "plenty of names fit everywhere", measured over 400 boards a sport. A club that shares few
+  // players (Utah, Luton) cannot fill every level: the range opens step by step and `thin` says what really came out.
+  const LEVELS = { nfl: { e: [20, 1e9], m: [10, 20], h: [4, 10] }, nba: { e: [20, 1e9], m: [11, 20], h: [4, 11] }, mlb: { e: [40, 1e9], m: [15, 40], h: [4, 15] },
+    nhl: { e: [28, 1e9], m: [10, 28], h: [4, 10] }, soccer: { e: [6, 1e9], m: [4, 7], h: [2, 4] } }[SPORT];
+  const readCode = (t) => { const m = /^([1-9]\d{0,5})-([emh])(?:-([A-Za-z0-9]{1,4}))?$/.exec(t || ""); return m && (!m[3] || S.teams.some((x) => String(x.key) === m[3])) ? { n: +m[1], level: m[2], team: m[3] || "" } : null; };
+  const codeOf = (o) => o.n + "-" + o.level + (o.team ? "-" + o.team : "");
+  let dealt = {};                                     // the last board, so asking twice costs nothing
+  const deal = (code) => (dealt.code === code ? dealt : dealt = { code, board: dealNew(code) }).board;
+  function dealNew(code) {
+    const o = readCode(code); if (!o) return null;
+    const own = S.teams.find((x) => String(x.key) === o.team), all = S.teams.filter((x) => x !== own), [lo, hi] = LEVELS[o.level];
+    for (const [min, max] of [[lo, hi], [Math.max(Math.min(lo, 4), Math.ceil(lo / 2)), hi], [4, 1e9], [2, 1e9], [1, 1e9]]) {
+      const rnd = seededRng(SPORT + "|free|" + codeOf(o));
+      for (let t = 0; t < 1500; t++) {
+        const nSp = 1 + ((rnd() * (o.level === "e" ? 3 : 2)) | 0), sp = shuffle(S.specials.slice(), rnd).slice(0, nSp);
+        const picks = shuffle((own ? [own] : []).concat(shuffle(all.slice(), rnd)).slice(0, 6 - nSp).concat(sp), rnd), rows = picks.slice(0, 3), cols = picks.slice(3);
+        if (!rows.every((r) => cols.every((c) => enough(r, c, min)))) continue;
+        if (max < 1e9 && rows.every((r) => cols.every((c) => enough(r, c, max)))) continue;
+        return { rows, cols, thin: Math.min(...rows.map((r) => Math.min(...cols.map((c) => answers(r, c).length)))) };
+      }
+    }
+    return own ? dealNew(codeOf({ n: o.n, level: o.level, team: "" })) : null;
+  }
   // a board as a saved play keeps it: ["team:DAL", ...], three rows then three columns
   function fromKeys(keys) {
     const picks = (keys || []).map((k) => S.crit.find((c) => c.type + ":" + c.key === k));
@@ -394,5 +420,5 @@ window.EBKGrid = function (SPORT, LEAGUE) {
     return null;
   }
 
-  return { S, CFG, GEN_ATTEMPTS, FLOORS, BOARDS_FROM, load, buildRoster, hydrateRoster, buildCriteria, fits, board, fromKeys, answers, guess, foldW, foldC, etDate, stepDay, pastDay, longDay, finished, missed };
+  return { S, CFG, GEN_ATTEMPTS, FLOORS, BOARDS_FROM, load, buildRoster, hydrateRoster, buildCriteria, fits, board, LEVELS, readCode, codeOf, deal, fromKeys, answers, guess, foldW, foldC, etDate, stepDay, pastDay, longDay, finished, missed };
 };
