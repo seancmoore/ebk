@@ -34,7 +34,7 @@
     var at = extra ? C.days + +id.slice(1) - 1 : (+id - 1) % C.days, file = Math.floor(at / C.per);
     return wait = wait || fetch("/data/15/" + C.sport + "-" + file + ".json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (x) {
       photo = x.photo; var b = x.boards[at % C.per];
-      S = C.slots.map(function (g, s) { var row = {}; for (var k = 0; k < 5; k++) { var r = x.rows[b[s * 5 + k]]; row[r[4]] = { name: r[0], year: r[1], club: r[2], photo: /^https/.test(r[3]) ? r[3] : x.photo + r[3], price: r[4], games: r[5], score: Math.round(r[6] * 10), n: r.slice(7) }; } return row; });
+      S = C.slots.map(function (g, s) { var row = {}; for (var k = 0; k < 5; k++) { var r = x.rows[b[s * 5 + k]]; row[r[4]] = { name: r[0], year: r[1], club: r[2], photo: /^https/.test(r[3]) ? r[3] : x.photo.indexOf("#") < 0 ? x.photo + r[3] : x.photo.replace("#", r[3]), price: r[4], games: r[5], score: Math.round(r[6] * 10), n: r.slice(7) }; } return row; });
     }).catch(function (e) { wait = null; throw e; });
   }
   function total(p) { return sum(p.map(function (x, s) { return x ? S[s][x].score : 0; })); }
@@ -52,7 +52,10 @@
   }
   function line(x) {
     var n = x.n; if (C.sport === "nba") return n[0] + " points, " + n[1] + " rebounds, " + n[2] + " assists";
-    var out = [], c = function (v) { return v.toLocaleString("en-US"); }; if (n[0] > 99) out.push(c(n[0]) + " passing yards, " + n[1] + " TD"); if (n[2] > 99 || !out.length && n[2] > n[4]) out.push(c(n[2]) + " rushing" + (n[3] ? ", " + n[3] + " TD" : "")); if (n[4] > 99 || !out.length) out.push(c(n[4]) + " receiving" + (n[5] ? ", " + n[5] + " TD" : "")); return out.join("; ");
+    var out = [], c = function (v) { return v.toLocaleString("en-US"); }, few = function (v, one) { return v + " " + one + (v === 1 ? "" : "s"); };
+    if (C.sport === "mlb") return n.length === 4 ? (n[0] ? few(n[0], "win") + ", " : "") + (n[2] ? few(n[2], "save") + ", " : "") + n[1] + " strikeouts, " + n[3].toFixed(2) + " ERA" : n[0] + " hits, " + few(n[1], "homer") + ", " + n[2] + " runs, " + n[3] + " RBI" + (n[4] ? ", " + few(n[4], "steal") : "");
+    if (C.sport === "nhl") return n.length === 3 ? few(n[0], "win") + ", " + (n[1] ? few(n[1], "shutout") + ", " : "") + c(n[2]) + " saves" : few(n[0], "goal") + ", " + few(n[1], "assist") + ", " + (n[2] > 0 ? "+" : n[2] < 0 ? "−" : "") + (n[2] ? Math.abs(n[2]) : "even") + ", " + n[3] + " shots";
+    if (n[0] > 99) out.push(c(n[0]) + " passing yards, " + n[1] + " TD"); if (n[2] > 99 || !out.length && n[2] > n[4]) out.push(c(n[2]) + " rushing" + (n[3] ? ", " + n[3] + " TD" : "")); if (n[4] > 99 || !out.length) out.push(c(n[4]) + " receiving" + (n[5] ? ", " + n[5] + " TD" : "")); return out.join("; ");
   }
   function img(x, w) { return '<img src="' + esc(window.EBKD && EBKD.img ? EBKD.img(x.photo, w) : x.photo) + '" alt="" width="64" height="47" decoding="async" onerror="this.remove()">'; }
 
@@ -120,9 +123,9 @@
     function at(ms, f) { timers.push(setTimeout(f, ms)); }
     play.querySelector(".ft-skip").onclick = end; if (!motion) { end(); return; }
     move(C.start); ball.classList.add("is-out"); var t = 350, run = 0;
-    pick.forEach(function (k, s) { at(t, function () { move([C.spots[s][0], C.spots[s][1] - 4], true); }); at(t + 420, function () { badge(s); run += S[s][k].score; big.textContent = pts(run); sound("bounce"); }); t += 640; });
-    at(t, function () { move(C.goal, true); }); at(t + 430, function () { root.classList.add("is-goal"); sound(C.sport === "nba" ? "swish" : "correct"); }); at(t + 900, function () { ball.classList.remove("is-out"); cap.textContent = C.games + " games against teams from this board"; big.textContent = "0-0"; });
-    var w = 0, l = 0, step = C.games === 17 ? 130 : 30; t += 1000; R.games.forEach(function (win, i) { at(t + i * step, function () { win ? w++ : l++; ticks[i].classList.add("is-in"); big.textContent = w + "-" + l; }); }); at(t + C.games * step + 500, end);
+    (C.path || [0, 1, 2, 3, 4]).forEach(function (s) { var k = pick[s]; at(t, function () { move([C.spots[s][0], C.spots[s][1] - 4], true); }); at(t + 420, function () { badge(s); run += S[s][k].score; big.textContent = pts(run); sound("bounce"); }); t += 640; });
+    at(t, function () { move(C.goal, true); }); at(t + 430, function () { root.classList.add("is-goal"); sound({ nba: "swish", nhl: "horn" }[C.sport] || "correct"); }); at(t + 900, function () { ball.classList.remove("is-out"); cap.textContent = C.games + " games against teams from this board"; big.textContent = "0-0"; });
+    var w = 0, l = 0, step = C.games === 17 ? 130 : C.games === 82 ? 30 : 16; t += 1000; R.games.forEach(function (win, i) { at(t + i * step, function () { win ? w++ : l++; ticks[i].classList.add("is-in"); big.textContent = w + "-" + l; }); }); at(t + C.games * step + 500, end);
   }
   function word(R) { var p = R.w / C.games; return p === 1 ? "Nobody could have spent it better." : p >= .85 ? "That is a title team." : p >= .7 ? "That is a contender." : p >= .5 ? "A winning season." : p >= .3 ? "You paid for names." : "The board got you."; }
   function finish(R) {
@@ -137,7 +140,7 @@
     if (vs && !perfect) h += "<p>The best $15 team here: " + best.p.map(function (k, s) { return esc(last(S[s][k].name)) + " $" + k; }).join(", ") + ". It scores " + pts(best.t) + ".</p>";
     if (find) h += "<p><b>The find:</b> " + esc(find.name) + " in " + find.year + " for $" + find.price + ". " + cap(line(find)) + ".</p>"; if (trap) h += "<p><b>The trap:</b> " + esc(trap.name) + " in " + trap.year + " for $" + trap.price + ". " + cap(line(trap)) + ".</p>";
     var run = isToday && st.run > 1 ? st.run + " days in a row. " : "";
-    h += '<p class="ft-links">' + run + (extra ? '<a href="/' + C.sport + '/15-dollar-team">Today’s board</a>' : +id > 1 ? '<a href="?b=' + (+id - 1) + '">' + (isToday ? "Yesterday’s board" : "The day before") + "</a>" : "") + (isToday || extra ? "" : '<a href="/' + C.sport + '/15-dollar-team">Today’s board</a>') + '<a href="/' + C.other[0] + '/15-dollar-team">$15 ' + C.other[1] + " team</a></p></div>";
+    h += '<p class="ft-links">' + run + (extra ? '<a href="/' + C.sport + '/15-dollar-team">Today’s board</a>' : +id > 1 ? '<a href="?b=' + (+id - 1) + '">' + (isToday ? "Yesterday’s board" : "The day before") + "</a>" : "") + (isToday || extra ? "" : '<a href="/' + C.sport + '/15-dollar-team">Today’s board</a>') + C.others.map(function (o) { return '<a href="/' + o[0] + '/15-dollar-team">$15 ' + o[1] + " team</a>"; }).join("") + "</p></div>";
     h += '<div class="ft-tabs" role="group" aria-label="Spot">' + C.slots.map(function (g, s) { return '<button type="button" data-t="' + s + '">' + g + "</button>"; }).join("") + '</div><h3 class="ft-all">All 25 scores</h3>' + board();
     play.innerHTML = h; on = 0; paint(); spots.forEach(function (b, s) { b.disabled = false; badge(s); });
     play.querySelectorAll(".ft-card").forEach(function (b) { var s = +b.dataset.s, x = S[s][b.dataset.p], e = document.createElement("div"); e.className = b.className + (best.p[s] === x.price ? " is-best" : ""); e.dataset.s = s; e.innerHTML = b.innerHTML + '<i class="ft-pts">' + pts(x.score) + "</i>"; var p = e.querySelector(".ft-text"); p.insertAdjacentHTML("beforeend", '<span class="ft-line">' + esc(line(x)) + "</span>"); b.replaceWith(e); });

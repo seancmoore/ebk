@@ -93,6 +93,8 @@ window.EBKD = {
     var g = p.games || 0, gr = p.grp;
     if (sport === "nhl") { if (gr === "G" ? g < 15 : g < 20) return false; }
     else if (sport === "mlb") { if (gr === "P" ? g < 20 : g < 50) return false; }
+    // college means the top division (FBS): these schools' other seasons stay out (CFBD team lists by year)
+    else if (sport === "cfb") { var up = FBS[p.team]; if (up && (p.season < up[0] || p.season > up[1])) return false; }
     // the yardage floor is per category: test it once per key, not per record
     // (this runs categories x players times while the start screen builds)
     var m = HL_MIN[key];
@@ -116,6 +118,7 @@ window.EBKD = {
   },
 };
 var HL_MIN = {};
+var FBS = { "James Madison": [2022, 9999], "Jacksonville State": [2023, 9999], "Sam Houston": [2023, 9999], "Kennesaw State": [2024, 9999], "Missouri State": [2025, 9999], "Delaware": [2025, 9999], "Liberty": [2018, 9999], "Idaho": [0, 2017] };
 
 (function () {
   "use strict";
