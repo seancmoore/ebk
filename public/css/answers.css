@@ -34,11 +34,11 @@ html.motion-on .ga-c { transition: translate .22s cubic-bezier(.25, 1.35, .45, 1
 .ga-all { margin-top: 20px; } .ga-more { margin: 20px 0 0; font-size: 17px; } .ga-sheet a:not(.ga-go) { color: #14573a; font-weight: 600; text-underline-offset: 3px; }
 
 /* two teams, one list */
-.gb-room { padding: 26px var(--gut) 90px; display: grid; gap: 30px; } .gb-room .ga-sheet { min-height: 0; max-width: 1180px; width: 100%; box-sizing: border-box; margin: 0 auto; }
+.gb-room { padding: 26px var(--gut) 90px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; } .gb-room .ga-sheet { min-height: 0; max-width: 1180px; width: 100%; box-sizing: border-box; margin: 0 auto; }
 .gb-teams { display: flex; align-items: center; gap: 14px; } .gb-teams img { width: 72px; height: 72px; padding: 7px; box-sizing: border-box; object-fit: contain; background: #f4eddc; border-radius: 16px; }
 .gb-room .ga-list { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); } .gb-room h3 { margin: 26px 0 0; font: 400 24px/1.1 var(--font-display); }
 .gb-pairs { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2px 26px; } .gb-pairs a { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid rgba(80, 58, 24, .26); text-decoration: none; } .gb-pairs a:hover { text-decoration: underline; } .gb-pairs i { font-style: normal; color: #55452b; }
-.gb-end { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; margin-top: 26px; font-size: 17px; }
+.gb-end a:not(.ga-go) { display: inline-block; padding: 4px 0; } .gb-end { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; margin-top: 26px; font-size: 17px; }
 .ga-pick { display: grid; grid-template-columns: 1fr 1fr auto; gap: 14px; align-items: end; margin-top: 18px; } .ga-pick label { display: grid; gap: 7px; font: 600 16px/1.2 var(--font-text); } .ga-pick button { border: 0; font: 600 17px/1 var(--font-text); min-height: 52px; border-radius: 26px; }
 .gb-room details { border-bottom: 1px solid rgba(80, 58, 24, .26); } .gb-room summary { min-height: 48px; display: flex; align-items: center; justify-content: space-between; font: 600 18px/1.2 var(--font-text); cursor: pointer; } .gb-room summary::after { content: "Show"; font-size: 15px; color: #14573a; } .gb-room details[open] summary::after { content: "Hide"; }
 

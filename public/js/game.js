@@ -54,11 +54,11 @@
   // the opening screen for somebody who came by link: their stat alone on the ground, their number to beat
   function dressBand() {
     const band = $("#start-band"), say = band.querySelector(".dp-say"), any = $("#any-btn"), lab = any.querySelector(".lb") || any;
-    if (!band._own) band._own = { h: say.querySelector("h1").textContent, p: say.querySelector("p").textContent, go: lab.textContent };
+    if (!band._own) band._own = { h: say.querySelector("h1").textContent, p: say.querySelector("p").innerHTML, go: lab.textContent };
     const cat = dare && catOf(dare.key), o = band._own;
     $("#app").classList.toggle("hl-dare", !!dare);
     say.querySelector("h1").textContent = dare ? (dare.streak ? `Your friend got ${dare.streak} in a row. Beat it.` : "Your friend went out on the first call.") : o.h;
-    say.querySelector("p").textContent = dare ? `${cat.label}: the same players in the same order. Seven seconds a call, and one miss ends it.` : o.p;
+    if (dare) say.querySelector("p").textContent = `${cat.label}: the same players in the same order. Seven seconds a call, and one miss ends it.`; else say.querySelector("p").innerHTML = o.p;
     lab.textContent = dare ? "Take them on" : o.go;
     let own = $("#own-btn");
     if (dare && !own) {

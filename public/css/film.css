@@ -223,3 +223,6 @@ html.motion-on .thr.lit .light { animation: catch .42s linear backwards; } html.
   html:not([data-look="a"]) .near .fl.tick { font-size: 3.5vw; letter-spacing: -.045em; }
   .v2-svg .t-panel { font-size: min(22px, 4.7vw); } .cl-svg .cl-marklabel { font-size: 20px; } .v2-svg .t-row { font-size: 16px; } .v2-svg .t-val { font-size: 17px; } .v2-svg .t-tick { font-size: 15px; } .after { padding-top: 50px; }
 }
+
+/* narrow desktops: the button ends before the screen begins */
+@media (min-width: 1001px) and (max-width: 1320px) { html .film .wall-t .btn-main.btn-main { --h: 62px; min-width: 0; max-width: 100%; box-sizing: border-box; font-size: 17px; padding-left: 18px; white-space: nowrap; } }

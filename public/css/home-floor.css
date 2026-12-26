@@ -196,3 +196,9 @@ html.motion-on .call .answer { animation: call .42s cubic-bezier(.3, 0, .3, 1) 2
 /* the stat file did not arrive: no dead buttons, just the way into the full game */
 .no-data .answers, .no-data .shot-ball, .no-data .help-fine, .no-data .help-touch, .no-data .shot-board { display: none; }
 @media (max-width: 350px) { html[data-look="a"] body.home .header-cta .bx-grid { display: none; } }   /* the menu button hung over the edge of 320 px screens */
+
+/* ---------- a phone on its side: the film is one screen high, words and button on one line under it ---------- */
+@media (max-height: 500px) and (min-aspect-ratio: 1001/1000) {
+  .pin { min-height: 300px; } .strip { flex-direction: row; align-items: center; padding: 34px clamp(20px, 3.4vw, 56px) 10px; } .strip h1 { font-size: 21px; } .strip-help { font-size: 15px; line-height: 1.3; } .strip-do { display: flex; gap: 20px; } .strip-do .btn-main { width: auto; } html[data-look="a"] .strip-do .btn-main.btn-main { --h: 58px; font-size: 19px; } .film-btn { position: static; }
+  html[data-look="a"] .answers .answer { padding-left: 15px; padding-right: 44px; font-size: 17px; }
+}

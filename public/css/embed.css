@@ -11,16 +11,16 @@ h1, h2, p { margin: 0; } a { color: inherit; } button { font: inherit; color: in
 .em-off { position: fixed; left: -99px; top: 0; width: 9px; height: 9px; opacity: 0; }
 
 /* the ground of each sport, its paint, and the lettering that can be read on it */
-body { --ground: #1f4a2c; --tile: url("/img/surface/grass.webp"); --veil: rgba(20, 58, 32, .78); --fg: var(--cream); --edge: rgba(12, 22, 19, .85); --line: rgba(243, 234, 214, .82); --cell: rgba(9, 26, 15, .3); }
-body[data-sport="nba"] { --ground: #c98f4e; --tile: url("/img/surface/wood.webp"); --veil: rgba(206, 150, 86, .62); --fg: #0c1613; --edge: rgba(238, 205, 160, .7); --line: #f3ead6; --cell: rgba(70, 36, 8, .2); }
-body[data-sport="nhl"] { --ground: #d3e4ec; --tile: url("/img/surface/ice.webp"); --veil: rgba(214, 230, 238, .72); --fg: #0c2238; --edge: rgba(240, 248, 251, .9); --line: #b3202e; --cell: rgba(12, 34, 56, .1); }
-body[data-sport="mlb"] { --ground: #8a4a2b; --tile: url("/img/surface/clay.webp"); --veil: rgba(110, 56, 30, .74); --cell: rgba(40, 16, 4, .3); }
+body { --ground: #1f4a2c; --veil: rgba(20, 58, 32, .78); --fg: var(--cream); --edge: rgba(12, 22, 19, .85); --line: rgba(243, 234, 214, .82); --cell: rgba(9, 26, 15, .3); }
+body[data-sport="nba"] { --ground: #c98f4e; --veil: rgba(206, 150, 86, .62); --fg: #0c1613; --edge: rgba(238, 205, 160, .7); --line: #f3ead6; --cell: rgba(70, 36, 8, .2); }
+body[data-sport="nhl"] { --ground: #d3e4ec; --veil: rgba(214, 230, 238, .72); --fg: #0c2238; --edge: rgba(240, 248, 251, .9); --line: #b3202e; --cell: rgba(12, 34, 56, .1); }
+body[data-sport="mlb"] { --ground: #8a4a2b; --veil: rgba(110, 56, 30, .74); --cell: rgba(40, 16, 4, .3); }
 body[data-sport="soccer"] { --ground: #2f6b35; --veil: rgba(32, 84, 40, .74); }
 
 /* --w is what the width allows, --sq the height of a square, --cw its width. embed.js lowers --sq when the words under the board need the room */
 .em-box { --pad: 14px; --hw: clamp(76px, 21vw, 112px); --gap: 4px; --side-h: 316px; --w: calc((100vw - var(--pad) * 2 - var(--hw) - var(--gap) * 3) / 3); --sq: min(calc(var(--w) * 1.2), calc((100vh - var(--side-h)) / 3), 124px); --cw: min(var(--w), calc(var(--sq) * 1.4)); min-height: 100%; display: grid; grid-template-rows: 1fr auto auto; }
-.em-floor { position: relative; padding: 12px var(--pad) 14px; display: grid; align-content: center; justify-items: center; gap: 8px; background: linear-gradient(var(--veil), var(--veil)), var(--tile) 0 0 / 420px auto, var(--ground); color: var(--fg); overflow: hidden; }
-body[data-sport="nfl"] .em-floor, body[data-sport="soccer"] .em-floor { background: linear-gradient(var(--veil), var(--veil)), repeating-linear-gradient(90deg, rgba(0, 0, 0, .2) 0 64px, transparent 64px 128px), var(--tile) 0 0 / 420px auto, var(--ground); }
+.em-floor { position: relative; padding: 12px var(--pad) 14px; display: grid; align-content: center; justify-items: center; gap: 8px; background: linear-gradient(var(--veil), var(--veil)), var(--ground); color: var(--fg); overflow: hidden; }
+body[data-sport="nfl"] .em-floor, body[data-sport="soccer"] .em-floor { background: linear-gradient(var(--veil), var(--veil)), repeating-linear-gradient(90deg, rgba(0, 0, 0, .2) 0 64px, transparent 64px 128px), var(--ground); }
 .em-top { width: 100%; max-width: calc(var(--hw) + var(--cw) * 3 + var(--gap) * 3); display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .em-top h1 { font: 400 clamp(17px, 5.2vw, 24px)/1.1 var(--big); letter-spacing: -.015em; } .em-top p { flex: none; font-weight: 700; font-size: 15px; }
 .em-grid { display: grid; grid-template-columns: var(--hw) repeat(3, var(--cw)); grid-auto-rows: var(--sq); grid-template-rows: auto; gap: var(--gap); }

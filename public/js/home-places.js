@@ -13,7 +13,7 @@
   function ss(a, b, x) { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }
   function lerp(a, b, k) { return a + (b - a) * k; }
   function snd(n) { try { if (window.EBKS && EBKS.play) EBKS.play(n); } catch (e) {} }
-  var narrow = window.matchMedia("(max-width: 900px), (max-aspect-ratio: 1/1)");
+  var narrow = window.matchMedia("(max-aspect-ratio: 1/1)");
 
   /* ---------- the one scroll reader ---------- */
   var places = [], vh = 1, vw = 1, queued = false, live = [];

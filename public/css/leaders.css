@@ -26,3 +26,4 @@ html.motion-on .ld-list .is-got b { animation: ld-up .32s cubic-bezier(.25, 1.35
   .ld-first { display: block; } .ld-first img { margin-bottom: 16px; } .ld-list li { grid-template-columns: 36px minmax(0, 1fr) auto; } .ld-list b { font-size: 18px; }
   .ld-t table { font-size: 16px; } .ld-t :is(th, td) { padding-right: 10px; } .ld-t tbody th { white-space: normal; }
 }
+@media (max-width: 374px) { .ld-t { overflow-x: auto; } .ld-t table { font-size: 15px; } .ld-t :is(th, td) { padding-right: 7px; } }

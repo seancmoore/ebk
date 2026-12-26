@@ -44,7 +44,7 @@ html.motion-on .rack-today:not(.off):hover img { animation: none; transition: tr
 .rack-say { position: absolute; left: var(--in); top: clamp(72px, 13vh, 128px); width: min(860px, 62vw); }
 .rack-say h2 { font-size: clamp(38px, 5.9vw, 92px); line-height: .98; }
 .rack-say p { max-width: 34em; margin: 22px 0 8px; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.45; }
-@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+@media (max-aspect-ratio: 1/1) {
   .rack-stage { width: max(100vw, calc(52.64 * var(--svh)), 316px); aspect-ratio: 560 / 1064; }
   .rack-say { top: clamp(28px, 6vh, 56px); right: var(--in); width: auto; }
   .rack-say h2 { font-size: clamp(33px, 9.4vw, 64px); }
@@ -105,7 +105,7 @@ html.motion-on .lot-end { --dw: clamp(150px, 22vw, 330px); --dip: calc(78 * var(
 html.motion-on .lots-ball { position: absolute; z-index: 2; left: 50%; top: 0; display: block; width: 78px; height: 78px; margin: -39px 0 0 -39px; will-change: transform; }
 .lots-ball i { position: absolute; inset: 0; background-size: 2400% 100%; }
 .lots-ball::before { content: ""; position: absolute; left: 10%; right: 10%; bottom: -8%; height: 24%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent); transform: translateY(var(--sh, 0)) scale(var(--ss, 1)); opacity: var(--ss, 1); }
-@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+@media (max-aspect-ratio: 1/1) {
   .lots { --lot: calc(62 * var(--svh)); --rate: .85; }
   .lot { min-width: 330px; }
   .lot-say { left: 18px; width: min(calc(100% - 30px), calc(100vw - 36px)); }
@@ -286,7 +286,7 @@ html:not(.motion-on) .rope { display: none; }
 html.motion-on .raft-say { bottom: calc(100 * var(--lvh) - 100 * var(--svh) + 4vh); }
 .raft-say h2 { max-width: 19em; font-size: clamp(24px, 2.7vw, 42px); line-height: 1.06; }
 .raft-say .btn-main { flex: none; }
-@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+@media (max-aspect-ratio: 1/1) {
   .raft-pin > picture img { width: max(100vw, calc(52.64 * var(--lvh))); height: auto; }
   .banners { top: max(63.8vw, calc(33.6 * var(--lvh))); left: 14px; right: 14px; gap: 9px; }
   .banners a, .banners li:nth-child(n) a { min-height: 0; height: 246px; padding: 14px 11px 40px; } .banners li, .banners li:nth-child(n) { flex: 1 1 0; }
@@ -305,3 +305,31 @@ html.motion-on .raft-say { bottom: calc(100 * var(--lvh) - 100 * var(--svh) + 4v
 .motion-pick { display: flex; align-items: center; gap: 16px; margin: 14px 0 0; } .motion-pick[hidden] { display: none; }
 .mp-opts { display: flex; gap: 4px; } .mp-opts button { min-width: 48px; min-height: 44px; padding: 0 8px; border: 0; border-bottom: 3px solid transparent; background: none; color: inherit; font: 600 16px/1 var(--font-text); cursor: pointer; } .mp-opts button[aria-pressed="true"] { color: var(--cream); border-bottom-color: var(--accent); }
 @media (max-width: 760px) { .foot { grid-template-columns: 1fr; padding-top: 0; } .foot-ball { min-height: 260px; margin: 0 calc(-1 * var(--in)) -40px; -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); } .foot-in { position: relative; } }
+
+/* ---------- phones: banners without their long line, so they end above the words and the button ---------- */
+@media (max-aspect-ratio: 1/1) and (max-width: 700px) and (max-height: 760px) {
+  .banners span { display: none; } .banners b { overflow-wrap: anywhere; } .banners a, .banners li:nth-child(n) a { height: 152px; } .banners li:nth-child(1) a { height: 166px; } .banners li:nth-child(3) a { height: 184px; } .banners em { margin-top: auto; }
+}
+@media (max-width: 359px) { .banners { left: 10px; right: 10px; gap: 6px; } .banners a, .banners li:nth-child(n) a { padding-left: 8px; padding-right: 6px; } html[data-look="a"] .banners b { font-size: 15.5px; } }
+
+/* ---------- a phone on its side: every place is exactly one screen high ---------- */
+@media (max-height: 500px) and (min-aspect-ratio: 1001/1000) {
+  .rack, .lots-strip, html.motion-on .lots-pin, .tunnel-pin, .cut-pin, .raft-pin { min-height: 0; }
+  /* the rack: words left, today's ball right */
+  .rack { height: max(320px, calc(100 * var(--svh))); } .rack-stage { width: max(100vw, calc(160 * var(--svh))); } .rack-say { top: 12px; width: 60vw; } .rack-say h2 { font-size: 28px; } .rack-say p { margin: 6px 0 0; font-size: 16px; line-height: 1.3; }
+  /* the leagues */
+  .lots { --lot: max(620px, calc(186 * var(--svh))); --rate: .5; } .lot h3 { font-size: 62px; } .lot-cfb h3, .lot-soccer h3 { font-size: 46px; } .lot p { margin: 8px 0 2px; font-size: 16px; } .lot ul { gap: 0 20px; } .lot li a { min-height: 40px; font-size: 17px; padding-left: 24px; } .lot-say { bottom: 10px; }
+  .lots-nav { padding: 4px var(--in) 14px; } .lots-nav a { min-height: 44px; font-size: 16px; } .shutter h2 { font-size: 72px; }
+  /* the ice */
+  .cut-q { top: 26px; } .cut-q h2 { font-size: 20px; } .cut-q p { margin-top: 10px; max-width: 25em; font-size: clamp(22px, 3.3vw, 30px); } .cut-q p.long { font-size: clamp(20px, 2.9vw, 26px); }
+  .cut-do { bottom: calc(100% - 100 * var(--svh) + 14px); }
+  /* the rafters */
+  .raft-pin > picture img { top: -70px; width: max(100vw, calc(160 * var(--lvh))); } .banners { top: calc(max(19.1vw, 30.6 * var(--lvh)) - 70px); } .banners span { display: none; } .banners b { font-size: 21px; } .banners em { margin-top: auto; }
+  .banners a, .banners li:nth-child(n) a { min-height: 0; height: 132px; padding: 12px 14px 38px; } .banners li:nth-child(3) a { height: 160px; padding-bottom: 66px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px), 50% 100%, 0 calc(100% - 44px)); }
+  .rope i { height: 96px; } .rope span { margin-top: 38px; } .raft-say h2 { font-size: 22px; } .raft-say, html.motion-on .raft-say { bottom: calc(100% - 100 * var(--svh) + 10px); }
+}
+/* small phones: the button says it all, the line above it would sit on the cut in the ice */
+@media (max-aspect-ratio: 1/1) and (max-height: 620px) { .cut-do p { display: none; } }
+
+/* the smallest phones: the longest booklet title fits its cover */
+@media (max-width: 359px) { .bag li b { font-size: 12.5px; letter-spacing: -.02em; } .bag li a { padding: 10px 7px 8px; } }

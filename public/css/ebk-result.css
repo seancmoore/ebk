@@ -87,3 +87,22 @@ html[data-look="c"] .rz-more .btn-second { min-width: 178px; }
   .rz-said { min-height: 20px; }
 }
 @media (max-width: 379px) { .rz-more:has(> .btn-second + .rz-share:not(.rz-dare)) { grid-template-columns: 1.5fr 1fr; gap: 6px 10px; } html[data-look="a"] .rz-more .btn-second { padding-left: 34px; padding-right: 6px; } html[data-look="a"] .rz-next .btn-main { --h: 58px; padding-left: 18px; font-size: 17px; } html[data-look="a"] .rz-next .rz-long { font-size: clamp(14px, 4.4vw, 16px); } }
+
+/* a phone on its side: the floor on the left, the words and "Play again" beside it, all on one screen */
+@media (max-height: 500px) and (min-aspect-ratio: 1701/2000) and (min-width: 560px) {
+  .rz { flex-direction: row; }
+  .rz-floor { flex: 1 1 44%; min-width: 0; min-height: 0; align-self: flex-start; height: calc(100svh - 60px); }
+  .rz-band { flex: 0 0 56%; box-sizing: border-box; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 12px; padding: 14px 24px 12px; border-top: 0; border-left: 6px solid rgba(243, 234, 214, .92); }
+  .rz-say h2 { font-size: 25px; } .rz-note { margin-top: 6px; font-size: 16px; line-height: 1.32; }
+  .rz-act { gap: 8px; justify-items: stretch; } .rz-next { gap: 14px; } .rz-more { gap: 4px 18px; } .rz-said { min-height: 0; }
+  html[data-look="a"] .rz-next .btn-main.btn-main { --h: 56px; min-width: 0; flex: 1 1 auto; max-width: 340px; padding-left: 20px; font-size: 18px; }
+  html[data-look] .rz-more .btn-second { min-width: 0; font-size: 17px; }
+  .rz-banner { right: 12px; width: 92px; }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 1701/2000) and (min-width: 560px) and (max-width: 760px) {
+  .rz-band { gap: 8px; padding: 10px 18px; } .rz-say h2 { font-size: 21px; } .rz-note { margin-top: 4px; font-size: 15px; line-height: 1.28; } .rz-why { display: none; }
+  html[data-look="a"] .rz-next .btn-main.btn-main { --h: 50px; }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 1701/2000) and (min-width: 560px) {
+  .rz .hl-last { margin-top: 5px; font-size: 15px; line-height: 1.25; } .rz .hl-last #over-detail { gap: 0; margin-top: 0; } .rz .od-row strong { font-size: 18px; } .rz .hl-last:has(#over-detail) > p:not(#over-detail):first-child { display: none; }
+}

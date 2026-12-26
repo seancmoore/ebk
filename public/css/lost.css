@@ -48,3 +48,11 @@ html:has(> body.lost) { background: #0a0806; }
   .again { top: calc(var(--by) * 1cqh - 44px); width: 112px; margin-left: -56px; font-size: 17px; }
   .apron { padding-top: 22px; } .apron p:first-child { max-width: 12.6em; }
 }
+
+/* a phone on its side: the gym is one screen high, so the whole word is in it */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .gym { height: max(100svh, 330px); min-height: 0; --line: calc(100% - 80px); }
+  .apron { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-top: 0; }
+  .apron p { margin: 0; max-width: 15em; font-size: 16px; line-height: 1.25; } .apron .go { margin: 0; max-width: none; flex: none; flex-wrap: nowrap; gap: 16px; }
+  html[data-look="a"] .apron .btn-main.btn-main { --h: 54px; min-width: 240px; flex: none; font-size: 18px; }
+}
