@@ -59,7 +59,7 @@
   }
   var now = null;                                   // a game: only while its end card is on the screen
   setInterval(function () {
-    var card = main.querySelector(".rz"), over = !!(card && card.offsetWidth);
+    var card = main.querySelector(".rz, .ft-end"), over = !!(card && card.offsetWidth);
     if (over && !now) main.insertAdjacentElement("afterend", now = strip("end"));      // empty when there is nothing to offer
     else if (!over && now) { now.remove(); now = null; }
   }, 400);

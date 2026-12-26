@@ -48,6 +48,8 @@ def pages():
     P["cfb/trivia"] = ("College Football Trivia: 40 Questions and Answers | EBK", "Forty college football trivia questions with answers, easy to impossible: Heismans, rivalries, bowls, mascots. Play solo, host it on the TV, or print it.", "cfb-trivia", card("cfb", 40, "How well do you know college football?", "Forty questions, for you or the whole room", unit="questions"), "Trivia")
     P["mlb/trivia"] = ("MLB Trivia: 40 Baseball Questions and Answers | EBK", "Forty baseball trivia questions with answers, easy to impossible: the World Series, records, ballparks, Hall of Famers. Play solo, host it on the TV, or print it.", "mlb-trivia", card("mlb", 40, "How well do you know baseball?", "Forty questions, for you or the whole room", unit="questions"), "Trivia")
     P["soccer/trivia"] = ("Premier League Trivia: 40 Questions and Answers | EBK", "Forty Premier League trivia questions with answers, easy to impossible: titles, golden boots, derbies, transfers. Play solo, host it on the TV, or print it.", "soccer-trivia", card("soccer", 40, "Know the Premier League?", "Forty questions, for you or the whole room", unit="questions"), "Trivia")
+    P["nba/15-dollar-team"] = ("$15 NBA Team: Daily Team Builder Game | EBK", "Build an NBA starting five with 15 dollars. A new board of 25 real player seasons every day, then your five play 82 games. Free, no account.", "nba-15-dollar-team", card("nba", 15, "Five spots. Fifteen dollars.", "Build an NBA team, then play the season", unit="dollars"), "$15 NBA Team")
+    P["nfl/15-dollar-team"] = ("$15 NFL Team: Daily Team Builder Game | EBK", "Build an NFL offense with 15 dollars: a quarterback, a back, two receivers, a tight end. A new board of real seasons every day, then a 17-game season. Free.", "nfl-15-dollar-team", card("nfl", 15, "Five spots. Fifteen dollars.", "Build an NFL team, then play the season", unit="dollars"), "$15 NFL Team")
     P["trivia"] = ("Sports Trivia: Questions and Answers, Easy to Hard | EBK", "Free sports trivia questions with answers: forty mixed ones to play solo, host on the TV or print, and forty more for each league. No account.", "trivia", card("nba", 40, "Six leagues, one game.", "Forty of them, for you or the whole room", unit="questions"), "Sports Trivia")
     for r, t, d in (("dashboard", "Your Locker | EBK", "Your EBK locker: games played, streaks, best scores and top sport."), ("privacy", "Privacy Policy | EBK", "What EBK collects, how it is used, your rights and your choices."), ("terms", "Terms of Service | EBK", "EBK terms: accounts, acceptable use, IP, liability, disputes and governing law.")):
         P[r] = (t, d, "home", home, t.split(" |")[0])
@@ -97,8 +99,8 @@ def data(route, url, desc, name, P):
         steps.append((P["/".join(parts[:2])][4], SITE + "/" + "/".join(parts[:2])))
     steps.append((name, url))
     out = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(steps)]}]
-    if parts[-1] in ("player-grid", "higher-lower", "stat-line", "career-path", "rate", "slate", "mystery", "h2h", "deep-cut", "super-bowl-trivia", "trivia"):
-        full = (P[parts[0]][4] + " " if len(parts) > 1 else "") + name
+    if parts[-1] in ("player-grid", "higher-lower", "stat-line", "career-path", "rate", "slate", "mystery", "h2h", "deep-cut", "super-bowl-trivia", "trivia", "15-dollar-team"):
+        full = (P[parts[0]][4] + " " if len(parts) > 1 and "$" not in name else "") + name
         out.append({"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": full, "url": url, "description": desc, "applicationCategory": "GameApplication", "genre": "Sports trivia", "operatingSystem": "Any", "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}})
     return out
 
