@@ -225,6 +225,15 @@
     });
   }
 
+  /* Two switches, both off: ads, and the daily email (switches.js says what must be in place first).
+     A look at their places without turning them on: ?switch=ads,email */
+  var SWITCH = { ads: false, email: false }, look = /[?&]switch=([a-z,]+)/.exec(location.search);
+  if (look) SWITCH = { ads: /ads/.test(look[1]), email: /email/.test(look[1]), preview: true };
+  if (SWITCH.ads || SWITCH.email) {
+    window.EBKSwitch = SWITCH;
+    var sw = document.createElement("script"); sw.src = "/js/switches.js?v=6851abf6"; document.head.appendChild(sw);
+  }
+
   injectNav();
   whenReady(function () { EBKF.onChange(renderAccount); });
 })();

@@ -1,0 +1,11 @@
+/* EBK · the room for an ad and the daily email (switches.js). Off until a switch in ebk-ui.js is on. */
+.sw-strip { box-sizing: border-box; width: 100%; padding: clamp(36px, 5vw, 72px) clamp(16px, 7vw, 94px); display: grid; gap: 28px; background: #14100c; color: #f3ead6; font-family: var(--font-text); }
+.sw-ad { width: 100%; max-width: 970px; margin: 0 auto; } .sw-ad p { margin: 0 0 8px; font-size: 14px; line-height: 1.2; color: #b9ab8d; text-align: center; } main .sw-ad { padding: 12px 0; }
+.sw-room { height: 280px; border-radius: 18px; overflow: hidden; display: grid; place-items: center; background: rgba(243, 234, 214, .08); font-size: 16px; } main .sw-room { color: #f3ead6; }
+.sw-mail { box-sizing: border-box; width: 100%; max-width: 970px; margin: 0 auto; padding: clamp(22px, 3vw, 36px); border-radius: 28px; background: #e2d3ae; color: #20170c; }
+.sw-mail h2 { margin: 0; font: 400 clamp(24px, 2.6vw, 34px)/1.05 var(--font-display); letter-spacing: -.02em; color: inherit; } .sw-mail p { margin: 10px 0 0; font-size: 17px; line-height: 1.4; }
+.sw-mail div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 10px; margin-top: 16px; } .sw-mail label { grid-column: 1 / -1; font: 600 16px/1.2 var(--font-text); }
+.sw-mail input { min-width: 0; height: 52px; box-sizing: border-box; padding: 0 16px; border: 2px solid #6d5b3c; border-radius: 16px; background: #f7f0de; color: #20170c; font: 500 18px/1 var(--font-text); }
+.sw-mail button { height: 52px; padding: 0 24px; border: 0; border-radius: 26px; background: #f4c95d; color: #20170c; font: 600 17px/1 var(--font-text); cursor: pointer; }
+.sw-mail :is(input, button):focus-visible { outline: 3px solid #14573a; outline-offset: 3px; } .sw-mail .sw-said:empty { display: none; }
+@media (max-width: 560px) { .sw-mail div { grid-template-columns: 1fr; } .sw-room { height: 300px; } }
