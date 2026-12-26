@@ -4,53 +4,105 @@
       "collectionGroup": "scores",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "sport", "order": "ASCENDING" },
-        { "fieldPath": "game", "order": "ASCENDING" },
-        { "fieldPath": "best", "order": "DESCENDING" }
+        {
+          "fieldPath": "sport",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "game",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "best",
+          "order": "DESCENDING"
+        }
       ]
     },
     {
       "collectionGroup": "hits",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "e", "order": "ASCENDING" },
-        { "fieldPath": "t", "order": "ASCENDING" }
+        {
+          "fieldPath": "e",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "t",
+          "order": "ASCENDING"
+        }
       ]
     },
     {
       "collectionGroup": "hits",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "s", "order": "ASCENDING" },
-        { "fieldPath": "e", "order": "ASCENDING" },
-        { "fieldPath": "t", "order": "ASCENDING" }
+        {
+          "fieldPath": "s",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "e",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "t",
+          "order": "ASCENDING"
+        }
       ]
     },
     {
       "collectionGroup": "posts",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "status", "order": "ASCENDING" },
-        { "fieldPath": "publishedAt", "order": "DESCENDING" }
+        {
+          "fieldPath": "status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "publishedAt",
+          "order": "DESCENDING"
+        }
       ]
     },
     {
       "collectionGroup": "posts",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "status", "order": "ASCENDING" },
-        { "fieldPath": "tags", "arrayConfig": "CONTAINS" },
-        { "fieldPath": "publishedAt", "order": "DESCENDING" }
+        {
+          "fieldPath": "status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "tags",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "publishedAt",
+          "order": "DESCENDING"
+        }
       ]
     },
     {
       "collectionGroup": "posts",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "authorUid", "order": "ASCENDING" },
-        { "fieldPath": "updatedAt", "order": "DESCENDING" }
+        {
+          "fieldPath": "authorUid",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "updatedAt",
+          "order": "DESCENDING"
+        }
       ]
     }
   ],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    {
+      "collectionGroup": "days",
+      "fieldPath": "x",
+      "ttl": true,
+      "indexes": []
+    }
+  ]
 }

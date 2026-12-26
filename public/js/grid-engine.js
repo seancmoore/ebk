@@ -9,7 +9,7 @@ window.EBKGrid = function (SPORT, LEAGUE) {
   const ROSTER_URL = (SPORT === "nfl" ? "/data/grid-roster.json" : "/data/" + SPORT + "/grid-roster.json") + "?v=19";
   // the first day this roster dealt on the live site. A new roster deals other boards, so when ROSTER_URL moves on,
   // move this to the day it goes live: the answer room opens no board that nobody was dealt.
-  const BOARDS_FROM = "2026-12-24";
+  const BOARDS_FROM = "2026-12-26";
 
   // Each achievement: [key, label, statColumn, threshold].
   //   ach        = single-season marks   (labelled "(season)")
