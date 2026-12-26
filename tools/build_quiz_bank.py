@@ -23,14 +23,14 @@ Fair   Higher/lower gap at least 8 % (batting average .012) and at least 2 units
        No soccer assists, no college games counts, no ERA / GAA / save % comparisons (no innings in the data).
 """
 import collections, json, os, random, re, subprocess, sys, unicodedata
+from slim_v4 import inflate, people
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PUB = os.path.normpath(os.path.join(HERE, "..", "public"))
 DATA = os.path.join(PUB, "data")
 VERSION = 1
 SPORTS = ["nfl", "nba", "mlb", "nhl", "cfb", "soccer"]
-FILES = {"nfl": "players.json", "nba": "nba/players.json", "mlb": "mlb/players.slim.json",
-         "nhl": "nhl/players.slim.json", "cfb": "cfb/players.json", "soccer": "soccer/players.json"}
+FILES = {s: ("" if s == "nfl" else s + "/") + "players.slim.json" for s in ("nfl", "nba", "mlb", "nhl", "cfb", "soccer")}
 CAREER = {s: ("" if s == "nfl" else s + "/") + "career.json" for s in SPORTS}
 LABELED = ("nba", "nhl", "soccer")          # seasons written 2018-19 (stored as the end year)
 
@@ -191,19 +191,8 @@ def load(path):
         d = json.load(f)
     if d.get("v") != 4:
         return d["players"], d
-    rows, f, sc, hp = [], d["f"], d["statCols"], d.get("hsPrefix") or ""
-    for i in range(d["n"]):
-        pt = d["ptab"][d["p"][i]]
-        r = {"id": pt[0], "name": pt[1]}
-        for k in f:
-            if f[k][i] is not None:
-                r[k] = f[k][i]
-        r["stats"] = {c: d["st"][j][i] for j, c in enumerate(sc) if d["st"][j][i] is not None}
-        h = pt[2] if not d.get("hs") or d["hs"][i] is None else d["hs"][i]
-        if h:
-            r["headshot"] = hp + h
-        rows.append(r)
-    return rows, d
+    d["people"] = people(d)
+    return inflate(d), d
 
 
 def team_names():

@@ -76,6 +76,8 @@ html[data-look="c"] .rz-more .btn-second { min-width: 178px; }
   .rz-next { flex-direction: column; align-items: stretch; gap: 6px; }
   .rz-next .btn-main { width: 100%; max-width: 100%; }
   html[data-look="a"] .rz-next .btn-main { padding-right: calc(var(--h) + 4px); font-size: clamp(18px, 5.4vw, 22px); }
+  .rz-next .btn-main { min-width: 0; }
+  html[data-look="a"] .rz-next .rz-long { padding-left: 18px; font-size: clamp(14px, 4.4vw, 20px); }
   .rz-why { order: -1; max-width: none; font-size: 16px; }
   .rz-more { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
   .rz-more .rz-dare { grid-column: 1 / -1; order: -1; }
@@ -84,3 +86,4 @@ html[data-look="c"] .rz-more .btn-second { min-width: 178px; }
   html[data-look="b"] .rz-more .btn-second { padding: 0 26px 1px 52px; font-size: 17px; }
   .rz-said { min-height: 20px; }
 }
+@media (max-width: 379px) { html[data-look="a"] .rz-next .btn-main { --h: 58px; padding-left: 18px; font-size: 17px; } html[data-look="a"] .rz-next .rz-long { font-size: clamp(14px, 4.4vw, 16px); } }

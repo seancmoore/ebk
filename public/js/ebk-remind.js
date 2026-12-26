@@ -84,6 +84,6 @@
     var b = document.createElement("button"); b.type = "button"; b.className = "link-quiet rm-ask"; b.textContent = "Remind me tomorrow"; b.onclick = open; more.appendChild(b); dress();
   }
   if (!window.HTMLDialogElement) return;
-  var wait = 0; new MutationObserver(function () { if (!wait) wait = setTimeout(function () { wait = 0; link(); }, 200); }).observe(document.querySelector("main") || document.body, { childList: true, subtree: true }); link();
+  var wait = 0; new MutationObserver(function () { if (!wait) wait = setTimeout(function () { wait = 0; link(); }, 200); }).observe(document.body, { childList: true, subtree: true }); link();
   window.EBKRemind = { open: open, file: file, google: google };
 })();

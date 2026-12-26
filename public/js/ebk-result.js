@@ -83,7 +83,7 @@
         var g0 = {}; try { g0 = Q.loadMystery(date).games || {}; } catch (e) {}
         if (!Object.keys(g0).some(function (k) { return g0[k].win || (g0[k].g || []).length >= Q.MYSTERY_GUESSES; })) return { href: "/mystery", title: "Mystery Player", why: "One player a day, eight guesses" };
       }
-      if (API.NEW_PAGES && here !== "rate") { var rt = 1; try { rt = Q.loadRate().n; } catch (e) {} if (!rt) return { href: "/rate", title: "Rate my ball knowledge", why: "Ten questions, one rating" }; }
+      if (API.NEW_PAGES && here !== "rate") { var rt = 1; try { rt = Q.loadRate().n; } catch (e) {} if (!rt) return { href: "/rate", title: "Rate my ball knowledge", cta: "Get my rating", why: "Ten questions, one rating" }; }
     }
     var sp = o.sport && SPORTS[o.sport] ? o.sport : "nba", list = ["higher-lower", "stat-line", "career-path", "player-grid"].filter(function (g) { return !E || E.isLive(sp, g); });
     var i = list.indexOf(here), g = list[(i + 1) % list.length];
@@ -173,7 +173,7 @@
       '<div class="rz-band"><div class="rz-say"><h2 id="rzHead" tabindex="-1"><span class="rz-sr">' + esc(full) + ". You scored " + esc(num(o.score)) + (o.max ? " of " + esc(num(o.max)) : o.unit ? " " + esc(o.unit) : "") + ". " + (best ? "New best. " : "") + '</span><span class="rz-line">' + esc(T.say).replace(/([.]) (?=[A-Z])/g, "$1</span> <span class=\"rz-line\">") + "</span></h2>" +
       '<p class="rz-note"><span>' + esc(full) + ".</span> " + esc(T.note) + "</p></div>" +
       (o.onReplay ? '<div class="rz-act"><div class="rz-next"><button type="button" class="btn-main rz-replay" data-stub="Go">Play again</button></div>'
-        : '<div class="rz-act"><div class="rz-next"><a class="btn-main" data-stub="Next" href="' + esc(nx.href) + '">Play ' + esc(nx.title) + '</a><p class="rz-why">' + esc(nx.why || "") + "</p></div>") +
+        : '<div class="rz-act"><div class="rz-next"><a class="btn-main' + (!nx.cta && nx.title.length > 15 ? " rz-long" : "") + '" data-stub="Next" href="' + esc(nx.href) + '">' + esc(nx.cta || "Play " + nx.title) + '</a><p class="rz-why">' + esc(nx.why || "") + "</p></div>") +
       '<div class="rz-more">' + (o.onReplay ? '<a class="btn-second" href="' + esc(nx.href) + '">' + esc(nx.title) + "</a>" : "") + (o.shareText ? '<button type="button" class="btn-second rz-share' + (o.shareLabel ? " rz-dare" : "") + '">' + esc(o.shareLabel || "Share") + "</button>" : "") + '<button type="button" class="link-quiet rz-save">Save the picture</button></div>' +
       '<p class="rz-said" role="status"></p></div></div>';
     [].forEach.call(o.host.children, function (c) { if (c.classList.contains("rz")) c.remove(); });

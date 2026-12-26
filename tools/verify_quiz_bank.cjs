@@ -210,7 +210,7 @@ for (const sp of ["nfl", "nba", "mlb", "nhl", "cfb", "soccer"]) {
   const qs = bank.questions.filter((q) => q.sport === sp), b0 = bad, c0 = checks;
   if (win.EBKD.dataUrl(sp).split("?")[0] !== bank.sources[sp]) fail(sp, "source file is not the one the site loads");
   let rows = served(bank.sources[sp]);
-  const bio = sp === "nfl" ? JSON.parse(fs.readFileSync(path.join(PUB, bank.sources.nfl), "utf8")).people : null;
+  const bio = sp === "nfl" ? JSON.parse(fs.readFileSync(path.join(PUB, "data/players.json"), "utf8")).people : null;
   questions(sp, rows, qs);
   const n = mystery(sp, rows, bio);
   rows = null;

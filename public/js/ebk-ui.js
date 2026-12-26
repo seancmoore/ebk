@@ -250,7 +250,7 @@
   // the daily games: "Remind me tomorrow" on the end card, which also offers the home screen
   if (/^\/(slate|deep-cut|mystery|[a-z]+\/player-grid)\/?$/.test(location.pathname)) {
     addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.EBKInstall = e; });
-    var rm = document.createElement("script"); rm.src = "/js/ebk-remind.js?v=9e2e5631"; document.head.appendChild(rm);
+    var rm = document.createElement("script"); rm.src = "/js/ebk-remind.js?v=65ded1ef"; document.head.appendChild(rm);
   }
 
   injectNav();

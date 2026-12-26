@@ -8,18 +8,16 @@
    pools depend on the difference. Idempotent; safe on unslimmed files too.
    Lives here because this file is in the <head> of every page. */
 window.EBKD = {
-  // Where a sport's player dataset lives. MLB and NHL ship a compact v4 copy (tools/slim_v4.py);
-  // the other sports are served as the builders wrote them. Bump v with every data rebuild.
+  // Where a sport's player dataset lives: the compact v4 copy (tools/slim_v4.py) of the builders'
+  // players.json. Bump v with every data rebuild.
   dataUrl: function (sport) {
-    var v = "?v=19";
-    if (sport === "nfl") return "/data/players.json" + v;
-    return "/data/" + sport + "/players" + (sport === "mlb" || sport === "nhl" ? ".slim" : "") + ".json" + v;
+    return "/data/" + (sport === "nfl" ? "" : sport + "/") + "players.slim.json?v=20";
   },
   // Pre-window seasons (data/raw/career -> tools/slim_v4.py --career) for players who also have a row in
   // the main file: a veteran's FULL career for Career Path, team history and career-total grid
   // categories. Fetched lazily by those pages only; Higher/Lower, Stat Line and Team Study never load it.
   careerUrl: function (sport) {
-    return (sport === "nfl" ? "/data/career.json" : "/data/" + sport + "/career.json") + "?v=19";
+    return (sport === "nfl" ? "/data/career.json" : "/data/" + sport + "/career.json") + "?v=20";
   },
   loadCareer: function (sport) {
     if (!/^(nfl|nba|mlb|nhl|soccer|cfb)$/.test(sport)) return Promise.resolve(null);
@@ -38,11 +36,17 @@ window.EBKD = {
     if (!d || d.__inflated) return d;
     if (d.v === 4 && d.p) {
       var n = d.n, PT = d.ptab, HP = d.hsPrefix || "", SC = d.statCols, F = d.f, FK = Object.keys(F), out = new Array(n);
+      var next = 0, SM = d.same || [], last = SM.map(function () { return {}; });
       for (var i = 0; i < n; i++) {
-        var pt = PT[d.p[i]], r = { id: pt[0], name: pt[1] };
+        var pt = PT[d.p[i] < 0 ? next++ : d.p[i]], r = { id: pt[0], name: pt[1] };
         for (var j = 0; j < FK.length; j++) { var v = F[FK[j]][i]; if (v != null) r[FK[j]] = v; }
+        for (var m = 0; m < SM.length; m++) {   // 0 = as in the last record with the same key
+          var mf = SM[m][0], mk = r[SM[m][1]];
+          if (r[mf] === 0) r[mf] = last[m][mk];
+          last[m][mk] = r[mf];
+        }
         var h = d.hs[i];
-        if (h == null) h = pt[2];
+        if (h == null) h = pt[2] === 1 ? pt[0] + ".png" : pt[2];
         if (h) r.headshot = HP + h;
         var s = {};
         for (var c = 0; c < SC.length; c++) { var x = d.st[c][i]; if (x != null) s[SC[c]] = x; }
@@ -50,6 +54,16 @@ window.EBKD = {
         out[i] = r;
       }
       d.players = out; d.people = {};
+      if (d.pe) {   // college and draft facts, one column each in ptab order
+        var none = {}, PK = Object.keys(d.pe);
+        d.peNone.forEach(function (k) { none[k] = 1; });
+        for (var k = 0; k < PT.length; k++) if (!none[k]) {
+          var bio = d.people[PT[k][0]] = {};
+          for (var b = 0; b < PK.length; b++) bio[PK[b]] = d.pe[PK[b]][k];
+        }
+        delete d.pe; delete d.peNone;
+      }
+      delete d.same;
       delete d.p; delete d.f; delete d.hs; delete d.st; delete d.ptab;
       d.__inflated = true;
       return d;
