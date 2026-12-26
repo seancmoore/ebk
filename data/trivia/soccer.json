@@ -1,0 +1,733 @@
+{
+ "asOf": "2026-12-26",
+ "q": [
+  {
+   "level": "Easy",
+   "q": "Which 5,000-to-1 long shot won the Premier League in 2015-16?",
+   "a": [
+    "Leicester City",
+    "Southampton",
+    "West Ham United",
+    "Aston Villa"
+   ],
+   "n": "Coach Claudio Ranieri treated his players to pizza for their first shutout of the season.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Claudio_Ranieri",
+    "https://www.cbssports.com/soccer/news/everything-you-should-know-about-5000-to-1-premier-league-champ-leicester"
+   ],
+   "must": [
+    "pizza"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which club went the whole 2003-04 Premier League season without losing?",
+   "a": [
+    "Arsenal",
+    "Manchester United",
+    "Chelsea",
+    "Liverpool"
+   ],
+   "n": "Arsenal won 26 games and tied 12. That team is still known as the Invincibles.",
+   "src": [
+    "https://en.wikipedia.org/wiki/The_Invincibles_(English_football)",
+    "https://www.premierleague.com/en/news/59016"
+   ],
+   "must": [
+    "Invincibles"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which club’s fans sing You’ll Never Walk Alone before home games?",
+   "a": [
+    "Liverpool",
+    "Everton",
+    "Manchester United",
+    "Newcastle United"
+   ],
+   "n": "It is a show tune from the 1945 musical Carousel. Gerry and the Pacemakers, a local band, made it a hit in 1963.",
+   "src": [
+    "https://en.wikipedia.org/wiki/You%27ll_Never_Walk_Alone",
+    "https://www.liverpoolfc.com/info/why-youll-never-walk-alone-liverpool-fcs-anthem"
+   ],
+   "must": [
+    "Carousel"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "What happens to the bottom three teams at the end of every Premier League season?",
+   "a": [
+    "They drop to a lower league",
+    "They pick first in the draft",
+    "They pay a fine",
+    "They play off to stay up"
+   ],
+   "n": "It is called relegation. Three clubs from the Championship, the league below, come up to replace them.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Premier_League",
+    "https://www.si.com/soccer/premier-league-relegation-2025-26-current-contenders-how-it-works"
+   ],
+   "must": [
+    "relegated"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Who scored a record 260 goals in the Premier League?",
+   "a": [
+    "Alan Shearer",
+    "Wayne Rooney",
+    "Thierry Henry",
+    "Harry Kane"
+   ],
+   "n": "He scored 148 of them for Newcastle United and 112 for Blackburn Rovers.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Alan_Shearer",
+    "https://www.newcastleunited.com/en/news/alan-shearer-named-as-one-of-first-two-inductees-into-the-premier-league-hall-of-fame"
+   ],
+   "must": [
+    "260"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Who set a Premier League record with 36 goals in 2022-23, his first season in England?",
+   "a": [
+    "Erling Haaland",
+    "Harry Kane",
+    "Mohamed Salah",
+    "Darwin Nunez"
+   ],
+   "n": "The old record was 34, set back when teams played 42 games a season instead of 38.",
+   "src": [
+    "https://www.premierleague.com/en/news/3486228",
+    "https://www.skysports.com/football/news/11661/12867418/erling-haaland-man-city-striker-smashes-premier-league-goal-record-held-by-alan-shearer-and-andrew-cole"
+   ],
+   "must": [
+    "Erling Haaland"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which manager won 13 Premier League titles with Manchester United?",
+   "a": [
+    "Alex Ferguson",
+    "Arsene Wenger",
+    "Matt Busby",
+    "Pep Guardiola"
+   ],
+   "n": "He won 38 trophies there and retired in 2013 as the reigning champion.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Alex_Ferguson",
+    "https://www.espn.com/soccer/story/_/id/37387878/"
+   ],
+   "must": [
+    "38 trophies"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "In soccer, what is it called when a team gives up no goals?",
+   "a": [
+    "A clean sheet",
+    "A blank slate",
+    "A full house",
+    "A love game"
+   ],
+   "n": "It is the British term for what American fans call a shutout.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Shutout",
+    "https://www.dictionary.com/browse/clean-sheet"
+   ],
+   "must": [
+    "clean sheet"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Whose stoppage-time goal won Manchester City the 2012 Premier League title?",
+   "a": [
+    "Sergio Aguero",
+    "Edin Dzeko",
+    "Carlos Tevez",
+    "Yaya Toure"
+   ],
+   "n": "It beat Queens Park Rangers 3 to 2 and gave City its first English title in 44 years.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Manchester_City_F.C._3%E2%80%932_Queens_Park_Rangers_F.C.",
+    "https://www.aljazeera.com/amp/sports/2012/5/13/man-city-crowned-english-champions"
+   ],
+   "must": [
+    "44 years"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "What was the club Tottenham Hotspur named after?",
+   "a": [
+    "A medieval knight",
+    "A racehorse",
+    "A local pub",
+    "A steam train"
+   ],
+   "n": "Sir Henry Percy was better known as Harry Hotspur. He is also a character in Shakespeare’s Henry IV.",
+   "src": [
+    "https://en.wikipedia.org/wiki/History_of_Tottenham_Hotspur_F.C.",
+    "https://www.nbcsports.com/soccer/news/ever-wonder-why-tottenham-have-hotspur-in-their-name"
+   ],
+   "must": [
+    "Harry Hotspur"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Ted Lasso’s team, AFC Richmond, plays in the real stadium of which club?",
+   "a": [
+    "Crystal Palace",
+    "Fulham",
+    "Brentford",
+    "Queens Park Rangers"
+   ],
+   "n": "Selhurst Park is the real name of the ground. On the show it is called Nelson Road.",
+   "src": [
+    "https://en.wikipedia.org/wiki/AFC_Richmond",
+    "https://www.nme.com/news/tv/where-is-ted-lasso-filmed-the-main-locations-revealed-3413417"
+   ],
+   "must": [
+    "Selhurst Park"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which manager called himself a special one when he took over Chelsea in 2004?",
+   "a": [
+    "Jose Mourinho",
+    "Rafael Benitez",
+    "Carlo Ancelotti",
+    "Claudio Ranieri"
+   ],
+   "n": "He backed it up. His first Chelsea team won the league and gave up only 15 goals in 38 games.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Jos%C3%A9_Mourinho",
+    "https://www.premierleague.com/en/news/59017"
+   ],
+   "must": [
+    "15"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which pop star owned Watford as it climbed from the fourth division to the first?",
+   "a": [
+    "Elton John",
+    "Rod Stewart",
+    "Phil Collins",
+    "Paul McCartney"
+   ],
+   "n": "Watford went up for 1982-83 and finished second in England, behind only Liverpool.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Watford_F.C.",
+    "https://www.premierleague.com/news/304489"
+   ],
+   "must": [
+    "Elton John"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which team did David Beckham score against from the halfway line in August 1996?",
+   "a": [
+    "Wimbledon",
+    "Coventry City",
+    "Leeds United",
+    "Southampton"
+   ],
+   "n": "He saw goalkeeper Neil Sullivan off his line on opening day. United won 3 to 0.",
+   "src": [
+    "https://en.wikipedia.org/wiki/David_Beckham",
+    "https://www.skysports.com/football/news/11667/10540496/remembering-that-david-beckham-wonder-goal-20-years-on",
+    "https://www.premierleague.com/news/59008"
+   ],
+   "must": [
+    "Wimbledon"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which American scored 17 Premier League goals for Fulham in 2011-12?",
+   "a": [
+    "Clint Dempsey",
+    "Brian McBride",
+    "Landon Donovan",
+    "Eddie Johnson"
+   ],
+   "n": "He had 23 in all competitions that season and was voted the club’s player of the year.",
+   "src": [
+    "https://en.wikipedia.org/wiki/2011%E2%80%9312_Fulham_F.C._season",
+    "https://www.foxsports.com/stories/soccer/clint-dempsey-voted-fulhams-poty"
+   ],
+   "must": [
+    "Dempsey"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Sunderland beat Liverpool in 2009 on a shot that bounced in off what?",
+   "a": [
+    "A beach ball",
+    "A balloon",
+    "A corner flag",
+    "A seagull"
+   ],
+   "n": "Darren Bent took the shot. The goal should not have counted, but it did, and Sunderland won 1 to 0.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Sunderland_A.F.C._1%E2%80%930_Liverpool_F.C._(2009)",
+    "https://www.skysports.com/football/news/11095/11836885/liverpool-beaten-by-beach-ball-goal-darren-bent-explains-bizarre-sunderland-strike-10-years-on"
+   ],
+   "must": [
+    "beach ball"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "What was Rory Delap’s feared weapon for Stoke City?",
+   "a": [
+    "His long throw-ins",
+    "His diving headers",
+    "His curling free kicks",
+    "His overhead kicks"
+   ],
+   "n": "One Hull City goalkeeper kicked the ball out for a corner kick rather than let him have a throw.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Rory_Delap",
+    "https://www.irishexaminer.com/sport/soccer/arid-20078843.html"
+   ],
+   "must": [
+    "Myhill"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which club is nicknamed the Toffees?",
+   "a": [
+    "Everton",
+    "West Ham United",
+    "Burnley",
+    "Leeds United"
+   ],
+   "n": "The usual story is a toffee shop near the ground. A Toffee Lady threw free mints to the crowd before games.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Everton_F.C.",
+    "https://www.nbcsports.com/soccer/news/ever-wonder-why-everton-are-nicknamed-the-toffees"
+   ],
+   "must": [
+    "Noblett"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which club won the Premier League in 1994-95 even though it lost on the last day?",
+   "a": [
+    "Blackburn Rovers",
+    "Newcastle United",
+    "Leeds United",
+    "Norwich City"
+   ],
+   "n": "Blackburn lost 2 to 1 at Liverpool. Manchester United could only tie at West Ham and fell a point short.",
+   "src": [
+    "https://en.wikipedia.org/wiki/1994%E2%80%9395_Blackburn_Rovers_F.C._season",
+    "https://www.premierleague.com/en/news/1213283"
+   ],
+   "must": [
+    "West Ham"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Brentford’s old ground, Griffin Park, was famous for having what on each corner?",
+   "a": [
+    "A pub",
+    "A church",
+    "A bakery",
+    "A fire station"
+   ],
+   "n": "Brentford played there from 1904 until it moved to a new stadium in 2020.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Griffin_Park",
+    "https://www.skysports.com/football/news/11688/11981588/griffin-park-brentfords-116-year-old-home-denied-its-farewell"
+   ],
+   "must": [
+    "1904"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which club blew a 12-point lead in the 1995-96 Premier League title race?",
+   "a": [
+    "Newcastle United",
+    "Liverpool",
+    "Aston Villa",
+    "Blackburn Rovers"
+   ],
+   "n": "Manchester United caught up. Manager Kevin Keegan’s “I will love it if we beat them” rant is from that race.",
+   "src": [
+    "https://en.wikipedia.org/wiki/1995%E2%80%9396_Newcastle_United_F.C._season",
+    "https://www.skysports.com/football/news/11096/11979551/kevin-keegans-rant-remembered"
+   ],
+   "must": [
+    "Keegan"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which club won the FA Cup in 2013 and was relegated three days later?",
+   "a": [
+    "Wigan Athletic",
+    "Portsmouth",
+    "Birmingham City",
+    "Reading"
+   ],
+   "n": "Wigan beat Manchester City 1 to 0 in the final. No club had done both in the same season before.",
+   "src": [
+    "https://en.wikipedia.org/wiki/2013_FA_Cup_final",
+    "https://www.aljazeera.com/amp/sports/2013/5/14/fa-cup-winners-wigan-relegated-from-epl",
+    "https://www.fourfourtwo.com/us/news/on-this-day-in-2013-underdogs-wigan-stun-manchester-city-to-win-fa-cup-final-1652180435000"
+   ],
+   "must": [
+    "Wigan"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which club’s owner switched its blue shirts to red in 2012?",
+   "a": [
+    "Cardiff City",
+    "Birmingham City",
+    "Portsmouth",
+    "Leicester City"
+   ],
+   "n": "The team is nicknamed the Bluebirds. Blue came back in 2015.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Cardiff_City_F.C.",
+    "https://www.espn.com/football/story/_/id/37397551/cardiff-city-owner-vincent-tan-confirms-return-traditional-blue-kit",
+    "https://www.thescore.com/epl/news/593163"
+   ],
+   "must": [
+    "blue"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which team got its halftime talk out on the field in 2008, in front of its own fans?",
+   "a": [
+    "Hull City",
+    "Bolton Wanderers",
+    "Stoke City",
+    "Middlesbrough"
+   ],
+   "n": "Manager Phil Brown was unhappy at being 4 to 0 down at Manchester City. Hull lost 5 to 1.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Phil_Brown_(footballer,_born_1959)",
+    "https://www.premierleague.com/en/news/59703",
+    "https://www.mancity.com/news/mens/12-games-of-christmas-hull-city-boxing-day-2008-63745183"
+   ],
+   "must": [
+    "Hull"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "How many of its 38 Premier League games did Derby County win in 2007-08?",
+   "a": [
+    "One",
+    "Two",
+    "Four",
+    "Six"
+   ],
+   "n": "It beat Newcastle United 1 to 0 in September and finished with 11 points.",
+   "src": [
+    "https://en.wikipedia.org/wiki/2007%E2%80%9308_Derby_County_F.C._season",
+    "https://www.fourfourtwo.com/us/news/day-2008-derbys-record-breaking-relegation"
+   ],
+   "must": [
+    "11 points"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "How did visiting fans get into Luton Town’s stadium in its 2023-24 Premier League season?",
+   "a": [
+    "Through a row of houses",
+    "Under a railway station",
+    "Through a supermarket",
+    "Over a canal bridge"
+   ],
+   "n": "The gate to the visitors’ stand at Kenilworth Road is built into a row of homes, with stairs up to the seats.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Kenilworth_Road",
+    "https://www.goal.com/en/news/luton-town-stadium-kenilworth-road-capacity-away-end/blt590ff4e52874b3a7"
+   ],
+   "must": [
+    "Kenilworth Road"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which club won its first English title in 1978, then two European Cups in a row?",
+   "a": [
+    "Nottingham Forest",
+    "Aston Villa",
+    "Leeds United",
+    "Derby County"
+   ],
+   "n": "It beat Malmo in 1979 and Hamburg in 1980 under Brian Clough. The European Cup is now the Champions League.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Nottingham_Forest_F.C.",
+    "https://www.sportinglife.com/football/news/cloughs-era-reaches-peak/180283"
+   ],
+   "must": [
+    "Clough"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Why is Sheffield Wednesday named after a day of the week?",
+   "a": [
+    "Its cricketers had that day off",
+    "Its founder was Mr. Wednesday",
+    "Games were free that day",
+    "It was the local market day"
+   ],
+   "n": "It began as a cricket club that played on Wednesdays. The soccer team came in 1867, for something to do in winter.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Sheffield_Wednesday_F.C.",
+    "https://www.si.com/more-sports/2011/04/20/wednesdays"
+   ],
+   "must": [
+    "cricket"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Why did Manchester United change shirts at halftime at Southampton in 1996?",
+   "a": [
+    "They couldn’t see each other",
+    "Their shirts were soaked",
+    "The referee wore the same color",
+    "A sponsor complained"
+   ],
+   "n": "United was 3 to 0 down in grey, came back out in blue and white, and lost 3 to 1.",
+   "src": [
+    "https://www.skysports.com/football/news/11095/10775341/the-story-of-man-utds-half-time-kit-change-against-southampton",
+    "https://www.manutd.com/en/news/detail/why-man-utd-ditched-the-grey-kit-against-southampton-in-1996"
+   ],
+   "must": [
+    "grey"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "In 2005, which club was the first to stay in the Premier League after being last at Christmas?",
+   "a": [
+    "West Bromwich Albion",
+    "Norwich City",
+    "Crystal Palace",
+    "Southampton"
+   ],
+   "n": "It was eight points from safety at one stage, but beat Portsmouth 2 to 0 on the last day.",
+   "src": [
+    "https://en.wikipedia.org/wiki/2004%E2%80%9305_West_Bromwich_Albion_F.C._season",
+    "https://fourfourtwo.com/news/bryan-robson-took-us-to-florida-to-unwind-before-2005s-great-escape-then-results-changed-to-this-day-robert-earnshaw-admits-he-has-no-idea-how-west-brom-avoided-relegation-20-years-ago-having-been-bottom-at-christmas"
+   ],
+   "must": [
+    "eight points"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "How did the unknown Ali Dia get to play for Southampton in 1996?",
+   "a": [
+    "A fake call from George Weah",
+    "He won a radio contest",
+    "He was mixed up with his brother",
+    "He paid for his place"
+   ],
+   "n": "The caller is said to have posed as the world player of the year. Dia came on as a sub, then got taken off himself.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Ali_Dia",
+    "https://www.skysports.com/football/news/11700/11980435/"
+   ],
+   "must": [
+    "Weah"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "What was strange about Norwich City’s third-place finish in 1992-93?",
+   "a": [
+    "It gave up more than it scored",
+    "It never won at home",
+    "It lost every road game",
+    "It used three managers"
+   ],
+   "n": "In the first Premier League season, Norwich scored 61 goals, let in 65 and still finished third.",
+   "src": [
+    "https://en.wikipedia.org/wiki/1992%E2%80%9393_FA_Premier_League",
+    "https://www.statscrew.com/worldfootball/stats/t-NORCI871/y-1992"
+   ],
+   "must": [
+    "61"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Middlesbrough lost three points in 1996-97 and went down. What had it done?",
+   "a": [
+    "Skipped a game",
+    "Played a banned player",
+    "Put 12 men on the field",
+    "Faked an injury list"
+   ],
+   "n": "It called off a game at Blackburn with 23 players sick or hurt. It also lost both cup finals that season.",
+   "src": [
+    "https://en.wikipedia.org/wiki/1996%E2%80%9397_FA_Premier_League",
+    "https://www.fourfourtwo.com/features/middlesbrough-199697-rucks-relegation-cup-finals-and-training-a-prison"
+   ],
+   "must": [
+    "Middlesbrough"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Charlton Athletic trailed 5 to 1 with 10 men in a 1957 game. How did it end?",
+   "a": [
+    "Charlton won 7 to 6",
+    "Charlton lost 9 to 1",
+    "It ended 5 to 5",
+    "Fog stopped it at 5 to 4"
+   ],
+   "n": "Johnny Summers scored five of the goals in a new pair of boots. Huddersfield Town was the team that blew it.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Charlton_Athletic_F.C._7%E2%80%936_Huddersfield_Town_A.F.C.",
+    "https://www.sportsjournalists.co.uk/the-giller-memorandum/the-summers-day-that-brightened-christmas/"
+   ],
+   "must": [
+    "Summers"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Manchester City won the English title in 1937. What happened the next season?",
+   "a": [
+    "It was relegated",
+    "It won it again",
+    "It finished second",
+    "It was expelled for cheating"
+   ],
+   "n": "City went down even though it scored 80 goals, more than any other team in the division.",
+   "src": [
+    "https://en.wikipedia.org/wiki/1937%E2%80%9338_Football_League",
+    "https://www.arsenal.com/feature/when-city-and-us-were-caught-up-in-craziest-season-aSRFh4D4hwgQ",
+    "https://www.vice.com/en/article/too-good-to-go-down-the-best-sides-relegated-from-the-english-top-flight/"
+   ],
+   "must": [
+    "Manchester City"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "What did Ipswich Town do in 1961-62, its first season ever in England’s top division?",
+   "a": [
+    "Won the title",
+    "Lost all its road games",
+    "Finished last",
+    "Went out of business"
+   ],
+   "n": "Its manager was Alf Ramsey, who won the World Cup with England four years later.",
+   "src": [
+    "https://en.wikipedia.org/wiki/1961%E2%80%9362_Ipswich_Town_F.C._season",
+    "https://www.eadt.co.uk/news/21540781.ipswich-towns-greatest-games-blues-win-first-division-title-1962/",
+    "https://www.wsc.co.uk/?p=1287"
+   ],
+   "must": [
+    "Ramsey"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Juventus of Italy got its black and white stripes from which English club?",
+   "a": [
+    "Notts County",
+    "Newcastle United",
+    "Grimsby Town",
+    "West Bromwich Albion"
+   ],
+   "n": "Juventus used to wear pink. In the early 1900s an English member of the club had Notts County shirts sent over.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Notts_County_F.C.",
+    "https://www.juventus.com/en/news/articles/black-and-white-brothers-unite-in-the-name-of-tom-savage",
+    "https://www.goal.com/en/news/why-do-juventus-play-in-black-and-white/szdt01w6llqh1k5ni7lycylqb"
+   ],
+   "must": [
+    "Notts County"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Which animal gave the 1923 FA Cup Final, the first at Wembley, its nickname?",
+   "a": [
+    "A police horse",
+    "A stray dog",
+    "A fox",
+    "An escaped bull"
+   ],
+   "n": "A white horse helped push the huge crowd off the field. Bolton Wanderers then beat West Ham United 2 to 0.",
+   "src": [
+    "https://en.wikipedia.org/wiki/1923_FA_Cup_final",
+    "https://www.bwfc.co.uk/news/2023/april/1923-fa-cup-final-100-years-on"
+   ],
+   "must": [
+    "horse"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Who was the first goalkeeper to score in the Premier League?",
+   "a": [
+    "Peter Schmeichel",
+    "Brad Friedel",
+    "Paul Robinson",
+    "Tim Howard"
+   ],
+   "n": "He came up for a late corner for Aston Villa in 2001 and volleyed it in. Villa still lost 3 to 2 at Everton.",
+   "src": [
+    "https://en.wikipedia.org/wiki/List_of_goalkeepers_who_have_scored_in_the_Premier_League",
+    "https://www.fourfourtwo.com/features/premier-league-every-goal-ever-scored-by-a-goalkeeper"
+   ],
+   "must": [
+    "Schmeichel"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "The Premier League trophy has two lions on it. Who is said to be the third?",
+   "a": [
+    "The captain who lifts it",
+    "The king",
+    "The champions’ mascot",
+    "The league’s logo"
+   ],
+   "n": "England’s badge has three lions. When the captain lifts the trophy and its gold crown, he completes the set.",
+   "src": [
+    "https://www.premierleague.com/en/news/1608983",
+    "https://www.goal.com/en/news/premier-league-trophy-winners-who-designed-it-who-keeps-it/rf7jwkpc93ki1lj4fozajqwd5",
+    "https://jamaica-gleaner.com/article/sports/20260504/premier-league-trophy-created-inspire-story-behind-silverware"
+   ],
+   "must": [
+    "lion"
+   ]
+  }
+ ]
+}

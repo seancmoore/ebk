@@ -42,7 +42,8 @@
     },
     // an ice rink, 200 feet, from your own crease to the far net; three periods and overtime
     rink: {
-      word: "period", at: function (y) { return (y >= 100 ? 193.5 : 14 + y * 1.72) / 2; },
+      at: function (y) { return (y >= 100 ? 193.5 : 14 + y * 1.72) / 2; },
+      parts: ["1st period", "2nd period", "3rd period", "Overtime"], ins: ["the first period", "the second period", "the third period", "overtime"], ends: ["First intermission", "Second intermission", "End of the third period"],
       friend: "The blue puck is theirs. Same questions, same order. A right answer slides yours four feet up the ice.", go: "Drop the puck",
       where: function (y) {
         var ft = 14 + y * 1.72;
@@ -50,23 +51,45 @@
       },
       it: "The puck", all: "The red light is on", end: [[33, "One rebound and it goes in."], [26, "That is a good shift in their end."], [20, "You got to the red line, and overtime is brutal."], [15, "You got it out of your own end."], [0, "The ice is long."]]
     },
+    // a soccer field, 105 meters, from your own six-yard line into the far net; two halves, extra time and penalties
+    pitch: {
+      at: function (y) { return (115 + y * 9.4 + (y >= 100 ? 77 : 0)) / 11.7; },
+      parts: ["First half", "Second half", "Extra time", "Penalties"], ins: ["the first half", "the second half", "extra time", "the penalties"], ends: ["Halftime", "End of the second half", "End of extra time"],
+      friend: "The yellow ball is theirs. Same questions, same order. A right answer passes yours two and a half yards up the field.", go: "Kick off",
+      where: function (y) {
+        var m = 5.5 + y * .94;
+        return y >= 100 ? "is in the net" : y <= 0 ? "is still on your own six-yard line" : y === 50 ? "is on the halfway line" : m < 16.5 ? "is still in your own box" : m < 52.5 ? "is in your own half" : m < 70 ? "is over halfway" : m < 88.5 ? "is in the final third" : "is in their box";
+      },
+      all: "Top corner", end: [[36, "One more touch and it goes in."], [28, "That is a dangerous place to have the ball."], [20, "You got over halfway, and penalties are brutal."], [5, "You played it out from the back."], [0, "The field is long."]]
+    },
+    // the base path in one line, home to home, 360 feet: nine for each right answer, so ten right is first base
+    diamond: {
+      at: function (y) { return 6 + y * .88; },
+      parts: ["Early innings", "Middle innings", "Late innings", "Extra innings"], ins: ["the early innings", "the middle innings", "the late innings", "extra innings"], ends: ["End of the 3rd", "End of the 6th", "End of the 9th"],
+      friend: "The runner in blue is theirs. Same questions, same order. A right answer gets yours nine feet closer to home.", go: "Play ball",
+      where: function (y) {
+        var b = Math.floor(y / 25), left = Math.round((25 - y % 25) * 3.6), to = ["first", "second", "third", "home"];
+        return y >= 100 ? "is home safe" : y <= 0 ? "is still at the plate" : y % 25 === 0 ? "is standing on " + to[b - 1] : "is " + left + " feet from " + to[b];
+      },
+      it: "The runner", all: "Safe at home", end: [[30, "Past third, with home plate in sight."], [20, "That is scoring position, and extra innings are brutal."], [10, "You got on base, and that is where runs start."], [0, "First base is further than it looks."]]
+    },
     // every ground in a row, one ball each, a cup at the end: C.zones says which
     mix: {
       at: function (y) { return y >= 100 ? 96 : 4 + y * .88; }, zone: function (y) { return Math.min(C.zones.length - 1, Math.floor(y * C.zones.length / 100 + 1e-6)); },
       friend: "A right answer moves yours along, and the ball changes with the ground.", go: "Start",
-      where: function (y) { return y >= 100 ? "is in the cup" : y <= 0 ? "has not left yet" : "is on " + { field: "the football field", court: "the hardwood", rink: "the ice", campus: "the college field" }[C.zones[this.zone(y)]]; },
+      where: function (y) { return y >= 100 ? "is in the cup" : y <= 0 ? "has not left yet" : "is on " + { field: "the football field", court: "the hardwood", rink: "the ice", campus: "the college field", pitch: "the soccer field", diamond: "the infield" }[C.zones[this.zone(y)]]; },
       all: "The cup is yours", end: [[33, "The cup is close enough to read the names on it."], [25, "You got through most of the grounds."], [15, "More than one sport in there."], [0, "It is a long way across every sport."]]
     }
   };
   // the college field is as long as the other one, only the words differ
   SCENES.campus = { at: SCENES.field.at, friend: SCENES.field.friend, go: SCENES.field.go, where: SCENES.field.where, all: "Touchdown, and the band is playing", end: [[30, "That is deep in scoring range."], [20, "Past halfway, and the last quarter is brutal."], [10, "A few first downs."], [0, "The field is long."]] };
-  var G = SCENES[C.scene], IT = G.it || "The ball", WORD = G.word || "quarter", OT = WORD === "period";
+  var G = SCENES[C.scene], IT = G.it || "The ball";
   function where(y) { return G.where(y); }
-  // the words for a quarter, or for a period and overtime
-  function part(k) { return OT && k === 3 ? "Overtime" : NTH[k] + " " + WORD; }
-  function inPart(k) { return OT && k === 3 ? "overtime" : "the " + ORD[k] + " " + WORD; }
-  function ended(k) { return OT && k < 3 ? (k === 1 ? "First" : "Second") + " intermission" : !OT && k === 2 ? "Halftime" : "End of " + inPart(k - 1); }
-  function begin(k) { return OT && k === 3 ? "Start overtime" : "Start the " + part(k); }
+  // the words for a quarter, or for what the sport has instead (parts, ins, ends)
+  function part(k) { return G.parts ? G.parts[k] : NTH[k] + " quarter"; }
+  function inPart(k) { return G.ins ? G.ins[k] : "the " + ORD[k] + " quarter"; }
+  function ended(k) { return G.ends ? G.ends[k - 1] : k === 2 ? "Halftime" : "End of " + inPart(k - 1); }
+  function begin(k) { return "Start " + (G.ins ? G.ins[k] : "the " + part(k)); }
   function left(y) { return G.at(y).toFixed(3) + "%"; }
 
   /* ---------- the field ---------- */
@@ -96,7 +119,7 @@
   function lobby() {
     S = valid(load(SOLO)); var going = S && S.a.length && S.a.length < N; card.innerHTML = home; drawSolo(going ? sum(S.a) : 0);
     var go = card.querySelector("#start-btn"), h = card.querySelector("h2"), p = card.querySelector("p"), tv = tvGood(load(ROOM));
-    if (foe) { h.textContent = "Your friend got " + foe.n + " of " + (foe.q === 4 ? N : "the first " + foe.q * PER) + "."; p.textContent = OT ? G.friend : "The pale ball is theirs. Same questions, same order. " + G.friend; go.textContent = "Beat it"; }
+    if (foe) { h.textContent = "Your friend got " + foe.n + " of " + (foe.q === 4 ? N : "the first " + foe.q * PER) + "."; p.textContent = G.ins ? G.friend : "The pale ball is theirs. Same questions, same order. " + G.friend; go.textContent = "Beat it"; }
     if (going) { go.textContent = "Carry on at question " + (S.a.length + 1); card.querySelector(".sb-note").innerHTML = '<button type="button" class="sb-plain">Start over from the first question</button>'; card.querySelector(".sb-plain").onclick = function () { save(SOLO, null); lobby(); focus(card.querySelector("#start-btn")); }; }
     go.onclick = function () { if (!going) { S = { a: [] }; send("start"); } ask(); show(true); };
     var room = card.querySelector("#sb-room"); if (tv && !tv.over) room.textContent = "Back to the TV game"; room.onclick = function () { openTV(); }; card.querySelector("#sb-paper").onclick = paper;
@@ -112,7 +135,7 @@
     [].forEach.call(bs, function (b, j) { b.disabled = true; if (j === q.r) b.classList.add("is-right"); else if (j === k) b.classList.add("is-wrong"); });
     sound(ok ? "correct" : "wrong"); drawSolo(sum(S.a)); if (!ok) stuffed(fld, 0);
     var end = S.a.length % PER === 0;
-    card.querySelector(".sb-after").innerHTML = "<p><b>" + (ok ? "Right." : "No, " + esc(q.a[q.r]) + ".") + "</b> " + esc(q.n) + '</p><button type="button" class="ga-go">' + (S.a.length === N ? "See where " + IT.toLowerCase() + " is" : end ? "End of the " + WORD : "Next question") + "</button>";
+    card.querySelector(".sb-after").innerHTML = "<p><b>" + (ok ? "Right." : "No, " + esc(q.a[q.r]) + ".") + "</b> " + esc(q.n) + '</p><button type="button" class="ga-go">' + (S.a.length === N ? "See where " + IT.toLowerCase() + " is" : end ? ended(S.a.length / PER) : "Next question") + "</button>";
     var nx = card.querySelector(".sb-after button"); nx.onclick = function () { if (end) rest(); else ask(); show(); }; focus(nx);
     var r = nx.getBoundingClientRect(); if (r.bottom > innerHeight) nx.scrollIntoView({ block: "end" });
   }

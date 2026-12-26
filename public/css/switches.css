@@ -1,4 +1,5 @@
 /* EBK · the room for an ad and the daily email (switches.js). Off until a switch in ebk-ui.js is on. */
+.sw-strip:empty { display: none; }
 .sw-strip { box-sizing: border-box; width: 100%; padding: clamp(36px, 5vw, 72px) clamp(16px, 7vw, 94px); display: grid; gap: 28px; background: #14100c; color: #f3ead6; font-family: var(--font-text); }
 .sw-ad { width: 100%; max-width: 970px; margin: 0 auto; } .sw-ad p { margin: 0 0 8px; font-size: 14px; line-height: 1.2; color: #b9ab8d; text-align: center; } main .sw-ad { padding: 12px 0; }
 .sw-room { height: 280px; border-radius: 18px; overflow: hidden; display: grid; place-items: center; background: rgba(243, 234, 214, .08); font-size: 16px; } main .sw-room { color: #f3ead6; }

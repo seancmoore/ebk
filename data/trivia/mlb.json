@@ -1,0 +1,787 @@
+{
+ "asOf": "2026-12-26",
+ "q": [
+  {
+   "level": "Easy",
+   "q": "Who broke baseball’s color barrier with the Brooklyn Dodgers in 1947?",
+   "a": [
+    "Jackie Robinson",
+    "Larry Doby",
+    "Roy Campanella",
+    "Willie Mays"
+   ],
+   "n": "His number, 42, was retired for every team on April 15, 1997, fifty years to the day after his first game.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Jackie_Robinson",
+    "https://baseballhall.org/discover-more/stories/inside-pitch/jackie-robinson-number-retired-throughout-baseball"
+   ],
+   "must": [
+    "Jackie Robinson",
+    "42",
+    "1997"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which song do fans sing during the seventh-inning stretch?",
+   "a": [
+    "Take Me Out to the Ball Game",
+    "Sweet Caroline",
+    "We Will Rock You",
+    "Y.M.C.A."
+   ],
+   "n": "It was written in 1908 by two men who had never been to a baseball game.",
+   "src": [
+    "https://baseballhall.org/discover/pop-ups/take-me-out-to-the-ballgame",
+    "https://en.wikipedia.org/wiki/Take_Me_Out_to_the_Ball_Game"
+   ],
+   "must": [
+    "1908",
+    "attended a"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "How far is it from home plate to first base?",
+   "a": [
+    "90 feet",
+    "80 feet",
+    "100 feet",
+    "120 feet"
+   ],
+   "n": "The pitcher throws from 60 feet, 6 inches away, a distance set in 1893.",
+   "src": [
+    "https://www.mlb.com/glossary/rules/field-dimensions",
+    "https://en.wikipedia.org/wiki/Baseball_field"
+   ],
+   "must": [
+    "90 feet",
+    "6 inches",
+    "1893"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which slugger was called the Bambino and the Sultan of Swat?",
+   "a": [
+    "Babe Ruth",
+    "Lou Gehrig",
+    "Mickey Mantle",
+    "Jimmie Foxx"
+   ],
+   "n": "He started out as a pitcher for the Red Sox, and set a World Series record for scoreless innings in a row.",
+   "src": [
+    "https://sabr.org/bioproj/person/babe-ruth/",
+    "https://baseballhall.org/hall-of-famers/ruth-babe"
+   ],
+   "must": [
+    "Sultan of Swat",
+    "scoreless"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which ballpark has a left-field wall called the Green Monster?",
+   "a": [
+    "Fenway Park",
+    "Wrigley Field",
+    "Yankee Stadium",
+    "Dodger Stadium"
+   ],
+   "n": "The wall in Boston is 37 feet high. It was only painted green in 1947.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Green_Monster",
+    "https://www.britannica.com/place/Fenway-Park"
+   ],
+   "must": [
+    "Green Monster",
+    "1947"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which team won the World Series in 2016, its first title in 108 years?",
+   "a": [
+    "Chicago Cubs",
+    "Cleveland Indians",
+    "Chicago White Sox",
+    "San Francisco Giants"
+   ],
+   "n": "Game 7 went to a tenth inning after a 17-minute rain delay.",
+   "src": [
+    "https://en.wikipedia.org/wiki/2016_World_Series",
+    "https://www.mlb.com/news/chicago-cubs-win-2016-world-series-c207938228"
+   ],
+   "must": [
+    "108-year",
+    "17-minute"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which star, a hitter and a pitcher, signed with the Dodgers for $700 million?",
+   "a": [
+    "Shohei Ohtani",
+    "Yoshinobu Yamamoto",
+    "Mookie Betts",
+    "Mike Trout"
+   ],
+   "n": "He agreed to take only $2 million a year at first. Another $68 million a year waits until 2034.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Shohei_Ohtani",
+    "https://www.mlb.com/news/shohei-ohtani-dodgers-deal-deferrals-explained"
+   ],
+   "must": [
+    "$700 million",
+    "$68 million",
+    "$2 million",
+    "2034"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "What is the yearly award for the best pitcher in each league called?",
+   "a": [
+    "Cy Young Award",
+    "Gold Glove Award",
+    "Silver Slugger Award",
+    "Rookie of the Year Award"
+   ],
+   "n": "Cy Young won 511 games, more than any other pitcher. In 1904 he also threw a perfect game.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Cy_Young",
+    "https://sabr.org/bioproj/person/cy-young/"
+   ],
+   "must": [
+    "511",
+    "perfect game"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Who hit 62 home runs in 2022 to set the American League record?",
+   "a": [
+    "Aaron Judge",
+    "Giancarlo Stanton",
+    "Mike Trout",
+    "Vladimir Guerrero Jr."
+   ],
+   "n": "The old record, 61 by Roger Maris, had stood for 61 years. Both men did it as Yankees.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Aaron_Judge",
+    "https://www.britannica.com/biography/Aaron-Judge"
+   ],
+   "must": [
+    "62 home runs",
+    "Maris",
+    "61-year-old"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which team has a big furry green mascot called the Phanatic?",
+   "a": [
+    "Philadelphia Phillies",
+    "New York Mets",
+    "San Diego Padres",
+    "Baltimore Orioles"
+   ],
+   "n": "He first showed up in 1978 and is said to come from the Galapagos Islands. One of his makers had designed Muppets.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Phillie_Phanatic",
+    "https://www.mlb.com/cut4/the-39th-birthday-of-phillies-mascot-phillie-phanatic-c225858226"
+   ],
+   "must": [
+    "1978",
+    "Muppet"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "What was not played in 1994, for the first time in 90 years?",
+   "a": [
+    "The World Series",
+    "The All-Star Game",
+    "Opening Day",
+    "The player draft"
+   ],
+   "n": "The players were on strike. In 1904 the New York Giants had refused to play Boston.",
+   "src": [
+    "https://en.wikipedia.org/wiki/1904_World_Series",
+    "https://www.britannica.com/sports/World-Series"
+   ],
+   "must": [
+    "refused to play",
+    "1994",
+    "strike"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Who got a hit in 56 games in a row in 1941?",
+   "a": [
+    "Joe DiMaggio",
+    "Ted Williams",
+    "Hank Greenberg",
+    "Charlie Keller"
+   ],
+   "n": "He had an even longer streak in the minor leagues: 61 games for San Francisco in 1933.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Joe_DiMaggio",
+    "https://baseballhall.org/hall-of-famers/dimaggio-joe"
+   ],
+   "must": [
+    "56",
+    "61",
+    "1933"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Who played 2,632 games in a row without missing one?",
+   "a": [
+    "Cal Ripken Jr.",
+    "Lou Gehrig",
+    "Pete Rose",
+    "Brooks Robinson"
+   ],
+   "n": "The old record was 2,130. He passed it in 1995 and chose to sit down on September 20, 1998.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Cal_Ripken_Jr.",
+    "https://sabr.org/gamesproj/game/september-20-1998-cal-ripken-decides-to-end-consecutive-game-streak-at-2632/"
+   ],
+   "must": [
+    "2,632",
+    "2,130",
+    "September 20"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Who threw seven no-hitters, more than any other pitcher?",
+   "a": [
+    "Nolan Ryan",
+    "Sandy Koufax",
+    "Randy Johnson",
+    "Roger Clemens"
+   ],
+   "n": "The last one came in 1991 for the Texas Rangers, when he was 44.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Nolan_Ryan",
+    "https://baseballhall.org/hall-of-famers/ryan-nolan"
+   ],
+   "must": [
+    "seventh no-hitter",
+    "44"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Who hit home run number 715 in April 1974 to become the career leader?",
+   "a": [
+    "Hank Aaron",
+    "Willie Mays",
+    "Harmon Killebrew",
+    "Frank Robinson"
+   ],
+   "n": "He hit it for the Atlanta Braves off Al Downing of the Dodgers, and finished with 755.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Hank_Aaron",
+    "https://baseballhall.org/hall-of-famers/aaron-hank"
+   ],
+   "must": [
+    "Downing",
+    "755",
+    "April 8, 1974"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which team lost the first three games to the Yankees in 2004 and still won the series?",
+   "a": [
+    "Boston Red Sox",
+    "Minnesota Twins",
+    "Anaheim Angels",
+    "Oakland Athletics"
+   ],
+   "n": "No team in the sport had ever done that. The third loss was 19 to 8.",
+   "src": [
+    "https://www.mlb.com/news/2004-alcs-recap",
+    "https://sabr.org/gamesproj/game/october-20-2004-hell-freezes-over-red-sox-complete-historic-alcs-comeback-over-yankees-in-game-7/"
+   ],
+   "must": [
+    "19-8"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "When the pitch clock came in for 2023, how long did a pitcher get with nobody on base?",
+   "a": [
+    "15 seconds",
+    "10 seconds",
+    "25 seconds",
+    "30 seconds"
+   ],
+   "n": "With a runner on base it was 20 seconds. That was cut to 18 for 2024.",
+   "src": [
+    "https://www.mlb.com/glossary/rules/pitch-timer",
+    "https://en.wikipedia.org/wiki/Pitch_clock"
+   ],
+   "must": [
+    "15 seconds",
+    "20 seconds",
+    "18 seconds"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which Yankee hit three home runs in Game 6 of the 1977 World Series?",
+   "a": [
+    "Reggie Jackson",
+    "Thurman Munson",
+    "Graig Nettles",
+    "Chris Chambliss"
+   ],
+   "n": "He needed only three swings, one at the first pitch each time up. The nickname Mr. October stuck.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Reggie_Jackson",
+    "https://baseballhall.org/hall-of-famers/jackson-reggie"
+   ],
+   "must": [
+    "Mr. October"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Who ended a 2024 World Series game with a grand slam, the first ever to do so?",
+   "a": [
+    "Freddie Freeman",
+    "Max Muncy",
+    "Mookie Betts",
+    "Teoscar Hernández"
+   ],
+   "n": "It came on the first pitch he saw in the tenth inning of Game 1. The Dodgers had been one out from losing.",
+   "src": [
+    "https://en.wikipedia.org/wiki/2024_World_Series",
+    "https://www.mlb.com/news/freddie-freeman-walk-off-grand-slam-world-series-game-1-2024"
+   ],
+   "must": [
+    "walk-off grand slam",
+    "final out"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which city did the Nationals leave when they moved to Washington for 2005?",
+   "a": [
+    "Montreal",
+    "Toronto",
+    "Cleveland",
+    "Milwaukee"
+   ],
+   "n": "They were the Expos, named after the world’s fair Expo 67. For two years they also had home games in Puerto Rico.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Montreal_Expos",
+    "https://www.britannica.com/topic/Washington-Nationals"
+   ],
+   "must": [
+    "Expo 67",
+    "Puerto Rico"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "What was cut from 15 inches high to 10 after the 1968 season to help hitters?",
+   "a": [
+    "The pitcher’s mound",
+    "The outfield fence",
+    "The dugout step",
+    "The bases"
+   ],
+   "n": "Pitchers had been too good. Bob Gibson of St. Louis gave up only 1.12 earned runs a game in 1968.",
+   "src": [
+    "https://www.mlb.com/news/top-records-that-define-baseball",
+    "https://en.wikipedia.org/wiki/Bob_Gibson"
+   ],
+   "must": [
+    "1.12",
+    "10 inches",
+    "mound"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which father and son hit back-to-back home runs for Seattle in 1990?",
+   "a": [
+    "Ken Griffey Sr. and Jr.",
+    "Bobby and Barry Bonds",
+    "Cecil and Prince Fielder",
+    "Sandy and Roberto Alomar"
+   ],
+   "n": "Two weeks earlier, in their first game together, they had hit back-to-back singles.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Ken_Griffey_Jr.",
+    "https://sabr.org/bioproj/person/ken-griffey-sr/"
+   ],
+   "must": [
+    "back-to-back home",
+    "back-to-back singles"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which pitcher, born without a right hand, threw a no-hitter for the Yankees in 1993?",
+   "a": [
+    "Jim Abbott",
+    "Jimmy Key",
+    "Dave Righetti",
+    "Dwight Gooden"
+   ],
+   "n": "He threw with his left hand, then slipped the same hand into his glove to field the ball.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Jim_Abbott",
+    "https://www.mlb.com/news/jim-abbott-career-worth-remembering"
+   ],
+   "must": [
+    "born without a right hand",
+    "1993",
+    "glove"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Who won the 1960 World Series for Pittsburgh with a home run in Game 7?",
+   "a": [
+    "Bill Mazeroski",
+    "Roberto Clemente",
+    "Dick Groat",
+    "Don Hoak"
+   ],
+   "n": "The Yankees outscored the Pirates 55 to 27 over the seven games and still lost.",
+   "src": [
+    "https://en.wikipedia.org/wiki/1960_World_Series",
+    "https://www.mlb.com/news/bill-mazeroski-s-1960-world-series-winning-walk-off-home-run"
+   ],
+   "must": [
+    "Mazeroski",
+    "55"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "The Seattle Pilots played only one season, 1969. Which team did they become?",
+   "a": [
+    "Milwaukee Brewers",
+    "Texas Rangers",
+    "Kansas City Royals",
+    "San Diego Padres"
+   ],
+   "n": "A court cleared the move on March 31, 1970, about a week before Opening Day.",
+   "src": [
+    "https://www.mlb.com/news/how-the-seattle-pilots-became-the-milwaukee-brewers",
+    "https://en.wikipedia.org/wiki/Seattle_Pilots"
+   ],
+   "must": [
+    "one season",
+    "March 31",
+    "before Opening Day"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Who hit two grand slams in the same inning in 1999?",
+   "a": [
+    "Fernando Tatis",
+    "Mark McGwire",
+    "Edgar Renteria",
+    "Sammy Sosa"
+   ],
+   "n": "He did it for St. Louis, both times off Chan Ho Park of the Dodgers. Nobody had done it before.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Fernando_Tatís_Sr.",
+    "https://sabr.org/bioproj/person/fernando-tatis/"
+   ],
+   "must": [
+    "two grand slams",
+    "Chan Ho Park"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which team moved from the National League to the American League in 2013?",
+   "a": [
+    "Houston Astros",
+    "Milwaukee Brewers",
+    "Arizona Diamondbacks",
+    "Colorado Rockies"
+   ],
+   "n": "They had won the National League in 2005. In 2017 they won the American League too.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Houston_Astros",
+    "https://www.britannica.com/topic/Houston-Astros"
+   ],
+   "must": [
+    "2013",
+    "2005",
+    "2017"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Who won the Triple Crown in 2012, the first hitter to do it since 1967?",
+   "a": [
+    "Miguel Cabrera",
+    "Mike Trout",
+    "Albert Pujols",
+    "Ryan Braun"
+   ],
+   "n": "The Detroit star led his league in batting average (.330), home runs (44) and runs batted in (139).",
+   "src": [
+    "https://en.wikipedia.org/wiki/Miguel_Cabrera",
+    "https://www.mlb.com/news/mlb-notebook-breaking-down-miguel-cabreras-triple-crown-season/c-40951096"
+   ],
+   "must": [
+    ".330",
+    "139",
+    "1967"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which manager was thrown out of more games than any other?",
+   "a": [
+    "Bobby Cox",
+    "Earl Weaver",
+    "Lou Piniella",
+    "Billy Martin"
+   ],
+   "n": "Umpires sent him off more than 150 times. He also won 14 division titles in a row with Atlanta.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Bobby_Cox",
+    "https://baseballhall.org/hall-of-famers/cox-bobby"
+   ],
+   "must": [
+    "ejections",
+    "14"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "What was blown up on the field in Chicago between two games in 1979?",
+   "a": [
+    "A crate of disco records",
+    "An old scoreboard",
+    "A pile of broken bats",
+    "A giant plastic baseball"
+   ],
+   "n": "Bring a disco record and you got in for 98 cents. The field was a mess and the White Sox had to forfeit game two.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Disco_Demolition_Night",
+    "https://sabr.org/gamesproj/game/july-12-1979-chicagos-disco-demolition-night-doubleheader-results-in-loss-and-forfeit/"
+   ],
+   "must": [
+    "98 cents",
+    "crate",
+    "forfeit"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Who finished his career with 1,815 hits at home and 1,815 hits on the road?",
+   "a": [
+    "Stan Musial",
+    "Al Kaline",
+    "Tris Speaker",
+    "Carl Yastrzemski"
+   ],
+   "n": "That made 3,630 for the St. Louis Cardinals, a National League record when he retired in 1963.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Stan_Musial",
+    "https://baseballhall.org/hall-of-famers/musial-stan"
+   ],
+   "must": [
+    "1,815",
+    "3,630"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Which Hall of Famer was the 1,390th player picked in the 1988 draft?",
+   "a": [
+    "Mike Piazza",
+    "John Smoltz",
+    "Jeff Bagwell",
+    "Jim Thome"
+   ],
+   "n": "The Dodgers took him in round 62. He went on to hit 427 home runs, 396 of them as a catcher.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Mike_Piazza",
+    "https://baseballhall.org/hall-of-famers/piazza-mike"
+   ],
+   "must": [
+    "1,390th",
+    "62nd",
+    "427",
+    "396"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "What did Joel Youngblood do for two teams in two cities on one day in 1982?",
+   "a": [
+    "Get a hit",
+    "Hit a home run",
+    "Pitch an inning",
+    "Steal home"
+   ],
+   "n": "He singled for the Mets in Chicago, was traded during the game, and singled for Montreal that night in Philadelphia.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Joel_Youngblood",
+    "https://sabr.org/gamesproj/game/august-4-1982-joel-youngbloods-busy-day-two-hits-for-two-teams-in-two-cities/"
+   ],
+   "must": [
+    "Youngblood",
+    "Philadelphia",
+    "Chicago"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Who was the first woman elected to the Baseball Hall of Fame?",
+   "a": [
+    "Effa Manley",
+    "Toni Stone",
+    "Joan Payson",
+    "Mamie Johnson"
+   ],
+   "n": "She and her husband owned the Newark Eagles, who won the Negro World Series in 1946.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Effa_Manley",
+    "https://baseballhall.org/hall-of-famers/manley-effa"
+   ],
+   "must": [
+    "first woman",
+    "Newark Eagles",
+    "1946"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Which major league catcher worked as an American spy in World War II?",
+   "a": [
+    "Moe Berg",
+    "Bill Dickey",
+    "Mickey Cochrane",
+    "Ernie Lombardi"
+   ],
+   "n": "He went to Princeton and played 15 seasons. One wartime mission sent him to Switzerland.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Moe_Berg",
+    "https://sabr.org/bioproj/person/moe-berg/"
+   ],
+   "must": [
+    "Princeton",
+    "spy",
+    "Switzerland"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "How old was Satchel Paige when he pitched three scoreless innings in 1965?",
+   "a": [
+    "59",
+    "47",
+    "51",
+    "55"
+   ],
+   "n": "He did it for the Kansas City Athletics against Boston. He was already 42 when he got to the American League.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Satchel_Paige",
+    "https://sabr.org/bioproj/person/satchel-paige/"
+   ],
+   "must": [
+    "59 years",
+    "42",
+    "1965"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "What do big league teams rub on new balls before a game to take off the shine?",
+   "a": [
+    "Mud from New Jersey",
+    "Clay from Georgia",
+    "Sand from Florida",
+    "Ash from Kentucky"
+   ],
+   "n": "It dates to 1938, when Lena Blackburne, a coach with the Philadelphia Athletics, went looking for the right mud.",
+   "src": [
+    "https://baseballhall.org/discover/lena-blackburne-rubbing-mud-a-secret-of-the-game",
+    "https://en.wikipedia.org/wiki/Baseball_Rubbing_Mud"
+   ],
+   "must": [
+    "Blackburne",
+    "1938",
+    "New Jersey"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Which teenager struck out Babe Ruth and Lou Gehrig in a 1931 exhibition game?",
+   "a": [
+    "Jackie Mitchell",
+    "Bob Feller",
+    "Dizzy Dean",
+    "Hal Newhouser"
+   ],
+   "n": "She got them one after the other, pitching for a minor league team, the Chattanooga Lookouts.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Jackie_Mitchell",
+    "https://www.mlb.com/news/teenage-girl-jackie-mitchell-struck-out-babe-ruth-and-lou-gehrig-for-chattanooga-lookouts"
+   ],
+   "must": [
+    "Lookouts",
+    "1931",
+    "exhibition"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Which president lost every mascot race at Washington home games until October 2012?",
+   "a": [
+    "Theodore Roosevelt",
+    "George Washington",
+    "Thomas Jefferson",
+    "Abraham Lincoln"
+   ],
+   "n": "The races began in 2006, and he lost more than 500 of them in a row before he won one.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Presidents_Race",
+    "https://www.mlb.com/cut4/teddy-wins-presidents-race/c-39315434"
+   ],
+   "must": [
+    "2006",
+    "2012"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Why was a game in Houston’s indoor Astrodome called off in 1976?",
+   "a": [
+    "Rain",
+    "A power cut",
+    "A hole in the roof",
+    "A swarm of bees"
+   ],
+   "n": "Flooded streets kept the fans away. The players had already made it inside, so they ate dinner on the field.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Astrodome",
+    "https://sabr.org/gamesproj/game/june-15-1976-a-rainout-in-the-astrodome/"
+   ],
+   "must": [
+    "June 15, 1976",
+    "dinner"
+   ]
+  }
+ ]
+}

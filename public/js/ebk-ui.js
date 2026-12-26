@@ -231,7 +231,7 @@
   if (look) SWITCH = { ads: /ads/.test(look[1]), email: /email/.test(look[1]), preview: true };
   if (SWITCH.ads || SWITCH.email) {
     window.EBKSwitch = SWITCH;
-    var sw = document.createElement("script"); sw.src = "/js/switches.js?v=6851abf6"; document.head.appendChild(sw);
+    var sw = document.createElement("script"); sw.src = "/js/switches.js?v=fe0edf00"; document.head.appendChild(sw);
   }
 
   // someone at a group table: today's scores go to it from whatever page they are on (/group)
