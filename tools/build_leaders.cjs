@@ -49,7 +49,7 @@ const num = (n, dec) => n.toLocaleString("en-US", dec ? { minimumFractionDigits:
 const words = (n) => ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] || String(n);
 const cap = (s) => s[0].toUpperCase() + s.slice(1), titled = (s) => s.replace(/(^|[ -])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace("Per Game", "per Game").replace(" On ", " on ");
 // the page of tools/build_last.cjs on the same stat: "the last 1,000-yard rusher for every team"
-const LT = JSON.parse(fs.readFileSync(path.join(PUB, "data/last-time.json"), "utf8")), LAST = (l, slug) => ((LT[l] || { m: [] }).m.filter((m) => m[2] === slug)).map((m) => `<a href="/${l}/last/${m[1]}">Last ${m[0]} for every team</a>`).join("");
+const LT = JSON.parse(fs.readFileSync(path.join(PUB, "data/last-time.json"), "utf8")), LAST = (l, slug) => ((LT[l] || { m: [] }).m.filter((m) => m[2] === slug)).map((m) => `<a href="/${l}/last/${m[1]}">Last ${m[0]} for every team</a><a href="/${l}/name-them-all/${m[1]}">Name every ${m[0]} your team has had</a>`).join("");
 const args = process.argv.slice(2), at = args.indexOf("--json"), out = at < 0 ? "" : args.splice(at, 2)[1], check = {};
 let total = 0;
 
