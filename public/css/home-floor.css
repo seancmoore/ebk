@@ -86,6 +86,7 @@ html.menu-open, .menu-open body { overflow: hidden !important; }
 .lane a::before, .lane a::after { content: ""; position: absolute; top: 50%; width: 16px; height: 11px; margin-top: -5px; background: var(--paint-cream); }
 .lane a::before { left: -21px; } .lane a::after { right: -21px; }
 .lane a:active { color: var(--accent); }
+@media (max-width: 359px) { html:root body .lane a { font-size: 18px; } }
 .lane-ball { position: absolute; left: 14px; top: -18px; width: 36px; height: 36px; border-radius: 50%; background: url("/img/balls/basketball.webp") center / cover; }
 html.motion-on .lane-ball { transition: transform .5s cubic-bezier(.2, 1.2, .4, 1); }
 .lane-arc { flex: none; position: relative; height: 112px; margin: -5px 16px 0; border: 5px solid var(--paint-cream); border-radius: 0 0 50% 50% / 0 0 100% 100%; background: var(--paint-ink); display: grid; place-items: center; }
