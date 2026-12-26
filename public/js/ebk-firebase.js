@@ -102,6 +102,8 @@
     return null;
   }
 
+  EBKF.nameIssue = nameIssues;   // the group table (group.js) holds its names to the same rules
+
   // ---- username sign-in support ----
   // The usernames doc carries the account email encrypted with a key derived
   // from the user's password (PBKDF2 -> AES-GCM). Username + password can

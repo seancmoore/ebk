@@ -194,3 +194,4 @@ html.motion-on .call .answer { animation: call .42s cubic-bezier(.3, 0, .3, 1) 2
 }
 /* the stat file did not arrive: no dead buttons, just the way into the full game */
 .no-data .answers, .no-data .shot-ball, .no-data .help-fine, .no-data .help-touch, .no-data .shot-board { display: none; }
+@media (max-width: 350px) { html[data-look="a"] body.home .header-cta .bx-grid { display: none; } }   /* the menu button hung over the edge of 320 px screens */

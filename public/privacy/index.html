@@ -26,7 +26,7 @@
   <link rel="preload" as="image" href="/img/home/table-wide.webp" media="(min-width: 761px)" />
   <link rel="preload" as="image" href="/img/home/table-tall.webp" media="(max-width: 760px)" />
   <link rel="stylesheet" href="/css/base.css?v=9b8c5120" />
-  <link rel="stylesheet" href="/css/home-floor.css?v=3619a8e5" />
+  <link rel="stylesheet" href="/css/home-floor.css?v=3cd1df5e" />
   <link rel="stylesheet" href="/css/looks.css?v=341f45ef" />
   <link rel="stylesheet" href="/css/foot.css?v=19ce7ec4" />
   <link rel="stylesheet" href="/css/paper.css?v=3b938c56" />
@@ -65,6 +65,7 @@
       <a href="/h2h">Head-to-Head</a>
       <a href="/deep-cut">Deep Cut</a>
       <a href="/deep-bag">Deep Bag</a>
+      <a href="/group">Group Table</a>
       <a href="/leaderboard">Leaderboard</a>
       <a href="/dashboard">Dashboard</a>
     </nav>
@@ -76,7 +77,7 @@
       <div class="title-p">
         <p class="kick"><b>Legal</b> <span>What we collect, and why</span></p>
         <h1>Privacy Policy</h1>
-        <p class="updated">Last updated: <span>July 18, 2026</span></p>
+        <p class="updated">Last updated: <span>December 26, 2026</span></p>
       </div>
       <nav class="legal-toc" aria-label="Contents"><details class="toc-d" open><summary>Contents</summary><script>if (matchMedia("(max-width: 760px)").matches) document.currentScript.parentNode.open = false;</script>
         <ol>
@@ -113,6 +114,10 @@
           per-game statistics, tied to your account so leaderboards and your dashboard work.</li>
         <li><strong>Reports.</strong> If you report a display name, we store the report, the name
           reported, and your account identifier so we can review it.</li>
+        <li><strong>Group tables.</strong> If you start or join a group table, we store the table's
+          name, the name you pick for it, a random number that stands for your browser, and your daily
+          scores while you are on it. No account or email is needed. Anyone who has the table's link
+          can see the names and scores on it, so pick a name you are happy to share.</li>
         <li><strong>On-device data.</strong> Best scores, sound settings, and similar preferences are
           stored in your browser's local storage. This data stays on your device.</li>
         <li><strong>Aggregate usage counts.</strong> To understand which games people play and where
@@ -191,6 +196,8 @@
           server logs expire on their normal cycle shortly afterward.</li>
         <li>Aggregate counts used for features like daily-grid rarity may be retained in a form that
           is not used to identify you personally.</li>
+        <li>Names and daily scores on a group table are deleted about 30 days after the day they were
+          played. If you leave a table, no new scores are sent to it.</li>
       </ul>
 
       <h2 id="children"><span class="lg-n">7.</span> Children's Privacy</h2>
@@ -225,7 +232,7 @@
     <span class="foot-ball" aria-hidden="true"></span>
     <div class="foot-in">
       <p class="foot-mark"><span class="wordmark" aria-hidden="true">E<span>B</span>K</span><span>Elite Ball Knowledge</span></p>
-      <nav aria-label="Everything else"><a href="/slate/">Daily Slate</a><a href="/mystery/">Mystery Player</a><a href="/rate/">Ball Knowledge Rating</a><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <nav aria-label="Everything else"><a href="/slate/">Daily Slate</a><a href="/mystery/">Mystery Player</a><a href="/rate/">Ball Knowledge Rating</a><a href="/h2h">Head-to-Head</a><a href="/deep-cut">Deep Cut</a><a href="/deep-bag">Deep Bag</a><a href="/group">Group Table</a><a href="/leaderboard">Leaderboard</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
       <p>Stats come from public sources: nflverse, ESPN, Lahman, MLB Stats API, NHL, CFBD and FPL. EBK is not affiliated with any league, and logos and trademarks belong to their owners.</p>
       <!-- the visitor's own motion choice (EBKMotion.set in ebk-loader.js); wired in home.js -->
       <p class="motion-pick" data-motion-pick hidden><span id="motion-pick-l">Animations</span>
@@ -234,7 +241,7 @@
   </footer>
 
   <script src="/js/catalog.js?v=883ef039"></script>
-  <script src="/js/ebk-ui.js?v=4a3c0043"></script>
+  <script src="/js/ebk-ui.js?v=5d2efede"></script>
   <script src="/js/ebk-daily.js?v=0aaf6d02"></script>
   <script src="/js/home.js?v=37894094"></script>
   <script src="/js/ebk-sound.js?v=1d14bac4"></script>

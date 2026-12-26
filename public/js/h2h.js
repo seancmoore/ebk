@@ -20,8 +20,8 @@
   const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
   (function () {
-    if (!window.EBKF) { const s = document.createElement("script"); s.src = "/js/ebk-firebase.js?v=82fb812a"; document.head.appendChild(s); }
-    if (!window.EBKH) { const s = document.createElement("script"); s.src = "/js/ebk-h2h.js?v=b3df5e2d"; document.head.appendChild(s); }
+    if (!window.EBKF) { const s = document.createElement("script"); s.src = "/js/ebk-firebase.js?v=0e209355"; document.head.appendChild(s); }
+    if (!window.EBKH) { const s = document.createElement("script"); s.src = "/js/ebk-h2h.js?v=2e225919"; document.head.appendChild(s); }
   })();
 
   function seededRng(str) {

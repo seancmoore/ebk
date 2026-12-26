@@ -533,7 +533,7 @@
   function saveSlate(slate, picks, legs, store) {
     var old = loadSlate(slate.date, store), rec = { v: 1, picks: picks, legs: legs || old.legs, seen: old.seen };
     var s = slateScore(slate, picks, rec.legs);
-    rec.total = s.total; rec.done = s.done;
+    rec.total = s.total; rec.done = s.done; rec.hl = s.legs.hl ? s.hl : -1;
     write("ebk_slate_" + slate.date, rec, store);
     prune(null, store);
     return s;

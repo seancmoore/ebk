@@ -7,7 +7,7 @@
 (function () {
   "use strict";
   if (window.EBKH) return;
-  if (!window.EBKF) { var s = document.createElement("script"); s.src = "/js/ebk-firebase.js?v=82fb812a"; document.head.appendChild(s); }
+  if (!window.EBKF) { var s = document.createElement("script"); s.src = "/js/ebk-firebase.js?v=0e209355"; document.head.appendChild(s); }
 
   var CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   function code5() { var s = ""; for (var i = 0; i < 5; i++) s += CODE_CHARS[(Math.random() * CODE_CHARS.length) | 0]; return s; }

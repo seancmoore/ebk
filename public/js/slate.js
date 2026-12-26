@@ -27,10 +27,12 @@
   function left() { var m = Math.max(1, Math.ceil(Q.msToReset() / 6e4)); return (m >= 60 ? Math.floor(m / 60) + "h " : "") + (m % 60) + "m"; }
   function streakText() { var k = Q.readStreak(), n = k && k.days || 0; return "Your streak counts today’s grid only" + (n ? ". It stands at " + n + (n === 1 ? " day." : " days.") : "."); }
 
+  function table() { try { return !!localStorage.getItem("ebk_groups"); } catch (e) { return false; } }
+
   function hub() {
     var s = refresh(), P = stops(s), at = P.findIndex(function (p) { return !p.done; });
     stage.classList.remove("dp-play"); band.className = "dp-band dp-hub";
-    band.innerHTML = '<div class="dp-say"><h1 tabindex="-1">' + D.dayName(date) + "’s slate</h1><p>Three stops, one score. " + D.esc(streakText()) + '</p></div><p class="sl-total"><b class="lk-num">' + s.total + "</b> of 100<span>New slate in <span data-left>" + left() + "</span></span></p>" +
+    band.innerHTML = '<div class="dp-say"><h1 tabindex="-1">' + D.dayName(date) + "’s slate</h1><p>Three stops, one score. " + D.esc(streakText()) + ' <a href="/group">' + (table() ? "See your group’s table" : "Play it with your group") + '</a></p></div><p class="sl-total"><b class="lk-num">' + s.total + "</b> of 100<span>New slate in <span data-left>" + left() + "</span></span></p>" +
       '<ol class="sl-stops">' + P.map(function (p, i) {
         var now = i === at, act = now ? (p.href ? '<a class="btn-main" data-stub="Stop ' + (i + 1) + '" href="' + p.href + '">' + p.go + "</a>" : '<button type="button" class="btn-main" data-calls data-stub="Stop 1">' + p.go + "</button>") : p.done ? "" : p.href ? '<a class="link-quiet" href="' + p.href + '">Go here first</a>' : '<button type="button" class="link-quiet" data-calls>' + p.go + "</button>";
         return '<li class="' + (p.done ? "done" : now ? "now" : "") + '"><h2>' + (p.done ? D.TICK : "") + D.esc(p.name) + (p.done ? '<span class="sr">, done</span>' : "") + "</h2><p>" + D.esc(p.text) + " <b>" + (p.done ? p.pts + " of " + p.of : "worth " + p.of) + "</b></p>" + act + "</li>";
@@ -96,6 +98,7 @@
       note: "Five calls " + s.hl + ", Deep Cut " + s.deepCut + ", " + P[2].name + " " + s.grid + ". A new slate goes up in " + left() + ".",
       shareText: "EBK Daily Slate · " + D.shortDay(date) + "\n" + s.total + " of 100\nFive calls " + s.hlRight + "/5 · Deep Cut " + (L.deepCut.win ? "in " + L.deepCut.guesses : "missed") + " · " + P[2].name + " " + L.grid.squares + "/9\n\nhttps://eliteballknowledge.web.app/slate?utm_source=share" });
     band.innerHTML = "";
+    var more = stage.querySelector(".rz-more"); if (more && !table()) { var a = document.createElement("a"); a.className = "link-quiet rz-table"; a.href = "/group"; a.textContent = "Play with your group"; more.appendChild(a); }
   }
   var slow = 0; addEventListener("resize", function () { clearTimeout(slow); slow = setTimeout(function () { if (relay && band.classList.contains("dp-hub")) relay(); }, 160); });
   // back from Deep Cut or the grid through the browser's own Back button

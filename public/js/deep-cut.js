@@ -38,7 +38,7 @@
   (function () {
     if (!window.EBKF) {
       var s = document.createElement("script");
-      s.src = "/js/ebk-firebase.js?v=82fb812a";
+      s.src = "/js/ebk-firebase.js?v=0e209355";
       document.head.appendChild(s);
     }
   })();

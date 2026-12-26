@@ -16,6 +16,7 @@ body.depth { margin: 0; background: #0a0c0b; }
 .dp-say { min-width: 0; }
 .dp-band :is(h1, h2) { margin: 0; font: 400 clamp(28px, 2.9vw, 46px)/1.06 var(--font-display, Georgia, serif); letter-spacing: -.01em; text-transform: none; color: var(--cream); text-wrap: balance; outline: 0; }
 .dp-say p { margin: 12px 0 0; max-width: 58ch; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.42; color: #e2dbca; text-wrap: pretty; }
+.dp-hub .dp-say p a { color: var(--cream); font-weight: 600; white-space: nowrap; }
 .dp-say p.dp-had { color: var(--cream); font-weight: 700; }
 .dp-do { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .dp .link-quiet { color: var(--cream); }

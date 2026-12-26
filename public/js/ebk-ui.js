@@ -10,7 +10,7 @@
     document.head.appendChild(l);
   }
   if (!window.EBKF) {
-    var s = document.createElement("script"); s.src = "/js/ebk-firebase.js?v=82fb812a";
+    var s = document.createElement("script"); s.src = "/js/ebk-firebase.js?v=0e209355";
     document.head.appendChild(s);
   }
 
@@ -233,6 +233,13 @@
     window.EBKSwitch = SWITCH;
     var sw = document.createElement("script"); sw.src = "/js/switches.js?v=6851abf6"; document.head.appendChild(sw);
   }
+
+  // someone at a group table: today's scores go to it from whatever page they are on (/group)
+  try {
+    if (localStorage.getItem("ebk_groups") && !window.EBKGroup && !document.querySelector('script[src*="/js/ebk-group.js"]')) {
+      var gt = document.createElement("script"); gt.src = "/js/ebk-group.js?v=28574a36"; document.head.appendChild(gt);
+    }
+  } catch (e) {}
 
   injectNav();
   whenReady(function () { EBKF.onChange(renderAccount); });
