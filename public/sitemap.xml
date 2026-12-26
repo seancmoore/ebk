@@ -4,6 +4,14 @@
   <url><loc>https://eliteballknowledge.web.app/cfb</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/cfb/career-path</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/cfb/higher-lower</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/cfb/leaders</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/cfb/leaders/passing-touchdowns</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/cfb/leaders/passing-yards</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/cfb/leaders/receiving-touchdowns</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/cfb/leaders/receiving-yards</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/cfb/leaders/receptions</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/cfb/leaders/rushing-touchdowns</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/cfb/leaders/rushing-yards</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/cfb/stat-line</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/cfb/team</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/cfb/teams</loc><lastmod>2026-12-26</lastmod></url>
@@ -26,6 +34,15 @@
   <url><loc>https://eliteballknowledge.web.app/mlb</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/career-path</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/higher-lower</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/leaders</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/leaders/hits</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/leaders/home-runs</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/leaders/rbi</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/leaders/runs</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/leaders/saves</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/leaders/stolen-bases</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/leaders/strikeouts</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/leaders/wins</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/player-grid</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/player-grid/answers</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/stat-line</loc><lastmod>2026-12-26</lastmod></url>
@@ -35,6 +52,16 @@
   <url><loc>https://eliteballknowledge.web.app/nba</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nba/career-path</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nba/higher-lower</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nba/leaders</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nba/leaders/assists</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nba/leaders/assists-per-game</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nba/leaders/blocks</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nba/leaders/points</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nba/leaders/points-per-game</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nba/leaders/rebounds</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nba/leaders/rebounds-per-game</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nba/leaders/steals</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nba/leaders/three-pointers</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nba/player-grid</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nba/player-grid/answers</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nba/stat-line</loc><lastmod>2026-12-26</lastmod></url>
@@ -540,6 +567,18 @@
   <url><loc>https://eliteballknowledge.web.app/nfl/both/titans-vikings</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nfl/career-path</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nfl/higher-lower</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nfl/leaders</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nfl/leaders/fantasy-points-ppr</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nfl/leaders/interceptions</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nfl/leaders/passing-touchdowns</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nfl/leaders/passing-yards</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nfl/leaders/receiving-touchdowns</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nfl/leaders/receiving-yards</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nfl/leaders/receptions</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nfl/leaders/rushing-touchdowns</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nfl/leaders/rushing-yards</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nfl/leaders/sacks</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nfl/leaders/tackles</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nfl/player-grid</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nfl/player-grid/answers</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nfl/stat-line</loc><lastmod>2026-12-26</lastmod></url>
@@ -548,6 +587,16 @@
   <url><loc>https://eliteballknowledge.web.app/nhl</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/career-path</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/higher-lower</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/leaders</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/leaders/assists</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/leaders/goalie-wins</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/leaders/goals</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/leaders/plus-minus</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/leaders/points</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/leaders/power-play-goals</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/leaders/saves</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/leaders/shots</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/leaders/shutouts</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/player-grid</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/player-grid/answers</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/stat-line</loc><lastmod>2026-12-26</lastmod></url>
@@ -559,6 +608,10 @@
   <url><loc>https://eliteballknowledge.web.app/soccer</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/soccer/career-path</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/soccer/higher-lower</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/soccer/leaders</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/soccer/leaders/clean-sheets</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/soccer/leaders/fpl-points</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/soccer/leaders/goals</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/soccer/player-grid</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/soccer/player-grid/answers</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/soccer/stat-line</loc><lastmod>2026-12-26</lastmod></url>

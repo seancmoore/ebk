@@ -1,0 +1,28 @@
+/* EBK · season leaders (/<sport>/leaders). The room and the sheets are study.css and answers.css; here are the rows, the
+   tables and the guessing game (leaders.js). A row's line is as long as its number is next to first place. */
+.ld-hush [data-spoil] { display: none; }
+.ld-first { display: flex; gap: clamp(20px, 3vw, 44px); align-items: center; } .ld-first img { flex: none; width: clamp(120px, 15vw, 200px); height: clamp(120px, 15vw, 200px); object-fit: cover; object-position: 50% 0; border-radius: 28px; background: #d9caa6; }
+.ld-big { margin: 0; font: 400 clamp(52px, 6.4vw, 96px)/.95 var(--font-display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.ld-list { list-style: none; margin: 16px 0 0; padding: 0; }
+.ld-list li { position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 0 12px; align-items: center; min-height: 66px; padding: 9px 0; box-sizing: border-box; }
+.ld-list li::after { content: ""; position: absolute; left: 0; bottom: 0; width: var(--w); height: 3px; border-radius: 2px; background: #b98a1f; }
+.ld-list i { font: 500 18px/1 var(--font-text); font-style: normal; color: #55452b; font-variant-numeric: tabular-nums; } .ld-list b { display: block; font-size: 20px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; } .ld-list span { font-size: 16px; color: #55452b; }
+.ld-list em { font: 400 clamp(24px, 2.4vw, 34px)/1 var(--font-display); font-style: normal; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ld-list .is-blank b { width: 9ch; border-radius: 8px; background: #cdbb92; color: #4a3a1f; text-indent: 10px; font-weight: 600; } .ld-list .is-got::after { background: #1c6a48; } .ld-list .is-got b { color: #14573a; } .ld-list .is-lost b { color: #8a2f1d; }
+html.motion-on .ld-list .is-got b { animation: ld-up .32s cubic-bezier(.25, 1.35, .45, 1); } @keyframes ld-up { from { translate: 0 60%; opacity: 0; } }
+.ld-game { margin-top: 14px; padding: 18px 20px 20px; border-radius: 18px; background: #e2d3ae; } .ld-game .ga-n { margin-top: 0; } .ld-game #start-btn { margin-top: 14px; }
+.ld-game button, .ld-game .ga-go { border: 0; min-height: 48px; padding: 0 22px; border-radius: 24px; font: 600 17px/1 var(--font-text); cursor: pointer; }
+.ld-game .ld-quit { background: #3b2a1a; color: #f3ead6; } .ld-game .ld-quit:hover { background: #503a25; }
+.ld-ask label { display: block; font: 600 16px/1.2 var(--font-text); margin-bottom: 7px; } .ld-ask div { display: flex; gap: 10px; } .ld-ask input { flex: 1; min-width: 0; height: 52px; box-sizing: border-box; padding: 0 16px; border: 2px solid #6d5b3c; border-radius: 14px; background: #fffaf0; color: #1d150b; font: 500 18px/1 var(--font-text); }
+.ld-count { margin: 12px 0 0; font-size: 17px; font-variant-numeric: tabular-nums; } .ld-acts { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-top: 16px; font-size: 17px; }
+.gb-room :is(button, a, input):focus-visible { outline: 3px solid #14573a; outline-offset: 3px; }
+.ld-t { margin-top: 14px; } .ld-t table { width: 100%; border-collapse: collapse; font-size: 17px; line-height: 1.3; }
+.ld-t :is(th, td) { padding: 11px 14px 11px 0; border-bottom: 1px solid rgba(80, 58, 24, .26); text-align: left; vertical-align: top; } .ld-t thead th { font-size: 15px; font-weight: 600; color: #55452b; } .ld-t tbody th { font-weight: 600; white-space: nowrap; } .ld-t td span { color: #55452b; font-size: 15px; }
+.ld-t :is(td, th):last-child { padding-right: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; } .ld-t tbody th a { display: inline-block; }
+.ld-cards { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.ga-sheet .ld-cards a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; align-content: center; height: 100%; box-sizing: border-box; padding: 16px 18px; border-radius: 18px; background: #e2d3ae; color: #1d150b; text-decoration: none; } .ga-sheet .ld-cards a:hover { background: #ead9a8; }
+.ld-cards b { font-size: 18px; } .ld-cards span { grid-column: 1; font-size: 16px; font-weight: 500; color: #55452b; } .ld-cards em { grid-column: 2; grid-row: 1 / 3; font: 400 32px/1 var(--font-display); font-style: normal; letter-spacing: -.02em; }
+@media (max-width: 560px) {
+  .ld-first { display: block; } .ld-first img { margin-bottom: 16px; } .ld-list li { grid-template-columns: 36px minmax(0, 1fr) auto; } .ld-list b { font-size: 18px; }
+  .ld-t table { font-size: 16px; } .ld-t :is(th, td) { padding-right: 10px; } .ld-t tbody th { white-space: normal; }
+}

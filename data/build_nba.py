@@ -57,6 +57,8 @@ OFFICIAL_FIXES = {
     # his rows in 22 Bulls games have no name or id in the source file
     ("5107156", 2026): {"games": 37, "points": 89, "rebounds": 112, "assists": 42, "steals": 12, "blocks": 8,
                         "three_point_field_goals_made": 2},  # Olbrich: https://www.espn.com/nba/player/stats/_/id/5107156
+    # ESPN has 190; the NBA and Basketball Reference both have 191
+    ("4011", 2014): {"steals": 191},         # Rubio: https://www.basketball-reference.com/teams/MIN/leaders_season.html
 }
 
 GROUPS = {"PG": "G", "SG": "G", "G": "G", "SF": "F", "PF": "F", "F": "F", "C": "C"}
