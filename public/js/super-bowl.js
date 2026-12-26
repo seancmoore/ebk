@@ -1,0 +1,197 @@
+/* EBK · Super Bowl trivia (/nfl/super-bowl-trivia): play it yourself, put it on the TV for teams, or print it.
+   The forty questions sit in the page as #sb-data (tools/build_super_bowl.cjs). The field is the score: the ball starts on
+   the left goal line and every right answer moves it, all right is a touchdown. ?beat=28&q=4 is a friend's score and the
+   quarters it took. Saved: ebk_sb_solo, ebk_sb_tv. The room's scores are the host's: nobody signs in, nothing is sent. */
+(function () {
+  "use strict";
+  var stage = document.getElementById("sb"), src = document.getElementById("sb-data"); if (!stage || !src) return;
+  var Q = JSON.parse(src.textContent), N = Q.length, PER = N / 4, NTH = ["1st", "2nd", "3rd", "4th"], ORD = ["first", "second", "third", "fourth"], root = document.documentElement;
+  var turf = stage.querySelector(".sb-field").innerHTML.split('<div class="sb-lanes">')[0], BALL = stage.querySelector(".sb-ball").innerHTML, card = stage.querySelector(".sb-card"), home = card.innerHTML;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function send(e) { try { window.EBKA && EBKA.send(e); } catch (x) {} }
+  function sound(n) { try { window.EBKS && EBKS.play(n); } catch (x) {} }
+  function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function save(k, v) { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch (e) {} }
+  function sum(a) { return a.reduce(function (n, x) { return n + (x ? 1 : 0); }, 0); }
+  function left(yards) { return ((yards >= 100 ? 114 : 10 + yards) / 1.2).toFixed(3) + "%"; }
+
+  /* ---------- the field ---------- */
+  // lanes: { name, yards, ghost }. Moves the balls that are there and draws the ones that are not
+  function field(el, lanes, alone) {
+    var box = el.querySelector(".sb-lanes"); el.parentNode.style.setProperty("--n", lanes.length);
+    if (box.children.length !== lanes.length) box.innerHTML = lanes.map(function () { return '<div class="sb-lane"><span class="sb-ball">' + BALL + "</span><b></b></div>"; }).join("");
+    [].forEach.call(box.children, function (row, i) {
+      var l = lanes[i], b = row.children[0], t = row.children[1] || row.appendChild(document.createElement("b")), x = left(l.yards), was = b.style.left;
+      row.className = "sb-lane" + (l.ghost ? " is-friend" : "") + (l.yards >= 100 ? " is-in" : ""); t.innerHTML = esc(l.name || "") + (l.pts == null ? "" : "<em>" + l.pts + "</em>"); t.className = l.yards > 50 ? "to-left" : "";
+      if (was !== x) { b.style.left = x; t.style.left = x; if (was) { b.classList.remove("is-moving"); void b.offsetWidth; b.classList.add("is-moving"); } } else t.style.left = x;
+    });
+    el.setAttribute("role", "img"); el.setAttribute("aria-label", lanes.map(function (l) { return (l.name || (alone ? "The ball" : "")) + (l.pts == null ? " " : ", " + l.pts + " right, ") + where(l.yards); }).join(". "));
+  }
+  function stuffed(el, i) { var b = el.querySelectorAll(".sb-ball")[i || 0]; if (!b) return; b.classList.remove("is-stopped"); void b.offsetWidth; b.classList.add("is-stopped"); }
+  function where(y) {
+    if (y >= 100) return "is in the end zone"; if (y <= 0) return "is still on the goal line";
+    var own = y <= 50, d = own ? y : 100 - y, n = own ? Math.floor(d) : Math.ceil(d);
+    if (d === 50) return "is at midfield";
+    return (d % 1 ? "is just past " : "is on ") + (own ? "your own " : "the ") + n;
+  }
+
+  /* ---------- on your own ---------- */
+  var S = null, STEP = 100 / N, m = /[?&]beat=(\d{1,2})\b/.exec(location.search), mq = /[?&]q=([1-3])\b/.exec(location.search), foe = m ? { q: mq ? +mq[1] : 4 } : null;
+  if (foe) foe.n = Math.min(+m[1], foe.q * PER);
+  var fld = stage.querySelector(".sb-field");
+  function drawSolo(n) { field(fld, [{ yards: n * STEP, name: foe ? "You" : "" }].concat(foe ? [{ yards: foe.n * STEP, name: "Your friend", ghost: true }] : []), true); }
+  function valid(s) { return s && Array.isArray(s.a) && s.a.length <= N ? s : null; }
+  function focus(el) { if (el) el.focus({ preventScroll: true }); }
+  function show(start) { var r = stage.getBoundingClientRect(), top = innerHeight < 560 ? 0 : 70; if (r.top < 0 || r.bottom > innerHeight || (start === true && innerHeight < 900)) window.scrollTo({ top: scrollY + r.top - top, behavior: root.classList.contains("motion-on") ? "smooth" : "auto" }); }
+  function lobby() {
+    S = valid(load("ebk_sb_solo")); var going = S && S.a.length && S.a.length < N; card.innerHTML = home; drawSolo(going ? sum(S.a) : 0);
+    var go = card.querySelector("#start-btn"), h = card.querySelector("h2"), p = card.querySelector("p"), tv = tvGood(load("ebk_sb_tv"));
+    if (foe) { h.textContent = "Your friend got " + foe.n + " of " + (foe.q === 4 ? N : "the first " + foe.q * PER) + "."; p.textContent = "The pale ball is theirs. Same questions, same order. A right answer moves yours two and a half yards."; go.textContent = "Beat it"; }
+    if (going) { go.textContent = "Carry on at question " + (S.a.length + 1); card.querySelector(".sb-note").innerHTML = '<button type="button" class="sb-plain">Start over from the first question</button>'; card.querySelector(".sb-plain").onclick = function () { save("ebk_sb_solo", null); lobby(); focus(card.querySelector("#start-btn")); }; }
+    go.onclick = function () { if (!going) { S = { a: [] }; send("start"); } ask(); show(true); };
+    var room = card.querySelector("#sb-room"); if (tv && !tv.over) room.textContent = "Back to the TV game"; room.onclick = function () { openTV(); }; card.querySelector("#sb-paper").onclick = paper;
+  }
+  function ask() {
+    var i = S.a.length, q = Q[i], quarter = Math.floor(i / PER); drawSolo(sum(S.a));
+    card.innerHTML = '<p class="sb-where"><b>' + NTH[quarter] + " quarter</b> Question " + (i + 1) + " of " + N + '</p><h2 tabindex="-1">' + esc(q.q) + '</h2><div class="sb-a">' + q.a.map(function (a, k) { return '<button type="button" data-k="' + k + '"><i>' + "ABCD"[k] + "</i><span>" + esc(a) + "</span></button>"; }).join("") + '</div><div class="sb-after" role="status"></div>';
+    card.querySelector(".sb-a").onclick = function (e) { var b = e.target.closest("button"); if (b) answer(+b.dataset.k); }; focus(card.querySelector("h2"));
+  }
+  function answer(k) {
+    var i = S.a.length, q = Q[i], bs = card.querySelectorAll(".sb-a button"), ok = k === q.r; if (!bs.length || bs[0].disabled || !bs[k]) return;
+    S.a.push(ok ? 1 : 0); save("ebk_sb_solo", S);
+    [].forEach.call(bs, function (b, j) { b.disabled = true; if (j === q.r) b.classList.add("is-right"); else if (j === k) b.classList.add("is-wrong"); });
+    sound(ok ? "correct" : "wrong"); drawSolo(sum(S.a)); if (!ok) stuffed(fld, 0);
+    var end = S.a.length % PER === 0;
+    card.querySelector(".sb-after").innerHTML = "<p><b>" + (ok ? "Right." : "No, " + esc(q.a[q.r]) + ".") + "</b> " + esc(q.n) + '</p><button type="button" class="ga-go">' + (S.a.length === N ? "See where the ball is" : end ? "End of the quarter" : "Next question") + "</button>";
+    var nx = card.querySelector(".sb-after button"); nx.onclick = function () { if (end) rest(); else ask(); show(); }; focus(nx);
+    var r = nx.getBoundingClientRect(); if (r.bottom > innerHeight) nx.scrollIntoView({ block: "end" });
+  }
+  function versus(n, quarters) {
+    if (!foe || foe.q !== quarters) return "";
+    return n > foe.n ? " You beat your friend’s " + foe.n + "." : n < foe.n ? " Your friend is still ahead with " + foe.n + "." : " Level with your friend.";
+  }
+  function rest() {
+    var n = sum(S.a), done = S.a.length, k = done / PER, over = done === N, here = sum(S.a.slice(-PER)), y = n * STEP; drawSolo(n);
+    if (over) { send("finish"); sound(n === N ? "best" : "whistle"); }
+    var line = over ? (n === N ? "Touchdown. Nobody has any business knowing all of that." : "The ball " + where(y) + "." + (n >= 30 ? " That is deep in scoring range." : n >= 20 ? " Past halfway, and the last quarter is brutal." : n >= 10 ? " A few first downs." : " The field is long.")) : here + " of " + PER + " in the " + ORD[k - 1] + " quarter. The ball " + where(y) + ".";
+    card.innerHTML = '<p class="sb-where"><b>' + (over ? "Final" : k === 2 ? "Halftime" : "End of the " + ORD[k - 1] + " quarter") + '</b></p><p class="sb-big" tabindex="-1">' + n + " of " + done + '</p><p class="sb-line">' + line + versus(n, k) + '</p><p class="sb-acts">' + (over ? "" : '<button type="button" class="ga-go sb-on">' + (k === 3 ? "Start the 4th quarter" : "Start the " + NTH[k] + " quarter") + "</button>") + '<button type="button" class="' + (over ? "ga-go" : "sb-dark") + ' sb-send">Send it to a friend</button>' + (over ? '<button type="button" class="sb-dark sb-tv2">Put it on the TV</button><button type="button" class="sb-plain sb-again">Play again</button>' : "") + '</p><p class="sb-note" role="status"></p>' + (over ? '<p class="sb-next">There is a new one every day: <a href="/slate">today’s Daily Slate</a> takes a few minutes, and <a href="/group">a group table</a> keeps everyone’s score.</p>' : "");
+    focus(card.querySelector(".sb-big")); if (!over) card.querySelector(".sb-on").onclick = function () { ask(); show(); };
+    card.querySelector(".sb-send").onclick = function () { share(n, done, k, card.querySelector(".sb-note")); };
+    if (over) { card.querySelector(".sb-tv2").onclick = function () { openTV(); }; card.querySelector(".sb-again").onclick = function () { save("ebk_sb_solo", null); lobby(); focus(card.querySelector("#start-btn")); }; }
+  }
+  function share(n, done, k, say) {
+    send("share");
+    var url = location.origin + "/nfl/super-bowl-trivia?beat=" + n + (k < 4 ? "&q=" + k : "") + "&utm_source=challenge", text = "Super Bowl trivia: I got " + n + " of " + (k < 4 ? "the first " : "") + done + (n === N ? ". Touchdown." : ".") + " Same questions, your turn.\n" + url;
+    function no() { say.textContent = "Copying is blocked here. The address of this page works too."; }
+    function copy() { try { navigator.clipboard.writeText(text).then(function () { say.textContent = "Copied. Paste it anywhere."; }, no); } catch (e) { no(); } }
+    if (navigator.share) navigator.share({ text: text }).catch(function (e) { if (!e || e.name !== "AbortError") copy(); }); else copy();
+  }
+  stage.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || !card.querySelector(".sb-a")) return;
+    var k = /^[1-4]$/.test(e.key) ? +e.key - 1 : /^[a-d]$/i.test(e.key) ? "abcd".indexOf(e.key.toLowerCase()) : -1; if (k >= 0) { e.preventDefault(); answer(k); }
+  });
+
+  /* ---------- on the TV: one person runs it, teams answer on paper or out loud ---------- */
+  var T = null, tv = null, tick = 0, wake = null, back = null, SIZES = [40, 20, 12], CLOCKS = [0, 20, 30, 45];
+  function tvGood(t) { return t && Array.isArray(t.teams) && t.teams.length > 1 && SIZES.indexOf(t.size) >= 0 && Array.isArray(t.got) ? t : null; }
+  function picks(size) { return Q.filter(function (q, i) { return i % PER < size / 4; }); }      // the first few of every quarter
+  function score(j) { return T.got.reduce(function (n, g) { return n + (g && g[j] ? 1 : 0); }, 0); }
+  function lanes() { return T.teams.map(function (t, j) { return { name: t, pts: score(j), yards: score(j) * 100 / T.size }; }); }
+  function openTV() {
+    T = tvGood(load("ebk_sb_tv")); back = document.activeElement;
+    tv = document.createElement("div"); tv.className = "sb-tv"; tv.setAttribute("role", "dialog"); tv.setAttribute("aria-modal", "true"); tv.setAttribute("aria-label", "Super Bowl trivia on the TV");
+    tv.innerHTML = '<div class="sb-tvbar"><b class="sb-tvat"></b><span class="sb-clock" role="timer" hidden></span><button type="button" class="sb-full">Full screen</button><button type="button" class="sb-out">Close</button></div><div class="sb-field">' + turf + '<div class="sb-lanes"></div></div><div class="sb-show"></div>';
+    [].forEach.call(document.body.children, function (c) { if (!/SCRIPT|STYLE/.test(c.tagName) && !c.inert) { c.inert = true; c.dataset.sbInert = ""; } });
+    document.body.appendChild(tv); root.classList.add("sb-tving");
+    tv.querySelector(".sb-out").onclick = closeTV; var f = tv.querySelector(".sb-full"); if (!root.requestFullscreen) f.hidden = true; f.onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else full(); };
+    document.addEventListener("keydown", keys); document.addEventListener("fullscreenchange", fullWord); awake();
+    if (T) paint(); else setup();
+  }
+  function full() { if (root.requestFullscreen) root.requestFullscreen().catch(function () {}); }
+  function fullWord() { if (tv) tv.querySelector(".sb-full").textContent = document.fullscreenElement ? "Leave full screen" : "Full screen"; }
+  function awake() { try { if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request("screen").then(function (w) { if (tv) wake = w; else w.release(); }, function () {}); } catch (e) {} }
+  document.addEventListener("visibilitychange", function () { if (tv && !document.hidden) awake(); });      // the browser drops the lock when the tab is left
+  function closeTV() {
+    clearInterval(tick); if (wake) { try { wake.release(); } catch (e) {} wake = null; } if (document.fullscreenElement) document.exitFullscreen();
+    document.removeEventListener("keydown", keys); document.removeEventListener("fullscreenchange", fullWord);
+    [].forEach.call(document.querySelectorAll("[data-sb-inert]"), function (c) { c.inert = false; delete c.dataset.sbInert; });
+    tv.remove(); tv = null; root.classList.remove("sb-tving"); if (!card.querySelector(".sb-a")) { var at = back && back.id; if (at || !card.querySelector(".sb-big")) lobby(); }
+    focus(card.querySelector("#sb-room") || card.querySelector("button"));
+  }
+  function setup(names) {
+    names = names || ["Team 1", "Team 2"]; T = null; tv.classList.add("is-setup"); tv.classList.remove("is-told"); tv.querySelector(".sb-tvat").textContent = "Set up the game"; tv.querySelector(".sb-clock").hidden = true;
+    var box = tv.querySelector(".sb-show"), pick = function (name, words, list, on) { return "<fieldset><legend>" + words + "</legend>" + list.map(function (v) { return '<label><input type="radio" name="' + name + '" value="' + v[0] + '"' + (v[0] === on ? " checked" : "") + "><span>" + v[1] + "</span></label>"; }).join("") + "</fieldset>"; };
+    box.innerHTML = '<form class="sb-set"><h2 tabindex="-1">Who is playing?</h2><p>Teams write their answers down or shout them. You tap the teams that had it right, and their ball moves.</p><div class="sb-names"></div><button type="button" class="sb-plain sb-add">Add a team</button>' +
+      pick("size", "How many questions", SIZES.map(function (n) { return [n, n === 40 ? "All 40" : n]; }), 40) + pick("secs", "Time for each question", CLOCKS.map(function (n) { return [n, n ? n + " seconds" : "No clock"]; }), 0) + '<button type="submit" class="ga-go">Kick off</button><p class="sb-keys">Space, Enter or a clicker goes on. The left arrow goes back. Keys 1 to 8 mark a team.</p></form>';
+    var rows = box.querySelector(".sb-names"), form = box.querySelector("form");
+    function draw() {
+      rows.innerHTML = names.map(function (n, i) { return '<div><input type="text" maxlength="16" aria-label="Name of team ' + (i + 1) + '" value="' + esc(n) + '" autocomplete="off">' + (names.length > 2 ? '<button type="button" data-x="' + i + '" aria-label="Take team ' + (i + 1) + ' out">Remove</button>' : "") + "</div>"; }).join("");
+      box.querySelector(".sb-add").hidden = names.length >= 8; field(tv.querySelector(".sb-field"), names.map(function (n) { return { name: n, yards: 0 }; }));
+    }
+    rows.oninput = function () { names = [].map.call(rows.querySelectorAll("input"), function (x) { return x.value; }); field(tv.querySelector(".sb-field"), names.map(function (n) { return { name: n, yards: 0 }; })); };
+    rows.onclick = function (e) { var x = e.target.closest("[data-x]"); if (!x) return; names.splice(+x.dataset.x, 1); draw(); focus(box.querySelector(".sb-add")); };
+    box.querySelector(".sb-add").onclick = function () { names.push("Team " + (names.length + 1)); draw(); var a = rows.querySelectorAll("input"), l = a[a.length - 1]; l.focus(); l.select(); };
+    form.onsubmit = function (e) { e.preventDefault(); T = { teams: names.map(function (n, i) { return n.trim() || "Team " + (i + 1); }), size: +form.elements.size.value, secs: +form.elements.secs.value, i: 0, open: false, rest: false, over: false, got: [] }; send("start"); full(); paint(); };
+    draw(); focus(box.querySelector("h2"));
+  }
+  function clock(run) {
+    var el = tv.querySelector(".sb-clock"), s = T.secs; clearInterval(tick); el.hidden = !run; if (!run) return;
+    function put() { el.textContent = s > 0 ? s : "Time"; el.classList.toggle("is-low", s <= 5); } put();
+    tick = setInterval(function () { s--; put(); if (s <= 0) { clearInterval(tick); sound("whistle"); } }, 1000);
+  }
+  function paint() {
+    var set = picks(T.size), per = T.size / 4, box = tv.querySelector(".sb-show"), at = tv.querySelector(".sb-tvat"), quarter = Math.floor(T.i / per), q = set[T.i]; save("ebk_sb_tv", T); tv.classList.remove("is-setup"); tv.classList.toggle("is-told", !!T.open); field(tv.querySelector(".sb-field"), lanes());
+    clock(T.secs && !T.open && !T.rest && !T.over);
+    if (T.rest || T.over) {
+      var order = T.teams.map(function (t, j) { return [t, score(j)]; }).sort(function (a, b) { return b[1] - a[1]; }), hi = order[0][1], first = order.filter(function (o) { return o[1] === hi; }), names = first.map(function (o) { return o[0]; }), k = T.i / per;
+      at.textContent = T.over ? "Final" : k === 2 ? "Halftime" : "End of the " + ORD[k - 1] + " quarter";
+      box.innerHTML = '<div class="sb-stand"><div><h2 tabindex="-1">' + esc(first.length > 1 ? (first.length === T.teams.length ? "All level" : names.slice(0, -1).join(", ") + " and " + names[names.length - 1] + (T.over ? " share it" : " lead")) : names[0] + (T.over ? " wins" : " leads")) + "</h2><ol>" + order.map(function (o) { return "<li><b>" + esc(o[0]) + "</b><i>" + o[1] + "</i></li>"; }).join("") + "</ol></div>" + (T.over ? '<div class="sb-qr"><img src="/img/qr-slate-party.svg" alt="Code for eliteballknowledge.web.app/slate" width="220" height="220"><p><b>Not done yet?</b> Scan it. Everyone gets the same Daily Slate, one score each.</p></div>' : "") + "</div>";
+      foot(T.over ? "New game" : "Start the " + NTH[k] + " quarter"); return;
+    }
+    at.textContent = NTH[quarter] + " quarter, question " + (T.i + 1) + " of " + T.size; var got = T.got[T.i] || [];
+    box.innerHTML = '<h2 tabindex="-1">' + esc(q.q) + '</h2><ol class="sb-a' + (T.open ? " is-open" : "") + '">' + q.a.map(function (a, k) { return "<li" + (T.open && k === q.r ? ' class="is-right"' : "") + "><i>" + "ABCD"[k] + "</i><span>" + esc(a) + "</span></li>"; }).join("") + "</ol>" + (T.open ? '<p class="sb-fact">' + esc(q.n) + '</p><div class="sb-who"><span>Who had it?</span>' + T.teams.map(function (t, j) { return '<button type="button" data-j="' + j + '" aria-pressed="' + !!got[j] + '">' + esc(t) + "</button>"; }).join("") + "</div>" : "");
+    if (T.open) box.querySelector(".sb-who").onclick = function (e) { var b = e.target.closest("[data-j]"); if (b) mark(+b.dataset.j); };
+    foot(T.open ? "Next" : "Show the answer");
+  }
+  function foot(word) {
+    var box = tv.querySelector(".sb-show"), d = document.createElement("div"); d.className = "sb-foot"; d.innerHTML = '<button type="button" class="ga-go">' + word + "</button>" + (T.i || T.open ? '<button type="button" class="sb-dark">Back</button>' : "");
+    box.appendChild(d); d.firstChild.onclick = step; if (d.children[1]) d.children[1].onclick = undo; focus(d.firstChild); box.scrollTop = 0;
+  }
+  function mark(j) {
+    var g = T.got[T.i] || (T.got[T.i] = T.teams.map(function () { return 0; })), b = tv.querySelector('[data-j="' + j + '"]'); g[j] = g[j] ? 0 : 1; b.setAttribute("aria-pressed", !!g[j]);
+    if (g[j]) sound("correct"); save("ebk_sb_tv", T); field(tv.querySelector(".sb-field"), lanes());
+  }
+  function step() {
+    if (T.over) { var names = T.teams; save("ebk_sb_tv", null); setup(names); return; }
+    if (T.rest) T.rest = false;
+    else if (!T.open) { T.open = true; sound("fill"); }
+    else { T.open = false; T.i++; if (T.i === T.size) { T.over = true; send("finish"); sound("best"); } else if (T.i % (T.size / 4) === 0) { T.rest = true; sound("whistle"); } }
+    paint();
+  }
+  function undo() {
+    if (T.open) T.open = false;
+    else if (!T.rest && !T.over && T.i && T.i % (T.size / 4) === 0) T.rest = true;
+    else if (T.i) { T.rest = T.over = false; T.i--; T.open = true; }
+    paint();
+  }
+  function keys(e) {
+    if (!tv || !T || e.ctrlKey || e.metaKey || e.altKey) { if (tv && e.key === "Escape" && !document.fullscreenElement) closeTV(); return; }
+    var on = e.target.closest && e.target.closest("button"), k = e.key;
+    if (k === "Escape") { if (!document.fullscreenElement) closeTV(); }
+    else if (k === "ArrowRight" || k === "PageDown" || ((k === " " || k === "Enter") && !on)) { e.preventDefault(); if (!e.repeat) step(); }
+    else if (k === "ArrowLeft" || k === "PageUp") { e.preventDefault(); if (!e.repeat) undo(); }
+    else if (/^[1-8]$/.test(k) && T.open && T.teams[k - 1] !== undefined) { e.preventDefault(); mark(k - 1); }
+  }
+
+  /* ---------- on paper ---------- */
+  function sheet() {
+    if (document.getElementById("sb-print")) return; var d = document.createElement("div"); d.id = "sb-print";
+    var part = function (f) { return [0, 1, 2, 3].map(function (k) { return "<h2>" + NTH[k] + " quarter</h2>" + '<ol start="' + (k * PER + 1) + '">' + Q.slice(k * PER, (k + 1) * PER).map(f).join("") + "</ol>"; }).join(""); };
+    d.innerHTML = "<section><header><h1>Super Bowl trivia</h1><p>Team ______________________ Score ______ of 40</p></header><div>" + part(function (q) { return "<li><b>" + esc(q.q) + "</b><p>" + q.a.map(function (a, i) { return "<span>" + "ABCD"[i] + ". " + esc(a) + "</span>"; }).join(" ") + "</p></li>"; }) + '</div></section><section class="sb-key"><header><h1>Answers</h1><p>For the host. eliteballknowledge.web.app/nfl/super-bowl-trivia</p></header><div>' + part(function (q) { return "<li><b>" + "ABCD"[q.r] + ". " + esc(q.a[q.r]) + "</b> " + esc(q.n) + "</li>"; }) + "</div></section>";
+    document.body.appendChild(d);
+  }
+  function paper() { sheet(); window.print(); }
+  window.addEventListener("beforeprint", sheet);
+
+  lobby();
+})();

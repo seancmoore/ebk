@@ -41,6 +41,7 @@ def pages():
     P["h2h"] = ("Sports Trivia Head-to-Head: Play a Friend Live | EBK", "Play a friend or a stranger live. Same questions, same clock, and the longer run wins. " + "Pick from " + six + ".", "h2h", card("nba", 1, "Play a friend, live.", "Same questions, same clock, longer run wins", unit="on 1"), "Head-to-Head")
     P["deep-cut"] = ("Deep Cut: One Hard Sports Question a Day | EBK", "One deep sports trivia question a day, from any sport. Three guesses, and a hint after each miss.", "deep-cut", card("nhl", 3, "One hard question a day.", "Deep Cut: any sport, any era", unit="guesses"), "Deep Cut")
     P["leaderboard"] = ("Sports Trivia Leaderboards | EBK", "The best runs on EBK, for every game and every sport.", "home", home, "Leaderboards")
+    P["nfl/super-bowl-trivia"] = ("Super Bowl Trivia: 40 Questions and Answers | EBK", "Forty Super Bowl trivia questions with answers, easy to impossible. Play solo, put it on the TV for teams at the party, or print it. Free, no account.", "super-bowl-trivia", card("nfl", 40, "Know every Super Bowl?", "Forty questions, for you or the whole party", unit="questions"), "Super Bowl Trivia")
     for r, t, d in (("dashboard", "Your Locker | EBK", "Your EBK locker: games played, streaks, best scores and top sport."), ("privacy", "Privacy Policy | EBK", "What EBK collects, how it is used, your rights and your choices."), ("terms", "Terms of Service | EBK", "EBK terms: accounts, acceptable use, IP, liability, disputes and governing law.")):
         P[r] = (t, d, "home", home, t.split(" |")[0])
     for k, n in SPORTS.items():
@@ -89,7 +90,7 @@ def data(route, url, desc, name, P):
         steps.append((P["/".join(parts[:2])][4], SITE + "/" + "/".join(parts[:2])))
     steps.append((name, url))
     out = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(steps)]}]
-    if parts[-1] in ("player-grid", "higher-lower", "stat-line", "career-path", "rate", "slate", "mystery", "h2h", "deep-cut"):
+    if parts[-1] in ("player-grid", "higher-lower", "stat-line", "career-path", "rate", "slate", "mystery", "h2h", "deep-cut", "super-bowl-trivia"):
         full = (P[parts[0]][4] + " " if len(parts) > 1 else "") + name
         out.append({"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": full, "url": url, "description": desc, "applicationCategory": "GameApplication", "genre": "Sports trivia", "operatingSystem": "Any", "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}})
     return out
