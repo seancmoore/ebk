@@ -97,6 +97,8 @@
   })();
 
   /* ---------- six leagues: the scroll carries you along the field ---------- */
+  // links for a season: data-days="first last", both counted
+  $$("[data-days]").forEach(function (e) { var d = window.EBKDaily && EBKDaily.etDate(), r = e.dataset.days.split(" "); if (d && d >= r[0] && d <= r[1]) e.hidden = false; });
   (function () {
     var sec = $("#sports"); if (!sec || !MOVE) return;
     var strip = $(".lots-strip"), hall = $(".lots-pin"), lots = $$(".lot", strip), end = $(".lot-end"), frame = $("b", end), shut = $(".shutter"), ball = $(".lots-ball"), face = $("i", ball), nav = $$(".lots-nav a");

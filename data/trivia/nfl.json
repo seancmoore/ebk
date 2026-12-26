@@ -1,0 +1,766 @@
+{
+ "asOf": "2026-12-26",
+ "q": [
+  {
+   "level": "Easy",
+   "q": "Which team’s fans wave the Terrible Towel?",
+   "a": [
+    "Pittsburgh Steelers",
+    "Cleveland Browns",
+    "Philadelphia Eagles",
+    "Buffalo Bills"
+   ],
+   "n": "Radio man Myron Cope thought it up for a playoff game against the Baltimore Colts in December 1975.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Terrible_Towel",
+    "https://www.steelers.com/news/terrible-towel-has-been-poised-to-strike-for-50-years"
+   ],
+   "must": [
+    "Terrible Towel",
+    "Myron Cope",
+    "1975"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which team is owned by its fans?",
+   "a": [
+    "Green Bay Packers",
+    "Chicago Bears",
+    "Detroit Lions",
+    "Minnesota Vikings"
+   ],
+   "n": "They have been a nonprofit owned by the public since 1923. No one person can take control.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Green_Bay_Packers",
+    "https://www.packers.com/community/shareholders"
+   ],
+   "must": [
+    "owned",
+    "1923"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Where is the Pro Football Hall of Fame?",
+   "a": [
+    "Canton, Ohio",
+    "Cleveland, Ohio",
+    "Green Bay, Wisconsin",
+    "Chicago, Illinois"
+   ],
+   "n": "The league was founded in the same city, on September 17, 1920.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Pro_Football_Hall_of_Fame",
+    "https://www.profootballhof.com/about/"
+   ],
+   "must": [
+    "Canton",
+    "1920"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "How many points is a safety worth?",
+   "a": [
+    "2",
+    "1",
+    "3",
+    "6"
+   ],
+   "n": "It is a bonus twice over: the team that gave it up also has to kick the ball away.",
+   "src": [
+    "https://operations.nfl.com/rules-officiating/nfl-football-basics/football-terms",
+    "https://en.wikipedia.org/wiki/Safety_(gridiron_football_score)"
+   ],
+   "must": [
+    "two points"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Who threw the most touchdown passes in league history?",
+   "a": [
+    "Tom Brady",
+    "Drew Brees",
+    "Peyton Manning",
+    "Dan Marino"
+   ],
+   "n": "649 in the regular season. Drew Brees is next with 571.",
+   "src": [
+    "https://en.wikipedia.org/wiki/List_of_NFL_career_passing_touchdowns_leaders",
+    "https://www.statmuse.com/nfl/ask/most-career-passing-touchdowns"
+   ],
+   "must": [
+    "649",
+    "571"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Who ran for the most yards in league history?",
+   "a": [
+    "Emmitt Smith",
+    "Walter Payton",
+    "Barry Sanders",
+    "Jim Brown"
+   ],
+   "n": "18,355 of them, for the Cowboys and then the Cardinals. His 164 rushing touchdowns are a record too.",
+   "src": [
+    "https://en.wikipedia.org/wiki/List_of_NFL_career_rushing_yards_leaders",
+    "https://www.profootballhof.com/players/emmitt-smith/"
+   ],
+   "must": [
+    "18,355"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which city did the Raiders leave when they moved to Las Vegas in 2020?",
+   "a": [
+    "Oakland",
+    "San Diego",
+    "St. Louis",
+    "Los Angeles"
+   ],
+   "n": "They had left it once before, and played in Los Angeles from 1982 to 1994.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Las_Vegas_Raiders",
+    "https://www.profootballhof.com/teams/las-vegas-raiders/"
+   ],
+   "must": [
+    "Oakland",
+    "1982",
+    "1994"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which team still hosts the Thanksgiving game it started in 1934?",
+   "a": [
+    "Detroit Lions",
+    "Dallas Cowboys",
+    "Chicago Bears",
+    "Green Bay Packers"
+   ],
+   "n": "The Cowboys joined in with a home game of their own in 1966.",
+   "src": [
+    "https://en.wikipedia.org/wiki/NFL_on_Thanksgiving_Day",
+    "https://www.cbsnews.com/detroit/news/detroit-lions-dallas-cowboys-thanksgiving-history-tradition-2025"
+   ],
+   "must": [
+    "1934",
+    "1966"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "What is the last player picked in the draft called?",
+   "a": [
+    "Mr. Irrelevant",
+    "Mr. Last Call",
+    "The Caboose",
+    "The Final Say"
+   ],
+   "n": "Paul Salata, once a receiver in the league, started the joke in 1976.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Mr._Irrelevant",
+    "https://www.nbcchicago.com/news/sports/nfl/mr-irrelevant-nfl-draft-nickname-history/"
+   ],
+   "must": [
+    "Irrelevant",
+    "Salata",
+    "1976"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Who was the first player to win five league MVP awards?",
+   "a": [
+    "Peyton Manning",
+    "Tom Brady",
+    "Aaron Rodgers",
+    "Brett Favre"
+   ],
+   "n": "Four came with the Colts and the fifth with the Broncos, in 2013.",
+   "src": [
+    "https://en.wikipedia.org/wiki/AP_NFL_Most_Valuable_Player",
+    "https://www.espn.com/nfl/story/_/id/43691267/who-won-nfl-mvp-all-winners-list-year"
+   ],
+   "must": [
+    "Peyton Manning",
+    "2013"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Who made the Immaculate Reception?",
+   "a": [
+    "Franco Harris",
+    "Lynn Swann",
+    "John Stallworth",
+    "Rocky Bleier"
+   ],
+   "n": "It beat the Raiders 13 to 7 in December 1972 and gave the Steelers their first playoff win.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Immaculate_Reception",
+    "https://www.profootballhof.com/players/franco-harris/"
+   ],
+   "must": [
+    "Immaculate Reception"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Who caught “The Catch” for the 49ers in January 1982?",
+   "a": [
+    "Dwight Clark",
+    "Freddie Solomon",
+    "Roger Craig",
+    "Jerry Rice"
+   ],
+   "n": "Joe Montana threw it with under a minute left, to beat the Cowboys and reach the Super Bowl.",
+   "src": [
+    "https://en.wikipedia.org/wiki/The_Catch_(American_football)",
+    "https://www.britannica.com/biography/Joe-Montana"
+   ],
+   "must": [
+    "Dwight Clark"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which team was known as the Greatest Show on Turf?",
+   "a": [
+    "St. Louis Rams",
+    "Indianapolis Colts",
+    "Minnesota Vikings",
+    "Denver Broncos"
+   ],
+   "n": "Its players won three MVP awards in a row: Kurt Warner, Marshall Faulk, then Warner again.",
+   "src": [
+    "https://en.wikipedia.org/wiki/The_Greatest_Show_on_Turf",
+    "https://www.espn.com/blog/st-louis-rams/post/_/id/12536/greatest-show-on-turfs-legacy-lives-on",
+    "https://www.espn.com/nfl/story/_/id/43691267/who-won-nfl-mvp-all-winners-list-year"
+   ],
+   "must": [
+    "Greatest Show on Turf"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which team is named after a poem?",
+   "a": [
+    "Baltimore Ravens",
+    "Atlanta Falcons",
+    "Jacksonville Jaguars",
+    "Carolina Panthers"
+   ],
+   "n": "“The Raven” by Edgar Allan Poe, who lived in Baltimore. The fans picked it in a newspaper poll.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Baltimore_Ravens",
+    "https://www.profootballhof.com/news/franchise-nicknames/"
+   ],
+   "must": [
+    "Edgar Allan Poe",
+    "The Raven"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which team lost all 16 of its games in 2017?",
+   "a": [
+    "Cleveland Browns",
+    "Jacksonville Jaguars",
+    "New York Giants",
+    "Houston Texans"
+   ],
+   "n": "Only the second 0 and 16 season ever. The 2008 Lions had the first.",
+   "src": [
+    "https://en.wikipedia.org/wiki/2017_Cleveland_Browns_season",
+    "https://www.britannica.com/topic/Cleveland-Browns"
+   ],
+   "must": [
+    "2008 Detroit Lions"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which head coach won the most games, playoffs included?",
+   "a": [
+    "Don Shula",
+    "Bill Belichick",
+    "George Halas",
+    "Tom Landry"
+   ],
+   "n": "347, with the Colts and then the Dolphins, over 33 seasons.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Don_Shula",
+    "https://www.profootballhof.com/players/don-shula/"
+   ],
+   "must": [
+    "347",
+    "33"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Who caught the touchdown in the “Minneapolis Miracle” of January 2018?",
+   "a": [
+    "Stefon Diggs",
+    "Adam Thielen",
+    "Kyle Rudolph",
+    "Laquon Treadwell"
+   ],
+   "n": "61 yards to beat the Saints 29 to 24. No playoff game had ever ended on a touchdown as time ran out.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Minneapolis_Miracle",
+    "https://www.nfl.com/news/stefon-diggs-last-second-td-caps-vikings-wild-win-0ap3000000906708"
+   ],
+   "must": [
+    "Diggs",
+    "61-yard"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Who was voted the league MVP for the 2025 season?",
+   "a": [
+    "Matthew Stafford",
+    "Drake Maye",
+    "Josh Allen",
+    "Patrick Mahomes"
+   ],
+   "n": "The Rams quarterback got 24 first-place votes. Drake Maye of the Patriots got 23.",
+   "src": [
+    "https://www.nfl.com/news/matthew-stafford-rams-qb-most-valuable-player-2025",
+    "https://www.si.com/nfl/rams/drake-maye-lost-mvp-matthew-stafford-by-slimmest-possible-margin"
+   ],
+   "must": [
+    "Stafford",
+    "24",
+    "23"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which quarterback did the Giants trade away to get Eli Manning in 2004?",
+   "a": [
+    "Philip Rivers",
+    "Ben Roethlisberger",
+    "Drew Brees",
+    "J.P. Losman"
+   ],
+   "n": "The Chargers got him. He came back with the Colts in December 2025, at 44, after almost five years out.",
+   "src": [
+    "https://africa.espn.com/nfldraft/draft04/news/story?id=1788911",
+    "https://en.wikipedia.org/wiki/Philip_Rivers",
+    "https://www.nfl.com/news/philip-rivers-signs-with-colts-practice-squad-comes-out-of-retirement-at-age-44",
+    "https://www.ksl.com/article/51419127/philip-rivers-starts-for-colts-ending-nearly-5-year-retirement-at-age-44"
+   ],
+   "must": [
+    "Rivers"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which team won its division in 2010 with only 7 wins and 9 losses?",
+   "a": [
+    "Seattle Seahawks",
+    "St. Louis Rams",
+    "Arizona Cardinals",
+    "San Francisco 49ers"
+   ],
+   "n": "Then it beat the Saints, the defending champions, in the first round of the playoffs.",
+   "src": [
+    "https://en.wikipedia.org/wiki/2010_Seattle_Seahawks_season",
+    "https://www.britannica.com/topic/Seattle-Seahawks"
+   ],
+   "must": [
+    "7–9"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which team traded all its other 1999 draft picks to move up for Ricky Williams?",
+   "a": [
+    "New Orleans Saints",
+    "Miami Dolphins",
+    "Washington",
+    "Cincinnati Bengals"
+   ],
+   "n": "Two more picks from the 2000 draft went as well, all to move from 12th to 5th. Mike Ditka was the coach.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Ricky_Williams_trade",
+    "https://www.espn.com/blog/nfcsouth/post/_/id/64262/saints-ricky-williams-trade-still-one-of-most-infamous-in-draft-history"
+   ],
+   "must": [
+    "Ricky Williams",
+    "Ditka"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Who beat the Lions with a 63-yard field goal on the last play in 1970?",
+   "a": [
+    "Tom Dempsey",
+    "George Blanda",
+    "Jan Stenerud",
+    "Garo Yepremian"
+   ],
+   "n": "The Saints won 19 to 17. He broke the record by seven yards, and nobody matched it until 1998.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Tom_Dempsey",
+    "https://profootballhof.com/news/moments-in-nfl-history-tom-dempsey-enters-the-record-books",
+    "https://www.britannica.com/topic/New-Orleans-Saints"
+   ],
+   "must": [
+    "63-yard"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which rookie scored six touchdowns in one muddy game in 1965?",
+   "a": [
+    "Gale Sayers",
+    "Dick Butkus",
+    "Jim Brown",
+    "Paul Hornung"
+   ],
+   "n": "For the Bears against the 49ers. He is also the youngest man in the Hall of Fame: he went in at 34.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Gale_Sayers",
+    "https://www.cbssports.com/nfl/news/five-things-you-may-not-know-about-gale-sayers-the-nfl-legend-who-died-at-age-77",
+    "https://www.profootballhof.com/players/gale-sayers/"
+   ],
+   "must": [
+    "1965"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "What were the New York Jets called in their first three seasons?",
+   "a": [
+    "Titans",
+    "Generals",
+    "Knights",
+    "Comets"
+   ],
+   "n": "They became the Jets in 1963. Back then the Titans of today were still the Houston Oilers.",
+   "src": [
+    "https://en.wikipedia.org/wiki/New_York_Jets",
+    "https://www.profootballhof.com/teams/new-york-jets/",
+    "https://www.profootballhof.com/news/franchise-nicknames/"
+   ],
+   "must": [
+    "Titans"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Who had seven sacks in one game in 1990?",
+   "a": [
+    "Derrick Thomas",
+    "Bruce Smith",
+    "Lawrence Taylor",
+    "Reggie White"
+   ],
+   "n": "His Chiefs still lost: Dave Krieg slipped out of an eighth sack and threw the winning touchdown.",
+   "src": [
+    "https://www.profootballhof.com/news/sack-machine",
+    "https://en.wikipedia.org/wiki/1990_Seattle_Seahawks_season"
+   ],
+   "must": [
+    "Thomas",
+    "Krieg"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "What was the nickname of Dick Lane, who had 14 interceptions as a rookie in 1952?",
+   "a": [
+    "Night Train",
+    "Crazy Legs",
+    "Prime Time",
+    "Mean Joe"
+   ],
+   "n": "It came from a song. His Rams teammate Tom Fears kept playing the record in training camp.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Night_Train_Lane",
+    "https://www.profootballhof.com/players/dick-night-train-lane/"
+   ],
+   "must": [
+    "Night Train",
+    "Fears"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "How many games in a row did the Buccaneers lose before their first win ever?",
+   "a": [
+    "26",
+    "14",
+    "20",
+    "32"
+   ],
+   "n": "They beat the Saints 33 to 14 on December 11, 1977.",
+   "src": [
+    "https://en.wikipedia.org/wiki/1977_Tampa_Bay_Buccaneers_season",
+    "https://www.buccaneers.com/news/flashback-bucs-first-win-2184837"
+   ],
+   "must": [
+    "26"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which backup quarterback brought the Bills back from 35 to 3 down to beat the Oilers?",
+   "a": [
+    "Frank Reich",
+    "Todd Collins",
+    "Gale Gilbert",
+    "Rob Johnson"
+   ],
+   "n": "They won the 1993 playoff game 41 to 38 in overtime. Jim Kelly was out injured.",
+   "src": [
+    "https://en.wikipedia.org/wiki/The_Comeback_(American_football)",
+    "https://www.britannica.com/topic/Buffalo-Bills"
+   ],
+   "must": [
+    "Reich",
+    "overtime"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which kicker was the league MVP in 1982?",
+   "a": [
+    "Mark Moseley",
+    "Ray Wersching",
+    "Matt Bahr",
+    "Nick Lowery"
+   ],
+   "n": "He made 20 of 21 field goals for Washington. No other kicker has ever won it.",
+   "src": [
+    "https://en.wikipedia.org/wiki/AP_NFL_Most_Valuable_Player",
+    "https://abc17news.com/sports/cnn-sports/2023/02/08/mark-moseley-became-the-first-player-in-his-position-to-win-the-nfl-mvp-he-thinks-the-feat-will-never-be-matched/",
+    "https://www.statmuse.com/nfl/ask/mark-moseley-in-1982"
+   ],
+   "must": [
+    "Moseley"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "In 1968 a network cut off the end of Jets at Raiders to show which film?",
+   "a": [
+    "Heidi",
+    "The Wizard of Oz",
+    "Mary Poppins",
+    "Cinderella"
+   ],
+   "n": "Viewers missed two touchdowns in the last minute. The Raiders came from behind and won 43 to 32.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Heidi_Game",
+    "https://www.profootballhof.com/news/moments-in-nfl-history-the-heidi-bowl"
+   ],
+   "must": [
+    "Heidi"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Who was the first player ever drafted, in 1936, and never played in the league?",
+   "a": [
+    "Jay Berwanger",
+    "Riley Smith",
+    "Sammy Baugh",
+    "Davey O’Brien"
+   ],
+   "n": "He was the first Heisman winner. The Eagles picked him, the Bears got his rights, and he chose business.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Jay_Berwanger",
+    "https://www.history.com/this-day-in-history/february-8/nfl-draft-picks-jay-berwanger"
+   ],
+   "must": [
+    "Berwanger",
+    "Heisman"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Who caught Brett Favre’s first completed pass?",
+   "a": [
+    "Brett Favre",
+    "Sterling Sharpe",
+    "Jackie Harris",
+    "Ed West"
+   ],
+   "n": "The Buccaneers tipped it back to him in 1992. C.J. Stroud of the Texans did the same in 2023.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Brett_Favre",
+    "https://www.cbssports.com/nfl/news/remember-when-brett-favre-completes-1st-nfl-pass-to-himself/",
+    "https://www.americanfootballinternational.com/strange-facts-and-moments-in-nfl-history",
+    "https://www.cbssports.com/nfl/news/look-texans-qb-c-j-stroud-matches-brett-favre-in-nfl-record-book-by-doing-this-on-his-first-career-pass/",
+    "https://brobible.com/sports/article/cj-stroud-texans-debut-first-completion-catch-himself-brett-favre-nfl-history/"
+   ],
+   "must": [
+    "Brett Favre"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "In 1944 the Steelers and the Cardinals played as one team. What was its nickname?",
+   "a": [
+    "The Carpets",
+    "The Steagles",
+    "The Doormats",
+    "The Leftovers"
+   ],
+   "n": "From “Card-Pitt”, and because everyone walked all over them. They lost all ten games.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Card-Pitt",
+    "https://www.profootballhof.com/news/moments-in-nfl-history-card-pitt-s-disastrous-1944-season"
+   ],
+   "must": [
+    "carpets",
+    "Card-Pitt"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "In January 2006, who made the league’s first drop kick for points since 1941?",
+   "a": [
+    "Doug Flutie",
+    "Adam Vinatieri",
+    "Drew Bledsoe",
+    "Vinny Testaverde"
+   ],
+   "n": "An extra point for the Patriots against the Dolphins. He was 43 years old.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Doug_Flutie",
+    "https://www.patriots.com/news/flutie-converts-nfl-s-first-drop-kick-in-64-years-93631"
+   ],
+   "must": [
+    "1941",
+    "Flutie"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Who scored all 40 of his team’s points in a game in 1929?",
+   "a": [
+    "Ernie Nevers",
+    "Red Grange",
+    "Bronko Nagurski",
+    "Jim Thorpe"
+   ],
+   "n": "Six touchdowns and four extra points for the Chicago Cardinals, who beat the Bears 40 to 6.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Ernie_Nevers",
+    "https://www.profootballhof.com/players/ernie-nevers/"
+   ],
+   "must": [
+    "Nevers",
+    "six touchdowns"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Which quarterback played ten seasons and reached the title game in all ten?",
+   "a": [
+    "Otto Graham",
+    "Johnny Unitas",
+    "Bobby Layne",
+    "Bart Starr"
+   ],
+   "n": "For the Browns, from 1946 to 1955. They won seven of the ten.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Otto_Graham",
+    "https://www.profootballhof.com/players/otto-graham/"
+   ],
+   "must": [
+    "1946",
+    "1955"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "What was odd about Tony Dorsett’s 99-yard run in January 1983?",
+   "a": [
+    "Dallas had only 10 men out there",
+    "He ran it with one shoe on",
+    "He lost his helmet at midfield",
+    "It was the last play of the game"
+   ],
+   "n": "Fullback Ron Springs had run off by mistake. The Vikings still could not stop it.",
+   "src": [
+    "https://www.espn.com/blog/nflnation/post/_/id/136593/mnf-moments-no-14-dorsett-runs-for-99",
+    "https://www.dallascowboys.com/news/greatest-25-short-handed-dorsett-goes-99-yards-to-history-326851"
+   ],
+   "must": [
+    "10 players on the field",
+    "Springs"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Who is the only man in both the Pro Football and Baseball Halls of Fame?",
+   "a": [
+    "Cal Hubbard",
+    "Jim Thorpe",
+    "Deion Sanders",
+    "George Halas"
+   ],
+   "n": "He played tackle for the Giants and the Packers, then became an umpire in the American League.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Cal_Hubbard",
+    "https://baseballhall.org/hall-of-famers/hubbard-cal"
+   ],
+   "must": [
+    "umpire",
+    "Packers"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Who kicked a field goal right after a fair catch in 2024, the first since 1976?",
+   "a": [
+    "Cameron Dicker",
+    "Justin Tucker",
+    "Harrison Butker",
+    "Brandon Aubrey"
+   ],
+   "n": "From 57 yards, for the Chargers against the Broncos. An old rule lets you try a free kick from the spot.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Fair_catch_kick",
+    "https://www.si.com/nfl/cameron-dicker-chargers-nfl-history-fair-catch-free-kick-attempt"
+   ],
+   "must": [
+    "Dicker",
+    "57",
+    "1976"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Who picked up a fumble in 1964 and ran 66 yards to the wrong end zone?",
+   "a": [
+    "Jim Marshall",
+    "Carl Eller",
+    "Deacon Jones",
+    "Merlin Olsen"
+   ],
+   "n": "It gave the 49ers a safety, but his Vikings still won 27 to 22.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Jim_Marshall_(defensive_end)",
+    "https://www.espn.com/classic/s/moment001025marshall.html",
+    "https://www.49ers.com/news/75-for-75-marshall-s-wrong-way-run",
+    "https://en.wikipedia.org/wiki/1964_Minnesota_Vikings_season"
+   ],
+   "must": [
+    "Marshall"
+   ]
+  }
+ ]
+}

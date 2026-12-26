@@ -1,0 +1,790 @@
+{
+ "asOf": "2026-12-26",
+ "q": [
+  {
+   "level": "Easy",
+   "q": "Who scored 100 points in one NBA game?",
+   "a": [
+    "Wilt Chamberlain",
+    "Michael Jordan",
+    "Bill Russell",
+    "Elgin Baylor"
+   ],
+   "n": "He did it for Philadelphia in Hershey, Pennsylvania, in 1962. The Warriors beat the Knicks 169 to 147.",
+   "src": [
+    "https://www.nba.com/news/history-nba-legend-wilt-chamberlain",
+    "https://en.wikipedia.org/wiki/Wilt_Chamberlain%27s_100-point_game"
+   ],
+   "must": [
+    "Hershey",
+    "100",
+    "169"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which player won the most NBA titles?",
+   "a": [
+    "Bill Russell",
+    "Michael Jordan",
+    "Kareem Abdul-Jabbar",
+    "Magic Johnson"
+   ],
+   "n": "He won 11 in 13 seasons with the Celtics. He was also the coach for the last two.",
+   "src": [
+    "https://www.nba.com/news/history-nba-legend-bill-russell",
+    "https://en.wikipedia.org/wiki/Bill_Russell"
+   ],
+   "must": [
+    "11 ",
+    "13 seasons"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which NBA champion quit to try minor league baseball, then came back and won more titles?",
+   "a": [
+    "Michael Jordan",
+    "Scottie Pippen",
+    "Charles Barkley",
+    "Clyde Drexler"
+   ],
+   "n": "He spent the 1994 season with the Birmingham Barons, a farm team of the Chicago White Sox.",
+   "src": [
+    "https://www.nba.com/news/history-nba-legend-michael-jordan",
+    "https://en.wikipedia.org/wiki/Michael_Jordan"
+   ],
+   "must": [
+    "Birmingham Barons",
+    "White Sox"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Whose outline is said to be on the NBA logo?",
+   "a": [
+    "Jerry West",
+    "Oscar Robertson",
+    "Pete Maravich",
+    "John Havlicek"
+   ],
+   "n": "Alan Siegel drew it in 1969 from a photo of the Lakers guard. The league never made it official.",
+   "src": [
+    "https://www.latimes.com/archives/la-xpm-2010-apr-26-la-sp-crowe-20100427-story.html",
+    "https://en.wikipedia.org/wiki/Jerry_West"
+   ],
+   "must": [
+    "Siegel",
+    "logo"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which two numbers did the Lakers retire for Kobe Bryant?",
+   "a": [
+    "8 and 24",
+    "8 and 10",
+    "24 and 33",
+    "10 and 24"
+   ],
+   "n": "Both jerseys went up on the same night in December 2017, at halftime of a game against the Warriors.",
+   "src": [
+    "https://www.cbssports.com/nba/news/kobe-bryant-jersey-retirement-lakers-hang-no-8-no-24-in-staples-center-rafters",
+    "https://en.wikipedia.org/wiki/Kobe_Bryant",
+    "https://www.nba.com/news/los-angeles-lakers-retire-kobe-bryant-jerseys"
+   ],
+   "must": [
+    "8",
+    "24"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which NBA team has been the only one in Canada since 2001?",
+   "a": [
+    "Toronto Raptors",
+    "Vancouver Grizzlies",
+    "Montreal Royals",
+    "Toronto Huskies"
+   ],
+   "n": "Canada got two teams in 1995. The other one, the Vancouver Grizzlies, moved to Memphis in 2001.",
+   "src": [
+    "https://thecanadianencyclopedia.ca/en/article/toronto-raptors",
+    "https://en.wikipedia.org/wiki/Toronto_Raptors"
+   ],
+   "must": [
+    "Vancouver Grizzlies",
+    "Memphis",
+    "1995"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Who is known as the Greek Freak?",
+   "a": [
+    "Giannis Antetokounmpo",
+    "Peja Stojakovic",
+    "Luka Doncic",
+    "Nikola Jokic"
+   ],
+   "n": "He scored 50 points in Game 6 of the 2021 Finals to give the Bucks their first title since 1971.",
+   "src": [
+    "https://www.skysports.com/nba/news/36244/12360189/nba-finals-giannis-antetokounmpo-seals-milwaukee-bucks-first-title-since-1971-with-heroic-50-point-performance",
+    "https://en.wikipedia.org/wiki/Giannis_Antetokounmpo",
+    "https://www.nba.com/news/history-season-review-2020-21"
+   ],
+   "must": [
+    "Greek Freak",
+    "1971"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which team was down 3 to 1 in the 2016 Finals and still won the title?",
+   "a": [
+    "Cleveland Cavaliers",
+    "Golden State Warriors",
+    "Oklahoma City Thunder",
+    "Miami Heat"
+   ],
+   "n": "No team had done that in the Finals before. They beat a Warriors team that had won 73 games, 93 to 89 in Game 7.",
+   "src": [
+    "https://abc7news.com/post/cavaliers-become-first-team-to-rally-from-3-1-series-deficit-in-nba-finals/1392625/",
+    "https://en.wikipedia.org/wiki/2016_NBA_Finals"
+   ],
+   "must": [
+    "73",
+    "Warriors"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which NBA star’s 1993 rap album sold over a million copies?",
+   "a": [
+    "Shaquille O’Neal",
+    "Allen Iverson",
+    "Kobe Bryant",
+    "Jason Kidd"
+   ],
+   "n": "It was called Shaq Diesel, and it had the hit “What’s Up Doc? (Can We Rock)”.",
+   "src": [
+    "https://andscape.com/features/oral-history-shaq-shaquille-oneal-shaq-diesel-the-making-of-rap-hip-hop/",
+    "https://en.wikipedia.org/wiki/Shaq_Diesel"
+   ],
+   "must": [
+    "Shaq Diesel",
+    "Can We Rock"
+   ]
+  },
+  {
+   "level": "Easy",
+   "q": "Which team won the 2026 title, its first since 1973?",
+   "a": [
+    "New York Knicks",
+    "San Antonio Spurs",
+    "Oklahoma City Thunder",
+    "Cleveland Cavaliers"
+   ],
+   "n": "They beat the Spurs 4 to 1. In Game 4 they came back from 29 points down.",
+   "src": [
+    "https://www.nba.com/news/how-the-knicks-won-the-2026-nba-championship",
+    "https://en.wikipedia.org/wiki/2026_NBA_Finals"
+   ],
+   "must": [
+    "1973",
+    "29"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "The Jazz moved to Utah in 1979. Which city gave them their name?",
+   "a": [
+    "New Orleans",
+    "Kansas City",
+    "Memphis",
+    "St. Louis"
+   ],
+   "n": "The team started in New Orleans in 1974 and kept the name after the move to Salt Lake City.",
+   "src": [
+    "https://www.nba.com/news/history-season-review-1979-80",
+    "https://en.wikipedia.org/wiki/Utah_Jazz",
+    "https://www.mentalfloss.com/sports/basketball/origins-all-30-nba-team-names"
+   ],
+   "must": [
+    "New Orleans",
+    "Salt Lake City"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Whose corner three with 5.2 seconds left saved the Heat in the 2013 Finals?",
+   "a": [
+    "Ray Allen",
+    "LeBron James",
+    "Mike Miller",
+    "Shane Battier"
+   ],
+   "n": "It tied Game 6 against the Spurs. Miami won in overtime, then won Game 7 for the title.",
+   "src": [
+    "https://www.nba.com/news/history-finals-moments-ray-allen-3-pointer-game-6",
+    "https://en.wikipedia.org/wiki/2013_NBA_Finals"
+   ],
+   "must": [
+    "Allen",
+    "5.2 seconds"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which guard was called “The Glove” for his defense?",
+   "a": [
+    "Gary Payton",
+    "John Stockton",
+    "Mookie Blaylock",
+    "Mark Jackson"
+   ],
+   "n": "He was Defensive Player of the Year in 1996 with the Seattle SuperSonics.",
+   "src": [
+    "https://www.hoophall.com/hall-of-famers/gary-payton",
+    "https://en.wikipedia.org/wiki/Gary_Payton"
+   ],
+   "must": [
+    "The Glove",
+    "1996",
+    "Defensive Player"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Who scored 13 points in about 35 seconds to beat the Spurs in 2004?",
+   "a": [
+    "Tracy McGrady",
+    "Allen Iverson",
+    "Vince Carter",
+    "Kobe Bryant"
+   ],
+   "n": "The Rockets won 81 to 80. His last shot, a three, went in with 1.7 seconds left.",
+   "src": [
+    "https://www.thescore.com/nba/news/378284",
+    "https://en.wikipedia.org/wiki/13_points_in_35_seconds",
+    "https://www.inkl.com/news/today-in-2004-tracy-mcgrady-scores-13-in-35-seconds-as-rockets-stun-spurs"
+   ],
+   "must": [
+    "McGrady",
+    "35 seconds"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "LeBron James went first in the 2003 draft. Who went second?",
+   "a": [
+    "Darko Milicic",
+    "Carmelo Anthony",
+    "Dwyane Wade",
+    "Chris Bosh"
+   ],
+   "n": "The Pistons took him ahead of Anthony, Bosh and Wade, then won the title in his rookie season.",
+   "src": [
+    "https://www.nba.com/pistons/news/what-if-yes-pistons-drafted-darko-no-2-no-drafting-carmelo-wouldnt-have-guaranteed-more-titles",
+    "https://en.wikipedia.org/wiki/Darko_Mili%C4%8Di%C4%87"
+   ],
+   "must": [
+    "Darko",
+    "Carmelo Anthony"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Who is the shortest player in NBA history?",
+   "a": [
+    "Muggsy Bogues",
+    "Spud Webb",
+    "Earl Boykins",
+    "Nate Robinson"
+   ],
+   "n": "He was 5 ft 3. As a rookie in Washington he played with Manute Bol, who was more than two feet taller.",
+   "src": [
+    "https://www.mentalfloss.com/sports/basketball/muggsy-bogues-shortest-nba-player",
+    "https://en.wikipedia.org/wiki/Muggsy_Bogues"
+   ],
+   "must": [
+    "shortest",
+    "Manute Bol"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which coach has won the most NBA titles?",
+   "a": [
+    "Phil Jackson",
+    "Red Auerbach",
+    "Pat Riley",
+    "Gregg Popovich"
+   ],
+   "n": "He won 11: six with the Chicago Bulls and five with the Los Angeles Lakers.",
+   "src": [
+    "https://www.hoophall.com/hall-of-famers/phil-jackson",
+    "https://en.wikipedia.org/wiki/Phil_Jackson"
+   ],
+   "must": [
+    "Chicago Bulls",
+    "record"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which Spurs great hoped to be an Olympic swimmer before he took up basketball?",
+   "a": [
+    "Tim Duncan",
+    "David Robinson",
+    "Tony Parker",
+    "Manu Ginobili"
+   ],
+   "n": "He grew up on St. Croix. He turned to basketball after Hurricane Hugo wrecked the pool in 1989.",
+   "src": [
+    "https://andscape.com/features/tim-duncan-hall-of-fame-career-has-made-the-us-virgin-islands-proud/",
+    "https://en.wikipedia.org/wiki/Tim_Duncan"
+   ],
+   "must": [
+    "Hurricane Hugo",
+    "Olympic",
+    "1989"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Which NBA great fights Bruce Lee in the film Game of Death?",
+   "a": [
+    "Kareem Abdul-Jabbar",
+    "Wilt Chamberlain",
+    "Julius Erving",
+    "Bill Walton"
+   ],
+   "n": "It was no stunt casting. He had learned martial arts from Lee himself in Los Angeles.",
+   "src": [
+    "https://www.nbcsports.com/nba/news/friday-night-video-bruce-lee-fights-kareem-abdul-jabbar",
+    "https://en.wikipedia.org/wiki/Kareem_Abdul-Jabbar",
+    "https://andscape.com/features/actor-bruce-lees-connection-to-the-black-community-50-years-after-his-death/"
+   ],
+   "must": [
+    "Game of Death",
+    "Bruce Lee"
+   ]
+  },
+  {
+   "level": "Medium",
+   "q": "Who scored 83 points in a game in March 2026?",
+   "a": [
+    "Bam Adebayo",
+    "Luka Doncic",
+    "Shai Gilgeous-Alexander",
+    "Anthony Edwards"
+   ],
+   "n": "The Heat center did it at home against the Wizards. It beat the 81 that Kobe Bryant scored in 2006.",
+   "src": [
+    "https://www.nba.com/news/bam-adebayo-surprise-83-point-game",
+    "https://en.wikipedia.org/wiki/Bam_Adebayo"
+   ],
+   "must": [
+    "83",
+    "Wizards"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which team’s owner pushed the NBA to add the 24-second clock in 1954?",
+   "a": [
+    "Syracuse Nationals",
+    "Fort Wayne Pistons",
+    "Rochester Royals",
+    "Minneapolis Lakers"
+   ],
+   "n": "Danny Biasone split 2,880 seconds by 120 shots and got 24. His Nationals won the title that first season.",
+   "src": [
+    "https://www.si.com/nba/2017/08/28/nba-shot-clock-history-invention-leo-ferris-george-mikan",
+    "https://en.wikipedia.org/wiki/Shot_clock",
+    "https://www.nba.com/news/history-season-review-1954-55"
+   ],
+   "must": [
+    "Biasone",
+    "2,880",
+    "120"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which rookie started at center and scored 42 in the game that won the 1980 title?",
+   "a": [
+    "Magic Johnson",
+    "Larry Bird",
+    "Bill Cartwright",
+    "Calvin Natt"
+   ],
+   "n": "The Lakers point guard filled in for Kareem Abdul-Jabbar and also had 15 rebounds and seven assists.",
+   "src": [
+    "https://www.nba.com/news/history-season-review-1979-80",
+    "https://en.wikipedia.org/wiki/1980_NBA_Finals"
+   ],
+   "must": [
+    "42",
+    "15 rebounds",
+    "center"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which Baltimore Bullets rookie was also the league MVP in 1969?",
+   "a": [
+    "Wes Unseld",
+    "Earl Monroe",
+    "Elvin Hayes",
+    "Gus Johnson"
+   ],
+   "n": "He averaged 18.2 rebounds. Only Wilt Chamberlain had won both awards in the same season.",
+   "src": [
+    "https://www.nba.com/news/history-season-review-1968-69",
+    "https://en.wikipedia.org/wiki/Wes_Unseld"
+   ],
+   "must": [
+    "18.2",
+    "Rookie of the Year"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Willis Reed’s walk-on made Game 7 in 1970 famous. Which Knick had 36 points and 19 assists?",
+   "a": [
+    "Walt Frazier",
+    "Bill Bradley",
+    "Dick Barnett",
+    "Dave DeBusschere"
+   ],
+   "n": "Reed scored only four points that night. The Knicks beat the Lakers for their first title.",
+   "src": [
+    "https://www.nba.com/news/history-finals-moments-hobbled-willis-reed-inspires-knicks-victory-in-game-7",
+    "https://en.wikipedia.org/wiki/1970_NBA_Finals"
+   ],
+   "must": [
+    "Frazier",
+    "36",
+    "19"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which MVP was born in Johannesburg, South Africa?",
+   "a": [
+    "Steve Nash",
+    "Hakeem Olajuwon",
+    "Dirk Nowitzki",
+    "Joel Embiid"
+   ],
+   "n": "He grew up in Canada and won the award twice in a row with the Phoenix Suns, in 2005 and 2006.",
+   "src": [
+    "https://www.hoophall.com/hall-of-famers/steve-nash",
+    "https://en.wikipedia.org/wiki/Steve_Nash"
+   ],
+   "must": [
+    "Johannesburg",
+    "2005",
+    "2006"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which team was the first to win the title as a No. 6 seed?",
+   "a": [
+    "Houston Rockets",
+    "Boston Celtics",
+    "Detroit Pistons",
+    "Dallas Mavericks"
+   ],
+   "n": "In 1995 they beat four teams with 50 wins or more, ending with a sweep of the Orlando Magic.",
+   "src": [
+    "https://www.nba.com/news/history-season-review-1994-95",
+    "https://en.wikipedia.org/wiki/1995_NBA_Finals"
+   ],
+   "must": [
+    "50-win",
+    "1995"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Which team won only seven games in the short 2011-12 season?",
+   "a": [
+    "Charlotte Bobcats",
+    "Washington Wizards",
+    "New Orleans Hornets",
+    "Cleveland Cavaliers"
+   ],
+   "n": "They went 7 and 59 and lost their last 23 games. No NBA team had ever had a lower win rate.",
+   "src": [
+    "https://www.foxnews.com/sports/bobcats-finish-season-with-lowest-winning-percentage-in-nba-history",
+    "https://en.wikipedia.org/wiki/2011%E2%80%9312_Charlotte_Bobcats_season"
+   ],
+   "must": [
+    ".106",
+    "23"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Who is credited with the first three-pointer in NBA history?",
+   "a": [
+    "Chris Ford",
+    "Larry Bird",
+    "Rick Barry",
+    "Brian Taylor"
+   ],
+   "n": "He hit it for the Celtics against the Houston Rockets on October 12, 1979, opening night.",
+   "src": [
+    "https://www.nba.com/news/chris-ford-dies-at-74",
+    "https://en.wikipedia.org/wiki/Chris_Ford"
+   ],
+   "must": [
+    "1979",
+    "Houston Rockets"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Who was the first Black player to play in an NBA game?",
+   "a": [
+    "Earl Lloyd",
+    "Chuck Cooper",
+    "Nat Clifton",
+    "Hank DeZonie"
+   ],
+   "n": "He played for the Washington Capitols on October 31, 1950. He won a title with Syracuse in 1955.",
+   "src": [
+    "https://www.hoophall.com/hall-of-famers/earl-lloyd",
+    "https://en.wikipedia.org/wiki/Earl_Lloyd",
+    "https://www.history.com/this-day-in-history/october-31/earl-lloyd-becomes-first-black-player-in-the-nba"
+   ],
+   "must": [
+    "Washington Capitols",
+    "1950",
+    "1955"
+   ]
+  },
+  {
+   "level": "Hard",
+   "q": "Who was the first woman officially drafted by an NBA team?",
+   "a": [
+    "Lusia Harris",
+    "Ann Meyers",
+    "Nancy Lieberman",
+    "Cheryl Miller"
+   ],
+   "n": "The New Orleans Jazz took her in 1977. A year earlier she scored the first points in Olympic women’s basketball.",
+   "src": [
+    "https://www.nba.com/news/lusia-harris-only-woman-drafted-by-nba-team-dies",
+    "https://en.wikipedia.org/wiki/Lusia_Harris"
+   ],
+   "must": [
+    "New Orleans Jazz",
+    "1977",
+    "Olympic"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Who had the first official quadruple-double, back in 1974?",
+   "a": [
+    "Nate Thurmond",
+    "Alvin Robertson",
+    "Hakeem Olajuwon",
+    "David Robinson"
+   ],
+   "n": "He had 22 points, 14 rebounds, 13 assists and 12 blocks in his first game for the Chicago Bulls.",
+   "src": [
+    "https://www.nba.com/news/history-nba-legend-nate-thurmond",
+    "https://en.wikipedia.org/wiki/Nate_Thurmond"
+   ],
+   "must": [
+    "quadruple-double",
+    "22 points",
+    "14 rebounds",
+    "13 assists"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Who scored the first basket in league history, in 1946?",
+   "a": [
+    "Ossie Schectman",
+    "Joe Fulks",
+    "Max Zaslofsky",
+    "Ed Sadowski"
+   ],
+   "n": "He was a New York Knick. The game was in Canada, against the Toronto Huskies.",
+   "src": [
+    "https://www.wbur.org/onlyagame/2013/08/03/ossie-schectman-nba-history",
+    "https://en.wikipedia.org/wiki/Ossie_Schectman"
+   ],
+   "must": [
+    "Schectman",
+    "first",
+    "New York Knicks"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Who was the first player ever drafted, by the Pittsburgh Ironmen in 1947?",
+   "a": [
+    "Clifton McNeely",
+    "Glen Selbo",
+    "Walt Dropo",
+    "Red Rocha"
+   ],
+   "n": "He never played a game in the league. He coached high school basketball in Pampa, Texas, instead.",
+   "src": [
+    "https://www.mentalfloss.com/sports/basketball/worst-first-pick-basketball-history",
+    "https://en.wikipedia.org/wiki/Clifton_McNeely"
+   ],
+   "must": [
+    "Ironmen",
+    "Pampa",
+    "1947"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Bubba Wells fouled out in under three minutes in 1997. What was his job?",
+   "a": [
+    "Foul Dennis Rodman",
+    "Foul Luc Longley",
+    "Guard Michael Jordan",
+    "Start a fight"
+   ],
+   "n": "Dallas wanted the bad shooter at the line. Rodman made 9 of 12, and the Bulls won 111 to 105.",
+   "src": [
+    "https://www.dmagazine.com/frontburner/2012/12/ex-mav-bubba-wells-spins-back-into-our-collective-consciousness/",
+    "https://en.wikipedia.org/wiki/Bubba_Wells"
+   ],
+   "must": [
+    "Rodman",
+    "1997"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Which ABA team’s owners got NBA TV money for decades without having a team?",
+   "a": [
+    "Spirits of St. Louis",
+    "Kentucky Colonels",
+    "Virginia Squires",
+    "San Diego Sails"
+   ],
+   "n": "Left out of the 1976 merger, the Silna brothers got a share of TV money instead. In 2014 they agreed to a $500 million payout.",
+   "src": [
+    "https://www.si.com/nba/2014/01/07/nba-agreement-silna-brothers-spirits-of-st-louis-buyout-nba-tv-rights",
+    "https://en.wikipedia.org/wiki/Spirits_of_St._Louis"
+   ],
+   "must": [
+    "Silna",
+    "500 million"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Who was the last player to also be his NBA team’s head coach?",
+   "a": [
+    "Dave Cowens",
+    "Bill Russell",
+    "Lenny Wilkens",
+    "Dave DeBusschere"
+   ],
+   "n": "He did both for the Celtics in 1978-79. The league later banned it so teams could not dodge the salary cap.",
+   "src": [
+    "https://www.csmonitor.com/USA/Sports/2012/0302/From-Wilt-Chamberlain-to-Jeremy-Lin-10-NBA-firsts/The-first-player-coach-to-lead-his-team-to-an-NBA-title-Buddy-Jeannette",
+    "https://en.wikipedia.org/wiki/Player-coach",
+    "https://en.wikipedia.org/wiki/Dave_Cowens"
+   ],
+   "must": [
+    "Cowens",
+    "salary cap"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "What did the owners of the Celtics and the Buffalo Braves swap in 1978?",
+   "a": [
+    "Their whole teams",
+    "Their arenas",
+    "Their head coaches",
+    "Their first-round picks"
+   ],
+   "n": "Irv Levin gave up Boston, took the Braves and moved them to San Diego. They became the Clippers.",
+   "src": [
+    "https://www.nba.com/clippers/looking-back-1978-79-clippers-first-season-san-diego",
+    "https://en.wikipedia.org/wiki/Buffalo_Braves"
+   ],
+   "must": [
+    "Levin",
+    "San Diego",
+    "1978"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Why did the Hawks and Heat replay the last 51.9 seconds of a game in March 2008?",
+   "a": [
+    "The scorers miscounted fouls",
+    "The game clock froze",
+    "The lights went out",
+    "The roof leaked"
+   ],
+   "n": "Shaquille O’Neal was sent off with only five fouls. By the replay he had been traded to Phoenix.",
+   "src": [
+    "https://www.spokesman.com/stories/2008/mar/09/hawks-hold-off-heat-win-first-replay-since-83/",
+    "https://6abc.com/archive/5885834/"
+   ],
+   "must": [
+    "51.9 seconds",
+    "foul"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "How did Walt Bellamy play 88 games in 1968-69, when teams played 82?",
+   "a": [
+    "He was traded midseason",
+    "Playoff games were counted",
+    "Six games were replayed",
+    "Exhibitions were counted"
+   ],
+   "n": "He played 35 for the Knicks. The Pistons had played fewer games by then, so he got 53 more.",
+   "src": [
+    "https://www.yardbarker.com/nba/articles/revisiting_walt_bellamys_unbreakable_88_game_regular_season_record/s1_17617_41473538",
+    "https://en.wikipedia.org/wiki/Walt_Bellamy",
+    "https://www.nba.com/news/history-nba-legend-walt-bellamy"
+   ],
+   "must": [
+    "88",
+    "Pistons"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "q": "Why are the Pistons called the Pistons?",
+   "a": [
+    "Their owner made engine pistons",
+    "Detroit builds cars",
+    "A car company bought the team",
+    "Fans picked it in a newspaper"
+   ],
+   "n": "Fred Zollner’s factory was in Fort Wayne, Indiana. The team only moved to Detroit in 1957.",
+   "src": [
+    "https://www.nba.com/pistons/features/behindthename.html",
+    "https://en.wikipedia.org/wiki/Detroit_Pistons"
+   ],
+   "must": [
+    "Zollner",
+    "Fort Wayne",
+    "1957"
+   ]
+  }
+ ]
+}

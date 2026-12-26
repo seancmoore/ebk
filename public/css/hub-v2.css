@@ -135,3 +135,5 @@ html.motion-on .hc a::before { transition: transform .26s cubic-bezier(.3, .8, .
 
 .hw-links { display: flex; flex-wrap: wrap; gap: 4px 26px; margin-left: auto; } .hw-links a { margin-left: 0; }
 @media (max-width: 760px) { .hw-links { margin-left: 0; } }
+/* four links or more: a row of their own, or the sentence beside the title is squeezed to one word a line */
+.hw-links:has(a:nth-child(4)) { grid-column: 1 / -1; margin: 8px 0 0; }

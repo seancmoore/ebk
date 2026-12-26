@@ -4,9 +4,9 @@
  * Games and MVPs: data/super_bowls.json (two sources each, named in the file). Records and events in the questions were read
  * in two sources too. Every answer the table can give is worked out from it here, and the build stops when one does not fit.
  * After the next Super Bowl: add its row, change the questions the build stops on, look at the records again.
- * The game, the TV show and the print sheet are public/js/super-bowl.js. The first option below is the right one. */
+ * The game, the TV show and the print sheet are public/js/trivia.js, shared with tools/build_trivia.cjs. The first option below is the right one. */
 "use strict";
-const { shell, esc } = require("./page_shell.cjs"), D = require("../data/super_bowls.json"), G = D.games, by = (sb) => G.find((g) => g.sb === sb);
+const { shell, esc } = require("./page_shell.cjs"), kit = require("./trivia_kit.cjs"), D = require("../data/super_bowls.json"), G = D.games, by = (sb) => G.find((g) => g.sb === sb);
 const nick = (t) => t === "Washington" ? t : t.split(" ").pop(), count = (f) => { const m = new Map(); G.forEach((g) => { for (const k of [f(g)].flat()) m.set(k, (m.get(k) || 0) + 1); }); return m; };
 const top = (m) => { const hi = Math.max(...m.values()); return [[...m].filter((x) => x[1] === hi).map((x) => x[0]).sort(), hi]; };
 const home = { "Los Angeles Raiders": "Las Vegas Raiders", "St. Louis Rams": "Los Angeles Rams", "Baltimore Colts": "Indianapolis Colts", "San Diego Chargers": "Los Angeles Chargers", "Oakland Raiders": "Las Vegas Raiders", Washington: "Washington Commanders" }, now = (t) => home[t] || t;
@@ -64,10 +64,7 @@ if (G.length !== last.n || G.some((g, i) => g.n !== i + 1 || g.ws <= g.ls)) bad.
 if (flat.length !== 40 || new Set(flat.map((q) => q[0])).size !== 40) bad.push("not forty different questions");
 flat.forEach(([q, a, n, ok]) => { if (a.length !== 4 || new Set(a).size !== 4 || !n) bad.push("options: " + q); if (ok && !ok()) bad.push("the table says otherwise: " + q); });
 if (bad.length) { console.error(bad.join("\n")); process.exit(1); }
-// where the right answer stands: each place ten times, never three in a row, the same on every build
-let seed = 61; const rnd = (n) => (seed = (seed * 48271) % 2147483647) % n, mix = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-let at; do at = mix([...Array(40)].map((_, i) => i % 4)); while (at.some((x, i) => i > 1 && x === at[i - 1] && x === at[i - 2]));
-const data = flat.map(([q, a, n], i) => { const w = mix(a.slice(1)); if (a.every((x) => /^\d+$/.test(x))) { const s = [...a].sort((x, y) => x - y); return { q, a: s, r: s.indexOf(a[0]), n }; } w.splice(at[i], 0, a[0]); return { q, a: w, r: at[i], n }; });
+const data = kit.deal(flat, 61);
 
 const MON = ["January", "February"], day = (d) => { const [y, m, n] = d.split("-").map(Number); return `${MON[m - 1]} ${n}, ${y}`; };
 const table = (cls, head, rows) => `<div class="ld-t ${cls}"><table><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
@@ -76,9 +73,6 @@ const NFL = ["Arizona Cardinals", "Atlanta Falcons", "Baltimore Ravens", "Buffal
 for (const t of [...won.keys(), ...lost.keys()]) if (!NFL.includes(t)) throw new Error("unknown team " + t);
 const W = (t) => won.get(t) || 0, L = (t) => lost.get(t) || 0, seen = NFL.filter((t) => W(t) + L(t)).sort((a, b) => W(b) - W(a) || L(a) - L(b) || a.localeCompare(b)), none = NFL.filter((t) => !W(t)), never = none.filter((t) => !L(t));
 const list = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1], word = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen"];
-const ball = `<svg viewBox="0 0 60 38" aria-hidden="true"><path d="M2 19C10 6 20 2 30 2s20 4 28 17C50 32 40 36 30 36S10 32 2 19z" fill="#8a4a22"/><path d="M4 16.500C12 6.500 21 4 30 4s18 2.500 26 12.500C46 11 38 10 30 10S14 11 4 16.500z" fill="#a9622f"/><path d="M12.500 8.500q5 10.500 0 21M47.500 8.500q-5 10.500 0 21" fill="none" stroke="#f3ead6" stroke-width="3"/><path d="M21 19h18M24 15.500v7M28 15.500v7M32 15.500v7M36 15.500v7" stroke="#f3ead6" stroke-width="2" stroke-linecap="round"/></svg>`;
-const marks = [10, 20, 30, 40, 50, 40, 30, 20, 10].map((n, i) => `<i style="left:${((10 + (i + 1) * 10) / 1.2).toFixed(3)}%">${n}</i>`).join("");
-const quarters = ["First", "Second", "Third", "Fourth"];
 
 const main = `  <main class="sb-main">
     <section class="br-top" aria-labelledby="gb-h">
@@ -87,27 +81,18 @@ const main = `  <main class="sb-main">
       <p class="br-now">Forty questions from easy to impossible. Play them yourself, put them on the TV for the whole room, or print them.</p>
     </section>
     <div class="gb-room ga-room-in">
-      <section class="sb-stage" id="sb" aria-label="The game">
-        <div class="sb-field"><div class="sb-turf"></div>${marks}<div class="sb-lanes"><div class="sb-lane"><span class="sb-ball" style="left:8.333%">${ball}</span></div></div></div>
-        <div class="sb-card">
-          <h2>A right answer moves the ball two and a half yards.</h2>
-          <p>All forty is a touchdown. Four quarters, no clock, and you can stop after any of them.</p>
-          <p class="sb-acts"><button type="button" class="ga-go" id="start-btn">Play it yourself</button><button type="button" class="sb-dark" id="sb-room">Put it on the TV</button><button type="button" class="sb-dark" id="sb-paper">Print it</button></p>
-          <p class="sb-note" role="status"></p>
-        </div>
-      </section>
-      <section class="ga-sheet"><h2>All 40 questions with answers</h2><p class="ga-n">Playing first? Leave these closed.</p>
-${Q.map(([name, qs], i) => `        <h3>${quarters[i]} quarter: ${name.toLowerCase()}</h3>\n${qs.map(([q, a, n]) => `        <details><summary>${esc(q)}</summary><p><b>${esc(a[0])}.</b> ${esc(n)}</p></details>`).join("\n")}`).join("\n")}</section>
+      ${kit.stage("field")}
+      ${kit.answers(Q)}
       <section class="ga-sheet"><h2>Every Super Bowl winner, score and MVP</h2><p class="ga-n">Through Super Bowl ${last.sb}, played ${day(last.date)}. Super Bowl LXI is on February 14, 2027 at SoFi Stadium in Inglewood, California.</p>
         ${table("sb-games", ["Game", "Score", "Stadium", "MVP"], games)}</section>
       <section class="ga-sheet"><h2>Super Bowl record of every team</h2><p class="ga-n">${esc(`${none.length === 12 ? "Twelve" : none.length} teams have never won one. ${list(never)} have never played in one.`)} Wins from before a team moved count for the team.</p>
         ${table("sb-teams", ["Team", "Won", "Lost"], seen.map((t) => `<tr><th scope="row">${esc(t)}</th><td>${W(t)}</td><td>${L(t)}</td></tr>`))}
-        <p class="gb-end"><a class="ga-go" href="/slate">Play today’s Daily Slate</a><a href="/nfl/player-grid">Today’s NFL grid</a><a href="/nfl/leaders">NFL season leaders</a></p></section>
+        <p class="gb-end"><a class="ga-go" href="/slate">Play today’s Daily Slate</a><a href="/nfl/player-grid">Today’s NFL grid</a><a href="/nfl/trivia">Forty more on the whole NFL</a><a href="/nfl/leaders">NFL season leaders</a></p></section>
     </div>
-    <script type="application/json" id="sb-data">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>
+    ${kit.data({ key: "sb", path: "/nfl/super-bowl-trivia", name: "Super Bowl trivia", scene: "field" }, data)}
   </main>
 `;
 // title, description and share picture are page_meta.py's
-const page = shell("nfl", { name: "NFL", art: "super-bowl-trivia", artAlt: "Super Bowl trivia" }, ["study", "answers", "leaders", "super-bowl"]);
-page("nfl/super-bowl-trivia", "Super Bowl Trivia | EBK", "Super Bowl trivia", [["Super Bowl Trivia", "nfl/super-bowl-trivia"]], main, `  <script src="/js/super-bowl.js"></script>\n`);
+const page = shell("nfl", { name: "NFL", art: "super-bowl-trivia", artAlt: "Super Bowl trivia" }, ["study", "answers", "leaders", "trivia"]);
+page("nfl/super-bowl-trivia", "Super Bowl Trivia | EBK", "Super Bowl trivia", [["Super Bowl Trivia", "nfl/super-bowl-trivia"]], main, `  <script src="/js/trivia.js"></script>\n`);
 console.log(`40 questions, ${flat.filter((q) => q[3]).length} checked against the table; ${G.length} games, ${seen.length} teams, ${none.length} without a win`);
