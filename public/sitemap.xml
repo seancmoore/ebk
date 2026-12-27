@@ -372,6 +372,7 @@
   <url><loc>https://eliteballknowledge.web.app/blind-resume</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/cfb</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/cfb/career-path</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/cfb/heisman-winners</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/cfb/higher-lower</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/cfb/leaders</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/cfb/leaders/2014</loc><lastmod>2026-12-26</lastmod></url>
@@ -395,6 +396,7 @@
   <url><loc>https://eliteballknowledge.web.app/cfb/leaders/rushing-yards</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/cfb/longer-wait</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/cfb/name-the-year</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/cfb/name-them-all/heisman</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/cfb/national-champions</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/cfb/national-championship</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/cfb/national-championship/alabama</loc><lastmod>2026-12-26</lastmod></url>
@@ -706,12 +708,14 @@
   <url><loc>https://eliteballknowledge.web.app/mlb/leaders/strikeouts</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/leaders/wins</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/longer-wait</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/mvp-winners</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/name-the-year</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/name-them-all/100-rbi-hitter</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/name-them-all/20-game-winner</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/name-them-all/200-hit-batter</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/name-them-all/200-strikeout-pitcher</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/name-them-all/40-homer-hitter</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/mlb/name-them-all/mvp</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/player-grid</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/player-grid/answers</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/mlb/player-grid/unlimited</loc><lastmod>2026-12-26</lastmod></url>
@@ -961,10 +965,12 @@
   <url><loc>https://eliteballknowledge.web.app/nba/leaders/steals</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nba/leaders/three-pointers</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nba/longer-wait</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nba/mvp-winners</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nba/name-the-year</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nba/name-them-all/10-rebound-player</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nba/name-them-all/200-threes-shooter</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nba/name-them-all/25-point-scorer</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nba/name-them-all/mvp</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nba/player-grid</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nba/player-grid/answers</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nba/player-grid/unlimited</loc><lastmod>2026-12-26</lastmod></url>
@@ -1682,12 +1688,14 @@
   <url><loc>https://eliteballknowledge.web.app/nfl/leaders/sacks</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nfl/leaders/tackles</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nfl/longer-wait</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nfl/mvp-winners</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nfl/name-the-year</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nfl/name-them-all/10-sack-player</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nfl/name-them-all/1000-yard-receiver</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nfl/name-them-all/1000-yard-rusher</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nfl/name-them-all/30-touchdown-passer</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nfl/name-them-all/4000-yard-passer</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nfl/name-them-all/mvp</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nfl/player-grid</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nfl/player-grid/answers</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nfl/player-grid/unlimited</loc><lastmod>2026-12-26</lastmod></url>
@@ -1789,6 +1797,7 @@
   <url><loc>https://eliteballknowledge.web.app/nhl/compare/wayne-gretzky-vs-jaromir-jagr</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/compare/wayne-gretzky-vs-mario-lemieux</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/compare/wayne-gretzky-vs-sidney-crosby</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/hart-trophy-winners</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/higher-lower</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/last/100-point-player</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/last/40-goal-scorer</loc><lastmod>2026-12-26</lastmod></url>
@@ -1856,6 +1865,7 @@
   <url><loc>https://eliteballknowledge.web.app/nhl/name-them-all/40-goal-scorer</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/name-them-all/40-win-goalie</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/name-them-all/50-goal-scorer</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://eliteballknowledge.web.app/nhl/name-them-all/mvp</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/player-grid</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/player-grid/answers</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://eliteballknowledge.web.app/nhl/player-grid/unlimited</loc><lastmod>2026-12-26</lastmod></url>

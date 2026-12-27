@@ -7,7 +7,7 @@
   var root = document.getElementById("nt"), conf = document.getElementById("nt-conf"); if (!root || !conf) return;
   var C = JSON.parse(conf.textContent), KEY = "ebk_nameall", motion = document.documentElement.classList.contains("motion-on"), $ = function (s) { return root.querySelector(s); };
   var M = $("#nt-m"), T = $("#nt-t"), pills = [].slice.call(root.querySelectorAll("[data-l]")), slots = $(".nt-slots"), clock = $(".nt-clock"), count = $(".nt-count"), type = $(".nt-type"), sayBox = $(".nt-say"), endBox = $(".nt-end"), pick = $(".lt-pick");
-  var ALSO = { "Chad Johnson": ["ochocinco"], "Enes Freedom": ["kanter", "eneskanter"], "Josh Hines-Allen": ["allen", "joshallen"] };
+  var ALSO = { "Chad Johnson": ["ochocinco"], "Enes Freedom": ["kanter", "eneskanter"], "Josh Hines-Allen": ["allen", "joshallen"], "Kareem Abdul-Jabbar": ["alcindor", "lewalcindor"] };
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function send(e) { try { window.EBKA && EBKA.send(e); } catch (x) {} }
   function sound(n) { try { window.EBKS && EBKS.play(n); } catch (x) {} }

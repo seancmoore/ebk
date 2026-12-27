@@ -112,7 +112,7 @@ ${decades.map((d) => `      <section class="ga-sheet ch-ten" id="y${d}"><h2>${d}
         <dl class="po-facts"><div><dt>Biggest title game win</dt><dd><b>${wide[3]}-${wide[4]}</b><span>${esc(wide[1])} over ${esc(wide[2])}, ${wide[0]} season.</span></dd></div><div><dt>Closest title game</dt><dd><b>${tight[3]}-${tight[4]}</b><span>${esc(tight[1])} over ${esc(tight[2])}, ${tight[0]} season.</span></dd></div></dl>
         <p class="ga-n">Until 1964, and in 1966 and 1967, the last AP poll was taken before the bowls; the Coaches Poll did so until 1973. That is how a champion could lose its last game. ${USC04}</p>
         ${src}
-        <p class="gb-end"><a class="ga-go" href="/cfb/name-the-year">Name the college football year</a><a href="/cfb/trivia">College football trivia</a><a href="/nfl/super-bowl-winners">Super Bowl winners by year</a><a href="/nba/champions">NBA champions by year</a><a href="/mlb/world-series-winners">World Series winners by year</a><a href="/nhl/stanley-cup-winners">Stanley Cup winners by year</a></p></section>
+        <p class="gb-end"><a class="ga-go" href="/cfb/name-the-year">Name the college football year</a><a href="/cfb/trivia">College football trivia</a><a href="/cfb/heisman-winners">Heisman winners by year</a><a href="/nfl/super-bowl-winners">Super Bowl winners by year</a><a href="/nba/champions">NBA champions by year</a><a href="/mlb/world-series-winners">World Series winners by year</a><a href="/nhl/stanley-cup-winners">Stanley Cup winners by year</a></p></section>
     </div>
   </main>
 `);

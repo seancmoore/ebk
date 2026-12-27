@@ -58,7 +58,7 @@ ${decades.map((d) => `      <section class="ga-sheet ch-ten" id="y${d}"><h2>${d}
       <section class="ga-sheet"><h2>Most ${C.titles}</h2>${table(["Team", "Last one", "Won"], most.slice(0, 10).map((r) => [esc(name(r[0])), r[r.length - 1].y, r.length]))}
         <dl class="po-facts">${facts.map(([k, v, s]) => `<div><dt>${k}</dt><dd><b>${v}</b><span>${esc(s)}</span></dd></div>`).join("")}</dl>
         ${NOTE}As of ${day(last.date)}. ${C.src}${C.extra ? " " + C.extra : ""} A club’s titles in an old city or under an old name count for the club it is now.</p>
-        <p class="gb-end"><a class="ga-go" href="/${sport}/longer-wait">Play The Longer Wait</a><a href="${C.trivia[0]}">${C.trivia[1]}</a>${Object.entries(P).filter(([k]) => k !== sport).map(([, x]) => `<a href="/${x.route}">${x.h}</a>`).join("")}<a href="/cfb/national-champions">College football champions by year</a></p></section>
+        <p class="gb-end"><a class="ga-go" href="/${sport}/longer-wait">Play The Longer Wait</a><a href="${C.trivia[0]}">${C.trivia[1]}</a><a href="/${sport}/${sport === "nhl" ? "hart-trophy" : "mvp"}-winners">${sport === "nhl" ? "Hart Trophy" : C.name + " MVP"} winners by year</a>${Object.entries(P).filter(([k]) => k !== sport).map(([, x]) => `<a href="/${x.route}">${x.h}</a>`).join("")}<a href="/cfb/national-champions">College football champions by year</a></p></section>
     </div>
   </main>
 `);

@@ -7,6 +7,7 @@ Run it last, after any change in public/js or public/css and after tools/build_d
 Browsers keep these files for an hour, so a changed file with an old tag can meet a new page. Drafts are left alone.
 """
 import hashlib, pathlib, re, sys
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "public"
 CHECK = "--check" in sys.argv
@@ -40,6 +41,8 @@ def swap(rx, f):
 
 files = [f for f in ROOT.rglob("*") if f.suffix in (".html", ".js") and ".drafts" not in f.parts]
 code, pages = [f for f in files if f.suffix == ".js"], [f for f in files if f.suffix == ".html"]
+with ThreadPoolExecutor(8) as pool:                 # reading 2,500 files one by one takes a minute on this PC
+    list(pool.map(load, files))
 before = {f: load(f) for f in files}
 for turn in range(10):                          # a script that loads another one changes when that one does
     if not any([swap(CODE, f) for f in code]):
