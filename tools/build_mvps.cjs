@@ -81,7 +81,7 @@ ${decades.map((d) => `      <section class="ga-sheet ch-ten" id="y${d}"><h2>${d}
       <section class="ga-sheet"><h2>${l === "cfb" ? "Winners by school" : "Winners by team"}</h2>${table([l === "cfb" ? "School" : "Team", "Last one", "Won"], teams.map(([k, rs]) => { const x = rs[rs.length - 1]; return [esc(k), `${esc(who(x))}<br><span>${lab(l, x.y)}</span>`, rs.length]; }))}
         ${never.length ? `<p class="ga-n">Nobody has won it with ${l === "nhl" ? "today’s " : "the "}${esc(list(never))}.</p>` : ""}${l === "cfb" ? "" : `<p class="ga-n">A club’s winners in an old city or under an old name count for the club it is now.${l === "nhl" ? " Joe Thornton was traded during 2005-06 and counts for both the Bruins and the Sharks." : ""}</p>`}
         <p class="ga-n">Checked ${AS_OF}. ${C.src}</p>
-        <p class="gb-end"><a class="ga-go" href="/${C.game}">Name them all from memory</a><a href="/${l}/trivia">${esc(C.name)} trivia</a>${Object.entries(P).filter(([k]) => k !== l).map(([, x]) => `<a href="/${x.route}">${x.h}</a>`).join("")}</p></section>
+        <p class="gb-end"><a class="ga-go" href="/${C.game}">Name them all from memory</a><a href="/${l}/trivia">${esc(C.name)} trivia</a>${l === "cfb" ? "" : `<a href="/${l}/number-one-picks">Every No. 1 pick in the ${C.name} draft</a>`}${Object.entries(P).filter(([k]) => k !== l).map(([, x]) => `<a href="/${x.route}">${x.h}</a>`).join("")}</p></section>
     </div>
   </main>
 `);

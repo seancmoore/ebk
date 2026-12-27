@@ -5,11 +5,11 @@
  * season split between clubs counts for neither; those men are in `s`, so the game can say why he is not on the board. The daily lists are data/name_days.json:
  * written once, never reshuffled (past days would change under people). */
 "use strict";
-const fs = require("fs"), path = require("path"), { shell, esc, PUB } = require("./page_shell.cjs"), { TEAM_FILE, S, FIX } = require("./milestones.cjs"), COLORS = require("../data/club_colors.json"), DAYS = path.join(__dirname, "..", "data", "name_days.json"), { AWARDS } = require("./build_mvps.cjs");
+const fs = require("fs"), path = require("path"), { shell, esc, PUB } = require("./page_shell.cjs"), { TEAM_FILE, S, FIX } = require("./milestones.cjs"), COLORS = require("../data/club_colors.json"), DAYS = path.join(__dirname, "..", "data", "name_days.json"), { AWARDS } = require("./build_mvps.cjs"), { PICKS } = require("./build_first_picks.cjs");
 const MIN = 5, MOST = 112, LGS = Object.keys(S), title = (s) => s.replace(/(^|[ -])([a-z])/g, (m, a, b) => a + b.toUpperCase()), many = (s) => s.replace(/(rusher|receiver|passer|player|scorer|hitter|batter|winner|pitcher|shooter|goalie)$/, "$1s"), list = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 const fits = (n) => n >= MIN && n <= MOST, conf = {}, pages = []; let bytes = 0;
 /* a list of award winners (tools/build_mvps.cjs): [slug, label, { ALL or AL and NL: names }, "", since] */
-function award(l, out, ms) { const A = AWARDS[l]; out.q[A.slug] = A.lists; out.s[A.slug] = {}; for (const k in A.lists) if (!fits(A.lists[k].length)) throw new Error(`${l} ${A.slug} ${k}: ${A.lists[k].length} names`); ms.push([A.slug, A.label, Object.fromEntries(Object.entries(A.lists).map(([k, a]) => [k, a.length])), "", A.since]); }
+function award(l, out, ms, A = AWARDS[l]) { out.q[A.slug] = A.lists; out.s[A.slug] = {}; for (const k in A.lists) if (!fits(A.lists[k].length)) throw new Error(`${l} ${A.slug} ${k}: ${A.lists[k].length} names`); ms.push([A.slug, A.label, Object.fromEntries(Object.entries(A.lists).map(([k, a]) => [k, a.length])), "", A.since]); }
 for (const l of LGS) {
   const C = S[l], w = {}; for (const f of [TEAM_FILE[l], "club-eras.js"]) new Function("window", fs.readFileSync(path.join(PUB, "js", f), "utf8"))(w);
   const T = w[l.toUpperCase()], data = JSON.parse(fs.readFileSync(path.join(PUB, "data", l === "nfl" ? "" : l, "players.json"), "utf8")).players, now = Math.max(...data.map((p) => p.season)), split = l === "nba" || l === "nhl", lab = (y) => split ? y - 1 + "-" + String(y).slice(2) : String(y);
@@ -29,6 +29,7 @@ for (const l of LGS) {
   for (const s in out.q) for (const k in out.q[s]) { const a = out.q[s][k].map((x) => x[0]); if (new Set(a).size !== a.length) throw new Error("one name twice: " + l + " " + s + " " + k); }
   // the MVPs go behind the milestones: the daily lists are kept by place in this row
   const own = {}; if (AWARDS[l]) { award(l, out, ms); if (l === "mlb") Object.assign(own, { AL: ["American League", "#1d3c6b", "#f3ead6"], NL: ["National League", "#7a2230", "#f3ead6"] }); }
+  if (PICKS[l]) award(l, out, ms, PICKS[l]); // the No. 1 draft picks stay behind the MVPs, for the same reason
   const json = JSON.stringify(out); fs.mkdirSync(path.join(PUB, "data/name-them-all"), { recursive: true }); fs.writeFileSync(path.join(PUB, "data/name-them-all", l + ".json"), json); bytes += json.length;
   conf[l] = { name: C.name, since: C.since, v: require("crypto").createHash("md5").update(json).digest("hex").slice(0, 8), m: ms, t: { ...Object.fromEntries(clubs.map((c) => [c.k, [c.n, ...COLORS[l][c.n]]])), ...own } };
 }
@@ -65,12 +66,12 @@ function game(only, id, h1) {
 }
 const script = '  <script src="/js/name-all.js"></script>\n', RULE = "Regular season, complete seasons only. A season counts for a club when the player spent all of it there; a season split between two clubs counts for neither.", LAST = { nfl: "2025", nba: "2025-26", mlb: "2026", nhl: "2025-26" };
 for (const p of pages) if (p.now !== LAST[p.l]) throw new Error("new " + p.l + " season: update LAST");
-const mvpLink = (l) => { const A = AWARDS[l]; return `<li><a href="/${A.route}">${l === "cfb" ? "Heisman winners" : "MVP winners"}</a></li>`; };
+const mvpLink = (l) => { const A = AWARDS[l]; return `<li><a href="/${A.route}">${l === "cfb" ? "Heisman winners" : "MVP winners"}</a></li>${PICKS[l] ? `<li><a href="/${PICKS[l].route}">No. 1 draft picks</a></li>` : ""}`; };
 const links = (l, but) => `<ul class="lt-more">${pages.filter((p) => p.l === l && p !== but).map((p) => `<li><a href="/${p.route}">${esc(many(p.one)[0].toUpperCase() + many(p.one).slice(1))}</a></li>`).join("")}${mvpLink(l)}</ul>`;
 let wrote = shell("nfl", { name: "Name them all", loose: true, ...ART }, SHEETS)("name-them-all", "Name Them All | EBK", "Name them all", [["Name them all", "name-them-all"]], `  <main>
     ${game("", D.ids[0], "Name them all")}
     <div class="ga-main">
-      <section class="ga-sheet"><h2>How it works</h2><p class="ga-n">Every slot on the board is one player. Type a last name and his board slides in. A wrong name costs nothing but time. When two players share a last name, add the first one. There is a new list every day, and ${pages.reduce((a, p) => a + Object.keys(p.n).length, 0) + Object.values(AWARDS).reduce((a, A) => a + Object.keys(A.lists).length, 0)} to pick from in all.</p><p class="ga-n">${RULE} NFL seasons from 1999 to ${LAST.nfl}, NBA from 2001-02 to ${LAST.nba}, MLB from 1990 to ${LAST.mlb}, NHL from 1979-80 to ${LAST.nhl}. The MVP and Heisman lists go back to the first winner.</p></section>
+      <section class="ga-sheet"><h2>How it works</h2><p class="ga-n">Every slot on the board is one player. Type a last name and his board slides in. A wrong name costs nothing but time. When two players share a last name, add the first one. There is a new list every day, and ${pages.reduce((a, p) => a + Object.keys(p.n).length, 0) + [...Object.values(AWARDS), ...Object.values(PICKS)].reduce((a, A) => a + Object.keys(A.lists).length, 0)} to pick from in all.</p><p class="ga-n">${RULE} NFL seasons from 1999 to ${LAST.nfl}, NBA from 2001-02 to ${LAST.nba}, MLB from 1990 to ${LAST.mlb}, NHL from 1979-80 to ${LAST.nhl}. The MVP and Heisman lists go back to the first winner, the No. 1 draft picks to 1980.</p></section>
       <section class="ga-sheet"><h2>Pick a milestone</h2>
         ${LGS.map((l) => `<h3 class="lt-lh">${S[l].name}</h3>${links(l)}`).join("")}<h3 class="lt-lh">College football</h3><ul class="lt-more">${mvpLink("cfb")}</ul>
         <p class="gb-end"><a class="ga-go" href="/top-ten">Name the top ten</a><a href="/last-time">When did your team last have one?</a><a href="/four-in-common">Four in Common</a><a href="/blind-resume">Blind resume</a></p></section>
@@ -112,5 +113,21 @@ for (const [l, A] of Object.entries(AWARDS)) {
   </main>
 `, script);
 }
-console.log(`${wrote} of ${pages.length + 1 + Object.keys(AWARDS).length} pages written; ${pages.reduce((a, p) => a + Object.keys(p.n).length, 0)} lists, data ${bytes} bytes, conf ${JSON.stringify(conf).length}`);
+// the No. 1 draft picks: /<league>/name-them-all/first-picks
+for (const [l, A] of Object.entries(PICKS)) {
+  const L = A.lists.ALL, lead = `${L.length} players have gone first in the ${A.name} draft since ${A.since}.`;
+  wrote += shell(l, { name: A.name, ...ART }, SHEETS)(A.route, `Name Every ${A.name} No. 1 Pick Since ${A.since}: a Quiz | EBK`, `${lead} The board shows the year and the team: can you name every No. 1 pick against the clock? Free, no account.`, [["Name them all", "name-them-all"], ["No. 1 draft picks", A.route]], `  <main data-ld="${esc(JSON.stringify({ what: `Every ${A.name} No. 1 draft pick since ${A.since}` }))}">
+    ${game(l, `${l}-ALL-${A.slug}`, `Name every ${A.name} No. 1 pick`)}
+    <div class="ga-main">
+      <section class="ga-sheet"><h2>Every ${A.name} No. 1 pick since ${A.since}</h2><p class="ga-n">${lead} The names are shut away until you open the list.</p>
+        <details class="nt-club"><summary><b>Every No. 1 pick</b><span>${L.length} names</span></summary><ul>${L.map((x) => `<li><b>${esc(x[0])}</b> ${esc(x[1])}, ${esc(x[3])}</li>`).join("")}</ul></details>
+        <p class="ga-n">Through the ${A.to} draft. The team is the one that made the pick, under its name that year. Every pick is checked on two sources, named on the page of No. 1 picks by year.</p>
+        <p class="gb-end"><a class="ga-go" href="/${A.page}">${A.name} No. 1 picks by year</a></p></section>
+      <section class="ga-sheet"><h2>More to name</h2>${links(l)}
+        <p class="gb-end"><a class="ga-go" href="/name-them-all">Today’s list</a><a href="/${l}/trivia">${esc(A.name)} trivia</a></p></section>
+    </div>
+  </main>
+`, script);
+}
+console.log(`${wrote} of ${pages.length + 1 + Object.keys(AWARDS).length + Object.keys(PICKS).length} pages written; ${pages.reduce((a, p) => a + Object.keys(p.n).length, 0)} lists, data ${bytes} bytes, conf ${JSON.stringify(conf).length}`);
 if (process.argv.includes("-v")) for (const p of pages) console.log(p.route, "league", p.league.length, p.n.ALL ? "(on)" : "", "clubs", Object.keys(p.n).length - (p.n.ALL ? 1 : 0));
