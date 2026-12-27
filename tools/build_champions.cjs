@@ -58,7 +58,7 @@ ${decades.map((d) => `      <section class="ga-sheet ch-ten" id="y${d}"><h2>${d}
       <section class="ga-sheet"><h2>Most ${C.titles}</h2>${table(["Team", "Last one", "Won"], most.slice(0, 10).map((r) => [esc(name(r[0])), r[r.length - 1].y, r.length]))}
         <dl class="po-facts">${facts.map(([k, v, s]) => `<div><dt>${k}</dt><dd><b>${v}</b><span>${esc(s)}</span></dd></div>`).join("")}</dl>
         ${NOTE}As of ${day(last.date)}. ${C.src}${C.extra ? " " + C.extra : ""} A club’s titles in an old city or under an old name count for the club it is now.</p>
-        <p class="gb-end"><a class="ga-go" href="/${sport}/longer-wait">Play The Longer Wait</a><a href="${C.trivia[0]}">${C.trivia[1]}</a>${Object.entries(P).filter(([k]) => k !== sport).map(([, x]) => `<a href="/${x.route}">${x.h}</a>`).join("")}</p></section>
+        <p class="gb-end"><a class="ga-go" href="/${sport}/longer-wait">Play The Longer Wait</a><a href="${C.trivia[0]}">${C.trivia[1]}</a>${Object.entries(P).filter(([k]) => k !== sport).map(([, x]) => `<a href="/${x.route}">${x.h}</a>`).join("")}<a href="/cfb/national-champions">College football champions by year</a></p></section>
     </div>
   </main>
 `);
@@ -81,7 +81,7 @@ wrote += born("birth-year", "Who Won the Year You Were Born? | EBK", "Who won th
       <p class="bn-say" id="bn-say" role="status"></p>
       <div class="bn-four" id="bn-four"></div>
       <div class="cg-acts bn-acts"><button type="button" class="ga-go" id="bn-send">Send yours to a friend</button><p class="cg-said" role="status"></p></div>
-      <p class="cg-more bn-more">${ORDER.map((k) => `<a href="/${P[k].route}">${P[k].h}</a>`).join("")}<a href="/birthday">Athletes born on your birthday</a><a href="/jersey-number">Who wore your number best?</a><a href="/trivia">Sports trivia</a></p>
+      <p class="cg-more bn-more">${ORDER.map((k) => `<a href="/${P[k].route}">${P[k].h}</a>`).join("")}<a href="/cfb/national-champions">College football champions by year</a><a href="/birthday">Athletes born on your birthday</a><a href="/jersey-number">Who wore your number best?</a><a href="/trivia">Sports trivia</a></p>
       <p class="bn-src">Champions by the year the last game was played in, as of ${day(ORDER.map((k) => ALL[k].G[ALL[k].G.length - 1].date).sort().pop())}. The sources are named on each list.</p>
     </section>
     <script type="application/json" id="bn-data">${JSON.stringify(D).replace(/</g, "\\u003c")}</script>

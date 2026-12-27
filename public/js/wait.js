@@ -1,8 +1,9 @@
-/* EBK · The Longer Wait (/nfl, /mlb, /nhl and /nba/longer-wait): two clubs, two trophy cases. Pick the one that has gone longer without a playoff win, a
+/* EBK · The Longer Wait (/nfl, /mlb, /nhl, /nba and /cfb/longer-wait): two clubs, two trophy cases. Pick the one that has gone longer without a playoff win, a
    playoff game or a Super Bowl win; then a cobweb grows in each case, one ring for every season that went by. Three misses end the run.
    Data: #wt-data in the page (tools/build_playoffs.cjs): now = the newest season, v = the day it was counted to,
    t = [club, name, wait for a win, its line, wait for a playoff game, its line, wait for a Super Bowl (-1 = never won one), its line, page].
    MLB, the NHL and the NBA (tools/build_titles.cjs) add s: the club table, the unit, the questions and the pages; without it, it is the NFL.
+   College football (tools/build_cfb_champions.cjs) asks for ranked, top ten and No. 1 finishes; school: its names take no "the".
    ?vs=<run>.<score>.<v> brings a friend the same questions in the same order. Saved: ebk_wait_best. */
 (function () {
   "use strict";
@@ -62,7 +63,7 @@
     var q = run.q, said = +btn.dataset.i, ok = said === q.right, long = D.t[q.two[q.right]], cases = pair.querySelectorAll("button"); run.log.push({ q: q, ok: ok });
     cases.forEach(function (b, i) { b.disabled = true; b.classList.add(i === q.right ? "is-long" : "is-short"); if (i === said) b.classList.add(ok ? "is-yes" : "is-no"); fill(b, D.t[q.two[i]], q.k, i); });
     cases[q.right].querySelector(".wt-glass").insertAdjacentHTML("beforeend", SPIDER);
-    say.innerHTML = (ok ? "Yes" : "No") + ", the <b>" + esc(long[1]) + "</b> have waited longer."; if (ok) run.n++; else { run.lost++; keys(); } sound(ok ? "correct" : "wrong"); count();
+    say.innerHTML = (ok ? "Yes" : "No") + (S.school ? ", <b>" : ", the <b>") + esc(long[1]) + (S.school ? "</b> has" : "</b> have") + " waited longer."; if (ok) run.n++; else { run.lost++; keys(); } sound(ok ? "correct" : "wrong"); count();
     var over = run.lost >= LIVES; next.hidden = false; next.textContent = over ? "See how you did" : "Next two"; next.onclick = over ? end : deal; next.focus({ preventScroll: true });
     var low = next.getBoundingClientRect().bottom - window.innerHeight; if (low > 0) window.scrollBy({ top: low + 14, behavior: motion ? "smooth" : "auto" });
   }
@@ -74,12 +75,12 @@
     var note = rec && top ? "Your best yet. It was " + top + "." : rec ? "That is the number to beat." : n === top && n ? "Level with your best." : top ? "Your best is " + top + "." : "The first few have the widest gaps. Go again.";
     var gap = function (a, b, k) { var x = a[2 + k * 2], y = b[2 + k * 2]; return (x < 0 ? S.never ? S.never[k] : "Never won the Super Bowl" : x + " " + UNIT + (x === 1 ? "" : "s") + " without " + SHORT[k]) + ", against " + y; };
     out.innerHTML = "<h2>" + head + "</h2><p>" + note + '</p><div class="cg-acts"><button type="button" class="ga-go cg-send">Send it to a friend</button><button type="button" class="cg-again">Go again</button></div><p class="cg-said" role="status"></p>' +
-      (missed.length ? '<h3>The ones that got away</h3><ul class="cg-miss">' + missed.map(function (x) { var a = D.t[x.q.two[x.q.right]], b = D.t[x.q.two[1 - x.q.right]], k = x.q.k; return '<li><b><a href="' + PAGE + "/" + a[8] + '">' + esc(a[1]) + "</a>, not the " + esc(b[1]) + "</b><span>" + gap(a, b, k) + "</span></li>"; }).join("") + "</ul>" : "") +
+      (missed.length ? '<h3>The ones that got away</h3><ul class="cg-miss">' + missed.map(function (x) { var a = D.t[x.q.two[x.q.right]], b = D.t[x.q.two[1 - x.q.right]], k = x.q.k; return '<li><b><a href="' + PAGE + "/" + a[8] + '">' + esc(a[1]) + "</a>, not " + (S.school ? "" : "the ") + esc(b[1]) + "</b><span>" + gap(a, b, k) + "</span></li>"; }).join("") + "</ul>" : "") +
       '<p class="cg-more"><a href="' + PAGE + '">' + (S.all || "When did every team last win a playoff game?") + '</a></p>';
     out.querySelector(".cg-again").onclick = function () { friend = null; start(seed()); }; out.querySelector(".cg-send").onclick = share; out.querySelector("h2").tabIndex = -1; out.querySelector("h2").focus({ preventScroll: true }); window.scrollTo(0, 0);
   }
   function share() {
-    var sq = run.log.map(function (x) { return x.ok ? "🟩" : "🟥"; }), text = "The Longer Wait, " + (S.key || "NFL") + ": " + run.n + " right before my third miss.\n" + (sq.length > 30 ? sq.slice(0, 30).join("") + " +" + (sq.length - 30) : sq.join("")) + "\nSame teams, your turn: " + location.origin + location.pathname + "?vs=" + run.seed + "." + run.n + "." + D.v + "&utm_source=challenge";
+    var sq = run.log.map(function (x) { return x.ok ? "🟩" : "🟥"; }), text = "The Longer Wait, " + (S.label || S.key || "NFL") + ": " + run.n + " right before my third miss.\n" + (sq.length > 30 ? sq.slice(0, 30).join("") + " +" + (sq.length - 30) : sq.join("")) + "\nSame teams, your turn: " + location.origin + location.pathname + "?vs=" + run.seed + "." + run.n + "." + D.v + "&utm_source=challenge";
     var out = root.querySelector(".cg-said"), no = function () { out.textContent = "Copying is blocked here. The address of this page works too."; }, copy = function () { try { navigator.clipboard.writeText(text).then(function () { out.textContent = "Copied. Paste it anywhere."; }, no); } catch (e) { no(); } };
     send("share"); if (navigator.share) navigator.share({ text: text }).catch(function (e) { if (!e || e.name !== "AbortError") copy(); }); else copy();
   }

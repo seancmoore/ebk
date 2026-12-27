@@ -1,0 +1,7 @@
+{
+  "sources": ["https://en.wikipedia.org/wiki/2026%E2%80%9327_College_Football_Playoff (schedule and first round)", "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261218&groups=80 (and 20261219: first round results)"],
+  "retrieved_at": "2026-12-26",
+  "season": 2026,
+  "final": "2027-01-25",
+  "eight": ["Miami", "Utah", "Iowa", "Notre Dame", "BYU", "Georgia", "Texas", "Wake Forest"]
+}
