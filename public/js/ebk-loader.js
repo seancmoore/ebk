@@ -11,7 +11,7 @@ window.EBKD = {
   // Where a sport's player dataset lives: the compact v4 copy (tools/slim_v4.py) of the builders'
   // players.json. Bump v with every data rebuild.
   dataUrl: function (sport) {
-    return "/data/" + (sport === "nfl" ? "" : sport + "/") + "players.slim.json?v=20";
+    return "/data/" + (sport === "nfl" ? "" : sport + "/") + "players.slim.json?v=21";
   },
   // Pre-window seasons (data/raw/career -> tools/slim_v4.py --career) for players who also have a row in
   // the main file: a veteran's FULL career for Career Path, team history and career-total grid

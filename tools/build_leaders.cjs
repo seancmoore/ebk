@@ -8,7 +8,7 @@
  * Everything comes from public/data/<sport>/players.json. The window starts where that data starts, so every page says
  * "since <year>" and never "ever" (a stat that starts later than its sport carries its own year). Per-game stats need 70 % of the schedule (FLOOR). Rate stats we cannot qualify
  * properly (batting average, ERA, save percentage) have no page. Run it after a data build or a header change, then
- * gen_sitemap.py and stamp_assets.py. NFL, NBA, MLB and NHL also get a page per season (tools/leaders_season.cjs). The guessing game on the page is public/js/leaders.js.
+ * gen_sitemap.py and stamp_assets.py. Every sport also gets a page per season (tools/leaders_season.cjs). The guessing game on the page is public/js/leaders.js.
  */
 "use strict";
 const fs = require("fs"), path = require("path");
@@ -61,8 +61,8 @@ for (const sport of args.length ? args : Object.keys(SPORTS)) {
   const yr = (p) => p.seasonLabel || (sport === "nhl" || sport === "nba" || sport === "soccer" ? p.season - 1 + "-" + String(p.season).slice(2) : String(p.season));
   const clubs = (p) => p.teams && p.teams.length ? p.teams : [p.team], club = (p) => list(clubs(p).map((t) => w.EBKEras.name(sport, L, t, p.season)));
   if (sport === "cfb") data = data.filter((p) => { const [from, to] = FBS[p.team] || []; return !(p.season < from || p.season > to); });
-  // FPL spells some names longer in some years: one player, one name, the shortest he has had
-  if (sport === "soccer") { const nm = new Map(); data.forEach((p) => { const n = nm.get(p.id); if (!n || p.name.length < n.length) nm.set(p.id, p.name); }); data.forEach((p) => { p.name = nm.get(p.id); }); }
+  // FPL spells some names longer in some years: one player, one name, the shortest he has had, or the one he is known by
+  if (sport === "soccer") { const nm = new Map(); data.forEach((p) => { const n = nm.get(p.id); if (!n || p.name.length < n.length) nm.set(p.id, p.name); }); const known = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/soccer_tables.json"), "utf8")).known; data.forEach((p) => { p.name = nm.get(p.id); p.name = known[p.name] || p.name; }); }
   // MLB has no photo of some players in the winter: ESPN's instead (tools/mlb_faces.cjs)
   if (sport === "mlb") { const faces = JSON.parse(fs.readFileSync(path.join(PUB, "data/mlb/faces.json"), "utf8")); data.forEach((p) => { const id = faces[(/people\/(\d+)\//.exec(p.headshot || "") || [])[1]]; if (id) p.headshot = `https://a.espncdn.com/combiner/i?img=/i/headshots/mlb/players/full/${id}.png&w=360`; }); }
   // an average that ends in exactly 5 goes up, as the NBA rounds it (Westbrook 2017-18: 820 assists in 80 games = 10.3); the data file has 562 of them a tenth low

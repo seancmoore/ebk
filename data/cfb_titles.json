@@ -1,0 +1,32 @@
+{
+ "sources": ["https://en.wikipedia.org/wiki/College_Football_Playoff_National_Championship (results table)","https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=YYYYMMDD&groups=80 (each game day, date in US time)","https://en.wikipedia.org/wiki/List_of_Heisman_Trophy_winners","https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/YYYY/awards (Heisman Memorial Trophy)"],
+ "retrieved_at": "2026-12-26",
+ "games": [
+  {"season":2014,"date":"2015-01-12","win":"Ohio State","lose":"Oregon","ws":42,"ls":20},
+  {"season":2015,"date":"2016-01-11","win":"Alabama","lose":"Clemson","ws":45,"ls":40},
+  {"season":2016,"date":"2017-01-09","win":"Clemson","lose":"Alabama","ws":35,"ls":31},
+  {"season":2017,"date":"2018-01-08","win":"Alabama","lose":"Georgia","ws":26,"ls":23},
+  {"season":2018,"date":"2019-01-07","win":"Clemson","lose":"Alabama","ws":44,"ls":16},
+  {"season":2019,"date":"2020-01-13","win":"LSU","lose":"Clemson","ws":42,"ls":25},
+  {"season":2020,"date":"2021-01-11","win":"Alabama","lose":"Ohio State","ws":52,"ls":24},
+  {"season":2021,"date":"2022-01-10","win":"Georgia","lose":"Alabama","ws":33,"ls":18},
+  {"season":2022,"date":"2023-01-09","win":"Georgia","lose":"TCU","ws":65,"ls":7},
+  {"season":2023,"date":"2024-01-08","win":"Michigan","lose":"Washington","ws":34,"ls":13},
+  {"season":2024,"date":"2025-01-20","win":"Ohio State","lose":"Notre Dame","ws":34,"ls":23},
+  {"season":2025,"date":"2026-01-19","win":"Indiana","lose":"Miami","ws":27,"ls":21}
+ ],
+ "heisman": {
+  "2014": ["Marcus Mariota","Oregon"],
+  "2015": ["Derrick Henry","Alabama"],
+  "2016": ["Lamar Jackson","Louisville"],
+  "2017": ["Baker Mayfield","Oklahoma"],
+  "2018": ["Kyler Murray","Oklahoma"],
+  "2019": ["Joe Burrow","LSU"],
+  "2020": ["DeVonta Smith","Alabama"],
+  "2021": ["Bryce Young","Alabama"],
+  "2022": ["Caleb Williams","USC"],
+  "2023": ["Jayden Daniels","LSU"],
+  "2024": ["Travis Hunter","Colorado"],
+  "2025": ["Fernando Mendoza","Indiana"]
+ }
+}

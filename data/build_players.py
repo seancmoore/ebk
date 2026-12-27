@@ -196,6 +196,17 @@ OFFICIAL_FIXES = {
     ("00-0015795", "2003"): {"def_sacks": 18.5},
     # Adewale Ogunleye 2003 MIA: 15 sacks, led the AFC (nflverse 16). ESPN + https://en.wikipedia.org/wiki/Adewale_Ogunleye
     ("00-0019246", "2003"): {"def_sacks": 15},
+    # --- 2026-12-26, two sources each ---
+    # Matthew Stafford 2011 DET: 421/663 (nflverse 428/673); the 5,038 yards come from nfl_official_offense.json.
+    # https://www.nfl.com/stats/player-stats/category/passing/2011/reg/all/passingyards/desc + ESPN athlete stats (id 12483)
+    ("00-0026498", "2011"): {"completions": 421, "attempts": 663},
+    # Eli Manning 2015 NYG: 4,432 pass yds. ESPN's season table alone says 4,436 (and nfl_official_offense.json took it);
+    # ESPN's own player page, NFL.com and Wikipedia say 4,432.
+    # https://www.nfl.com/stats/player-stats/category/passing/2015/reg/all/passingyards/desc + https://en.wikipedia.org/wiki/Eli_Manning
+    ("00-0022803", "2015"): {"passing_yards": 4432},
+    # Jerry Rice 2004: 17 games, 6 for Oakland and 11 for Seattle around a trade (nflverse 12, only games with a stat).
+    # https://www.nfl.com/players/jerry-rice/stats/career + https://en.wikipedia.org/wiki/Jerry_Rice
+    ("00-0013639", "2004"): {"games": 17},
 }
 # Offence, every season: official totals where nflverse's play-by-play sums drift or miss a game, with their sources
 # (24 Dec 2026: 12 NFL.com season pages agreed with this table on 601 of 601 cells, nflverse on 536).

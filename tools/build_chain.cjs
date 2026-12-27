@@ -7,6 +7,8 @@ const fs = require("fs"), path = require("path"), { shell, esc, PUB } = require(
 const WEEK = SRC.days.slice(0, 7).map((d) => d.l), SHOW = [4, 9, 14, 19], PICS = 1300, G = {}, V = {}, bad = [];
 SRC.days.forEach((d, i) => { if (d.l !== WEEK[i % 7]) bad.push(`day ${i}: league out of turn`); });
 const lab = (l, y) => l === "nba" || l === "nhl" ? y - 1 + "-" + String(y).slice(2) : String(y), span = (l, ys) => { const a = Math.min(...ys), b = Math.max(...ys); return a === b ? lab(l, a) : ys.length === b - a + 1 ? `${lab(l, a)} to ${lab(l, b)}` : ys.map((y) => lab(l, y)).join(", "); };
+// MLB shows a home plate for the players of today: ESPN's photo instead (tools/mlb_faces.cjs)
+const FACES = JSON.parse(fs.readFileSync(path.join(PUB, "data/mlb/faces.json"), "utf8")), real = (u) => { const m = /mlbstatic.*people\/(\d+)\//.exec(u), e = m && FACES[m[1]]; return e ? `https://a.espncdn.com/i/headshots/mlb/players/full/${e}.png` : u; };
 const hide = (o) => Buffer.from(JSON.stringify(o), "utf8").toString("base64");
 for (const l of LG) {
   const g = G[l] = graph(l), keys = [...new Set([...g.by.keys()].map((q) => q.slice(0, -4)))].sort(), K = new Map(keys.map((k, i) => [k, i]));
@@ -21,7 +23,7 @@ for (const l of LG) {
     return { men, best: p.best, row: [men[0].i, men[men.length - 1].i, p.best, ...men.slice(1, -1).map((m) => m.i)] };
   };
   g.days = {}; SRC.days.forEach((d, i) => { if (d.l === l) g.days[i] = walk(d); }); g.free = SRC.free[l].map(walk);
-  const need = new Set([...Object.values(g.days), ...g.free].flatMap((w) => w.men)), j = JSON.stringify({ c: keys.map(names), m: g.men.map((m) => { const r = [m.name, stays(m)]; if (m.hs && !/generic|nohead|silhouette/.test(m.hs.replace(/d_people:generic:headshot[^/]*\//, "")) && (m.i < PICS || need.has(m))) r.push(pic(m.hs)); return r; }), h: [...heads.keys()], d: Object.fromEntries(Object.entries(g.days).map(([i, w]) => [i, w.row])), f: g.free.map((w, i) => SHOW.includes(i) ? 0 : w.row) });
+  const need = new Set([...Object.values(g.days), ...g.free].flatMap((w) => w.men)), j = JSON.stringify({ c: keys.map(names), m: g.men.map((m) => { const r = [m.name, stays(m)]; if (m.hs && !/generic|nohead|silhouette/.test(m.hs.replace(/d_people:generic:headshot[^/]*\//, "")) && (m.i < PICS || need.has(m))) r.push(pic(real(m.hs))); return r; }), h: [...heads.keys()], d: Object.fromEntries(Object.entries(g.days).map(([i, w]) => [i, w.row])), f: g.free.map((w, i) => SHOW.includes(i) ? 0 : w.row) });
   fs.mkdirSync(path.join(PUB, "data/teammate-chain"), { recursive: true }); fs.writeFileSync(path.join(PUB, "data/teammate-chain", l + ".json"), j); V[l] = require("crypto").createHash("md5").update(j).digest("hex").slice(0, 8);
   console.log(l, g.men.length, "men,", Math.round(j.length / 1024), "KB,", Math.round(require("zlib").gzipSync(j).length / 1024), "KB packed,", heads.size, "picture places");
 }
