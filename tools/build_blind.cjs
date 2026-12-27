@@ -70,7 +70,7 @@ for (const l of LGS) {
       <section class="ga-sheet"><h2>${cases.length} blind resumes with the names on</h2><p class="ga-n">Nearly the same season, a very different name. The better figure is bold.</p>
         ${cases.map(table).join("\n        ")}</section>
       <section class="ga-sheet"><h2>How we pick them</h2><p class="ga-n">Same job, seasons at most 15 years apart, close figures, and each man better at something. ${play.length} ${N} pairs are in the game, on top of the daily five. ${RULE}</p><p class="ga-n">${CHECK}</p>
-        <p class="gb-end"><a class="ga-go" href="/blind-resume">Today’s five</a>${links(l)}<a href="/${l}/leaders">${N} season leaders</a><a href="/${l}/trivia">${N} trivia</a></p></section>
+        <p class="gb-end"><a class="ga-go" href="/blind-resume">Today’s five</a><a href="/${l}/compare">Compare two players by name</a>${links(l)}<a href="/${l}/leaders">${N} season leaders</a><a href="/${l}/trivia">${N} trivia</a></p></section>
     </div>
   </main>
 `, script);
