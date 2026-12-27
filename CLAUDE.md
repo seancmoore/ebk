@@ -19,3 +19,6 @@ NFL 1999 (nflverse; nothing earlier is free), CFB 2014 (plus lazy pre-window and
 - Higher/Lower pools: EBKD.hlEligible(p, key, label, sport) has games floors for NHL (skaters 20, goalies 15) and MLB (hitters 50, pitchers 20).
 - Team codes are folded into today's franchise in public/js/<sport>-teams.js (NHL: PHX/WIN->ARI, ATL->WPG, AFM->CGY, HFD->CAR, QUE->COL, MNS->DAL, CLR->NJD; MLB keyed by Lahman franchID: Expos->WSN, Marlins FLA, Devil Rays TBD, Angels ANA).
 - Deep Cut: edit data/deep-cuts/bank_*.json, then PATCH the affected days in public/data/deep-cuts.json with build_deep_cuts.pack(); a full rebuild reshuffles future days.
+
+## Corrected data under the old design (branch old-design-data)
+`python tools/bring_data.py <revamp-v2 checkout>`, then `node tools/build_grid_roster.cjs`, `python tools/build_stat_lab.py`, `python tools/slim_v4.py nfl nba soccer cfb` (the pages load players.slim.json for every sport), then bump `?v=` in ebk-loader.js, player-grid.js and DATA_V in ebk-home-sections.js. NBA positions stay as they were until the owner says yes.
