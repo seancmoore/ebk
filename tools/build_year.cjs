@@ -62,7 +62,7 @@ for (const l of LGS) {
     <div class="ga-main">
       <section class="ga-sheet"><h2>${N} leaders by year, ${first} to ${ys[0]}</h2><p class="ga-n">Good men to know: ${top.map(([m, n]) => `<b>${esc(m)}</b> (${n})`).join(", ")} led the ${N} most often in the ${STATS[l].length} statistics of this game since ${first}. Years shared by four men or more are left out. The whole list is under the lid, because it gives the answers away.</p>
         <details class="ny-lid"><summary>Every season on one line</summary><div class="ny-roll" tabindex="0" role="region" aria-label="${N} leaders by year"><table><thead><tr><th scope="col">Season</th>${COLS[l].map((k) => `<th scope="col"><a href="/${l}/leaders/${k}">${cap(WORDS[l][k])}</a></th>`).join("")}<th scope="col">${CUP[l]}</th></tr></thead><tbody>
-${ys.map((y) => { const c = champ(l, y); return `<tr><th scope="row">${y}</th>${COLS[l].map((k) => cell(y, k)).join("")}<td><b>${esc(c[1])}</b>${esc(c[0])}</td></tr>`; }).join("\n")}
+${ys.map((y) => { const c = champ(l, y); return `<tr><th scope="row"><a href="/${l}/leaders/${y}">${y}</a></th>${COLS[l].map((k) => cell(y, k)).join("")}<td><b>${esc(c[1])}</b>${esc(c[0])}</td></tr>`; }).join("\n")}
 </tbody></table></div></details></section>
       <section class="ga-sheet"><h2>How it works</h2><p class="ga-n">${HOW}</p><p class="ga-n">${CHECK}${l === "mlb" ? " " + BOTH : l === "nfl" ? " A season is named after the year it began in: the Super Bowl is played in the February after." : ""}</p>
         <p class="gb-end"><a class="ga-go" href="/name-the-year">Today’s four</a>${links(l)}<a href="/${l}/leaders">${N} season leaders</a><a href="/${l}/trivia">${N} trivia</a></p></section>

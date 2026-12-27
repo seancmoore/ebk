@@ -8,11 +8,11 @@
  * Everything comes from public/data/<sport>/players.json. The window starts where that data starts, so every page says
  * "since <year>" and never "ever" (a stat that starts later than its sport carries its own year). Per-game stats need 70 % of the schedule (FLOOR). Rate stats we cannot qualify
  * properly (batting average, ERA, save percentage) have no page. Run it after a data build or a header change, then
- * gen_sitemap.py and stamp_assets.py. The guessing game on the page is public/js/leaders.js.
+ * gen_sitemap.py and stamp_assets.py. NFL, NBA, MLB and NHL also get a page per season (tools/leaders_season.cjs). The guessing game on the page is public/js/leaders.js.
  */
 "use strict";
 const fs = require("fs"), path = require("path");
-const { shell, esc, PUB } = require("./page_shell.cjs");
+const { shell, esc, PUB } = require("./page_shell.cjs"), SEASON = require("./leaders_season.cjs");
 const TEAM_FILE = { nfl: "teams.js", nba: "nba-teams.js", mlb: "mlb-teams.js", nhl: "nhl-teams.js", soccer: "soccer-teams.js", cfb: "cfb-teams.js" };
 // NBA: the league's own line for a per-game title. Since 2013-14: 70 % of the schedule (58 of 82). Up to 2012-13:
 // 70 games or a season total (1,400 points, 800 rebounds, 400 assists), both cut to 66/82 in the 2011-12 lockout year.
@@ -56,7 +56,7 @@ let total = 0;
 for (const sport of args.length ? args : Object.keys(SPORTS)) {
   const C = SPORTS[sport], w = {}; if (!C) throw new Error("no such sport: " + sport);
   for (const f of [TEAM_FILE[sport], "club-eras.js"]) new Function("window", fs.readFileSync(path.join(PUB, "js", f), "utf8"))(w);
-  const L = w[sport.toUpperCase()], page = shell(sport, C, ["study", "answers", "leaders"]);
+  const L = w[sport.toUpperCase()], page = shell(sport, C, ["study", "answers", "leaders"]), hub = SEASON.has(sport) ? shell(sport, C, ["study", "answers", "leaders", "season"]) : page, year = (x) => SEASON.has(sport) ? `<a href="/${sport}/leaders/${x.label}">${x.label}</a>` : x.label;
   let data = JSON.parse(fs.readFileSync(path.join(PUB, "data", sport === "nfl" ? "" : sport, "players.json"), "utf8")).players;
   const yr = (p) => p.seasonLabel || (sport === "nhl" || sport === "nba" || sport === "soccer" ? p.season - 1 + "-" + String(p.season).slice(2) : String(p.season));
   const clubs = (p) => p.teams && p.teams.length ? p.teams : [p.team], club = (p) => list(clubs(p).map((t) => w.EBKEras.name(sport, L, t, p.season)));
@@ -118,7 +118,7 @@ for (const sport of args.length ? args : Object.keys(SPORTS)) {
       <section class="ga-sheet" id="top"><h2>The top ${top.length === 10 ? "ten" : top.length}</h2>
         <div class="ld-game" id="ld-game" data-names="${names}"><p class="ga-n">Think you know them? Hide the names and call them out. Three misses and it is over.</p><button type="button" class="ga-go" id="start-btn">Hide the names</button></div>
         <ol class="ld-list" id="ld-top">${top.map((p) => li(s, p)).join("")}</ol></section>
-${rest.length ? `      <section class="ga-sheet" data-spoil><h2>The next ${rest.length}</h2><ol class="ld-list">${rest.map((p) => li(s, p)).join("")}</ol></section>\n` : ""}      <section class="ga-sheet" data-spoil><h2>The leader every year</h2>${table("Season", "Leader", cap(noun), seasons.map((x) => `<tr><th scope="row">${x.label}</th><td>${x.hi.length > 4 ? x.hi.length + " players" : x.hi.map((p) => `${esc(p.name)} <span>${tm(p)}</span>`).join("<br>")}</td><td>${show(v(x.hi[0]))}</td></tr>`).join(""))}</section>
+${rest.length ? `      <section class="ga-sheet" data-spoil><h2>The next ${rest.length}</h2><ol class="ld-list">${rest.map((p) => li(s, p)).join("")}</ol></section>\n` : ""}      <section class="ga-sheet" data-spoil><h2>The leader every year</h2>${table("Season", "Leader", cap(noun), seasons.map((x) => `<tr><th scope="row">${year(x)}</th><td>${x.hi.length > 4 ? x.hi.length + " players" : x.hi.map((p) => `${esc(p.name)} <span>${tm(p)}</span>`).join("<br>")}</td><td>${show(v(x.hi[0]))}</td></tr>`).join(""))}</section>
 ${teams.length ? `      <section class="ga-sheet" data-spoil><h2>The best at every ${sport === "cfb" ? "school" : "team"} since ${s.since}</h2><p class="ga-n">${sport === "cfb" ? "Today’s FBS schools." : `Seasons split between two teams are left out here.${sport === "mlb" || sport === "nhl" || sport === "nba" || sport === "nfl" ? " A team’s years under an old name or in an old city count for the team." : ""}`}</p>${table(sport === "cfb" ? "School" : "Team", "Player", cap(noun), teams.map(row).join(""))}</section>\n` : ""}      <section class="ga-sheet"><h2>More season leaders</h2><ul class="gb-pairs">${others(s)}</ul>
         <p class="ga-n">${esc([C.note, o.note, `Our data starts in ${s.since}, so older seasons are not here.`].filter(Boolean).join(" "))}</p>
         <p class="gb-end"><a class="ga-go" href="/${sport}/higher-lower">Play ${C.name} Higher or Lower</a>${LAST(sport, s.slug)}${["nfl", "nba", "mlb", "nhl"].includes(sport) ? `<a href="/${sport}/name-the-year">Name the ${C.name} year</a>` : ""}<a href="/${sport}">All ${C.name} games</a></p></section>
@@ -128,7 +128,8 @@ ${teams.length ? `      <section class="ga-sheet" data-spoil><h2>The best at eve
     cards.push(`<li><a href="/${s.route}"><b>${esc(cap(s.name))}</b><span>${one.length > 2 ? one.length + " players" : esc(list(one.map((p) => `${p.name}, ${yr(p)}`)))}</span><em>${show(v(hi))}</em></a></li>`);
   }
   const lastRows = S.map((s) => { const x = s.seasons[0]; return `<tr><th scope="row"><a href="/${s.route}">${esc(cap(s.name))}</a></th><td>${x.hi.length > 3 ? x.hi.length + " players" : x.hi.map((p) => `${esc(p.name)} <span>${esc(club(p))}</span>`).join("<br>")}</td><td>${s.show(s.v(x.hi[0]))}</td></tr>`; }).join(""), last = S[0].seasons[0].label;
-  wrote += page(root, `${C.name} Single-Season Leaders Since ${C.since} | EBK`, `The best single seasons in the ${sport === "cfb" ? "country" : C.name} since ${C.since}: ${S.slice(0, 4).map((s) => s.noun).join(", ")}${S.length > 4 ? " and more" : ""}, with the leader of every year. Hide the names and see how many you know.`,
+  let more = 0; if (SEASON.has(sport)) { const [n, all] = SEASON.build({ sport, C, L, S, club, clubs, list, words, cap }); wrote += n; more = all; }
+  wrote += hub(root, `${C.name} Single-Season Leaders Since ${C.since} | EBK`, `The best single seasons in the ${sport === "cfb" ? "country" : C.name} since ${C.since}: ${S.slice(0, 4).map((s) => s.noun).join(", ")}${S.length > 4 ? " and more" : ""}, with the leader of every year. Hide the names and see how many you know.`,
     [["Season leaders", root]], `  <main>
     <section class="br-top" aria-labelledby="gb-h">
       <a class="br-back" href="/${sport}">${C.name}</a>
@@ -137,13 +138,13 @@ ${teams.length ? `      <section class="ga-sheet" data-spoil><h2>The best at eve
     </section>
     <div class="gb-room">
       <section class="ga-sheet"><h2>The biggest season in every stat</h2><ul class="ld-cards">${cards.join("")}</ul></section>
-      <section class="ga-sheet"><h2>Who led in ${last}</h2><div class="ld-t"><table><thead><tr><th scope="col">Stat</th><th scope="col">Leader</th><th scope="col">Total</th></tr></thead><tbody>${lastRows}</tbody></table></div>
+${more ? `      <section class="ga-sheet"><h2>Take a season off the shelf</h2><p class="ga-n">Every leader of one season, the top fives behind them and the champion.</p>${SEASON.shelf(sport, S[0].seasons)}</section>\n` : ""}      <section class="ga-sheet"><h2>Who led in ${last}</h2><div class="ld-t"><table><thead><tr><th scope="col">Stat</th><th scope="col">Leader</th><th scope="col">Total</th></tr></thead><tbody>${lastRows}</tbody></table></div>
         <p class="ga-n">${esc(C.note)}</p><p class="gb-end"><a class="ga-go" href="/${sport}/higher-lower">Play ${C.name} Higher or Lower</a>${["nfl", "nba", "mlb", "nhl"].includes(sport) ? `<a href="/${sport}/name-the-year">Name the ${C.name} year</a>` : ""}<a href="/${sport}">All ${C.name} games</a></p></section>
     </div>
   </main>
 `);
-  total += S.length + 1;
-  console.log(`${sport}: ${S.length + 1} pages, ${wrote} written, ${C.since} to ${last}`);
+  total += S.length + 1 + more;
+  console.log(`${sport}: ${S.length + 1 + more} pages, ${wrote} written, ${C.since} to ${last}`);
 }
 if (out) fs.writeFileSync(out, JSON.stringify(check));
 console.log(total + " pages");
