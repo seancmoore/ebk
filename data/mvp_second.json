@@ -1,0 +1,172 @@
+{
+ "note": "Read by tools/mvp_data.cjs. same = one man, two spellings (our name: ESPN's). winners = the second source where ESPN's awards feed has nobody. lines = a season line that is kept although one source is off, and why.",
+ "same": {
+  "nba|Lew Alcindor": "Kareem Abdul-Jabbar",
+  "mlb|George Bell": "George A. Bell",
+  "mlb|Juan González": "Juan Alberto Gonzalez",
+  "nhl|Aurele Joliat": "Aurel Joliat",
+  "nhl|Alexander Ovechkin": "Alex Ovechkin",
+  "cfb|Johnny Rodgers": "Johnny Rogers",
+  "cfb|Billy Sims": "Billy Ray Sims"
+ },
+ "winners": {
+  "nfl|1957": {
+   "name": "Jim Brown",
+   "src": [
+    "https://www.si.com/nfl/full-list-nfl-mvp-winners",
+    "https://www.foxsports.com/stories/nfl/nfl-most-valuable-player-complete-list-winners-year"
+   ]
+  },
+  "nfl|1958": {
+   "name": "Jim Brown",
+   "src": [
+    "https://www.si.com/nfl/full-list-nfl-mvp-winners",
+    "https://www.foxsports.com/stories/nfl/nfl-most-valuable-player-complete-list-winners-year"
+   ]
+  },
+  "nfl|1959": {
+   "name": "Johnny Unitas",
+   "src": [
+    "https://www.si.com/nfl/full-list-nfl-mvp-winners",
+    "https://www.foxsports.com/stories/nfl/nfl-most-valuable-player-complete-list-winners-year"
+   ]
+  },
+  "nfl|1960": {
+   "name": "Norm Van Brocklin",
+   "src": [
+    "https://www.si.com/nfl/full-list-nfl-mvp-winners",
+    "https://www.foxsports.com/stories/nfl/nfl-most-valuable-player-complete-list-winners-year"
+   ]
+  },
+  "nfl|1961": {
+   "name": "Paul Hornung",
+   "src": [
+    "https://www.si.com/nfl/full-list-nfl-mvp-winners",
+    "https://www.foxsports.com/stories/nfl/nfl-most-valuable-player-complete-list-winners-year"
+   ]
+  },
+  "nfl|1962": {
+   "name": "Jim Taylor",
+   "src": [
+    "https://www.si.com/nfl/full-list-nfl-mvp-winners",
+    "https://www.foxsports.com/stories/nfl/nfl-most-valuable-player-complete-list-winners-year"
+   ]
+  },
+  "nfl|1963": {
+   "name": "Y. A. Tittle",
+   "src": [
+    "https://www.si.com/nfl/full-list-nfl-mvp-winners",
+    "https://www.foxsports.com/stories/nfl/nfl-most-valuable-player-complete-list-winners-year"
+   ]
+  },
+  "nfl|1964": {
+   "name": "Johnny Unitas",
+   "src": [
+    "https://www.si.com/nfl/full-list-nfl-mvp-winners",
+    "https://www.foxsports.com/stories/nfl/nfl-most-valuable-player-complete-list-winners-year"
+   ]
+  },
+  "nfl|1965": {
+   "name": "Jim Brown",
+   "src": [
+    "https://www.si.com/nfl/full-list-nfl-mvp-winners",
+    "https://www.foxsports.com/stories/nfl/nfl-most-valuable-player-complete-list-winners-year"
+   ]
+  },
+  "nhl|1924": {
+   "name": "Frank Nighbor",
+   "src": [
+    "https://api-web.nhle.com/v1/player/8448011/landing (awards)"
+   ]
+  }
+ },
+ "lines": {
+  "nhl|1925|Billy Burch": {
+   "why": "The NHL's own record is kept; Wikipedia is one off."
+  },
+  "nhl|1927|Herb Gardiner": {
+   "why": "The NHL's own record is kept; Wikipedia is one off."
+  },
+  "nhl|1930|Nels Stewart": {
+   "why": "The NHL's own record is kept; Wikipedia is one off."
+  },
+  "nhl|1940|Ebbie Goodfellow": {
+   "why": "The NHL's own record is kept; Wikipedia is one off."
+  },
+  "nhl|1944|Babe Pratt": {
+   "why": "The NHL's own record is kept; Wikipedia is one off."
+  },
+  "nhl|1954|Al Rollins": {
+   "why": "The NHL's own record is kept; Wikipedia is one off."
+  },
+  "nfl|1962|Jim Taylor": {
+   "why": "ESPN and Stats Crew give another Jim Taylor",
+   "set": {
+    "yds": 1474,
+    "td": 19
+   },
+   "src": [
+    "https://www.nfl.com/players/jim-taylor/stats",
+    "https://en.wikipedia.org/wiki/Jim_Taylor_(fullback)"
+   ]
+  },
+  "nfl|1963|Y. A. Tittle": {
+   "why": "no ESPN line; Stats Crew and Wikipedia agree",
+   "set": {
+    "yds": 3145,
+    "td": 36,
+    "int": 14
+   },
+   "src": [
+    "https://en.wikipedia.org/wiki/Y._A._Tittle",
+    "https://www.statscrew.com/football/"
+   ]
+  },
+  "nfl|1973|O. J. Simpson": {
+   "why": "ESPN's page has no 1973 line; Stats Crew and Wikipedia agree",
+   "set": {
+    "yds": 2003,
+    "td": 12
+   },
+   "src": [
+    "https://en.wikipedia.org/wiki/O._J._Simpson"
+   ]
+  },
+  "mlb|1961|Roger Maris": {
+   "why": "ESPN still has 142 RBI; the record was corrected to 141",
+   "set": {
+    "rbi": 141
+   },
+   "src": [
+    "https://baseballhall.org/discover/unpermanent-records-fill-baseball-history",
+    "https://www.baseball-reference.com/bullpen/1961_AL"
+   ]
+  },
+  "nhl|1934|Aurele Joliat": {
+   "why": "Wikipedia has 22 goals; the NHL and Hockey Reference 21",
+   "set": {
+    "go": 21,
+    "a": 15,
+    "pts": 36
+   },
+   "src": [
+    "https://www.nhl.com/",
+    "https://www.hockey-reference.com/players/j/joliaau01.html"
+   ]
+  },
+  "mlb|1987|Andre Dawson": {
+   "why": "ESPN's seasons start in 1993; MLB's line agrees with Baseball Reference",
+   "set": {
+    "ab": 621,
+    "h": 178,
+    "hr": 49,
+    "rbi": 137,
+    "sb": 11
+   },
+   "src": [
+    "https://www.baseball-reference.com/bullpen/1987_National_League_MVP_award",
+    "https://www.mlb.com/player/113151"
+   ]
+  }
+ }
+}

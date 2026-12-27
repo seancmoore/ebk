@@ -55,6 +55,8 @@ function honours(l, job, s, e, b) {
   const a = JSON.parse(rd(`src-nhl-${s}.json`)).awards || [], n = (t) => (a.find((x) => x.trophy.default === t) || { seasons: [] }).seasons.length; return { titles: n("Stanley Cup"), hart: n("Hart Memorial Trophy"), espnH: esp(/^Hart/), norris: n("James Norris Memorial Trophy"), espnN: esp(/Norris/), vezina: n("Vezina Trophy"), espnV: esp(/Vezina/) };
 }
 const MAIN = { QB: "yds", RB: "yds", WR: "yds", TE: "yds" }, out = {}, stop = [], SET = fs.existsSync(path.join(ROOT, "data/versus_settled.json")) ? JSON.parse(fs.readFileSync(path.join(ROOT, "data/versus_settled.json"), "utf8")) : {}, settled = SET.figures || {}, honFix = SET.honours || {}, drop = SET.drop || {};
+module.exports = { C, espnRows, second, rd, GSIS, OURS, RAW }; // for tools/mvp_data.cjs
+if (require.main === module) {
 let figs = 0;
 for (const l of ["nfl", "nba", "mlb", "nhl"]) {
   const men = new Map(); for (const [job, ps] of Object.entries(SRC[l])) for (const p of ps) for (const n of p.split("|")) men.set(n, job);
@@ -84,3 +86,4 @@ if (!stop.length) {
   fs.writeFileSync(path.join(ROOT, "data/versus.json"), JSON.stringify({ asOf: "2026-12-26", last: LAST, cols: Object.fromEntries(Object.entries(C).map(([k, c]) => [k, c.map((x) => x[0])])), men: file }).replace(/("[^"]+":\{"j")/g, "\n$1")); console.log("data/versus.json written");
 }
 console.log("figures compared", figs, "stopped", stop.length); fs.writeFileSync(path.join(RAW, "stop.txt"), stop.join("\n")); fs.writeFileSync(path.join(RAW, "all.json"), JSON.stringify(out));
+}

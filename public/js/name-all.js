@@ -18,7 +18,7 @@
   function ink(h) { var n = parseInt(h.slice(1), 16); return (n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114; }
 
   /* ---------- which list ---------- */
-  function read(id) { var m = /^(nfl|nba|mlb|nhl)-([A-Z]+)-(.+)$/.exec(id || ""), L = m && C.l[m[1]], x = L && L.m.filter(function (r) { return r[0] === m[3]; })[0]; return x && x[2][m[2]] ? { id: id, l: m[1], k: m[2], s: m[3], L: L, m: x, n: x[2][m[2]], who: m[2] === "ALL" ? L.name : L.t[m[2]][0] } : null; }
+  function read(id) { var m = /^(nfl|nba|mlb|nhl|cfb)-([A-Z]+)-(.+)$/.exec(id || ""), L = m && C.l[m[1]], x = L && L.m.filter(function (r) { return r[0] === m[3]; })[0]; return x && x[2][m[2]] ? { id: id, l: m[1], k: m[2], s: m[3], L: L, m: x, since: x[4] || L.since, n: x[2][m[2]], who: m[2] === "ALL" ? L.name : L.t[m[2]][0] } : null; }
   function day() { var d = window.EBKDaily ? EBKDaily.etDate() : new Date().toISOString().slice(0, 10), i = Math.max(0, Math.round((Date.parse(d) - Date.parse(C.base)) / 864e5)); return C.days.length ? C.days[i % C.days.length].replace(/-(\d+)$/, function (a, n) { return "-" + C.l[/^[a-z]+/.exec(C.days[i % C.days.length])[0]].m[n][0]; }) : ""; }
   var ask = new URLSearchParams(location.search), TODAY = day(), Q = read(ask.get("q")) || read(TODAY) || read(C.first), vs = ask.get("q") === Q.id && ask.get("vs") ? unpack(Q, ask.get("vs")) : null;
   function secs(n) { return Math.min(720, Math.max(90, Math.ceil(n * 15 / 30) * 30)); }
@@ -44,7 +44,7 @@
     var c = Q.k === "ALL" ? null : Q.L.t[Q.k], f = c ? c[1] : "#2b5a46", t = c ? c[2] : "#ffd257"; if (ink(f) > 205 && t) { var z = f; f = t; t = z; }
     root.style.setProperty("--club", f); root.style.setProperty("--trim", t || "#fff"); root.classList.toggle("is-many", Q.n > 24); total = secs(Q.n);
     slots.innerHTML = list ? list.map(function (x) { return "<li><span>" + esc(x[1]) + (x[3] ? ", " + esc(x[3]) : "") + "</span><i></i></li>"; }).join("") : Array(Q.n + 1).join("<li><span></span><i></i></li>");
-    $(".nt-head").innerHTML = "<small>" + (Q.id === TODAY ? "Today’s list, since " : "Since ") + esc(Q.L.since) + "</small><b>" + esc(Q.who) + "</b><span>" + esc(Q.m[1]) + "</span>"; count.innerHTML = "<b>" + got.length + "</b> of " + Q.n; tiles(total);
+    $(".nt-head").innerHTML = "<small>" + (Q.id === TODAY ? "Today’s list, since " : "Since ") + esc(Q.since) + "</small><b>" + esc(Q.who) + "</b><span>" + esc(Q.m[1]) + "</span>"; count.innerHTML = "<b>" + got.length + "</b> of " + Q.n; tiles(total);
   }
   function put(i, late, missed) {
     var li = slots.children[i], x = list[i]; li.style.setProperty("--late", (late || 0) + "ms"); li.className = missed ? "is-missed" : "is-got"; li.querySelector("i").innerHTML = board(x); li.setAttribute("aria-label", x[0] + ", " + x[1] + (missed ? ", missed" : ""));
@@ -118,7 +118,7 @@
     var h = '<h2 tabindex="-1">' + (all ? "All " + Q.n + " in " + mmss(used) : n + " of " + Q.n) + "</h2><p>";
     if (vs) h += "<b>" + (n > vs[0] || all && vs[0] === n && used < vs[1] ? "You beat your friend." : n < vs[0] || all && used > vs[1] ? "Your friend wins this one." : "Level with your friend.") + "</b> They had " + vs[0] + (vs[0] === Q.n ? " in " + mmss(vs[1]) : "") + ". ";
     else if (!first) h += better ? "<b>Your best yet on this list.</b> " : "Your best here is " + b[0] + (b[0] === Q.n ? " in " + mmss(b[1]) : "") + ". ";
-    h += esc(Q.who) + " " + esc(Q.m[1]) + " since " + esc(Q.L.since) + '.</p><div class="jn-acts"><button type="button" class="ga-go nt-send">' + (vs ? "Send yours back" : "Challenge a friend") + '</button><button type="button" class="ga-go jn-second nt-again">Same list again</button><button type="button" class="ga-go jn-second nt-next">Another list</button><p class="cg-said" role="status"></p></div>';
+    h += esc(Q.who) + " " + esc(Q.m[1]) + " since " + esc(Q.since) + '.</p><div class="jn-acts"><button type="button" class="ga-go nt-send">' + (vs ? "Send yours back" : "Challenge a friend") + '</button><button type="button" class="ga-go jn-second nt-again">Same list again</button><button type="button" class="ga-go jn-second nt-next">Another list</button><p class="cg-said" role="status"></p></div>';
     var more = Q.L.m.filter(function (r) { return r[2][Q.k] && r[0] !== Q.s; }); if (Q.k !== "ALL" && more.length) h += '<p class="nt-more">More ' + esc(Q.who) + ": " + more.map(function (r) { return '<button type="button" data-s="' + r[0] + '">' + esc(r[1]) + "</button>"; }).join("") + "</p>";
     endBox.innerHTML = h; endBox.hidden = false; endBox.querySelector("h2").focus({ preventScroll: true }); top();
   }
@@ -128,7 +128,7 @@
   }
   function up() { scrollTo({ top: Math.max(0, root.getBoundingClientRect().top + scrollY), behavior: motion ? "smooth" : "auto" }); $("#start-btn").focus({ preventScroll: true }); }
   function share() {
-    send("share"); var said = endBox.querySelector(".cg-said"), n = got.length, text = Q.who + " " + Q.m[1] + " since " + Q.L.since + ": " + (n === Q.n ? "all " + n + " in " + mmss(used) : n + " of " + Q.n) + (Q.n <= 24 ? "\n" + list.map(function (x, i) { return has(i) ? "🟩" : "⬜"; }).join("") : "") + "\nSame list, same clock: " + location.origin + "/name-them-all?q=" + Q.id + "&vs=" + pack(Q, n, used) + "&utm_source=challenge";
+    send("share"); var said = endBox.querySelector(".cg-said"), n = got.length, text = Q.who + " " + Q.m[1] + " since " + Q.since + ": " + (n === Q.n ? "all " + n + " in " + mmss(used) : n + " of " + Q.n) + (Q.n <= 24 ? "\n" + list.map(function (x, i) { return has(i) ? "🟩" : "⬜"; }).join("") : "") + "\nSame list, same clock: " + location.origin + "/name-them-all?q=" + Q.id + "&vs=" + pack(Q, n, used) + "&utm_source=challenge";
     function no() { said.textContent = "Copying did not work here."; }
     function copy() { try { navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it in the group chat."; }, no); } catch (e) { no(); } }
     if (navigator.share) navigator.share({ text: text }).catch(function (e) { if (!e || e.name !== "AbortError") copy(); }); else copy();

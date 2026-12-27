@@ -66,4 +66,4 @@ if (require.main === module) (async () => {
     console.log(l, "men", ok, "failed", bad);
   }));
 })();
-module.exports = { slug };
+module.exports = { slug, FIX, OUT, espn, bbref, mlb, nhl, crew }; // the last six for tools/mvp_data.cjs
