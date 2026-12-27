@@ -1,0 +1,16 @@
+{
+  "2005 Alabama": { "keep": "10-2", "why": "wins vacated later; the record as played", "source": "https://www.collegepollarchive.com/football/ap/seasons.cfm?seasonid=2005" },
+  "2012 Notre Dame": { "keep": "12-1", "why": "wins vacated later; the record as played", "source": "https://www.collegepollarchive.com/football/ap/seasons.cfm?seasonid=2012" },
+  "2010 Ohio State": { "keep": "12-1", "why": "wins vacated later; the record as played", "source": "https://www.collegepollarchive.com/football/ap/seasons.cfm?seasonid=2010" },
+  "2004 USC": { "keep": "13-0", "why": "two wins vacated later; the record as played", "source": "https://www.collegepollarchive.com/football/ap/seasons.cfm?seasonid=2004" },
+  "2005 USC": { "keep": "12-1", "why": "wins vacated later; the record as played", "source": "https://www.collegepollarchive.com/football/ap/seasons.cfm?seasonid=2005" },
+  "1977 Washington": { "keep": "8-4", "why": "a loss became a forfeit win later; the record as played", "source": "https://www.collegepollarchive.com/football/ap/seasons.cfm?seasonid=1977" },
+  "1960 Missouri": { "why": "9-1 at the final poll; then the Orange Bowl win and Kansas’ forfeit made it 11-0", "source": "https://en.wikipedia.org/wiki/1960_Missouri_Tigers_football_team" },
+  "1960 Ohio State": { "why": "7-2; College Poll Archive has a tie too many", "source": "https://en.wikipedia.org/wiki/1960_Ohio_State_Buckeyes_football_team" },
+  "1954 Army": { "keep": "7-2", "why": "its page is under Army Cadets: AP No. 7, 7-2", "source": "https://en.wikipedia.org/wiki/1954_Army_Cadets_football_team" },
+  "1963 Oklahoma": { "why": "No. 10, Michigan State No. 9: College Poll Archive and Wikipedia’s page of that year’s polls", "source": "https://en.wikipedia.org/wiki/1963_NCAA_University_Division_football_rankings" },
+  "1963 Michigan State": { "why": "see 1963 Oklahoma", "source": "https://en.wikipedia.org/wiki/1963_NCAA_University_Division_football_rankings" },
+  "1995 Colorado": { "why": "No. 5: Florida State was No. 4 on College Poll Archive and on its own page", "source": "https://www.collegepollarchive.com/football/ap/seasons.cfm?seasonid=1995" },
+  "1957 Texas A&M": { "why": "No. 9 on College Poll Archive; Notre Dame was No. 10 there and on its own page", "source": "https://www.collegepollarchive.com/football/ap/seasons.cfm?seasonid=1957" },
+  "1992 Texas A&M": { "why": "No. 7: Syracuse was No. 6 on College Poll Archive and on its own page", "source": "https://www.collegepollarchive.com/football/ap/seasons.cfm?seasonid=1992" }
+}
