@@ -578,5 +578,13 @@
   "4386271|2018": {"name": "Rb Marlow", "team": "Bowling Green", "same_man_as": "4373419"},
   "4396553|2018": {"name": "Cj Marable", "team": "Coastal Carolina", "same_man_as": "4036485"},
   "4385462|2018": {"name": "David Sills V.", "team": "West Virginia", "same_man_as": "3871102"}
+ },
+ "same_man": {
+  "_": {"id": "_", "note": "First id -> the id that carries his whole career on ESPN. 26 Dec 2026: ESPN's season pages under the second id show the seasons we had under the first (sports.core.api.espn.com .../seasons/<year>/types/3/athletes/<id>/statistics/0)."},
+  "4567218": {"id": "4426338", "name": "Bo Nix", "seasons": "2019 to 2021 Auburn"},
+  "4566196": {"id": "102597", "name": "Will Rogers", "seasons": "2020 and 2021 Mississippi State"},
+  "4877718": {"id": "4570580", "name": "Sean Brown", "seasons": "2021 and 2022 Jacksonville State"},
+  "4374065": {"id": "136429", "name": "Cedric Patterson III", "seasons": "2019 and 2020 New Mexico"},
+  "4912933": {"id": "4709678", "name": "Devonte Ross", "seasons": "2022 and 2023 Troy"}
  }
 }

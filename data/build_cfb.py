@@ -105,6 +105,8 @@ with open(os.path.join(HERE, "cfb_official_totals.json"), encoding="utf-8") as _
     _T = json.load(_f)
     # whole player-seasons CFBD does not have at all, and rows that are a second, split-off part of the same man's season
     ADDED, DROPPED = _T.get("added", {}), _T.get("dropped", {})
+    # one man under two ids: his seasons under the first go to the second, so a career is one career
+    SAME_MAN = {k: v["id"] for k, v in _T.get("same_man", {}).items()}
     for _k, _v in _T["fixes"].items():
         _i, _y = _k.split("|")
         _fix = {c: x[1] for c, x in _v.items() if c not in ("name", "page", "cfbstats")}
@@ -203,6 +205,9 @@ def build():
                     e["stats"][k] = v
         for k in e["stats"]:
             cat_counts[k] += 1
+        own, pid = str(pid), SAME_MAN.get(str(pid), str(pid))
+        if own != pid and (pid, y) in rec:
+            raise SystemExit(f"{own} and {pid} both have {y}: not one man, or a split row for 'dropped'")
         players.append({
             "id": str(pid), "name": e["name"], "pos": e["pos"], "grp": grp_of(e["pos"]),
             "season": y, "team": e["team"], "conf": e.get("conf"), "games": 0,
