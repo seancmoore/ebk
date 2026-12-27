@@ -102,9 +102,12 @@ OFFICIAL_FIXES = {
 }
 # The rest of what CFBD has wrong in the seasons the quizzes use, [CFBD, official] a stat with the sources in the file.
 with open(os.path.join(HERE, "cfb_official_totals.json"), encoding="utf-8") as _f:
-    for _k, _v in json.load(_f)["fixes"].items():
+    _T = json.load(_f)
+    # whole player-seasons CFBD does not have at all, and rows that are a second, split-off part of the same man's season
+    ADDED, DROPPED = _T.get("added", {}), _T.get("dropped", {})
+    for _k, _v in _T["fixes"].items():
         _i, _y = _k.split("|")
-        _fix = {c: x[1] for c, x in _v.items() if c not in ("name", "page")}
+        _fix = {c: x[1] for c, x in _v.items() if c not in ("name", "page", "cfbstats")}
         OFFICIAL_FIXES[(_i, int(_y))] = {**_fix, **OFFICIAL_FIXES.get((_i, int(_y)), {})}
 INT_KEYS = {"pyd", "ptd", "pint", "ryd", "rtd", "car", "recyd", "rectd", "rec", "tkl", "tfl"}
 
@@ -175,6 +178,16 @@ def build():
                 key2 = stmap[r["statType"]]
                 e["stats"][key2] = int(round(val)) if key2 in INT_KEYS else round(val, 1)
         print(f"  {y}: cumulative players {len(rec)}")
+
+    for k, v in DROPPED.items():
+        pid, y = k.split("|")
+        rec.pop((pid, int(y)), None)
+    for k, v in ADDED.items():
+        pid, y = k.split("|")
+        if (pid, int(y)) in rec or not start <= int(y) <= end:
+            continue
+        rec[(pid, int(y))] = {"name": v["name"], "pos": v["pos"], "team": v["team"],
+                              "conf": schools[v["team"]]["conf"], "season": int(y), "pid": pid, "stats": dict(v["stats"])}
 
     players = []
     cat_counts = defaultdict(int)
