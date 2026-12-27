@@ -43,6 +43,7 @@ html.motion-on .rack-today:not(.off):hover img { animation: none; transition: tr
 @keyframes nudge { 0%, 84%, 100% { transform: none; } 88% { transform: translateY(-9%) rotate(-10deg); } 93% { transform: translateY(0) rotate(5deg); } 96% { transform: translateY(-2%) rotate(-2deg); } }
 .rack-say { position: absolute; left: var(--in); top: clamp(72px, 13vh, 128px); width: min(860px, 62vw); }
 .rack-say h2 { font-size: clamp(38px, 5.9vw, 92px); line-height: .98; }
+.rack-year { margin-left: clamp(16px, 2vw, 26px); }
 .rack-say p { max-width: 34em; margin: 22px 0 8px; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.45; }
 @media (max-aspect-ratio: 1/1) {
   .rack-stage { width: max(100vw, calc(52.64 * var(--svh)), 316px); aspect-ratio: 560 / 1064; }

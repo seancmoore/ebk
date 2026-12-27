@@ -67,6 +67,9 @@
       $("[data-rack-p]").textContent = done ? "You got " + R.squaresToday + " of 9 on" + " today's " + NAME[S] + " grid" + (n > 1 ? ", and that's " + n + " days in a row" : "") + ". The next ball comes out at midnight Eastern."
         : "It's " + LONG[ti] + ", so it's " + NAME[S] + ": nine squares, one grid. It's the only one today that counts toward your streak" + (n > 0 ? ", and yours stands at " + n + (n === 1 ? " day." : " days.") : ".");
       var go = $("[data-rack-go]"); go.href = today.href; ($(".lb", go) || go).textContent = done ? "Look at today's grid again" : "Play the " + NAME[S] + " grid";
+      // the last days of the year and the first of the next one: the year in forty questions
+      var now = new Date(), nye = Date.UTC(2026, 11, 26) <= now && now < Date.UTC(2027, 0, 11);
+      if (nye && !$(".rack-year", sec)) go.insertAdjacentHTML("afterend", '<a class="link-quiet rack-year" href="/trivia/2026">The 2026 quiz</a>');
       draw(); narrow.addEventListener("change", draw);
     }
     if (!week || !MOVE) return;

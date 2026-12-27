@@ -82,6 +82,7 @@ def pages():
     P["top-ten"] = ("Top Ten: Name the Top 10, a Daily Sports Quiz | EBK", "Name the top 10 on a real NFL, NBA, MLB or NHL stat list before your third miss. A new list every day, 200 more to play, and a link to challenge a friend. Free.", "top-ten", card("nfl", 10, "Can you name all ten?", "Top Ten: one real stat list a day, three misses", max=10, kind="perfect"), "Top Ten")
     P["four-in-common"] = ("Four in Common: a Daily Sports Grouping Puzzle | EBK", "Sixteen NFL, NBA, MLB or NHL players hide four groups of four. Find the connection in each before your fourth miss. A new board every day, 160 more. Free.", "four-in-common", card("nba", 4, "What do these four share?", "Four in Common: sixteen players, four groups", max=4, kind="perfect"), "Four in Common")
     P["trivia"] = ("Sports Trivia: Questions and Answers, Easy to Hard | EBK", "Free sports trivia questions with answers: forty mixed ones to play solo, host on the TV or print, and forty more for each league. No account.", "trivia", card("nba", 40, "Six leagues, one game.", "Forty of them, for you or the whole room", unit="questions"), "Sports Trivia")
+    P["trivia/2026"] = ("2026 Sports Trivia: 40 Questions and Answers | EBK", "The 2026 sports year in forty trivia questions with answers: the Super Bowl, the World Cup, the Olympics and more. Play solo, host it on the TV or print it.", "trivia-2026", card("nfl", 40, "What do you remember of 2026?", "The sports year in forty questions", unit="questions"), "2026 Sports Trivia")
     for r, t, d in (("dashboard", "Your Locker | EBK", "Your EBK locker: games played, streaks, best scores and top sport."), ("privacy", "Privacy Policy | EBK", "What EBK collects, how it is used, your rights and your choices."), ("terms", "Terms of Service | EBK", "EBK terms: accounts, acceptable use, IP, liability, disputes and governing law.")):
         P[r] = (t, d, "home", home, t.split(" |")[0])
     for k, n in SPORTS.items():
@@ -132,8 +133,8 @@ def data(route, url, desc, name, P):
         steps.append((P["/".join(parts[:2])][4], SITE + "/" + "/".join(parts[:2])))
     steps.append((name, url))
     out = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(steps)]}]
-    if parts[-1] in ("player-grid", "higher-lower", "stat-line", "career-path", "rate", "slate", "mystery", "h2h", "deep-cut", "super-bowl-trivia", "trivia", "15-dollar-team", "career-curve", "unlimited", "top-ten", "four-in-common", "guess-the-college", "longer-wait"):
-        full = (P[parts[0]][4] + " " if len(parts) > 1 and "$" not in name else "") + name
+    if parts[-1] in ("player-grid", "higher-lower", "stat-line", "career-path", "rate", "slate", "mystery", "h2h", "deep-cut", "super-bowl-trivia", "trivia", "2026", "15-dollar-team", "career-curve", "unlimited", "top-ten", "four-in-common", "guess-the-college", "longer-wait"):
+        full = (P[parts[0]][4] + " " if len(parts) > 1 and parts[0] != "trivia" and "$" not in name else "") + name
         out.append({"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": full, "url": url, "description": desc, "applicationCategory": "GameApplication", "genre": "Sports trivia", "operatingSystem": "Any", "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}})
     return out
 

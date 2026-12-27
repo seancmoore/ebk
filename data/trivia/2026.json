@@ -1,0 +1,865 @@
+{
+ "asOf": "2026-12-26",
+ "wins": [
+  [
+   "2026-01-19",
+   "College football"
+  ],
+  [
+   "2026-02-08",
+   "Super Bowl"
+  ],
+  [
+   "2026-03-17",
+   "World Baseball Classic"
+  ],
+  [
+   "2026-04-05",
+   "NCAA women"
+  ],
+  [
+   "2026-04-06",
+   "NCAA men"
+  ],
+  [
+   "2026-06-13",
+   "NBA Finals"
+  ],
+  [
+   "2026-06-14",
+   "Stanley Cup"
+  ],
+  [
+   "2026-07-19",
+   "World Cup"
+  ],
+  [
+   "2026-10-28",
+   "World Series"
+  ],
+  [
+   "2026-10-31",
+   "WNBA Finals"
+  ]
+ ],
+ "q": [
+  {
+   "level": "Easy",
+   "sport": "NFL",
+   "q": "Which team won Super Bowl LX in February 2026?",
+   "a": [
+    "Seattle Seahawks",
+    "New England Patriots",
+    "Los Angeles Rams",
+    "Denver Broncos"
+   ],
+   "n": "The score was 29 to 13, and New England had no points through three quarters.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Super_Bowl_LX",
+    "https://www.profootballhof.com/news/jason-myers-caps-record-setting-season-with-record-setting-super-bowl"
+   ],
+   "must": [
+    "Seahawks",
+    "Patriots"
+   ]
+  },
+  {
+   "level": "Easy",
+   "sport": "Olympics",
+   "q": "Who won gold in women’s singles figure skating at the 2026 Winter Olympics?",
+   "a": [
+    "Alysa Liu",
+    "Amber Glenn",
+    "Isabeau Levito",
+    "Kaori Sakamoto"
+   ],
+   "n": "She was the first American woman to win it since Sarah Hughes in 2002.",
+   "src": [
+    "https://www.npr.org/2026/02/19/nx-s1-5719335/alysa-liu-figure-skating-gold-olympics",
+    "https://www.cbssports.com/olympics/news/alysa-liu-2026-winter-olympics-gold-medal/"
+   ],
+   "must": [
+    "Alysa Liu",
+    "since Sarah Hughes in 2002"
+   ]
+  },
+  {
+   "level": "Easy",
+   "sport": "MLB",
+   "q": "Which team won the 2026 World Series?",
+   "a": [
+    "Milwaukee Brewers",
+    "Los Angeles Dodgers",
+    "New York Yankees",
+    "Toronto Blue Jays"
+   ],
+   "n": "It was the first World Series title in Brewers history.",
+   "src": [
+    "https://www.mlb.com/news/brewers-win-world-series-2026",
+    "https://abc13.com/post/milwaukee-brewers-win-1st-world-series-title-franchise-history-beating-tampa-bay-rays/19988093/"
+   ],
+   "must": [
+    "Milwaukee",
+    "World Series"
+   ]
+  },
+  {
+   "level": "Easy",
+   "sport": "NFL",
+   "q": "Who headlined the Super Bowl LX halftime show in February 2026?",
+   "a": [
+    "Bad Bunny",
+    "Kendrick Lamar",
+    "Usher",
+    "Rihanna"
+   ],
+   "n": "Lady Gaga and Ricky Martin joined him as guests.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Super_Bowl_LX_halftime_show",
+    "https://www.foxsports.com/stories/nfl/bad-bunny-super-bowl-halftime-show-lady-gaga-ricky-martin"
+   ],
+   "must": [
+    "Bad Bunny",
+    "Lady Gaga",
+    "Ricky Martin"
+   ]
+  },
+  {
+   "level": "Easy",
+   "sport": "Soccer",
+   "q": "Which country won the 2026 men’s World Cup?",
+   "a": [
+    "Spain",
+    "France",
+    "England",
+    "Brazil"
+   ],
+   "n": "Ferran Torres scored the only goal of the final, in extra time.",
+   "src": [
+    "https://www.wrdw.com/2026/07/19/mbapp-becomes-first-two-time-golden-boot-winner-after-messi-is-blanked-world-cup-final/",
+    "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_final"
+   ],
+   "must": [
+    "Ferran Torres",
+    "Spain"
+   ]
+  },
+  {
+   "level": "Easy",
+   "sport": "NBA",
+   "q": "Which team won the 2026 NBA championship?",
+   "a": [
+    "New York Knicks",
+    "San Antonio Spurs",
+    "Oklahoma City Thunder",
+    "Boston Celtics"
+   ],
+   "n": "It was their first title since 1973. Jalen Brunson scored 45 points in the last game.",
+   "src": [
+    "https://en.wikipedia.org/wiki/2026_NBA_Finals",
+    "https://nba.com/news/how-the-knicks-won-the-2026-nba-championship"
+   ],
+   "must": [
+    "Knicks",
+    "1973",
+    "45"
+   ]
+  },
+  {
+   "level": "Easy",
+   "sport": "Golf",
+   "q": "Who won the 2026 Masters?",
+   "a": [
+    "Rory McIlroy",
+    "Scottie Scheffler",
+    "Cameron Young",
+    "Justin Rose"
+   ],
+   "n": "He won by one shot and became the fourth man to win the Masters two years in a row.",
+   "src": [
+    "https://www.golfchannel.com/pga-tour/news/masters-2026-leaderboard-results-and-scores-from-final-round",
+    "https://www.cbsnews.com/news/rory-mcilroy-masters-2026"
+   ],
+   "must": [
+    "McIlroy",
+    "one-shot victory over Scottie Scheffler"
+   ]
+  },
+  {
+   "level": "Easy",
+   "sport": "NHL",
+   "q": "Which team won the Stanley Cup in 2026?",
+   "a": [
+    "Carolina Hurricanes",
+    "Vegas Golden Knights",
+    "Florida Panthers",
+    "Colorado Avalanche"
+   ],
+   "n": "It was Carolina’s first title since 2006. The Hurricanes won the last game with a shutout.",
+   "src": [
+    "https://www.nhl.com/news/carolina-hurricanes-vegas-golden-knights-stanley-cup-final-game-6-recap-june-14-2026",
+    "https://en.wikipedia.org/wiki/2026_Stanley_Cup_Final"
+   ],
+   "must": [
+    "Hurricanes",
+    "2006"
+   ]
+  },
+  {
+   "level": "Easy",
+   "sport": "College",
+   "q": "Which school won the college football national title game in January 2026?",
+   "a": [
+    "Indiana",
+    "Miami",
+    "Ohio State",
+    "Georgia"
+   ],
+   "n": "The Hoosiers beat Miami 27 to 21 to finish 16 and 0.",
+   "src": [
+    "https://en.wikipedia.org/wiki/2026_College_Football_Playoff_National_Championship",
+    "https://www.npr.org/2026/01/20/g-s1-106504/indiana-wins-first-national-title"
+   ],
+   "must": [
+    "Indiana",
+    "Miami"
+   ]
+  },
+  {
+   "level": "Easy",
+   "sport": "Olympics",
+   "q": "Who scored in overtime to win men’s hockey gold for Team USA at the 2026 Olympics?",
+   "a": [
+    "Jack Hughes",
+    "Auston Matthews",
+    "Matt Boldy",
+    "Quinn Hughes"
+   ],
+   "n": "The Americans beat Canada 2 to 1 for their first gold in men’s hockey since 1980.",
+   "src": [
+    "https://www.nhl.com/news/united-states-canada-2026-olympics-gold-medal-game-recap-february-22-2026",
+    "https://www.cbsnews.com/news/us-hockey-canada-milano-cortina-winter-olympics-gold-medal"
+   ],
+   "must": [
+    "Jack Hughes",
+    "1980"
+   ]
+  },
+  {
+   "level": "Medium",
+   "sport": "NFL",
+   "q": "Which quarterback did the Raiders take first overall in the 2026 NFL draft?",
+   "a": [
+    "Fernando Mendoza",
+    "Ty Simpson",
+    "Carson Beck",
+    "Drew Allar"
+   ],
+   "n": "He came in as the Heisman Trophy winner. The draft was held in Pittsburgh.",
+   "src": [
+    "https://en.wikipedia.org/wiki/2026_NFL_draft",
+    "https://www.nfl.com/news/fernando-mendoza-raiders-no-1-overall-pick-2026-nfl-draft"
+   ],
+   "must": [
+    "Fernando Mendoza",
+    "Heisman Trophy",
+    "Pittsburgh"
+   ]
+  },
+  {
+   "level": "Medium",
+   "sport": "Soccer",
+   "q": "Which club won the 2025-26 Premier League title?",
+   "a": [
+    "Arsenal",
+    "Manchester City",
+    "Liverpool",
+    "Manchester United"
+   ],
+   "n": "It was the club’s first league title in 22 years.",
+   "src": [
+    "https://www.rte.ie/sport/soccer/2026/0519/1574080-arsenal-win-title-after-man-city-stumble-at-bournemouth/",
+    "https://en.wikipedia.org/wiki/2025–26_Premier_League"
+   ],
+   "must": [
+    "Arsenal",
+    "22 years"
+   ]
+  },
+  {
+   "level": "Medium",
+   "sport": "College",
+   "q": "Which school won the 2026 NCAA men’s basketball championship?",
+   "a": [
+    "Michigan",
+    "UConn",
+    "Arizona",
+    "Duke"
+   ],
+   "n": "The Wolverines beat UConn 69 to 63 for their first title since 1989.",
+   "src": [
+    "https://en.wikipedia.org/wiki/2026_NCAA_Division_I_men%27s_basketball_championship_game",
+    "https://www.cbsnews.com/news/ncaa-mens-basketball-championship-michigan-uconn-2026-march-madness/"
+   ],
+   "must": [
+    "Michigan",
+    "UConn",
+    "1989"
+   ]
+  },
+  {
+   "level": "Medium",
+   "sport": "Olympics",
+   "q": "Which sport made its Olympic debut at the 2026 Winter Games in Italy?",
+   "a": [
+    "Ski mountaineering",
+    "Ice climbing",
+    "Bandy",
+    "Speed skiing"
+   ],
+   "n": "There were three events: a men’s sprint, a women’s sprint and a mixed relay.",
+   "src": [
+    "https://www.nbcolympics.com/news/olympic-ski-mountaineering-milan-cortina-2026-biggest-stories-highlights-replays-medal-results-and-top-athletes",
+    "https://www.thestar.com.my/sport/others/2026/02/22/olympics-skimo-france-spain-switzerland-shine-in-sport039s-games-debut"
+   ],
+   "must": [
+    "debut",
+    "relay"
+   ]
+  },
+  {
+   "level": "Medium",
+   "sport": "NBA",
+   "q": "Who won the NBA’s regular season MVP award in 2026?",
+   "a": [
+    "Shai Gilgeous-Alexander",
+    "Victor Wembanyama",
+    "Nikola Jokić",
+    "Luka Dončić"
+   ],
+   "n": "He became the 14th player to win the award two years in a row.",
+   "src": [
+    "https://www.nba.com/news/sga-second-mvp-powell",
+    "https://www.cbssports.com/nba/news/shai-gilgeous-alexander-mvp-thunder-back-to-back/"
+   ],
+   "must": [
+    "Shai Gilgeous-Alexander",
+    "14th"
+   ]
+  },
+  {
+   "level": "Medium",
+   "sport": "Racing",
+   "q": "Who won the 2026 Formula 1 drivers’ championship?",
+   "a": [
+    "Kimi Antonelli",
+    "George Russell",
+    "Max Verstappen",
+    "Lando Norris"
+   ],
+   "n": "He is the youngest champion ever and the first from Italy in 73 years.",
+   "src": [
+    "https://www.aljazeera.com/sports/2026/11/2/kimi-antonelli-becomes-formula-ones-youngest-world-champion-in-mexico-city",
+    "https://www.formula1.com/en/latest/article/this-moment-will-live-forever-antonelli-shares-touching-reaction-to-incredible-world-championship-victory-in-mexico-city.zU8TYn4f00R4YcOAfOK1m"
+   ],
+   "must": [
+    "Antonelli",
+    "73 years"
+   ]
+  },
+  {
+   "level": "Medium",
+   "sport": "WNBA",
+   "q": "Which team won the 2026 WNBA championship?",
+   "a": [
+    "Golden State Valkyries",
+    "Atlanta Dream",
+    "Las Vegas Aces",
+    "New York Liberty"
+   ],
+   "n": "They beat Atlanta 68 to 63 at home in Game 7.",
+   "src": [
+    "https://en.wikipedia.org/wiki/2026_WNBA_Finals",
+    "https://www.ktvu.com/news/valkyries-clinch-wnba-title-game-7-vs-atlanta-dream"
+   ],
+   "must": [
+    "Valkyries",
+    "Atlanta",
+    "Game 7"
+   ]
+  },
+  {
+   "level": "Medium",
+   "sport": "Soccer",
+   "q": "Who scored the most goals at the 2026 men’s World Cup?",
+   "a": [
+    "Kylian Mbappé",
+    "Lionel Messi",
+    "Erling Haaland",
+    "Harry Kane"
+   ],
+   "n": "He scored 10 and became the first man to win the Golden Boot twice.",
+   "src": [
+    "https://www.aljazeera.com/sports/2026/7/20/mbappe-takes-home-second-golden-boot-spain-sweeps-world-cup-awards",
+    "https://www.wrdw.com/2026/07/19/mbapp-becomes-first-two-time-golden-boot-winner-after-messi-is-blanked-world-cup-final/"
+   ],
+   "must": [
+    "10 goals",
+    "Golden Boot"
+   ]
+  },
+  {
+   "level": "Medium",
+   "sport": "College",
+   "q": "Which school won the 2026 NCAA women’s basketball championship?",
+   "a": [
+    "UCLA",
+    "South Carolina",
+    "UConn",
+    "Texas"
+   ],
+   "n": "The Bruins beat South Carolina 79 to 51 in the final in Phoenix.",
+   "src": [
+    "https://en.wikipedia.org/wiki/2026_NCAA_Division_I_women%27s_basketball_championship_game",
+    "https://www.npr.org/2026/04/05/nx-s1-5774557/ucla-ncaa-womens-basketball-champions"
+   ],
+   "must": [
+    "UCLA",
+    "South Carolina",
+    "Phoenix"
+   ]
+  },
+  {
+   "level": "Medium",
+   "sport": "MLB",
+   "q": "Which country won the 2026 World Baseball Classic?",
+   "a": [
+    "Venezuela",
+    "Japan",
+    "Dominican Republic",
+    "United States"
+   ],
+   "n": "It was the country’s first title. The final, played in Miami, ended 3 to 2.",
+   "src": [
+    "https://www.npr.org/2026/03/18/g-s1-114247/venezuela-beats-u-s-3-2-wins-first-world-baseball-classic-title",
+    "https://www.cbsnews.com/news/world-baseball-classic-final-venezuela-usa"
+   ],
+   "must": [
+    "Venezuela",
+    "3-2"
+   ]
+  },
+  {
+   "level": "Hard",
+   "sport": "Olympics",
+   "q": "How many gold medals did skier Johannes Klaebo win at the 2026 Winter Olympics?",
+   "a": [
+    "6",
+    "4",
+    "5",
+    "7"
+   ],
+   "n": "He won every men’s cross-country event. The old record for one Winter Games was five.",
+   "src": [
+    "https://www.npr.org/2026/02/21/nx-s1-5722280/norways-johannes-klaebo-is-new-winter-olympics-king",
+    "https://www.nbcnews.com/sports/olympics/klaebo-6-golds-winter-games-rcna260032"
+   ],
+   "must": [
+    "Klaebo",
+    "Eric Heiden"
+   ]
+  },
+  {
+   "level": "Hard",
+   "sport": "NBA",
+   "q": "Whose record for regular season games played did LeBron James break in March 2026?",
+   "a": [
+    "Robert Parish",
+    "Kareem Abdul-Jabbar",
+    "John Stockton",
+    "Vince Carter"
+   ],
+   "n": "James passed him by playing in game number 1,612.",
+   "src": [
+    "https://www.nba.com/news/lebron-james-passes-robert-parish-most-regular-season-games",
+    "https://en.wikipedia.org/wiki/2025%E2%80%9326_NBA_season"
+   ],
+   "must": [
+    "Robert Parish",
+    "1,612"
+   ]
+  },
+  {
+   "level": "Hard",
+   "sport": "NHL",
+   "q": "Who won the Conn Smythe Trophy as MVP of the 2026 NHL playoffs?",
+   "a": [
+    "Jordan Staal",
+    "Sebastian Aho",
+    "Frederik Andersen",
+    "Taylor Hall"
+   ],
+   "n": "At 37, he became the oldest player ever to win it.",
+   "src": [
+    "https://www.nhl.com/news/carolina-hurricanes-jordan-staal-wins-2026-conn-smythe-trophy-playoffs-mvp",
+    "https://www.dailyfaceoff.com/news/jordan-staal-conn-smythe-trophy-carolina-hurricanes-stanley-cup-playoffs-final"
+   ],
+   "must": [
+    "Jordan Staal",
+    "37 years"
+   ]
+  },
+  {
+   "level": "Hard",
+   "sport": "College",
+   "q": "Who won the Heisman Trophy in December 2026?",
+   "a": [
+    "Jeremiah Smith",
+    "Devon Dampier",
+    "Gio Lopez",
+    "Darian Mensah"
+   ],
+   "n": "The Ohio State star is the fifth wide receiver to win it.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Heisman_Trophy",
+    "https://www.opb.org/article/2026/12/12/ohio-state-s-jeremiah-smith-is-the-fifth-true-wide-receiver-to-win-the-heisman-trophy/"
+   ],
+   "must": [
+    "Jeremiah Smith",
+    "Ohio State",
+    "wide receiver"
+   ]
+  },
+  {
+   "level": "Hard",
+   "sport": "Soccer",
+   "q": "Who set a Premier League record with 21 assists in the 2025-26 season?",
+   "a": [
+    "Bruno Fernandes",
+    "Bukayo Saka",
+    "Mohamed Salah",
+    "Rayan Cherki"
+   ],
+   "n": "The old mark of 20 was shared by Thierry Henry and Kevin De Bruyne.",
+   "src": [
+    "https://www.foxsports.com/stories/soccer/bruno-fernandes-claims-premier-league-assists-record-outright-ahead-of-thierry-henry-kevin-de-bruyne-as-man-utd-captain-caps-superb-individual-season",
+    "https://www.si.com/soccer/bruno-fernandes-breaks-famous-premier-league-assist-record-final-day"
+   ],
+   "must": [
+    "21st assist",
+    "Thierry Henry",
+    "Kevin De Bruyne"
+   ]
+  },
+  {
+   "level": "Hard",
+   "sport": "MLB",
+   "q": "Which team won its division in 2026 with a record of 81 and 81?",
+   "a": [
+    "Houston Astros",
+    "Texas Rangers",
+    "Seattle Mariners",
+    "Cleveland Guardians"
+   ],
+   "n": "It is the worst record ever for a first-place team over a full season.",
+   "src": [
+    "https://www.tsn.ca/mlb/article/astros-win-al-west-with-81-81-record-worst-for-first-place-team-beat-athletics/",
+    "https://spectrumlocalnews.com/tx/dallas-fort-worth/sports/2026/09/28/houston-astros-rebound-and-win-al-west"
+   ],
+   "must": [
+    "81-81",
+    "2005 San Diego Padres"
+   ]
+  },
+  {
+   "level": "Hard",
+   "sport": "NBA",
+   "q": "Against which team did Bam Adebayo score 83 points in March 2026?",
+   "a": [
+    "Washington Wizards",
+    "Charlotte Hornets",
+    "Brooklyn Nets",
+    "Utah Jazz"
+   ],
+   "n": "He made 36 free throws, an NBA record for one game.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Bam_Adebayo",
+    "https://www.foxsports.com/articles/nba/bam-adebayo-scores-83-points-2ndbest-in-nba-history-sets-ft-records-in-heat-win-over-wizards"
+   ],
+   "must": [
+    "Washington Wizards",
+    "83 points",
+    "36"
+   ]
+  },
+  {
+   "level": "Hard",
+   "sport": "Racing",
+   "q": "Which horse gave Cherie DeVaux the first Kentucky Derby win by a female trainer, in 2026?",
+   "a": [
+    "Golden Tempo",
+    "Renegade",
+    "Ocelli",
+    "Sovereignty"
+   ],
+   "n": "It was also the first Derby win for jockey Jose Ortiz.",
+   "src": [
+    "https://www.cbsnews.com/news/golden-tempo-wins-152nd-kentucky-derby/",
+    "https://www.aljazeera.com/amp/sports/2026/5/3/who-is-cherie-devaux-the-first-female-trainer-to-win-the-kentucky-derby"
+   ],
+   "must": [
+    "Golden Tempo",
+    "Jose Ortiz",
+    "Cherie DeVaux"
+   ]
+  },
+  {
+   "level": "Hard",
+   "sport": "MLB",
+   "q": "Who was named National League MVP for the 2026 season?",
+   "a": [
+    "Pete Crow-Armstrong",
+    "Shohei Ohtani",
+    "Kyle Schwarber",
+    "Brice Turang"
+   ],
+   "n": "The Cubs outfielder was the seventh player to reach 40 homers and 40 steals in one season.",
+   "src": [
+    "https://www.mlb.com/cubs/news/2026-mlb-mvp-award-winners",
+    "https://en.wikipedia.org/wiki/2026_Major_League_Baseball_season",
+    "https://www.cbssports.com/mlb/news/pete-crow-armstrong-40-40-cubs/"
+   ],
+   "must": [
+    "Crow-Armstrong"
+   ]
+  },
+  {
+   "level": "Hard",
+   "sport": "NBA",
+   "q": "Who was the first pick in the 2026 NBA draft?",
+   "a": [
+    "AJ Dybantsa",
+    "Darryn Peterson",
+    "Cameron Boozer",
+    "Brayden Burries"
+   ],
+   "n": "He averaged 25.5 points in his one college season at BYU.",
+   "src": [
+    "https://www.nba.com/news/wizards-take-aj-dybantsa-no-1-2026-draft",
+    "https://www.skysports.com/nba/news/12040/13557277/nba-draft-aj-dybantsa-selected-by-washington-wizards-as-no-1-pick-as-darryn-peterson-goes-to-utah-jazz"
+   ],
+   "must": [
+    "AJ Dybantsa",
+    "25.5",
+    "BYU"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "sport": "NFL",
+   "q": "Who won the NFL’s first Protector of the Year award in February 2026?",
+   "a": [
+    "Joe Thuney",
+    "Penei Sewell",
+    "Trent Williams",
+    "Creed Humphrey"
+   ],
+   "n": "The award goes to the top offensive lineman. He plays guard for the Chicago Bears.",
+   "src": [
+    "https://en.wikipedia.org/wiki/15th_NFL_Honors",
+    "https://www.cbsnews.com/chicago/news/bears-joe-thuney-nfl-protector-of-the-year-award"
+   ],
+   "must": [
+    "Joe Thuney",
+    "inaugural",
+    "offensive line"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "sport": "Olympics",
+   "q": "Which country won its first Winter Olympic medal in pairs figure skating in 2026?",
+   "a": [
+    "Georgia",
+    "Armenia",
+    "Israel",
+    "Lithuania"
+   ],
+   "n": "Anastasiia Metelkina and Luka Berulava took the silver.",
+   "src": [
+    "https://www.thestar.com.my/sport/others/2026/02/17/olympics-figure-skating-metelkina-and-berulava-win-georgia039s-first-ever-winter-olympic-medal",
+    "https://en.wikipedia.org/wiki/Georgia_at_the_2026_Winter_Olympics"
+   ],
+   "must": [
+    "Anastasiia Metelkina",
+    "Luka Berulava"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "sport": "MLB",
+   "q": "Who was named MVP of the 2026 World Baseball Classic?",
+   "a": [
+    "Maikel Garcia",
+    "Eugenio Suárez",
+    "Ronald Acuña Jr.",
+    "Wilyer Abreu"
+   ],
+   "n": "His sacrifice fly drove in the first run of the final.",
+   "src": [
+    "https://www.npr.org/2026/03/18/g-s1-114247/venezuela-beats-u-s-3-2-wins-first-world-baseball-classic-title",
+    "https://www.mlb.com/news/venezuela-wins-world-baseball-classic-2026"
+   ],
+   "must": [
+    "Maikel Garcia",
+    "MVP"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "sport": "College",
+   "q": "Who was the Most Outstanding Player of the 2026 men’s Final Four?",
+   "a": [
+    "Elliot Cadeau",
+    "Yaxel Lendeborg",
+    "Alex Karaban",
+    "Tarris Reed Jr."
+   ],
+   "n": "He scored 19 points in the final after 13 points and 10 assists in the semifinal.",
+   "src": [
+    "https://www.ncaa.com/news/basketball-men/article/2026-04-06/final-four-most-outstanding-players-1939-present",
+    "https://www.thescore.com/news/3516763"
+   ],
+   "must": [
+    "Cadeau",
+    "19 points",
+    "13 points",
+    "10 assists"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "sport": "NHL",
+   "q": "Which Vegas player scored the fastest hat trick in Stanley Cup Final history in 2026?",
+   "a": [
+    "Mitch Marner",
+    "Jack Eichel",
+    "Mark Stone",
+    "Tomas Hertl"
+   ],
+   "n": "His three goals came in 6:10, breaking a 69-year-old mark held by Maurice Richard.",
+   "src": [
+    "https://www.nhl.com/news/mitch-marner-scores-fastest-hat-trick-in-stanley-cup-final-history",
+    "https://www.dailyfaceoff.com/news/mitch-marner-vegas-golden-knights-carolina-hurricanes-stanley-cup-final-nhl-news-record"
+   ],
+   "must": [
+    "Marner",
+    "6:10"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "sport": "Soccer",
+   "q": "Which Belgium player scored against Spain in the 2026 World Cup quarterfinals?",
+   "a": [
+    "Charles De Ketelaere",
+    "Romelu Lukaku",
+    "Jérémy Doku",
+    "Leandro Trossard"
+   ],
+   "n": "His header was the first goal Spain gave up in the whole tournament.",
+   "src": [
+    "https://www.npr.org/2026/07/11/nx-s1-5890030/spain-will-face-france-world-cup-semifinal",
+    "https://www.nbcnewyork.com/world-cup/belgium-spain-quarterfinals-result"
+   ],
+   "must": [
+    "Charles De Ketelaere",
+    "first goal allowed by"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "sport": "NFL",
+   "q": "Who was Mr. Irrelevant, the last pick of the 2026 NFL draft?",
+   "a": [
+    "Red Murdock",
+    "Dallen Bentley",
+    "Michael Dansby",
+    "Deion Burks"
+   ],
+   "n": "Denver took the linebacker 257th. He forced a record 17 fumbles at Buffalo.",
+   "src": [
+    "https://en.wikipedia.org/wiki/Red_Murdock",
+    "https://www.espn.co.uk/nfl/story/_/id/48595808/red-murdock-mr-irrelevant-lb-goes-last-nfl-draft"
+   ],
+   "must": [
+    "Red Murdock",
+    "257th",
+    "Buffalo",
+    "17",
+    "Broncos"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "sport": "Racing",
+   "q": "What was the winning margin in the 2026 Indy 500, the closest finish in race history?",
+   "a": [
+    "0.0233 seconds",
+    "0.0127 seconds",
+    "0.0318 seconds",
+    "0.0394 seconds"
+   ],
+   "n": "Felix Rosenqvist passed David Malukas at the line. The old mark was from 1992.",
+   "src": [
+    "https://www.indycar.com/Global/News/2026/05/05-24-500-Race-Lead",
+    "https://en.wikipedia.org/wiki/2026_Indianapolis_500"
+   ],
+   "must": [
+    "0233",
+    "Rosenqvist",
+    "Malukas"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "sport": "MLB",
+   "q": "Whose single in the 12th inning won Game 4 of the 2026 World Series for the Rays?",
+   "a": [
+    "Ben Williamson",
+    "Jonny DeLuca",
+    "Yandy Díaz",
+    "Ryan Vilade"
+   ],
+   "n": "It was the only game Tampa Bay won in the Series. The final score was 4 to 3.",
+   "src": [
+    "https://www.mlb.com/news/rays-win-world-series-game-4-2026",
+    "https://www.gpb.org/news/2026/10/28/rays-stun-brewers-2-run-rally-in-12th-inning-and-force-world-series-game-5",
+    "https://en.wikipedia.org/wiki/2026_World_Series"
+   ],
+   "must": [
+    "Ben Williamson"
+   ]
+  },
+  {
+   "level": "Impossible",
+   "sport": "Tennis",
+   "q": "Who won the women’s singles title at Wimbledon in 2026?",
+   "a": [
+    "Linda Noskova",
+    "Karolina Muchova",
+    "Elena Rybakina",
+    "Mirra Andreeva"
+   ],
+   "n": "It was her first Grand Slam title, and she won an all-Czech final.",
+   "src": [
+    "https://www.aljazeera.com/sports/2026/7/11/noskova-defeats-muchova-in-wimbledon-final-to-record-first-grand-slam-title",
+    "https://www.wtatennis.com/news/4533700/at-21-linda-noskova-caps-brilliant-fortnight-to-become-youngest-wimbledon-champion-in-15-years-defeats-karolina-muchova"
+   ],
+   "must": [
+    "Karolina Muchova",
+    "fellow Czech"
+   ]
+  }
+ ]
+}

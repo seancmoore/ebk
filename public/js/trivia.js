@@ -79,6 +79,17 @@
       friend: "A right answer moves yours along, and the ball changes with the ground.", go: "Start",
       where: function (y) { return y >= 100 ? "is in the cup" : y <= 0 ? "has not left yet" : "is on " + { field: "the football field", court: "the hardwood", rink: "the ice", campus: "the college field", pitch: "the soccer field", diamond: "the infield" }[C.zones[this.zone(y)]]; },
       all: "The cup is yours", end: [[33, "The cup is close enough to read the names on it."], [25, "You got through most of the grounds."], [15, "More than one sport in there."], [0, "It is a long way across every sport."]]
+    },
+    // the days of 2026, a column a week, and midnight at the end (trivia_kit.cjs, YEAR has the same sums)
+    year: {
+      at: function (y) { return y >= 100 ? 95.5 : 4 + (Math.round(y * 3.64) + 4.5) / 371 * 87; },
+      ends: ["End of the first quarter", "Halfway through", "End of the third quarter"], ins: ["the first quarter", "the second quarter", "the third quarter", "the fourth quarter"],
+      friend: "The pale ball is theirs. Same questions, same order. A right answer moves yours nine days.", go: "Start the year",
+      where: function (y) {
+        if (y >= 100) return "is down, and it is 2027"; var d = new Date(Date.UTC(2026, 0, 1 + Math.round(y * 3.64)));
+        return (y <= 0 ? "is still on " : "is on ") + ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][d.getUTCMonth()] + " " + d.getUTCDate();
+      },
+      all: "Happy New Year", end: [[36, "You can hear the countdown from there."], [27, "Summer is behind you, and midnight is close."], [20, "Half the year is in there, and the last quarter is brutal."], [10, "You remember the winter, at least."], [0, "It was a long year."]]
     }
   };
   // the college field is as long as the other one, only the words differ
@@ -97,6 +108,7 @@
   function field(el, lanes, alone) {
     var box = el.querySelector(".sb-lanes"); el.parentNode.style.setProperty("--n", lanes.length);
     if (box.children.length !== lanes.length) box.innerHTML = lanes.map(function () { return '<div class="sb-lane"><span class="sb-ball">' + BALL + "</span><b></b></div>"; }).join("");
+    el.style.setProperty("--at", left(Math.max.apply(null, lanes.map(function (l) { return l.yards; }))));
     [].forEach.call(box.children, function (row, i) {
       var l = lanes[i], b = row.children[0], t = row.children[1] || row.appendChild(document.createElement("b")), x = left(l.yards), was = b.style.left;
       row.className = "sb-lane" + (l.ghost ? " is-friend" : "") + (l.yards >= 100 ? " is-in" : ""); t.innerHTML = esc(l.name || "") + (l.pts == null ? "" : "<em>" + l.pts + "</em>"); t.className = l.yards > 50 ? "to-left" : "";

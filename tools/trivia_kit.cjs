@@ -40,6 +40,21 @@ const baseball = `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy
 const bag = (x) => `<path d="M${x - 12} 239h24v24h-24z" fill="#fffdf5"/><path d="M${x - 12} 259h24v4h-24z" fill="#cbbfa5"/>`, plate = (x) => `<path d="M${x - 11} 240h22v11L${x} 263l-11-12z" fill="#fffdf5"/><path d="M${x - 40} 222h22v52h-22zM${x + 18} 222h22v52h-22z" fill="none"/>`;
 const path90 = `<svg viewBox="0 0 1000 500" aria-hidden="true"><path d="M130 236q40 5 90 1M330 268q60-6 120 1M560 233q50 7 110 0M780 243q40-6 90 1M350 225q30 4 70 0M600 279q40-4 80 1M150 287q30-4 60 0" fill="none" stroke="#a8703f" stroke-width="1.5"/><g stroke="#fffdf5" stroke-width="3"><path d="M102 263H268M732 263H898" /><path d="M170 277H268M170 263V277" stroke-width="2"/>${plate(60)}${plate(940)}</g>${[280, 500, 720].map(bag).join("")}</svg>`;
 const cup = `<svg viewBox="0 0 80 100" aria-hidden="true"><path d="M20 16H8q0 26 18 30M60 16h12q0 26-18 30" fill="none" stroke="#c8931f" stroke-width="6"/><path d="M16 8h48q0 44-19 50v12h-10V58Q16 52 16 8z" fill="#e9b949"/><path d="M22 13h9q0 28 7 40Q23 48 22 13z" fill="#f8dd8c"/><ellipse cx="40" cy="8" rx="24" ry="5" fill="#8f6512"/><path d="M27 70h26l4 10H23z" fill="#c8931f"/><path d="M18 80h44v14H18z" fill="#3a2412"/><path d="M28 87h24" stroke="#e9b949" stroke-width="3"/></svg>`;
+// the year 2026 laid out by its days: a column is a week (Sunday on top), so every day stands where it was. Four columns' worth of last year on the
+// left, midnight on the right. The bright days are the title games (y2026 in build_trivia.cjs); the ball is the one that drops on New Year's Eve
+const YEAR = { left: 4, wide: 87, weeks: 53, first: 4 };                                                      // January 1, 2026 is a Thursday
+const dayAt = (d) => YEAR.left + (d + YEAR.first + .5) / (YEAR.weeks * 7) * YEAR.wide;
+const crystal = (() => {
+  const rnd = ((s) => () => (s = (s * 48271) % 2147483647) / 2147483647)(2026), c = ["", "", "", ""], h = 9.5, w = 11, n = (x) => +x.toFixed(1);
+  for (let r = 0; r < 6; r++) for (let k = -1; k < 12; k++) { const y = 6.5 + r * h, x = 30 + (k - 5.5) * w / 2, up = (r + k) % 2 === 0; if ([[x, up ? y + h : y], [x + w, up ? y + h : y], [x + w / 2, up ? y : y + h]].some(([a, b]) => Math.hypot(a - 30, b - 35) > 27)) continue; c[Math.floor(rnd() * 4)] += up ? `M${n(x)} ${n(y + h)}h${w}l${-w / 2} ${-h}z` : `M${n(x)} ${n(y)}h${w}l${-w / 2} ${h}z`; }
+  return `<svg viewBox="0 0 60 64" aria-hidden="true"><path d="M30 0v8" stroke="#d9c9a0" stroke-width="3"/><path d="M23 5h14v5H23z" fill="#c8931f"/><circle cx="30" cy="35" r="27" fill="#b98a2c"/><g stroke="#fff8e2" stroke-width=".7" stroke-linejoin="round">${c.map((d, i) => `<path class="fc f${i}" d="${d}" fill="${["#ffe9ae", "#f3c75c", "#fffaf0", "#cfe4f5"][i]}"/>`).join("")}</g><path d="M30 8A27 27 0 0 1 30 62 34 34 0 0 0 30 8z" fill="rgba(70,40,10,.3)"/><circle cx="30" cy="35" r="27" fill="none" stroke="#fff3cf" stroke-width="1.500"/></svg>`;
+})();
+const burst = (x, y, r, col) => `<g transform="translate(${x} ${y})"><g class="fw" stroke="${col}" stroke-width="2.600" stroke-linecap="round">${Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5, c = Math.cos(a), s = Math.sin(a), n = (v) => +v.toFixed(1); return `<path d="M${n(c * r * .45)} ${n(s * r * .45)}L${n(c * r)} ${n(s * r)}"/>`; }).join("")}</g></g>`;
+const almanac = (wins) => {
+  const L = YEAR, cell = (d) => { const i = d + L.first; return `left:${(Math.floor(i / 7) * 100 / L.weeks).toFixed(3)}%;top:${(i % 7 * 100 / 7).toFixed(3)}%`; }, jan1 = Date.UTC(2026, 0, 1), day = (iso) => (Date.parse(iso + "T00:00:00Z") - jan1) / 864e5;
+  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].map((m, k) => { const a = (Date.UTC(2026, k, 1) - jan1) / 864e5, b = (Date.UTC(2026, k + 1, 1) - jan1) / 864e5; return `<span class="yr-m" style="left:${(dayAt(a - .5)).toFixed(3)}%;width:${((b - a) / (L.weeks * 7) * L.wide).toFixed(3)}%">${m[0]}<span>${m.slice(1, 3)}</span></span>`; }).join("");
+  return `<div class="sb-turf">${months}<div class="yr-w">${wins.map((d) => `<span class="yr-d" style="${cell(day(d))}"></span>`).join("")}<span class="yr-x"></span><span class="yr-x is-end"></span></div><div class="yr-n"><svg viewBox="0 0 100 160" aria-hidden="true">${burst(24, 30, 20, "#f3c75c")}${burst(76, 52, 15, "#f08a6b")}${burst(20, 100, 14, "#9cc3ee")}${burst(80, 104, 17, "#f8efdc")}</svg><b>2027</b></div></div>`;
+};
 const SCENES = {
   field: { ball: football, ground: `<div class="sb-turf"></div>${yards}`, at: 100 / 12, h: "A right answer moves the ball two and a half yards.", p: "All forty is a touchdown." },
   court: { ball: basketball, ground: `<div class="sb-turf">${court}</div>`, at: 5.25 / .94, h: "A right answer takes the ball two feet up the court.", p: "All forty is a basket at the far end." },
@@ -53,6 +68,8 @@ const mix = (zones) => {
   const edge = (k) => k === zones.length ? 92 : k ? 2.9 + 88 * k / zones.length : 0;
   SCENES.mix = { ball: zones.map((z) => SCENES[z].mixBall || SCENES[z].ball).join(""), ground: zones.map((z, k) => `<div class="mx mx-${z}" style="left:${edge(k).toFixed(2)}%;width:${(edge(k + 1) - edge(k)).toFixed(2)}%"></div>`).join("") + `<div class="mx mx-cup">${cup}</div>`, at: 4, h: "A right answer moves you on, ground by ground, to the cup.", p: "All forty and it is yours." };
 };
+// the year page only: the days somebody won it all, "2026-02-08"
+const year = (wins) => { SCENES.year = { ball: crystal, ground: almanac(wins), at: dayAt(0), h: "A right answer moves the ball nine days through 2026.", p: "The bright days are title games. All forty and it drops at midnight." }; };
 // a strip of one ground with its ball on it, for a list of the pages
 const strip = (scene) => `<span class="tl-pic is-${scene}" aria-hidden="true"><span class="sb-field">${SCENES[scene].ground.replace(/<(\/?)div/g, "<$1span").replace(/<i .*?<\/i>/g, "")}<span class="sb-ball">${SCENES[scene].ball}</span></span></span>`;
 
@@ -71,4 +88,4 @@ ${Q.map(([name, qs], i) => `        <h3>${SCENES[scene].heads ? SCENES[scene].he
 const json = (id, x) => `<script type="application/json" id="${id}">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`;
 const data = (conf, dealt) => json("sb-conf", conf) + "\n    " + json("sb-data", dealt);
 
-module.exports = { deal, stage, answers, data, mix, strip };
+module.exports = { deal, stage, answers, data, mix, year, strip };
