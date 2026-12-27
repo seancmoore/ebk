@@ -65,6 +65,8 @@ for (const sport of args.length ? args : Object.keys(SPORTS)) {
   if (sport === "soccer") { const nm = new Map(); data.forEach((p) => { const n = nm.get(p.id); if (!n || p.name.length < n.length) nm.set(p.id, p.name); }); data.forEach((p) => { p.name = nm.get(p.id); }); }
   // MLB has no photo of some players in the winter: ESPN's instead (tools/mlb_faces.cjs)
   if (sport === "mlb") { const faces = JSON.parse(fs.readFileSync(path.join(PUB, "data/mlb/faces.json"), "utf8")); data.forEach((p) => { const id = faces[(/people\/(\d+)\//.exec(p.headshot || "") || [])[1]]; if (id) p.headshot = `https://a.espncdn.com/combiner/i?img=/i/headshots/mlb/players/full/${id}.png&w=360`; }); }
+  // an average that ends in exactly 5 goes up, as the NBA rounds it (Westbrook 2017-18: 820 assists in 80 games = 10.3); the data file has 562 of them a tenth low
+  if (sport === "nba") data.forEach((p) => { for (const [t, a] of [["pts", "ppg"], ["reb", "rpg"], ["ast", "apg"]]) p.stats[a] = Math.floor((p.stats[t] * 100 / p.games + 5) / 10 + 1e-9) / 10; });
   const known = new Set(L.franchises.map((f) => f.key)), latest = Math.max(...data.map((p) => p.season)), root = `${sport}/leaders`, cards = [];
   if (yr(data.reduce((a, p) => p.season < a.season ? p : a)) !== C.since) throw new Error(sport + ": the data no longer starts in " + C.since);
   let wrote = 0;
@@ -119,7 +121,7 @@ for (const sport of args.length ? args : Object.keys(SPORTS)) {
 ${rest.length ? `      <section class="ga-sheet" data-spoil><h2>The next ${rest.length}</h2><ol class="ld-list">${rest.map((p) => li(s, p)).join("")}</ol></section>\n` : ""}      <section class="ga-sheet" data-spoil><h2>The leader every year</h2>${table("Season", "Leader", cap(noun), seasons.map((x) => `<tr><th scope="row">${x.label}</th><td>${x.hi.length > 4 ? x.hi.length + " players" : x.hi.map((p) => `${esc(p.name)} <span>${tm(p)}</span>`).join("<br>")}</td><td>${show(v(x.hi[0]))}</td></tr>`).join(""))}</section>
 ${teams.length ? `      <section class="ga-sheet" data-spoil><h2>The best at every ${sport === "cfb" ? "school" : "team"} since ${s.since}</h2><p class="ga-n">${sport === "cfb" ? "Today’s FBS schools." : `Seasons split between two teams are left out here.${sport === "mlb" || sport === "nhl" || sport === "nba" || sport === "nfl" ? " A team’s years under an old name or in an old city count for the team." : ""}`}</p>${table(sport === "cfb" ? "School" : "Team", "Player", cap(noun), teams.map(row).join(""))}</section>\n` : ""}      <section class="ga-sheet"><h2>More season leaders</h2><ul class="gb-pairs">${others(s)}</ul>
         <p class="ga-n">${esc([C.note, o.note, `Our data starts in ${s.since}, so older seasons are not here.`].filter(Boolean).join(" "))}</p>
-        <p class="gb-end"><a class="ga-go" href="/${sport}/higher-lower">Play ${C.name} Higher or Lower</a>${LAST(sport, s.slug)}<a href="/${sport}">All ${C.name} games</a></p></section>
+        <p class="gb-end"><a class="ga-go" href="/${sport}/higher-lower">Play ${C.name} Higher or Lower</a>${LAST(sport, s.slug)}${["nfl", "nba", "mlb", "nhl"].includes(sport) ? `<a href="/${sport}/name-the-year">Name the ${C.name} year</a>` : ""}<a href="/${sport}">All ${C.name} games</a></p></section>
     </div>
   </main>
 `, `  <script src="/js/leaders.js"></script>\n`);
@@ -136,7 +138,7 @@ ${teams.length ? `      <section class="ga-sheet" data-spoil><h2>The best at eve
     <div class="gb-room">
       <section class="ga-sheet"><h2>The biggest season in every stat</h2><ul class="ld-cards">${cards.join("")}</ul></section>
       <section class="ga-sheet"><h2>Who led in ${last}</h2><div class="ld-t"><table><thead><tr><th scope="col">Stat</th><th scope="col">Leader</th><th scope="col">Total</th></tr></thead><tbody>${lastRows}</tbody></table></div>
-        <p class="ga-n">${esc(C.note)}</p><p class="gb-end"><a class="ga-go" href="/${sport}/higher-lower">Play ${C.name} Higher or Lower</a><a href="/${sport}">All ${C.name} games</a></p></section>
+        <p class="ga-n">${esc(C.note)}</p><p class="gb-end"><a class="ga-go" href="/${sport}/higher-lower">Play ${C.name} Higher or Lower</a>${["nfl", "nba", "mlb", "nhl"].includes(sport) ? `<a href="/${sport}/name-the-year">Name the ${C.name} year</a>` : ""}<a href="/${sport}">All ${C.name} games</a></p></section>
     </div>
   </main>
 `);

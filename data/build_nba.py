@@ -11,6 +11,7 @@ Usage:  python fill_nba_gaps.py        # FIRST: patch games the source is missin
 Then: node tools/build_grid_roster.cjs nba, python tools/build_stat_lab.py, node tools/solvable.cjs,
 and bump the ?v=N data version in public/js (game scripts + ebk-home-sections + ebk-rack + h2h).
 """
+import math
 import os, sys, json, urllib.request
 from datetime import date
 import pandas as pd
@@ -72,6 +73,11 @@ with open(os.path.join(HERE, "nba_official_totals.json"), encoding="utf-8") as _
     for _k, _v in json.load(_f)["fixes"].items():
         _i, _y = _k.split("|")
         OFFICIAL_FIXES[(_i, int(_y))] = {**{c: x[1] for c, x in _v.items() if c != "name"}, **OFFICIAL_FIXES.get((_i, int(_y)), {})}
+
+
+def avg1(total, games):
+    """One decimal, a last 5 goes up, as the NBA prints it (820 / 80 = 10.3; round() gives 10.2)."""
+    return math.floor((total * 100 / games + 5) / 10 + 1e-9) / 10
 
 
 def grp_of(pos):
@@ -206,7 +212,7 @@ def build():
             "stats": {
                 "pts": int(round(pts)), "reb": int(round(reb)), "ast": int(round(ast)),
                 "stl": int(round(stl)), "blk": int(round(blk)), "tpm": int(round(tpm)),
-                "ppg": round(pts / games, 1), "rpg": round(reb / games, 1), "apg": round(ast / games, 1),
+                "ppg": avg1(pts, games), "rpg": avg1(reb, games), "apg": avg1(ast, games),
             },
         }
         if len(head):

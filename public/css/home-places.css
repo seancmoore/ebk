@@ -334,4 +334,4 @@ html.motion-on .raft-say { bottom: calc(100 * var(--lvh) - 100 * var(--svh) + 4v
 @media (max-aspect-ratio: 1/1) and (max-height: 620px) { .cut-do p { display: none; } }
 
 /* the smallest phones: the longest booklet title fits its cover, and the button's words stay clear of its ball */
-@media (max-width: 359px) { .raft-more { gap: 0 13px; font-size: 15px; } html[data-look="a"] .raft-say .btn-main { font-size: 19px; } .bag li b { font-size: 12.5px; letter-spacing: -.02em; } .bag li a { padding: 10px 7px 8px; } }
+@media (max-width: 359px) { .raft-say { gap: 5px; } .raft-more { gap: 0 13px; margin-top: 4px; font-size: 15px; } html[data-look="a"] .raft-say .btn-main { font-size: 19px; } .bag li b { font-size: 12.5px; letter-spacing: -.02em; } .bag li a { padding: 10px 7px 8px; } }

@@ -51,7 +51,7 @@ let wrote = shell("nfl", { name: "Teammate chain", loose: true, ...ART }, SHEETS
     ${game({ base: SRC.base, week: WEEK, v: V, n: day }, "Teammate chain", "Two players from different years. Link them through teammates, in as few links as you can.", "Yesterday’s man", "Today’s man")}
     <div class="ga-main">
       <section class="ga-sheet"><h2>How it works</h2><p class="ga-n">Name a man who was a teammate of the first player, then a teammate of that man, and so on until you reach the second player. The chain closes by itself when you name one of his teammates. A new pair every day, the same for everybody: NFL on Sunday, Tuesday and Thursday, the NBA on Monday and Saturday, the NHL on Wednesday, MLB on Friday. Fewest links wins. Send the pair to a friend and see who gets there shorter.</p><p class="ga-n">${RULE}</p><p class="ga-n">${DATA()}</p></section>
-      <section class="ga-sheet"><h2>One league, more pairs</h2><p class="gb-end">${links()}</p><p class="gb-end"><a class="ga-go" href="/blind-resume">Blind resume</a><a href="/four-in-common">Four in Common</a><a href="/name-them-all">Name them all</a><a href="/top-ten">Top Ten</a></p></section>
+      <section class="ga-sheet"><h2>One league, more pairs</h2><p class="gb-end">${links()}</p><p class="gb-end"><a class="ga-go" href="/name-the-year">Name the year</a><a href="/blind-resume">Blind resume</a><a href="/four-in-common">Four in Common</a><a href="/name-them-all">Name them all</a><a href="/top-ten">Top Ten</a></p></section>
     </div>
   </main>
 `, script);
