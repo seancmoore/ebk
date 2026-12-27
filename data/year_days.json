@@ -144,6 +144,32 @@
     "1981-82": {"shutouts":[["Denis Herron"],3],"power-play-goals":[["Paul Gardner"],21],"goalie-wins":[["Billy Smith"],32],"assists":[["Wayne Gretzky"],120],"goals":[["Wayne Gretzky"],92],"points":[["Wayne Gretzky"],212]},
     "1980-81": {"shutouts":[["Don Edwards","Glenn Resch"],3],"power-play-goals":[["Mike Bossy"],28],"goalie-wins":[["Mario Lessard"],35],"assists":[["Wayne Gretzky"],109],"goals":[["Mike Bossy"],68],"points":[["Wayne Gretzky"],164]},
     "1979-80": {"shutouts":[["Tony Esposito"],6],"power-play-goals":[["Charlie Simmer"],21],"goalie-wins":[["Mike Liut"],32],"assists":[["Wayne Gretzky"],86],"goals":[["Blaine Stoughton","Charlie Simmer","Danny Gare"],56],"points":[["Marcel Dionne","Wayne Gretzky"],137]}
+  },
+  "cfb": {
+    "2014": {"receptions":[["Amari Cooper"],124],"receiving-touchdowns":[["Rashard Higgins"],17],"rushing-touchdowns":[["Melvin Gordon"],29],"receiving-yards":[["Rashard Higgins"],1750],"passing-touchdowns":[["Brandon Doughty"],49],"rushing-yards":[["Melvin Gordon"],2587],"passing-yards":[["Brandon Doughty"],4830]},
+    "2015": {"receptions":[["Tajae Sharpe"],111],"receiving-touchdowns":[["Corey Coleman"],20],"rushing-touchdowns":[["Derrick Henry"],28],"receiving-yards":[["Keyarris Garrett"],1588],"passing-touchdowns":[["Brandon Doughty"],48],"rushing-yards":[["Derrick Henry"],2219],"passing-yards":[["Brandon Doughty"],5055]},
+    "2016": {"receptions":[["Zay Jones"],158],"receiving-touchdowns":[["Carlos Henderson","Corey Davis"],19],"rushing-touchdowns":[["Anthony Wales"],27],"receiving-yards":[["Trent Taylor"],1803],"passing-touchdowns":[["Logan Woodside"],45],"rushing-yards":[["Donnel Pumphrey"],2133],"passing-yards":[["Patrick Mahomes"],5052]},
+    "2017": {"receptions":[["Trey Quinn"],114],"receiving-touchdowns":[["Anthony Miller","David Sills V"],18],"rushing-touchdowns":[["Devin Singletary"],32],"receiving-yards":[["James Washington"],1549],"passing-touchdowns":[["Drew Lock"],44],"rushing-yards":[["Rashaad Penny"],2248],"passing-yards":[["Mason Rudolph"],4904]},
+    "2018": {"receptions":[["Rondale Moore"],114],"receiving-touchdowns":[["John Ursua"],16],"rushing-touchdowns":[["Travis Etienne"],24],"receiving-yards":[["Andy Isabella"],1698],"passing-touchdowns":[["Dwayne Haskins"],50],"rushing-yards":[["Jonathan Taylor"],2194],"passing-yards":[["Dwayne Haskins"],4831]},
+    "2019": {"receptions":[["James Proche","Justin Jefferson"],111],"receiving-touchdowns":[["Ja'Marr Chase"],20],"rushing-touchdowns":[["LeVante Bellamy","Xavier Jones"],23],"receiving-yards":[["Ja'Marr Chase"],1780],"passing-touchdowns":[["Joe Burrow"],60],"rushing-yards":[["Chuba Hubbard"],2094],"passing-yards":[["Joe Burrow"],5671]},
+    "2020": {"receptions":[["DeVonta Smith"],117],"receiving-touchdowns":[["DeVonta Smith"],23],"rushing-touchdowns":[["Najee Harris"],26],"receiving-yards":[["DeVonta Smith"],1856],"passing-touchdowns":[["Kyle Trask"],43],"rushing-yards":[["Breece Hall"],1572],"passing-yards":[["Mac Jones"],4500]},
+    "2021": {"receptions":[["Jerreth Sterns"],150],"receiving-touchdowns":[["Jerreth Sterns","Jordan Addison"],17],"rushing-touchdowns":[["Rasheen Ali","Tyler Allgeier"],23],"receiving-yards":[["Jerreth Sterns"],1902],"passing-touchdowns":[["Bailey Zappe"],62],"rushing-yards":[["Lew Nichols"],1848],"passing-yards":[["Bailey Zappe"],5967]},
+    "2022": {"receptions":[["Charlie Jones"],110],"receiving-touchdowns":[["Nathaniel Dell"],17],"rushing-touchdowns":[["Israel Abanikanda","Mohamed Ibrahim"],20],"receiving-yards":[["Nathaniel Dell"],1398],"passing-touchdowns":[["Caleb Williams"],42],"rushing-yards":[["Brad Roberts"],1728],"passing-yards":[["Austin Reed"],4744]},
+    "2023": {"receptions":[["Malik Washington"],110],"receiving-touchdowns":[["Brian Thomas Jr."],17],"rushing-touchdowns":[["Blake Corum"],27],"receiving-yards":[["Rome Odunze"],1640],"passing-touchdowns":[["Bo Nix"],45],"rushing-yards":[["Ollie Gordon"],1732],"passing-yards":[["Michael Penix Jr."],4903]},
+    "2024": {"receptions":[["Harold Fannin"],117],"receiving-touchdowns":[["Nick Nash"],16],"rushing-touchdowns":[["Bryson Daily"],32],"receiving-yards":[["Harold Fannin"],1555],"passing-touchdowns":[["Cameron Ward"],39],"rushing-yards":[["Ashton Jeanty"],2601],"passing-yards":[["Kyle McCord"],4779]},
+    "2025": {"receptions":[["Malachi Toney"],109],"receiving-touchdowns":[["Elijah Sarratt"],15],"rushing-touchdowns":[["Caleb Hawkins"],25],"receiving-yards":[["Danny Scudero"],1297],"passing-touchdowns":[["Fernando Mendoza"],41],"rushing-yards":[["Cam Cook"],1659],"passing-yards":[["Drew Mestemaker"],4379]}
+  },
+  "soccer": {
+    "2025-26": {"clean-sheets":[["David Raya"],19],"goals":[["Erling Haaland"],27]},
+    "2024-25": {"clean-sheets":[["David Raya","Matz Sels"],13],"goals":[["Mohamed Salah"],29]},
+    "2023-24": {"clean-sheets":[["David Raya"],16],"goals":[["Erling Haaland"],27]},
+    "2022-23": {"clean-sheets":[["David de Gea"],17],"goals":[["Erling Haaland"],36]},
+    "2021-22": {"clean-sheets":[["Alisson Becker","Ederson"],20],"goals":[["Heung-Min Son","Mohamed Salah"],23]},
+    "2020-21": {"clean-sheets":[["Ederson"],19],"goals":[["Harry Kane"],23]},
+    "2019-20": {"clean-sheets":[["Ederson"],16],"goals":[["Jamie Vardy"],23]},
+    "2018-19": {"clean-sheets":[["Alisson Becker"],21],"goals":[["Mohamed Salah","Pierre-Emerick Aubameyang","Sadio Mané"],22]},
+    "2017-18": {"clean-sheets":[["David de Gea"],18],"goals":[["Mohamed Salah"],32]},
+    "2016-17": {"clean-sheets":[["Thibaut Courtois"],16],"goals":[["Harry Kane"],29]}
   }
 },
 "days": {

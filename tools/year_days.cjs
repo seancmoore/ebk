@@ -16,10 +16,15 @@ const STATS = {
   mlb: [["saves", "most saves"], ["wins", "most wins, pitcher"], ["hits", "most hits"], ["runs", "most runs"], ["stolen-bases", "most stolen bases"], ["strikeouts", "most strikeouts, pitcher"], ["rbi", "most runs batted in"], ["home-runs", "most home runs"]],
   nhl: [["shutouts", "most shutouts"], ["power-play-goals", "most power-play goals"], ["goalie-wins", "most wins, goalie"], ["assists", "most assists"], ["goals", "most goals"], ["points", "most points"]],
 };
+// college football and the Premier League: free play only, no days. Leaders held against a second source in round 37 (SURE in leaders_season.cjs)
+const MORE = {
+  cfb: [["receptions", "most catches"], ["receiving-touchdowns", "most touchdown catches"], ["rushing-touchdowns", "most rushing touchdowns"], ["receiving-yards", "most receiving yards"], ["passing-touchdowns", "most touchdown passes"], ["rushing-yards", "most rushing yards"], ["passing-yards", "most passing yards"]],
+  soccer: [["clean-sheets", "most clean sheets"], ["goals", "most goals"]],
+}, ALL = { ...STATS, ...MORE };
 const ONE = { "mlb home-runs": ["1997"], "mlb strikeouts": ["1992", "1998"], "mlb stolen-bases": ["2021"], "mlb hits": ["1990"] };
 const leaders = () => { // every leader by year, as the leader pages show them
   const f = path.join(os.tmpdir(), "ebk-leaders.json"); require("child_process").execFileSync(process.execPath, [path.join(__dirname, "build_leaders.cjs"), "--json", f], { stdio: "ignore" }); const j = JSON.parse(fs.readFileSync(f, "utf8")); fs.unlinkSync(f);
-  return Object.fromEntries(Object.keys(STATS).map((l) => { const by = {}; for (const [slug] of STATS[l]) for (const [y, who, v] of j[l][slug].years) { by[y] = by[y] || {}; const men = who.split(" / "); if (men.length < 4 && !(ONE[`${l} ${slug}`] || []).includes(y)) by[y][slug] = [men, v]; } return [l, by]; }));
+  return Object.fromEntries(Object.keys(ALL).map((l) => { const by = {}; for (const [slug] of ALL[l]) for (const [y, who, v] of j[l][slug].years) { by[y] = by[y] || {}; const men = who.split(" / "); if (men.length < 4 && !(ONE[`${l} ${slug}`] || []).includes(y)) by[y][slug] = [men, v]; } return [l, by]; }));
 };
 const WEEKS = 12, CLUES = 5;
 function days(l, years, n, had) { // every year once a round, no year again within half a round, no man twice in a puzzle if it can be helped
@@ -32,12 +37,12 @@ function days(l, years, n, had) { // every year once a round, no year again with
   return out;
 }
 // the order on the page: by stat, but a man who led it in many years says little and comes earlier
-function order(l, years, y, set) { const rank = Object.fromEntries(STATS[l].map((s, i) => [s[0], i])), often = (k) => Object.values(years).filter((r) => r[k] && r[k][0].some((m) => years[y][k][0].includes(m))).length; return set.slice().sort((a, b) => rank[a] - Math.min(3, often(a) - 1) - rank[b] + Math.min(3, often(b) - 1) || rank[a] - rank[b]); }
-module.exports = { STATS, leaders, order, CLUES };
+function order(l, years, y, set) { const rank = Object.fromEntries(ALL[l].map((s, i) => [s[0], i])), often = (k) => Object.values(years).filter((r) => r[k] && r[k][0].some((m) => years[y][k][0].includes(m))).length; return set.slice().sort((a, b) => rank[a] - Math.min(3, often(a) - 1) - rank[b] + Math.min(3, often(b) - 1) || rank[a] - rank[b]); }
+module.exports = { STATS, MORE, leaders, order, CLUES };
 if (require.main === module) {
   const a = process.argv.slice(2), L = leaders(), save = (o) => fs.writeFileSync(OUT, "{\n" + Object.entries(o).map(([k, v]) => `${JSON.stringify(k)}: ` + (typeof v === "string" ? JSON.stringify(v) : "{\n" + Object.entries(v).map(([l, x]) => `  "${l}": ` + (Array.isArray(x) ? "[" + x.map((d) => JSON.stringify(d)).join(", ") + "]" : "{\n" + Object.entries(x).map(([y, r]) => `    "${y}": ${JSON.stringify(r)}`).join(",\n") + "\n  }")).join(",\n") + "\n}")).join(",\n") + "\n}\n");
   if (a[0] === "--new") { if (fs.existsSync(OUT)) throw new Error("the days are frozen: use --add or --days"); save({ base: "2026-12-27", checked: "2026-12-26", years: L, days: Object.fromEntries(Object.keys(STATS).map((l) => [l, days(l, L[l], WEEKS * 7, [])])) }); }
   else { const S = JSON.parse(fs.readFileSync(OUT, "utf8"));
-    if (a[0] === "--add") { for (const y in L[a[1]]) if (!S.years[a[1]][y]) { S.years[a[1]][y] = L[a[1]][y]; console.log("added", a[1], y, JSON.stringify(L[a[1]][y])); } save(S); }
+    if (a[0] === "--add") { S.years[a[1]] = S.years[a[1]] || {}; for (const y in L[a[1]]) if (!S.years[a[1]][y]) { S.years[a[1]][y] = L[a[1]][y]; console.log("added", a[1], y, JSON.stringify(L[a[1]][y])); } save(S); }
     else if (a[0] === "--days") { for (const l in STATS) S.days[l].push(...days(l, S.years[l], +a[1], S.days[l])); save(S); } else throw new Error("--new, --add <league> or --days <n>"); }
 }

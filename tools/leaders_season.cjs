@@ -88,7 +88,7 @@ ${tables[y] ? `      <section class="ga-sheet" data-spoil><h2>The ${lab} table</
         <p class="ga-n">The last three went down. Top scorers count league goals for that club only.</p></section>\n` : ""}      <section class="ga-sheet" data-spoil><h2>The top five in every stat</h2><div class="ls-five">${R.map(five).join("")}</div>
         <p class="ga-n">${esc(notes.join(" "))}</p></section>
       <section class="ga-sheet"><h2>Take another season off the shelf</h2>${shelf(sport, years, y)}
-        <p class="gb-end">${four ? `<a class="ga-go" href="/${sport}/name-the-year">Name the ${C.name} year</a><a href="/${sport}/compare">Compare two players</a>` : `<a class="ga-go" href="/${sport}/higher-lower">Play ${C.name} Higher or Lower</a>`}<a href="${CHAMPS[sport][0]}">${CHAMPS[sport][1]}</a><a href="/${sport}/leaders">The biggest seasons since ${C.since}</a><a href="/${sport}">All ${C.name} games</a></p></section>
+        <p class="gb-end"><a class="ga-go" href="/${sport}/name-the-year">Name the ${sport === "cfb" ? "college football" : C.name} year</a>${four ? `<a href="/${sport}/compare">Compare two players</a>` : `<a href="/${sport}/higher-lower">${C.name} Higher or Lower</a>`}<a href="${CHAMPS[sport][0]}">${CHAMPS[sport][1]}</a><a href="/${sport}/leaders">The biggest seasons since ${C.since}</a><a href="/${sport}">All ${C.name} games</a></p></section>
     </div>
   </main>
 `, `  <script src="/js/leaders.js"></script>\n`);
