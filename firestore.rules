@@ -2,16 +2,18 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Admin = the (unique) display name "seanzie". Display names are enforced
-    // unique via the usernames registry, so this identifies exactly one account.
+    // Admin = the owner's account id (uid), which Firebase Auth assigns and nobody
+    // can choose. Never check token.name: it is the display name, and any signed-in
+    // user can set their own to anything with updateProfile, skipping the usernames
+    // registry.
     function isAdmin() {
-      return request.auth != null && request.auth.token.name == 'seanzie';
+      return request.auth != null && request.auth.uid == 'ewGgM4D43kN5LPXvIZtDH8B9xur2';
     }
-    // Deep Bag authors — a small, hand-maintained allowlist (mirrors
-    // AUTHOR_NAMES in public/js/ebk-firebase.js). Add a name to both places
-    // to grant someone publish access; no schema change needed.
+    // Deep Bag authors: a small, hand-maintained allowlist. Add a uid here (never a
+    // display name, see above) to grant publish access, and the display name to
+    // AUTHOR_NAMES in public/js/ebk-firebase.js, which only shows or hides the pages.
     function isAuthor() {
-      return request.auth != null && request.auth.token.name in ['seanzie'];
+      return request.auth != null && request.auth.uid in ['ewGgM4D43kN5LPXvIZtDH8B9xur2'];
     }
     function signedIn() {
       return request.auth != null;
